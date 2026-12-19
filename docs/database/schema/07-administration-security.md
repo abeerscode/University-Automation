@@ -1,0 +1,978 @@
+# Schema: Administration and Security (SEC1)
+
+- Status: Draft, waiting for approval in `../approvals.md`
+- Requirements covered: FR-SEC-01 to FR-SEC-16; BR-01, BR-41, BR-42, BR-43; SR-03, SR-04, SR-12 to SR-18, SR-20;
+  NFR-SEC-02, NFR-SEC-04, NFR-SEC-06, NFR-PRV-01, NFR-PRV-02, NFR-PRV-04, NFR-PRV-05, NFR-AVL-02, NFR-AVL-03,
+  NFR-INT-07 to NFR-INT-10, NFR-DAT-01; the notice part of FR-WEB-03 and FR-WEB-07; the account part of
+  FR-ADM-02 and FR-FAC-02
+- Depends on approved keys: none (this is the first key)
+- Size: 30 tables (29 in `sec`, 1 in `aca`)
+
+## Conventions used in this file
+
+- **Audit columns.** A table marked "Audited: yes" also has the five standard columns below. They are not repeated
+  in each table.
+
+  | Column | Type | Null | Key | References | Notes |
+  |---|---|---|---|---|---|
+  | CreatedAt | datetimeoffset(0) | No | | | set by the audit interceptor |
+  | CreatedBy | int | Yes | FK | sec.UserAccount.Id | null when a scheduled system job or a visitor made the row. A job that a user started runs as that user |
+  | UpdatedAt | datetimeoffset(0) | Yes | | | null until the first change |
+  | UpdatedBy | int | Yes | FK | sec.UserAccount.Id | |
+  | RowVersion | rowversion | No | | | concurrency (SR-12) |
+
+- **Append-only tables** marked "Audited: no" are written once and never changed. They have none of these columns.
+- The `CreatedBy` and `UpdatedBy` foreign keys exist in the database but have no index: user accounts are never
+  deleted and no list filters on them. Every other foreign key has an index, either its own or as the first column
+  of the index named.
+- All foreign keys are `ON DELETE NO ACTION`.
+- The codes of permissions, parameters and notification events start with the module code and a dot, for example
+  `EXM.AdmitCardReady`. A check enforces the prefix ("module prefix" below): `ADM.`, `STU.`, `ACA.`, `EXM.`, `FIN.`, `FAC.`, `SEC.` or `WEB.`.
+  The module is read from the prefix and not stored again.
+- Unique indexes treat two nulls as equal (SQL Server behaviour). A null `DepartmentId`, meaning "whole
+  university", is therefore also kept unique. EF Core adds an `IS NOT NULL` filter to such an index by itself, so
+  the configuration turns that off (`HasFilter(null)`) or sets exactly the filter written here.
+
+## Tables: shared master data
+
+### aca.Department
+
+Purpose: the departments that roles, parameters, approvals and notices refer to. Requirements: FR-SEC-03,
+FR-ACA-01, BR-01, BR-04, SR-02. Audited: yes.
+
+It belongs to Academic Management but is created here, because a department-scoped role needs it. ACA1 adds
+programs and whatever else the department needs; it does not create this table again.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| Code | nvarchar(10) | No | UX | | short code; the DEPT part of an approval reference (BR-41) |
+| IdCode | nvarchar(2) | No | UX | | the 2 digits used in the student ID (BR-04) |
+| Name | nvarchar(150) | No | UX | | |
+| IsActive | bit | No | | | default 1; a department is never deleted |
+
+Indexes: `UX_Department_Code`, `UX_Department_IdCode`, `UX_Department_Name`.
+Check constraints: `CK_Department_IdCode`: `IdCode LIKE '[0-9][0-9]'`.
+Seed data: CSE / 01 / Computer Science and Engineering; BBA / 02 / Business Administration;
+CIVIL / 03 / Civil Engineering; ENG / 04 / English.
+
+## Tables: users and access
+
+### sec.UserAccount
+
+Purpose: one sign-in account per person. Requirements: FR-SEC-01, FR-SEC-02, FR-SEC-04, FR-FAC-02, FR-ADM-02,
+NFR-SEC-02. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| UserName | nvarchar(256) | No | UX | | student: student ID; applicant: the verified mobile number or email (FR-ADM-02); others: chosen by the System Administrator |
+| DisplayName | nvarchar(200) | No | IX | | name shown in the header, user list and audit log. Denormalized: repeats the name of a profile where one exists (FR-SEC-07 "who"; open point 3) |
+| PasswordHash | nvarchar(200) | Yes | | | salted bcrypt or Argon2 hash (ADR-0009); null until the person sets a password through a reset link |
+| PasswordChangedAt | datetimeoffset(0) | Yes | | | |
+| Email | nvarchar(256) | Yes | IX | | the person's email, for reset links and notifications. Stored only here: ADM1, STU1 and FAC1 do not repeat it |
+| EmailVerifiedAt | datetimeoffset(0) | Yes | | | |
+| MobileNumber | nvarchar(20) | Yes | IX | | the person's mobile; stored only here, like the email |
+| MobileVerifiedAt | datetimeoffset(0) | Yes | | | |
+| Status | nvarchar(30) | No | IX | | PendingVerification, Active, Deactivated |
+| ExpiresOn | date | Yes | IX | | last day a guest or external account works (FR-FAC-02) |
+| FailedSignInCount | int | No | | | default 0; reset by a successful sign-in |
+| LockedUntil | datetimeoffset(0) | Yes | | | end of the 15-minute lock |
+| LastSignInAt | datetimeoffset(0) | Yes | | | |
+| SecurityStamp | uniqueidentifier | No | | | changes with the password, roles or status, which ends open sessions |
+
+Indexes: `UX_UserAccount_UserName`, `IX_UserAccount_DisplayName`, `IX_UserAccount_Email`,
+`IX_UserAccount_MobileNumber`, `IX_UserAccount_Status`, `IX_UserAccount_ExpiresOn` (where not null).
+Check constraints: `CK_UserAccount_Status`: the three values above; `CK_UserAccount_FailedSignInCount`: `>= 0`;
+`CK_UserAccount_Contact`: an `EmailVerifiedAt` needs an `Email`, and a `MobileVerifiedAt` needs a `MobileNumber`.
+Seed data: none through the migration. On first start, when no System Administrator exists, the application creates
+one from environment variables, never from a file in the repository.
+
+Accounts are deactivated, never deleted. Email and mobile are not unique, because family members may share them;
+sign-in uses `UserName` only, so a shared number can be the user name of one applicant.
+
+A registration with the user name of an account that is still PendingVerification takes that account over: new
+password, new code, older tokens void. A number typed by a stranger and never verified is therefore not blocked.
+
+When an applicant's data is anonymised after 2 years (NFR-PRV-03), `UserName` and `DisplayName` are replaced,
+`Email` and `MobileNumber` are cleared and the account is deactivated. The row itself stays.
+
+### sec.Role
+
+Purpose: the user classes of Section 3 with their scope. Requirements: FR-SEC-02, FR-SEC-03, FR-SEC-05.
+Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| Code | nvarchar(50) | No | UX | | matches the constants in `UA.Framework/Security/Roles.cs` |
+| Name | nvarchar(100) | No | UX | | |
+| ScopeType | nvarchar(30) | No | | | OwnData, Assignment, Department, Office, Admission, University, Technical |
+| GrantedThrough | nvarchar(30) | No | | | Account: given when the account is created; Administrator: given by the System Administrator; Assignment: follows from an assignment record |
+| CanBeActing | bit | No | | | 1 for the four roles of FR-SEC-05 |
+| RequiresMfa | bit | No | | | 1 for the five roles of FR-SEC-02 |
+
+Indexes: `UX_Role_Code`, `UX_Role_Name`.
+Check constraints: `CK_Role_ScopeType`, `CK_Role_GrantedThrough`: the values above.
+Seed data (18 rows; Visitor is not an account role):
+
+| Code | ScopeType | GrantedThrough | CanBeActing | RequiresMfa |
+|---|---|---|---|---|
+| Applicant | OwnData | Account | 0 | 0 |
+| Student | OwnData | Account | 0 | 0 |
+| Teacher | Assignment | Administrator | 0 | 0 |
+| Mentor | Assignment | Assignment | 0 | 0 |
+| DepartmentChairman | Department | Administrator | 1 | 0 |
+| DepartmentCoordinator | Department | Administrator | 0 | 0 |
+| ExaminationCommitteeChairman | Assignment | Assignment | 0 | 1 |
+| ExaminationCommitteeMember | Assignment | Assignment | 0 | 0 |
+| Examiner | Assignment | Assignment | 0 | 0 |
+| Tabulator | Assignment | Assignment | 0 | 0 |
+| ControllerOfExaminations | University | Administrator | 1 | 1 |
+| ExamOfficeStaff | University | Administrator | 0 | 0 |
+| Registrar | University | Administrator | 1 | 1 |
+| AdmissionCommittee | Admission | Administrator | 0 | 0 |
+| Accountant | University | Administrator | 1 | 1 |
+| ClearanceOfficer | Office | Administrator | 0 | 0 |
+| WebsiteEditor | Assignment | Administrator | 0 | 0 |
+| SystemAdministrator | Technical | Administrator | 0 | 1 |
+
+### sec.UserRole
+
+Purpose: the roles a person holds, with the department where the role has one. Requirements: FR-SEC-03, FR-SEC-04,
+SR-04. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| UserAccountId | int | No | FK | sec.UserAccount.Id | |
+| RoleId | int | No | FK | sec.Role.Id | never a role with `GrantedThrough = Assignment` |
+| DepartmentId | int | Yes | FK | aca.Department.Id | required when the role's scope is Department, otherwise null |
+| StartDate | date | No | | | |
+| EndDate | date | Yes | | | last day of the role; null while open |
+| RevokedAt | datetimeoffset(0) | Yes | | | ends the role at once, or cancels one entered by mistake. A role is never deleted |
+| RevocationReason | nvarchar(500) | Yes | | | required with `RevokedAt` |
+
+Indexes: `UX_UserRole_UserAccountId_RoleId_DepartmentId` (unique, where `EndDate IS NULL AND RevokedAt IS NULL`),
+`IX_UserRole_UserAccountId`, `IX_UserRole_RoleId_DepartmentId`, `IX_UserRole_DepartmentId`.
+Check constraints: `CK_UserRole_EndDate`: `EndDate IS NULL OR EndDate >= StartDate`; `CK_UserRole_Revoked`:
+`RevokedAt` and `RevocationReason` are both null or both set.
+Seed data: none.
+
+A role is in force from `StartDate` to `EndDate`, while `RevokedAt` is null.
+
+Mentor, Examination Committee, Examiner and Tabulator roles are read from the assignment tables (FAC2, EXM1). They
+are not copied here, so a role can never disagree with the assignment behind it. The office of a Clearance Officer
+comes with STU2, and the pages of a Website Editor with WEB1.
+
+### sec.Permission
+
+Purpose: the actions the permission matrix controls. Requirements: FR-SEC-03, FR-SEC-12. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| Code | nvarchar(100) | No | UX | | `<Module>.<Thing>.<Action>`, for example `SEC.Audit.View` |
+| Name | nvarchar(150) | No | | | |
+| IsExport | bit | No | | | 1 when the action exports to Excel or PDF |
+
+Indexes: `UX_Permission_Code`.
+Check constraints: `CK_Permission_Code`: module prefix.
+Seed data: the SEC permissions below. Each later key lists and seeds the permissions of its own module.
+
+### sec.RolePermission
+
+Purpose: the configurable matrix of role against permission. Requirements: FR-SEC-03, FR-SEC-12. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| RoleId | int | No | FK | sec.Role.Id | |
+| PermissionId | int | No | FK | sec.Permission.Id | |
+| IsAllowed | bit | No | | | no row, or 0, means denied (SR-04) |
+
+Indexes: `UX_RolePermission_RoleId_PermissionId` (unique), `IX_RolePermission_PermissionId`.
+Seed data (defaults; the System Administrator can change them):
+
+| Permission | Allowed roles |
+|---|---|
+| SEC.User.View, SEC.User.Manage | SystemAdministrator |
+| SEC.Permission.Manage | SystemAdministrator |
+| SEC.ActingAppointment.Manage | SystemAdministrator |
+| SEC.Audit.View | SystemAdministrator, Registrar, ControllerOfExaminations (NFR-SEC-06; the Facade refuses any other role) |
+| SEC.Audit.Export (export) | SystemAdministrator, Registrar, ControllerOfExaminations |
+| SEC.Parameter.View, SEC.Parameter.Manage | the owning roles of Section 13: AdmissionCommittee, Registrar, DepartmentChairman, ControllerOfExaminations, Accountant, SystemAdministrator. Each changes only the parameters it owns |
+| SEC.Approval.View, SEC.Approval.Record | Registrar, ControllerOfExaminations, ExamOfficeStaff, DepartmentChairman, DepartmentCoordinator, Accountant, AdmissionCommittee, SystemAdministrator |
+| SEC.Notice.Edit | Registrar, ControllerOfExaminations, AdmissionCommittee, DepartmentChairman, DepartmentCoordinator, WebsiteEditor |
+| SEC.Notice.Approve | Registrar, ControllerOfExaminations, DepartmentChairman |
+| SEC.Dashboard.View | Registrar, ControllerOfExaminations, DepartmentChairman, Accountant |
+| SEC.Template.Manage | SystemAdministrator |
+| SEC.Import.Run | SystemAdministrator |
+| SEC.Backup.View, SEC.Backup.Run | SystemAdministrator |
+| SEC.Job.View | SystemAdministrator (everyone sees their own jobs) |
+| SEC.Incident.Manage | SystemAdministrator |
+
+### sec.ActingAppointment
+
+Purpose: a user holds the Registrar, Controller, Chairman or Accountant role for a date range, on a written order.
+Requirements: FR-SEC-05, BR-41. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| UserAccountId | int | No | FK | sec.UserAccount.Id | the acting user, who signs in with their own account |
+| RoleId | int | No | FK | sec.Role.Id | only a role with `CanBeActing = 1` |
+| DepartmentId | int | Yes | FK | aca.Department.Id | required for the Chairman role, otherwise null |
+| StartDate | date | No | | | |
+| EndDate | date | No | IX | | last day; the role ends by itself after it |
+| ApprovalRecordId | int | No | FK | sec.ApprovalRecord.Id | the written order |
+| RevokedAt | datetimeoffset(0) | Yes | | | ends the appointment at once, or cancels an upcoming one |
+| RevocationReason | nvarchar(500) | Yes | | | required with `RevokedAt` |
+
+Indexes: `IX_ActingAppointment_UserAccountId_EndDate`, `IX_ActingAppointment_RoleId_DepartmentId`,
+`IX_ActingAppointment_DepartmentId`, `IX_ActingAppointment_StartDate`, `IX_ActingAppointment_EndDate`,
+`IX_ActingAppointment_ApprovalRecordId`.
+Check constraints: `CK_ActingAppointment_EndDate`: `EndDate >= StartDate`; `CK_ActingAppointment_Revoked`:
+`RevokedAt` and `RevocationReason` are both null or both set.
+Seed data: none.
+
+Whether an appointment is upcoming, running, ended or revoked is read from its dates and not stored.
+
+### sec.VerificationToken
+
+Purpose: password reset links and one-time codes. Requirements: FR-SEC-01, FR-SEC-02, FR-ADM-02, NFR-INT-10.
+Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| UserAccountId | int | No | FK | sec.UserAccount.Id | an applicant's account exists as PendingVerification first |
+| Purpose | nvarchar(30) | No | | | PasswordReset, EmailVerification, MobileVerification, SignIn |
+| Destination | nvarchar(256) | No | | | the address or number it was sent to, as it was then |
+| TokenHash | nvarchar(128) | Yes | IX | | hash only; null until the message is sent |
+| ExpiresAt | datetimeoffset(0) | Yes | | | 30 minutes for a reset link, 10 minutes for a code |
+| AttemptCount | int | No | | | default 0; a code is refused after 5 attempts |
+| UsedAt | datetimeoffset(0) | Yes | | | a token works once |
+
+Indexes: `IX_VerificationToken_UserAccountId_Purpose`, `IX_VerificationToken_TokenHash` (where not null),
+`IX_VerificationToken_CreatedAt` (clean-up).
+Check constraints: `CK_VerificationToken_Purpose`; `CK_VerificationToken_AttemptCount`: `BETWEEN 0 AND 5`;
+`CK_VerificationToken_Issued`: `TokenHash` and `ExpiresAt` are both null or both set.
+Seed data: none.
+
+The sender creates the code at the moment it sends the message and stores only its hash. The queue therefore never
+holds a readable code.
+
+Tokens are deleted after 1 year, after the deliveries that refer to them, because they hold contact data
+(open point 12).
+
+## Tables: approvals
+
+### sec.ApprovingBody
+
+Purpose: the bodies and offices whose paper decisions are recorded. Requirements: BR-41, Section 2.3.
+Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| Code | nvarchar(10) | No | UX | | the DEPT part of the reference when the decision is not a department's |
+| Name | nvarchar(100) | No | UX | | |
+| IsDepartmental | bit | No | | | 1 when each department has its own |
+
+Indexes: `UX_ApprovingBody_Code`, `UX_ApprovingBody_Name`.
+Seed data: SYN Syndicate; AC Academic Council; REG Registrar; COE Controller of Examinations; ADC Admission
+Committee; UMC Unfair Means Committee; ACC Accounts Office; CHR Department Chairman (departmental); ACOM Academic
+Committee (departmental); EXC Examination Committee (departmental).
+
+### sec.ApprovalType
+
+Purpose: the kinds of decision. Requirements: BR-41, FR-SEC-09. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| Code | nvarchar(10) | No | UX | | the TYPE part of the reference |
+| Name | nvarchar(150) | No | UX | | |
+| IsActive | bit | No | | | default 1 |
+
+Indexes: `UX_ApprovalType_Code`, `UX_ApprovalType_Name`.
+Seed data: ACT Acting appointment; PAR Parameter change; CUR Curriculum version; EQV Course equivalence;
+ADEQ Admission equivalence; SECT Section change; EXA Excused absence; MKUP Make-up test; STAT Student status
+change; RECO Student record change; READ Readmission; COMM Examination Committee; CORR Result correction;
+UFM Unfair means decision; FEE Fee approval; REF Refund; WAIV Free studentship; CONF Degree conferment;
+ORD Other order.
+
+### sec.ApprovalRecord
+
+Purpose: one decision taken on paper. Requirements: FR-SEC-09, SR-14, BR-41, BR-42. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| ReferenceNo | nvarchar(40) | No | UX | | DEPT-TYPE-YYYY-NNNN, as written on the paper |
+| ApprovalTypeId | int | No | FK | sec.ApprovalType.Id | the Facade checks that it agrees with the TYPE part |
+| ApprovingBodyId | int | No | FK | sec.ApprovingBody.Id | the approver |
+| DepartmentId | int | Yes | FK | aca.Department.Id | required when the body is departmental, otherwise null |
+| ApproverName | nvarchar(200) | Yes | | | the person who signed |
+| DecisionDate | date | No | IX | | |
+| Subject | nvarchar(500) | No | | | one line on what was decided |
+| ScannedDocumentId | int | Yes | FK | sec.UploadedDocument.Id | optional scanned copy |
+| SupersedesId | int | Yes | FK | sec.ApprovalRecord.Id | the wrong record that this one corrects |
+| CorrectionReason | nvarchar(500) | Yes | | | required with `SupersedesId` |
+| IsCurrent | bit | No | | | 0 once corrected. Denormalized: needed for the filtered unique index on the current version (BR-41, versioning pattern) |
+
+Indexes: `UX_ApprovalRecord_ReferenceNo` (unique, where `IsCurrent = 1`), `UX_ApprovalRecord_SupersedesId`
+(unique, where not null), `IX_ApprovalRecord_ReferenceNo`, `IX_ApprovalRecord_ApprovalTypeId_DecisionDate`,
+`IX_ApprovalRecord_ApprovingBodyId`, `IX_ApprovalRecord_DepartmentId`, `IX_ApprovalRecord_DecisionDate`,
+`IX_ApprovalRecord_ScannedDocumentId`.
+Check constraints: `CK_ApprovalRecord_ReferenceNo`:
+`ReferenceNo LIKE '%_-%_-[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]'`; `CK_ApprovalRecord_Correction`:
+`SupersedesId` and `CorrectionReason` are both null or both set.
+Seed data: none.
+
+A record is never edited, except that its `IsCurrent` flag is cleared when a correction is saved. It is linked to
+what it authorises by the `ApprovalRecordId` column on the authorised table.
+
+## Tables: audit and incidents
+
+### sec.AuditEntry
+
+Purpose: who did what, and when. Requirements: FR-SEC-05, FR-SEC-07, FR-SEC-12, SR-13, NFR-SEC-06, NFR-PRV-01.
+Audited: no (append-only).
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| OccurredAt | datetimeoffset(0) | No | IX | | |
+| UserAccountId | int | Yes | FK | sec.UserAccount.Id | the person who acted, also when a background job did the work for them; null only for scheduled system jobs |
+| ActingAppointmentId | int | Yes | FK | sec.ActingAppointment.Id | set when the user acted through it: "acting for" |
+| ModuleCode | nvarchar(3) | No | IX | | the module in which the action was taken; not always the module of the table |
+| Action | nvarchar(30) | No | | | Created, Updated, Viewed, Exported |
+| EntityName | nvarchar(128) | No | IX | | `schema.Table`, or the report code for an export |
+| EntityKey | nvarchar(50) | Yes | IX | | key of the row, as text; null for an export of many rows |
+| Summary | nvarchar(500) | Yes | | | for example the reason, or the filters and row count of an export |
+| SourceAddress | nvarchar(45) | Yes | | | IP address |
+
+Indexes: `IX_AuditEntry_OccurredAt`, `IX_AuditEntry_UserAccountId_OccurredAt`,
+`IX_AuditEntry_ModuleCode_OccurredAt`, `IX_AuditEntry_EntityName_EntityKey`,
+`IX_AuditEntry_ActingAppointmentId` (where not null).
+Check constraints: `CK_AuditEntry_ModuleCode`: `IN ('ADM','STU','ACA','EXM','FIN','FAC','SEC','WEB')`;
+`CK_AuditEntry_Action`: the values above.
+Trigger: `TR_AuditEntry_AppendOnly` refuses every UPDATE and DELETE.
+Seed data: none.
+
+`EntityName` and `EntityKey` can point to any table, so they cannot be a foreign key. This is the one deliberate
+exception to "a foreign key for every reference".
+
+### sec.AuditEntryChange
+
+Purpose: the old and new value of each changed field. Requirements: FR-SEC-07, NFR-PRV-02. Audited: no
+(append-only).
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| AuditEntryId | int | No | FK | sec.AuditEntry.Id | |
+| FieldName | nvarchar(128) | No | | | |
+| OldValue | nvarchar(max) | Yes | | | |
+| NewValue | nvarchar(max) | Yes | | | |
+
+Indexes: `UX_AuditEntryChange_AuditEntryId_FieldName` (unique).
+Trigger: `TR_AuditEntryChange_AppendOnly` refuses every UPDATE and DELETE.
+Seed data: none.
+
+Some fields are logged as "changed", without the value, because an append-only row can never be anonymised:
+password and token hashes; encrypted fields (NID, birth registration number); `UserName`, `DisplayName`, `Email`
+and `MobileNumber` of an account; and the personal fields of applicants (NFR-PRV-02, NFR-PRV-03).
+
+### sec.SecurityIncident
+
+Purpose: security incidents with time, cause and action. Requirements: NFR-PRV-05. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| OccurredAt | datetimeoffset(0) | No | IX | | |
+| Severity | nvarchar(30) | No | | | Low, Medium, High, Critical |
+| Cause | nvarchar(500) | No | | | |
+| ActionTaken | nvarchar(1000) | Yes | | | filled in by the System Administrator |
+| UserAccountId | int | Yes | FK | sec.UserAccount.Id | the account concerned, if any |
+| SourceAddress | nvarchar(45) | Yes | | | |
+| AlertedAt | datetimeoffset(0) | Yes | | | when the System Administrator was alerted; shows the 15-minute limit |
+| ResolvedAt | datetimeoffset(0) | Yes | | | |
+
+Indexes: `IX_SecurityIncident_OccurredAt`, `IX_SecurityIncident_Severity_OccurredAt`,
+`IX_SecurityIncident_UserAccountId`.
+Check constraints: `CK_SecurityIncident_Severity`; `CK_SecurityIncident_Resolved`: a resolved incident has an
+`ActionTaken`.
+Seed data: none.
+
+## Tables: configuration
+
+### sec.ConfigurationParameter
+
+Purpose: the definition of each single-value parameter of Section 13. Requirements: FR-SEC-08, SR-03, BR-01,
+NFR-MNT-01. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| Code | nvarchar(100) | No | UX | | for example `ACA.SectionSize` |
+| Name | nvarchar(200) | No | | | |
+| DataType | nvarchar(30) | No | | | Integer, Decimal, Text |
+| Unit | nvarchar(30) | Yes | | | days, %, credits, ... |
+| MinValue | decimal(18,2) | Yes | | | for example 75 for the collegiate threshold (BR-11) |
+| MaxValue | decimal(18,2) | Yes | | | |
+| OwnerRoleId | int | No | FK | sec.Role.Id | the role that changes it |
+| AuthorityBodyId | int | Yes | FK | sec.ApprovingBody.Id | when set, a change needs an approval reference from this body |
+| AppliesFrom | nvarchar(30) | No | | | NextSemester, NextBatch, Immediately (see Q-06) |
+| IsPerDepartment | bit | No | | | 1 when a department may have its own value |
+| RequirementId | nvarchar(20) | No | | | the rule it belongs to |
+
+Indexes: `UX_ConfigurationParameter_Code`, `IX_ConfigurationParameter_OwnerRoleId`,
+`IX_ConfigurationParameter_AuthorityBodyId`.
+Check constraints: `CK_ConfigurationParameter_Code`: module prefix; `CK_ConfigurationParameter_DataType`,
+`CK_ConfigurationParameter_AppliesFrom`; `CK_ConfigurationParameter_Range`: `MinValue <= MaxValue` when both are
+set.
+Seed data: see "Seeded parameters" below.
+
+### sec.ConfigurationParameterValue
+
+Purpose: the versions of each value. Requirements: FR-SEC-08, SR-03, BR-42, NFR-DAT-02. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| ConfigurationParameterId | int | No | FK | sec.ConfigurationParameter.Id | |
+| DepartmentId | int | Yes | FK | aca.Department.Id | null: the university default |
+| VersionNo | int | No | | | 1, 2, 3 ... per parameter and department |
+| Value | nvarchar(200) | No | | | checked against the data type and range in the Facade |
+| EffectiveFrom | date | No | | | 1 January or 1 July for a semester, 1 January of the admission year for a batch |
+| SupersedesId | int | Yes | FK | sec.ConfigurationParameterValue.Id | a version with the same `EffectiveFrom` that this one replaces before it takes effect |
+| IsCurrent | bit | No | | | 0 once replaced in that way. Denormalized: needed for the filtered unique index (FR-SEC-08, versioning pattern) |
+| ApprovalRecordId | int | Yes | FK | sec.ApprovalRecord.Id | required when the parameter has an authority body |
+| Reason | nvarchar(500) | Yes | | | |
+
+Indexes: `UX_ConfigurationParameterValue_Version` (unique on ConfigurationParameterId, DepartmentId, VersionNo, no filter),
+`UX_ConfigurationParameterValue_Effective` (unique on ConfigurationParameterId, DepartmentId, EffectiveFrom, where
+`IsCurrent = 1`), `UX_ConfigurationParameterValue_SupersedesId` (unique, where not null),
+`IX_ConfigurationParameterValue_DepartmentId`, `IX_ConfigurationParameterValue_ApprovalRecordId`.
+Check constraints: `CK_ConfigurationParameterValue_VersionNo`: `>= 1`.
+Seed data: version 1 of every parameter, university default, effective from 2000-01-01, so that it also covers
+the imported batches.
+
+The value in force on a date is the current row with the latest `EffectiveFrom` on or before it, first for the
+department and then for the university. Older versions stay readable, so a past result can be recalculated.
+
+#### Seeded parameters
+
+Batch means the change applies from the next batch, Semester from the next semester.
+
+| Code | Default | Unit | Changed by (authority) | Applies from | Per department | Rule |
+|---|---|---|---|---|---|---|
+| ADM.SeatsPerIntake | 120 | seats | AdmissionCommittee | Batch | Yes | BR-03 |
+| ADM.ApplicantRetentionYears | 2 | years | Registrar | Semester | No | NFR-PRV-03 |
+| ACA.SectionSize | 40 | students | Registrar | Batch | Yes | BR-03 |
+| ACA.SectionOverflowTolerance | 5 | students | Registrar | Semester | Yes | BR-03 |
+| ACA.MaximumDurationYears | 7 | years | Registrar (Academic Council) | Batch | No | BR-02 |
+| ACA.SemesterCreditsMin | 15 | credits | DepartmentChairman (Academic Council) | Batch | Yes | BR-06 |
+| ACA.SemesterCreditsMax | 25 | credits | DepartmentChairman (Academic Council) | Batch | Yes | BR-06 |
+| ACA.ProgramCreditsMin | 140 | credits | DepartmentChairman (Academic Council) | Batch | Yes | BR-06 |
+| ACA.RegistrationDays | 5 | working days | Registrar | Semester | No | BR-09 |
+| ACA.LateRegistrationDays | 5 | working days | Registrar | Semester | No | BR-09 |
+| ACA.LastRegistrationDay | 15 | working days | Registrar | Semester | No | BR-09 |
+| ACA.ExcusedAbsenceWeeks | 3 | weeks | Registrar | Semester | No | BR-10 |
+| ACA.CollegiateThreshold | 75 (minimum 75) | % | DepartmentChairman | Semester | Yes | BR-11 |
+| ACA.DisCollegiateThreshold | 60 | % | DepartmentChairman | Semester | Yes | BR-11 |
+| EXM.ClassTestsHeld | 4 | tests | DepartmentChairman | Semester | Yes | BR-13 |
+| EXM.ClassTestsCounted | 3 | tests | DepartmentChairman | Semester | Yes | BR-13 |
+| EXM.ClassTestsHeldSmallCourse | 3 | tests | DepartmentChairman | Semester | Yes | BR-13 |
+| EXM.ClassTestsCountedSmallCourse | 2 | tests | DepartmentChairman | Semester | Yes | BR-13 |
+| EXM.RetakeAttempts | 2 | attempts | Registrar | Semester | No | BR-19 |
+| EXM.ImprovementGradeLimit | C+ | grade | Registrar | Semester | No | BR-20 |
+| EXM.ImprovementCreditLimit | 20 | credits | Registrar | Semester | No | BR-20 |
+| EXM.SpecialExamCreditLimit | 15 | credits | ControllerOfExaminations | Semester | No | BR-21 |
+| EXM.SpecialExamWindowMonths | 3 | months | ControllerOfExaminations | Semester | No | BR-21 |
+| EXM.ThirdExaminerTrigger | 20 | % | ControllerOfExaminations | Semester | No | BR-31 |
+| EXM.TabulatorsPerCommittee | 2 | persons | ControllerOfExaminations | Semester | No | BR-32 |
+| EXM.ResultSubmissionDays | 30 | days | ControllerOfExaminations | Semester | No | BR-32 |
+| EXM.MakeUpDaysMin | 2 | days | ControllerOfExaminations | Semester | No | BR-34 |
+| EXM.MakeUpDaysMax | 3 | days | ControllerOfExaminations | Semester | No | BR-34 |
+| EXM.RescrutinyWindowDays | 15 | working days | ControllerOfExaminations | Semester | No | BR-36 |
+| EXM.CoAttainmentTarget | 60 | % | DepartmentChairman | Semester | Yes | FR-EXM-28 |
+| STU.PromotionYear1Gpa | 2.00 | GPA | Registrar (Academic Council) | Batch | No | BR-23 |
+| STU.PromotionYear2Cgpa | 2.25 | CGPA | Registrar (Academic Council) | Batch | No | BR-23 |
+| STU.PromotionYear3Cgpa | 2.50 | CGPA | Registrar (Academic Council) | Batch | No | BR-23 |
+| STU.ReadmissionsAllowed | 2 | times | Registrar | Semester | No | BR-24 |
+| STU.MedicalCaseDeadlineDays | 8 | working days | Registrar | Semester | No | BR-24 |
+| STU.GraduationCgpa | 2.50 | CGPA | Registrar (Academic Council) | Batch | No | BR-25 |
+| STU.DistinctionCgpa | 3.75 | CGPA | Registrar (Academic Council) | Batch | No | BR-25 |
+| FAC.GuestAccountExpiryDays | 30 | days | SystemAdministrator | Semester | No | FR-FAC-02 |
+| SEC.SessionTimeoutMinutes | 30 | minutes | SystemAdministrator | Semester (Q-06) | No | FR-SEC-01 |
+| SEC.LockoutFailedAttempts | 5 | attempts | SystemAdministrator | Semester (Q-06) | No | FR-SEC-01 |
+| SEC.LockoutMinutes | 15 | minutes | SystemAdministrator | Semester (Q-06) | No | FR-SEC-01 |
+
+Parameters of Section 13 that are a list or a table, not one value, get their own versioned tables in the module
+that uses them:
+
+| Section 13 parameter | Designed in |
+|---|---|
+| Attendance marks scale | ACA2 (FR-ACA-15 uses it in Release 2) |
+| Grading scale | EXM1 |
+| Theory and sessional mark schemes | ACA1: versioned, per department and course type (FR-EXM-11), because curriculum courses refer to them (FR-ACA-02) |
+| Eligibility rules and admission units | ADM1 |
+| Fee types and amounts | FIN1 |
+| Clearance offices | STU2 |
+
+## Tables: notices and notifications
+
+### sec.Notice
+
+Purpose: the notice itself; everything that can be edited is in its versions. Requirements: FR-SEC-10, FR-WEB-03,
+FR-WEB-07. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| WithdrawnAt | datetimeoffset(0) | Yes | | | set to take the notice down; a notice is never deleted |
+
+Indexes: none beyond the primary key.
+Seed data: none.
+
+### sec.NoticeVersion
+
+Purpose: every version of a notice and its approval. Requirements: FR-SEC-06, FR-SEC-10, FR-WEB-03, FR-WEB-07,
+BR-43. Audited: yes (`CreatedBy` is the author).
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| NoticeId | int | No | FK | sec.Notice.Id | |
+| VersionNo | int | No | | | |
+| Title | nvarchar(300) | No | | | |
+| Body | nvarchar(max) | No | | | |
+| DepartmentId | int | Yes | FK | aca.Department.Id | null: university-wide |
+| IsPublic | bit | No | | | 1: also shown on the website |
+| ExpiresOn | date | Yes | | | last day shown; null: no end |
+| Status | nvarchar(30) | No | IX | | Draft, PendingApproval, Published, Rejected, Replaced |
+| DecidedBy | int | Yes | FK | sec.UserAccount.Id | who approved or rejected it; never the author |
+| DecidedAt | datetimeoffset(0) | Yes | | | |
+| DecisionNote | nvarchar(500) | Yes | | | required when rejected |
+| PublishedAt | datetimeoffset(0) | Yes | IX | | |
+
+Indexes: `UX_NoticeVersion_NoticeId_VersionNo` (unique), `UX_NoticeVersion_Published` (unique on NoticeId, where
+`Status = 'Published'`), `IX_NoticeVersion_Status_PublishedAt`, `IX_NoticeVersion_DepartmentId_Status`,
+`IX_NoticeVersion_DecidedBy`.
+Check constraints: `CK_NoticeVersion_Status`; `CK_NoticeVersion_NotOwnApproval`:
+`DecidedBy IS NULL OR DecidedBy <> CreatedBy` (BR-43); `CK_NoticeVersion_PublicApproved`:
+`IsPublic = 0 OR Status NOT IN ('Published','Replaced') OR DecidedBy IS NOT NULL`;
+`CK_NoticeVersion_Decided`: `DecidedBy` and `DecidedAt` are both null or both set; `CK_NoticeVersion_Rejected`: a
+rejected version has `DecidedBy` and `DecisionNote`; `CK_NoticeVersion_Published`: a published or replaced version
+has `PublishedAt`.
+Seed data: none.
+
+An approved change publishes the new version and sets the old one to Replaced in one transaction. The versions are
+ordered by `VersionNo` under one notice, so `SupersedesId` is not needed.
+
+### sec.NotificationEvent
+
+Purpose: the events that send a message. Requirements: SR-16, FR-SEC-15, Section 12.2. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| Code | nvarchar(100) | No | UX | | `<Module>.<Name>`, for example `EXM.AdmitCardReady` |
+| Name | nvarchar(200) | No | | | |
+
+Indexes: `UX_NotificationEvent_Code`.
+Check constraints: `CK_NotificationEvent_Code`: module prefix.
+Seed data (49 rows; the codes below take the prefix of their line). A row of Section 12.2 that names several messages becomes several events, because each needs
+its own text:
+
+- ADM: ApplicationSubmitted, ApplicationPaid, ApplicationIneligible, EquivalenceApproved, EquivalenceRefused,
+  AdmitCardReady, TestResultPublished, Allocated, Migrated, SeatLost, AdmissionFeeDeadlineNear, AdmissionConfirmed.
+- STU: StudentIdCreated, PromotionFailed, ReadmissionPlaced, StatusChanged, ClearanceGiven, ClearanceRefused,
+  SevenYearLimitWarning.
+- ACA: RegistrationOpened, RegistrationConfirmed, RegistrationBlocked, AttendanceNonCollegiate,
+  AttendanceDisCollegiate, RoutinePublished, RoutineChanged.
+- EXM: EntryFormOpened, AdmitCardReady, AdmitCardBlocked, RoutinePublished, RoutineChanged, SeatPlanPublished,
+  SeatPlanChanged, DutyAssigned, MarksReturned, ThirdExaminerAssigned, ResultPublished, ResultCorrected.
+- FIN: DueCreated, DueDateNear, PaymentReceived, RefundRecorded.
+- SEC: ActingAppointmentStarted, ActingAppointmentEnded, AccountCreated, PasswordResetRequested, VerificationCode,
+  NoticePublished, SecurityAlert. The last five are not in Section 12.2, but FR-SEC-01, FR-SEC-04, FR-SEC-10 and
+  NFR-PRV-05 need them.
+
+### sec.NotificationTemplate
+
+Purpose: the text of each event per channel. Requirements: FR-SEC-15, SR-16, NFR-PRV-04. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| NotificationEventId | int | No | FK | sec.NotificationEvent.Id | |
+| Channel | nvarchar(30) | No | | | InApp, Email, Sms |
+| Subject | nvarchar(200) | Yes | | | title; null for SMS |
+| Body | nvarchar(max) | No | | | with placeholders such as `{{StudentName}}` |
+| IsEnabled | bit | No | | | off: this channel is not used for the event. The in-app channel cannot be off (NFR-INT-08) |
+
+Indexes: `UX_NotificationTemplate_NotificationEventId_Channel` (unique).
+Check constraints: `CK_NotificationTemplate_Channel`; `CK_NotificationTemplate_Subject`: `Subject` is set unless
+the channel is Sms; `CK_NotificationTemplate_InAppEnabled`: `Channel <> 'InApp' OR IsEnabled = 1`.
+Seed data: an in-app and an email template for each event, enabled. An SMS template for each event, disabled until
+an SMS provider is chosen (Q-02), except VerificationCode and PasswordResetRequested: without them nobody could
+register or reset a password by mobile. Until then the fake SMS adapter handles them.
+
+The Facade refuses an SMS template that has a marks, grade or amount placeholder (NFR-PRV-04).
+
+### sec.Notification
+
+Purpose: one message to one user; it is also the in-app notice. Requirements: SR-16, FR-SEC-10, NFR-INT-08,
+NFR-INT-09. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| RecipientId | int | No | FK | sec.UserAccount.Id | |
+| NotificationEventId | int | No | FK | sec.NotificationEvent.Id | |
+| EventKey | nvarchar(150) | No | UX | | identifies the occurrence, for example `Result:123:v2`, so it is never sent twice |
+| Title | nvarchar(200) | No | | | Denormalized: text as shown at that time (NFR-INT-09) |
+| Body | nvarchar(max) | No | | | Denormalized: as above |
+| LinkPath | nvarchar(500) | Yes | | | page to open, inside the UAS |
+| ReadAt | datetimeoffset(0) | Yes | | | |
+
+Indexes: `UX_Notification_RecipientId_NotificationEventId_EventKey` (unique),
+`IX_Notification_RecipientId_CreatedAt`, `IX_Notification_RecipientId_Unread` (RecipientId, where
+`ReadAt IS NULL`), `IX_Notification_NotificationEventId`, `IX_Notification_CreatedAt` (1-year clean-up).
+Seed data: none.
+
+### sec.NotificationDelivery
+
+Purpose: the email and SMS queue, with the delivery status of each message. Requirements: SR-16, NFR-INT-07 to
+NFR-INT-09. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| NotificationId | int | No | FK | sec.Notification.Id | |
+| Channel | nvarchar(30) | No | | | Email, Sms |
+| Destination | nvarchar(256) | No | | | address or number at that time |
+| Subject | nvarchar(200) | Yes | | | Denormalized: text as sent (NFR-INT-09) |
+| Body | nvarchar(max) | No | | | Denormalized: as above; a code or reset link stays a placeholder |
+| VerificationTokenId | int | Yes | FK | sec.VerificationToken.Id | set when the message carries a code or link |
+| Status | nvarchar(30) | No | | | Queued, Sending, Sent, Failed |
+| AttemptCount | int | No | | | default 0; the first try and 3 retries after 5, 15 and 60 minutes |
+| NextAttemptAt | datetimeoffset(0) | Yes | | | |
+| SentAt | datetimeoffset(0) | Yes | | | |
+| ProviderMessageId | nvarchar(100) | Yes | | | |
+| LastError | nvarchar(1000) | Yes | | | |
+
+Indexes: `UX_NotificationDelivery_NotificationId_Channel` (unique), `IX_NotificationDelivery_Queue`
+(NextAttemptAt, where `Status = 'Queued'`), `IX_NotificationDelivery_Status_CreatedAt`,
+`IX_NotificationDelivery_VerificationTokenId` (where not null).
+Check constraints: `CK_NotificationDelivery_Channel`, `CK_NotificationDelivery_Status`;
+`CK_NotificationDelivery_AttemptCount`: `BETWEEN 0 AND 4`; `CK_NotificationDelivery_Sent`: a Sent row has `SentAt`.
+Seed data: none.
+
+Notifications and deliveries are deleted after 1 year (Section 11.3). They are not protected history.
+
+## Tables: jobs, imports and backups
+
+### sec.BackgroundJob
+
+Purpose: the state and progress of each long job. Requirements: SR-15, SR-24, FR-SEC-05, FR-SEC-07, ADR-0007.
+Audited: yes (`CreatedBy` asked for the job, `CreatedAt` is when it was queued).
+
+A job runs as the user who asked for it: the rows it writes carry that user in `CreatedBy`, and its audit entries
+carry the user and the acting appointment. The BR-43 checks therefore also hold for work done by a job.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| JobType | nvarchar(100) | No | IX | | |
+| ActingAppointmentId | int | Yes | FK | sec.ActingAppointment.Id | set when the job was asked for through it |
+| Parameters | nvarchar(max) | Yes | | | input as JSON; read only by the job, never filtered or reported |
+| DeduplicationKey | nvarchar(200) | Yes | UX | | stops the same job being queued twice |
+| Status | nvarchar(30) | No | IX | | Queued, Running, Completed, Failed |
+| ProgressPercent | decimal(5,2) | No | | | default 0 |
+| StartedAt | datetimeoffset(0) | Yes | | | |
+| FinishedAt | datetimeoffset(0) | Yes | | | |
+| HeartbeatAt | datetimeoffset(0) | Yes | | | an old value shows a job cut off by a restart |
+| AttemptCount | int | No | | | default 0 |
+| ErrorMessage | nvarchar(2000) | Yes | | | cause and recovery step, for the user |
+| ImportBatchId | int | Yes | FK | sec.ImportBatch.Id | set for a validation or import job |
+| ResultDocumentId | int | Yes | FK | sec.UploadedDocument.Id | a generated report or export |
+
+Indexes: `UX_BackgroundJob_DeduplicationKey` (unique, where `DeduplicationKey IS NOT NULL AND Status IN
+('Queued','Running')`), `IX_BackgroundJob_Status_CreatedAt`, `IX_BackgroundJob_JobType_CreatedAt`,
+`IX_BackgroundJob_CreatedBy_CreatedAt` ("my jobs"), `IX_BackgroundJob_ActingAppointmentId` (where not null),
+`IX_BackgroundJob_ImportBatchId`, `IX_BackgroundJob_ResultDocumentId`.
+Check constraints: `CK_BackgroundJob_Status`; `CK_BackgroundJob_ProgressPercent`:
+`BETWEEN 0 AND 100`; `CK_BackgroundJob_Failed`: a Failed job has an `ErrorMessage`.
+Seed data: none.
+
+Job rows are deleted after 1 year (Section 11.3). The clean-up also purges the GeneratedReport file of a deleted
+job when no other table refers to it.
+
+### sec.ImportBatch
+
+Purpose: one uploaded import file and its outcome. Requirements: FR-SEC-14, SR-18, SR-24. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| ImportType | nvarchar(30) | No | IX | | Curriculum, Batch, Section, Student, CourseResult, OpeningBalance, AdmissionTestMark, InCourseMark |
+| SourceDocumentId | int | No | FK | sec.UploadedDocument.Id | the Excel or CSV file |
+| Status | nvarchar(30) | No | | | Uploaded, Validated, Rejected, Imported, Failed |
+| TotalRows | int | Yes | | | rows read from the file; null until validated |
+| ImportedAt | datetimeoffset(0) | Yes | | | |
+
+Indexes: `IX_ImportBatch_ImportType_CreatedAt`, `IX_ImportBatch_Status_CreatedAt`,
+`IX_ImportBatch_SourceDocumentId`.
+Check constraints: `CK_ImportBatch_ImportType`, `CK_ImportBatch_Status`; `CK_ImportBatch_TotalRows`: `>= 0`;
+`CK_ImportBatch_Imported`: an Imported row has `ImportedAt`.
+Seed data: none.
+
+Nothing is saved from a file that has an error, so the number imported always equals `TotalRows`. Tables that
+receive migrated rows add an `ImportBatchId` foreign key in their own key, which marks the row as Migrated.
+
+### sec.ImportError
+
+Purpose: the error report of an import. Requirements: SR-18, SR-24. Audited: no (append-only).
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| ImportBatchId | int | No | FK | sec.ImportBatch.Id | |
+| RowNo | int | No | | | row in the file |
+| ColumnName | nvarchar(100) | Yes | | | null when the whole row is wrong |
+| RejectedValue | nvarchar(500) | Yes | | | |
+| Message | nvarchar(500) | No | | | cause and correction (NFR-USA-04) |
+
+Indexes: `IX_ImportError_ImportBatchId_RowNo`.
+Check constraints: `CK_ImportError_RowNo`: `>= 1`.
+Seed data: none.
+
+### sec.BackupRun
+
+Purpose: each backup and where it stands. Requirements: FR-SEC-13, NFR-AVL-02, NFR-AVL-03. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| Kind | nvarchar(30) | No | IX | | Full, Log |
+| StartedAt | datetimeoffset(0) | No | IX | | |
+| FinishedAt | datetimeoffset(0) | Yes | | | |
+| Status | nvarchar(30) | No | | | Running, Succeeded, Failed |
+| FileName | nvarchar(260) | No | UX | | |
+| SizeBytes | bigint | Yes | | | |
+| IsEncrypted | bit | No | | | |
+| OffsiteCopiedAt | datetimeoffset(0) | Yes | | | null: not yet copied off-site |
+| KeepAs | nvarchar(30) | Yes | | | Daily, Monthly: the retention set of a full backup |
+| RemovedAt | datetimeoffset(0) | Yes | | | when the file was removed under the retention rule |
+| ErrorMessage | nvarchar(2000) | Yes | | | |
+
+Indexes: `UX_BackupRun_FileName`, `IX_BackupRun_Kind_StartedAt`, `IX_BackupRun_Status_StartedAt`.
+Check constraints: `CK_BackupRun_Kind`, `CK_BackupRun_Status`; `CK_BackupRun_KeepAs`: a Full backup is Daily or
+Monthly, and a Log backup has null; `CK_BackupRun_Failed`: a Failed run has an `ErrorMessage`.
+Seed data: none.
+
+### sec.RestoreRun
+
+Purpose: restores, including the quarterly test. Requirements: FR-SEC-13, NFR-AVL-02, NFR-AVL-03. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| BackupRunId | int | No | FK | sec.BackupRun.Id | the full backup restored |
+| Purpose | nvarchar(30) | No | | | Test, Recovery |
+| StartedAt | datetimeoffset(0) | No | IX | | |
+| FinishedAt | datetimeoffset(0) | Yes | | | with `StartedAt`, shows the 8-hour limit |
+| Status | nvarchar(30) | No | | | Running, Succeeded, Failed |
+| RestoredTo | datetimeoffset(0) | Yes | | | the point in time reached with the log backups; shows the 1-hour recovery point |
+| Notes | nvarchar(1000) | Yes | | | |
+
+Indexes: `IX_RestoreRun_BackupRunId`, `IX_RestoreRun_Purpose_StartedAt`.
+Check constraints: `CK_RestoreRun_Purpose`, `CK_RestoreRun_Status`; `CK_RestoreRun_RestoredTo`: a Succeeded run
+has `RestoredTo`.
+Seed data: none.
+
+## Tables: documents
+
+### sec.DocumentCategory
+
+Purpose: the kinds of file, with a size limit. Requirements: SR-20, NFR-PRV-01. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| Code | nvarchar(50) | No | UX | | |
+| Name | nvarchar(100) | No | | | |
+| MaxSizeKb | int | No | | | |
+| IsPersonalData | bit | No | | | 1: every access is logged (NFR-PRV-01) |
+
+Indexes: `UX_DocumentCategory_Code`.
+Check constraints: `CK_DocumentCategory_MaxSizeKb`: `> 0`.
+Seed data: see the next table.
+
+### sec.DocumentCategoryFileType
+
+Purpose: the file types each category accepts. Requirements: SR-20. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| DocumentCategoryId | int | No | FK | sec.DocumentCategory.Id | |
+| ContentType | nvarchar(100) | No | | | MIME type, checked against the file content |
+| IsAllowed | bit | No | | | 0 stops new uploads and keeps old files valid |
+
+Indexes: `UX_DocumentCategoryFileType_DocumentCategoryId_ContentType` (unique constraint; `sec.UploadedDocument`
+refers to it).
+Seed data (limits are proposals, see open point 7):
+
+| Category | Limit | Types | Personal data |
+|---|---|---|---|
+| Photo | 500 KB | JPEG, PNG | Yes |
+| Signature | 200 KB | JPEG, PNG | Yes |
+| ApprovalScan | 5 MB | PDF, JPEG, PNG | Yes |
+| CertificateScan | 5 MB | PDF, JPEG, PNG | Yes |
+| MedicalCertificate | 5 MB | PDF, JPEG, PNG | Yes |
+| ImportFile | 20 MB | XLSX, CSV | Yes |
+| GeneratedReport | 100 MB | PDF, XLSX, CSV | Yes |
+
+### sec.UploadedDocument
+
+Purpose: one stored file; the file itself is in the encrypted file store. Requirements: SR-20, FR-SEC-09,
+NFR-SEC-04, NFR-PRV-01, NFR-PRV-03. Audited: yes (`CreatedBy` uploaded it).
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| DocumentCategoryId | int | No | FK | sec.DocumentCategoryFileType | composite key with ContentType |
+| ContentType | nvarchar(100) | No | FK | sec.DocumentCategoryFileType | composite key with DocumentCategoryId |
+| FileName | nvarchar(260) | No | | | original name; replaced with a neutral one when the file is purged |
+| StorageKey | nvarchar(260) | No | UX | | random path in the file store, never the original name |
+| SizeBytes | bigint | No | | | |
+| Sha256 | nvarchar(64) | No | | | shows that the file has not changed |
+| PurgedAt | datetimeoffset(0) | Yes | | | the file was removed by a retention rule; the row stays |
+
+Indexes: `UX_UploadedDocument_StorageKey`, `IX_UploadedDocument_DocumentCategoryId_ContentType`.
+Check constraints: `CK_UploadedDocument_SizeBytes`: `> 0`.
+Seed data: none.
+
+The table that owns a document (application, approval record, import batch) refers to it, and that owner decides who
+may open it.
+
+## Relationships
+
+The `CreatedBy` and `UpdatedBy` links to `UserAccount` are left out.
+
+```mermaid
+erDiagram
+    UserAccount ||--o{ UserRole : holds
+    Role ||--o{ UserRole : "given as"
+    Department |o--o{ UserRole : scopes
+    Role ||--o{ RolePermission : has
+    Permission ||--o{ RolePermission : "granted by"
+    UserAccount ||--o{ ActingAppointment : acts
+    Role ||--o{ ActingAppointment : "acted as"
+    Department |o--o{ ActingAppointment : scopes
+    ApprovalRecord ||--o{ ActingAppointment : authorises
+    UserAccount ||--o{ VerificationToken : receives
+
+    ApprovalType ||--o{ ApprovalRecord : classifies
+    ApprovingBody ||--o{ ApprovalRecord : decides
+    Department |o--o{ ApprovalRecord : "decided in"
+    UploadedDocument |o--o{ ApprovalRecord : "scan of"
+    ApprovalRecord |o--o| ApprovalRecord : corrects
+
+    UserAccount |o--o{ AuditEntry : did
+    ActingAppointment |o--o{ AuditEntry : "acting for"
+    AuditEntry ||--o{ AuditEntryChange : records
+    UserAccount |o--o{ SecurityIncident : concerns
+
+    Role ||--o{ ConfigurationParameter : owns
+    ApprovingBody |o--o{ ConfigurationParameter : "authority for"
+    ConfigurationParameter ||--o{ ConfigurationParameterValue : "has versions"
+    Department |o--o{ ConfigurationParameterValue : overrides
+    ApprovalRecord |o--o{ ConfigurationParameterValue : authorises
+    ConfigurationParameterValue |o--o| ConfigurationParameterValue : replaces
+
+    Notice ||--o{ NoticeVersion : "has versions"
+    Department |o--o{ NoticeVersion : "addressed to"
+    UserAccount |o--o{ NoticeVersion : decides
+    NotificationEvent ||--o{ NotificationTemplate : "worded by"
+    NotificationEvent ||--o{ Notification : triggers
+    UserAccount ||--o{ Notification : receives
+    Notification ||--o{ NotificationDelivery : "sent as"
+    VerificationToken |o--o{ NotificationDelivery : "carried by"
+
+    UploadedDocument ||--o{ ImportBatch : "source of"
+    ImportBatch ||--o{ ImportError : reports
+    ImportBatch |o--o{ BackgroundJob : "processed by"
+    UploadedDocument |o--o{ BackgroundJob : "result of"
+    ActingAppointment |o--o{ BackgroundJob : "asked for through"
+    BackupRun ||--o{ RestoreRun : "restored by"
+    DocumentCategory ||--o{ DocumentCategoryFileType : accepts
+    DocumentCategoryFileType ||--o{ UploadedDocument : types
+```
+
+## Coverage
+
+| Requirement | Served by |
+|---|---|
+| FR-SEC-01 | UserAccount (hash, lock, security stamp), VerificationToken, the three `SEC.*` parameters. The password rules and common-password list are Facade code; the session timeout is in the cookie; the rate limit (NFR-SEC-05) is middleware |
+| FR-SEC-02 | Role.RequiresMfa, VerificationToken with purpose SignIn |
+| FR-SEC-03 | Role, UserRole, Permission, RolePermission, Department |
+| FR-SEC-04 | UserAccount.Status, UserRole |
+| FR-SEC-05 | ActingAppointment, AuditEntry.ActingAppointmentId, the two ActingAppointment events |
+| FR-SEC-06, BR-43 | `CK_NoticeVersion_NotOwnApproval` here; `CreatedBy` on every table lets the Facade compare entry and approval; the examiner rules come with EXM1 |
+| FR-SEC-07 | AuditEntry, AuditEntryChange, the append-only triggers |
+| FR-SEC-08 | ConfigurationParameter, ConfigurationParameterValue |
+| FR-SEC-09, BR-41 | ApprovalRecord, ApprovalType, ApprovingBody, UploadedDocument |
+| FR-SEC-10 | Notice, NoticeVersion, Notification, NotificationDelivery |
+| FR-SEC-11 | no table: the dashboards count rows of the other modules |
+| FR-SEC-12 | Permission.IsExport, RolePermission, AuditEntry with action Exported |
+| FR-SEC-13 | BackupRun, RestoreRun |
+| FR-SEC-14 | ImportBatch, ImportError, BackgroundJob. The target rows come with ACA1, STU1, FIN1 and EXM1; the list of CGPA differences refers to students and comes with EXM1 |
+| FR-SEC-15 | NotificationEvent, NotificationTemplate |
+| FR-SEC-16 | no table here: archiving is a mark on the batch, designed with ACA1 |
+| BR-42 | versions, corrections and end dates instead of deletes; only notifications, deliveries, verification tokens and jobs are deleted, after 1 year |
+| Retention, Section 11.3; NFR-PRV-03 | IX_Notification_CreatedAt, IX_VerificationToken_CreatedAt, IX_BackgroundJob_Status_CreatedAt, UploadedDocument.PurgedAt, anonymising of UserAccount |
+| Section 12.1 reports | none belongs to this module; the list screens use the indexes named above |
+
+## Open points for the product owner
+
+Approving SEC1 accepts the proposed answers below, unless you write otherwise in the Notes column.
+
+1. **`aca.Department` is created with SEC1**, not ACA1, because department-scoped roles need it. The codes CSE, BBA,
+   CIVIL and ENG are proposals; they appear in approval references.
+2. **Approval reference codes.** BR-41 gives the format DEPT-TYPE-YYYY-NNNN but no list of codes. Please check the
+   body codes (SYN, AC, REG, ...) and type codes (ACT, CUR, READ, ...) above against the ones your offices use.
+3. **Name and contact data.** The display name is kept on the account, although teachers, staff and students will
+   also have a name in their profile. Proposed: keep it, because the System Administrator and new applicants have no
+   profile; the profile screens update both together. Email and mobile are stored only on the account, and the
+   profiles show them from there.
+4. **When an applicant becomes a student**, proposed: the same account continues, gains the Student role, and its
+   user name changes to the student ID. The other choice is a second account. Also, two applicants who share a mobile
+   number cannot both use it as their user name; the second one registers with an email.
+5. **Multi-factor sign-in** does not say which method. Proposed: a 6-digit code by email or SMS, using the same
+   table as the other codes. An authenticator app would need one more column.
+6. **`CreatedBy` may be empty**, although the design template says it may not. Background jobs, applicants who
+   register themselves and the first administrator have no signed-in user.
+7. **File limits.** SR-20 asks for size and type limits but gives none. Please check the proposed ones.
+8. **Who may edit and approve notices** is not stated. The proposed roles are in the `sec.RolePermission` seed and
+   can be changed later on screen.
+9. **Issued documents** (number, QR token, status) are listed under WEB1, the last release, but grade sheets and
+   transcripts need them in Release 3 (FR-EXM-25). Proposed: design that table with EXM1.
+10. **Notices have no file attachment**, because no requirement asks for one. Say so if you want it.
+11. **The audit log is protected by two database triggers.** EF Core cannot generate triggers, so their SQL is
+    added by hand to the generated SEC1 migration. Approving SEC1 allows this one exception to the rule that
+    migration files are not written by hand.
+12. **Verification tokens are deleted after 1 year**, like notifications. Section 11.3 gives no period for them.
+13. **Two exceptions to `docs/database/schema.md`.** AuditEntry, AuditEntryChange and ImportError have no audit
+    columns, because they are written once. The `CreatedBy` and `UpdatedBy` foreign keys have no index, because it
+    would slow every save and no screen needs it.
+14. **Two requirement questions** are in `docs/questions.md` with proposed answers: Q-05 (may the System
+    Administrator see marks in the audit log?) and Q-06 (do the session and lockout settings wait for the next
+    semester?). Neither answer changes a table.
