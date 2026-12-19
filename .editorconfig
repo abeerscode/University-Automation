@@ -29,3 +29,7 @@ dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 dotnet_naming_style.underscore_camel.required_prefix = _
 dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+# Test names carry the rule ID with underscores (BR18_Total_39_99_is_F, ADR-0005).
+[src/Tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
