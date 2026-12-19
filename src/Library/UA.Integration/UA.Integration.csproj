@@ -5,4 +5,8 @@
     <ProjectReference Include="..\UA.Framework\UA.Framework.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" />
+  </ItemGroup>
+
 </Project>

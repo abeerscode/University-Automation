@@ -14,7 +14,7 @@ Some requirements need third-party libraries or services whose licence or cost t
 |---|---|---|---|
 | PDF documents (admit cards, receipts, transcripts) | SR-17 | QuestPDF, PdfSharp/MigraDoc | Check the licence terms for a university before accepting |
 | Excel import and export | SR-17, SR-18 | ClosedXML, MiniExcel | |
-| Password hashing | NFR-SEC-02 (bcrypt or Argon2) | BCrypt.Net-Next, Konscious.Security.Cryptography.Argon2 | |
+| Password hashing | NFR-SEC-02 (bcrypt or Argon2) | BCrypt.Net-Next, Konscious.Security.Cryptography.Argon2 | Decided in ADR-0010: BCrypt.Net-Next |
 | Payment gateway | SR-19 | The bank or mobile financial service the university contracts | Needs merchant credentials and a sandbox |
 
 ## Rule for Claude
