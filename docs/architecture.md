@@ -146,6 +146,12 @@ Infrastructure/Middleware/             request logging, security headers
 - Cookie authentication: HttpOnly, Secure, SameSite=Lax, 30-minute sliding expiry (FR-SEC-01).
 - Users and roles live in the UAS database (FR-SEC-03/04); passwords are hashed by the Integration
   security adapter (NFR-SEC-02). ASP.NET Core Identity UI is not used.
+- The cookie only identifies the user. Every request reads the account and its roles again, so a new password, a
+  deactivated account or a role that starts or ends takes effect at once.
+- The first System Administrator is made at start-up from the environment variables
+  `FirstAdministrator__UserName`, `FirstAdministrator__Password` and, optionally, `FirstAdministrator__Email` and
+  `FirstAdministrator__DisplayName`, when no System Administrator exists. Remove them afterwards.
+- `Site:BaseUrl` is the address used in links inside messages. The site does not start without it.
 - Claims: user ID, roles, department IDs per role, acting appointments.
 - Coarse checks in Web.UI policies; fine checks (department, assignment, own record) in the Facade
   through `ICurrentUser`. Never rely on a hidden field or a route value to prove ownership.

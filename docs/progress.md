@@ -21,7 +21,7 @@
 ### Administration and Security — `docs/requirements/07-administration-security.md`
 
 - [x] **SCHEMA SEC1** Design the tables for users, roles, approvals, audit, configuration, notices, notifications, jobs, documents in `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1` in `docs/database/approvals.md`
-- [ ] **FR-SEC-01** (M) Sign users in with username and password
+- [x] **FR-SEC-01** (M) Sign users in with username and password (automated web tests wait for ADR-0011, questions.md Q-09)
 - [ ] **FR-SEC-03** (M) Enforce role-based access with department and assignment scope, through a configurable…
 - [ ] **FR-SEC-04** (M) Create applicant and student accounts automatically
 - [ ] **FR-SEC-05** (M) On a written order with a reference, the System Administrator shall record an acting appointment

@@ -5,6 +5,11 @@
     <ProjectReference Include="..\UA.Framework\UA.Framework.csproj" />
   </ItemGroup>
 
+  <!-- BackgroundService for the jobs of ADR-0007. It is part of the shared framework, not a package. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" />
   </ItemGroup>

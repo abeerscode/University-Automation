@@ -18,7 +18,10 @@
 </ul>
 @if (User.Identity?.IsAuthenticated == true)
 {
-    <span class="navbar-text text-break">@User.Identity.Name</span>
+    <span class="navbar-text text-break me-xl-3">@User.Identity.Name</span>
+    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+        <button type="submit" class="btn btn-outline-secondary">Sign out</button>
+    </form>
 }
 else
 {

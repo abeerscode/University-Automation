@@ -1,8 +1,11 @@
+using System.Security.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using UA.Facade;
+using UA.Framework.Options;
 using UA.Integration;
 using UA.Web.UI.Infrastructure.Authorization;
 using UA.Web.UI.Infrastructure.Filters;
+using UA.Web.UI.Infrastructure.RateLimiting;
 using UA.Web.UI.Infrastructure.Security;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,15 +15,26 @@ var connectionString = Environment.GetEnvironmentVariable("UNIVERSITYAUTOMATION_
 if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("Database connection string is missing. Set UNIVERSITYAUTOMATION_DB or ConnectionStrings:DefaultConnection.");
 
+// NFR-SEC-01. A host that ends TLS itself (IIS or a proxy) needs the same limit in its own settings.
+builder.WebHost.ConfigureKestrel(kestrel =>
+    kestrel.ConfigureHttpsDefaults(https => https.SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13));
+
 builder.Services.AddControllersWithViews(options =>
 {
+    options.Filters.Add<ExpiredFormFilter>();
     options.Filters.Add<AutoValidateAntiforgeryTokenAttribute>();
     options.Filters.Add<DomainExceptionFilter>();
 });
+builder.Services.AddOptions<SiteOptions>().BindConfiguration(SiteOptions.SectionName)
+    .Validate(site => Uri.TryCreate(site.BaseUrl, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps,
+        "Set Site:BaseUrl to the https address of this site, for example https://uas.example.edu.bd.")
+    .ValidateOnStart();
+builder.Services.AddOptions<FirstAdministratorOptions>().BindConfiguration(FirstAdministratorOptions.SectionName);
+builder.Services.AddUasRateLimiting();
 builder.Services.AddUasAuthentication(builder.Environment);
 builder.Services.AddUasAuthorization();
 builder.Services.AddUniversityAutomationBusiness(connectionString);
-builder.Services.AddUniversityAutomationIntegration();
+builder.Services.AddUniversityAutomationIntegration(builder.Environment.IsDevelopment());
 
 var app = builder.Build();
 
@@ -32,6 +46,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets().AllowAnonymous();
@@ -41,4 +56,5 @@ app.MapControllerRoute("areas", "{area:exists}/{controller=Home}/{action=Index}/
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}")
    .WithStaticAssets();
 
+await app.EnsureFirstAdministratorAsync();
 app.Run();

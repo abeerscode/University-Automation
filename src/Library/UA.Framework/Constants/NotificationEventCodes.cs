@@ -1,0 +1,7 @@
+namespace UA.Framework.Constants;
+
+/// <summary>Codes of the notification events that the code raises (Section 12.2).</summary>
+public static class NotificationEventCodes
+{
+    public const string PasswordResetRequested = "SEC.PasswordResetRequested";
+}

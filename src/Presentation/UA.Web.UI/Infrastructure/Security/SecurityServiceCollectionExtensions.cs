@@ -15,12 +15,14 @@ internal static class SecurityServiceCollectionExtensions
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
                 options.Cookie.SameSite = SameSiteMode.Lax;
-                // Default of "Session timeout" in Section 13; FR-SEC-08 makes it a configuration parameter.
-                options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+                // The length of the session is the parameter SEC.SessionTimeoutMinutes, set at sign-in.
                 options.SlidingExpiration = true;
+                options.EventsType = typeof(SessionEvents);
                 options.LoginPath = "/Account/Login";
                 options.AccessDeniedPath = "/Account/AccessDenied";
             });
+
+        services.AddScoped<SessionEvents>();
 
         // With Always, forms fail on the plain-http development profile.
         services.AddAntiforgery(options => options.Cookie.SecurePolicy =

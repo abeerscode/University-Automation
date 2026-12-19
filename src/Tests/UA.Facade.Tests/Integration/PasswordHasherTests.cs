@@ -7,7 +7,7 @@ namespace UA.Facade.Tests.Integration;
 public class PasswordHasherTests
 {
     private readonly IPasswordHasher _hasher = new ServiceCollection()
-        .AddUniversityAutomationIntegration()
+        .AddUniversityAutomationIntegration(useFakeAdapters: true)
         .BuildServiceProvider()
         .GetRequiredService<IPasswordHasher>();
 

@@ -6,4 +6,13 @@
     <ProjectReference Include="..\..\Library\UA.Framework\UA.Framework.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Rules\Administration\common-passwords.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="UA.Facade.Tests" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
 </Project>
