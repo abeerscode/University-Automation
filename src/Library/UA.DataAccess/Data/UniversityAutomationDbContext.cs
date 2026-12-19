@@ -1,11 +1,91 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
+using UA.Entities.Academics;
+using UA.Entities.Administration;
+using UA.Entities.Common;
 
 namespace UA.DataAccess.Data;
 
 public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomationDbContext> options) : DbContext(options)
 {
+    // SEC1
+    public DbSet<Department> Departments => Set<Department>();
+    public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
+    public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<ActingAppointment> ActingAppointments => Set<ActingAppointment>();
+    public DbSet<VerificationToken> VerificationTokens => Set<VerificationToken>();
+    public DbSet<ApprovingBody> ApprovingBodies => Set<ApprovingBody>();
+    public DbSet<ApprovalType> ApprovalTypes => Set<ApprovalType>();
+    public DbSet<ApprovalRecord> ApprovalRecords => Set<ApprovalRecord>();
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+    public DbSet<AuditEntryChange> AuditEntryChanges => Set<AuditEntryChange>();
+    public DbSet<SecurityIncident> SecurityIncidents => Set<SecurityIncident>();
+    public DbSet<ConfigurationParameter> ConfigurationParameters => Set<ConfigurationParameter>();
+    public DbSet<ConfigurationParameterValue> ConfigurationParameterValues => Set<ConfigurationParameterValue>();
+    public DbSet<Notice> Notices => Set<Notice>();
+    public DbSet<NoticeVersion> NoticeVersions => Set<NoticeVersion>();
+    public DbSet<NotificationEvent> NotificationEvents => Set<NotificationEvent>();
+    public DbSet<NotificationTemplate> NotificationTemplates => Set<NotificationTemplate>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
+    public DbSet<BackgroundJob> BackgroundJobs => Set<BackgroundJob>();
+    public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
+    public DbSet<ImportError> ImportErrors => Set<ImportError>();
+    public DbSet<BackupRun> BackupRuns => Set<BackupRun>();
+    public DbSet<RestoreRun> RestoreRuns => Set<RestoreRun>();
+    public DbSet<DocumentCategory> DocumentCategories => Set<DocumentCategory>();
+    public DbSet<DocumentCategoryFileType> DocumentCategoryFileTypes => Set<DocumentCategoryFileType>();
+    public DbSet<UploadedDocument> UploadedDocuments => Set<UploadedDocument>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(30);
+        configurationBuilder.Properties<DateTimeOffset>().HavePrecision(0);
+
+        // Each configuration names its own indexes, as the approved design does. Without this, EF Core would also
+        // index CreatedBy and UpdatedBy, which the design leaves out.
+        configurationBuilder.Conventions.Remove<ForeignKeyIndexConvention>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(UniversityAutomationDbContext).Assembly);
+
+        foreach (var entity in modelBuilder.Model.GetEntityTypes().ToList())
+        {
+            if (entity.ClrType.IsSubclassOf(typeof(AuditableEntity)))
+                AddAuditForeignKeys(modelBuilder, entity.ClrType);
+            ApplyNames(entity);
+        }
+    }
+
+    private static void AddAuditForeignKeys(ModelBuilder modelBuilder, Type entityType)
+    {
+        foreach (var column in new[] { nameof(AuditableEntity.CreatedBy), nameof(AuditableEntity.UpdatedBy) })
+        {
+            modelBuilder.Entity(entityType).HasOne(typeof(UserAccount)).WithMany().HasForeignKey(column)
+                .OnDelete(DeleteBehavior.NoAction);
+        }
+    }
+
+    /// <summary>Constraint names of docs/database/schema.md: FK_Table_Referenced, plus the column when its name says more.</summary>
+    private static void ApplyNames(IMutableEntityType entity)
+    {
+        var table = entity.GetTableName();
+        foreach (var foreignKey in entity.GetForeignKeys())
+        {
+            var referenced = foreignKey.PrincipalEntityType.GetTableName();
+            var name = $"FK_{table}_{referenced}";
+            if (foreignKey.Properties is [var column] && column.Name != referenced + "Id")
+                name += "_" + column.Name;
+            foreignKey.SetConstraintName(name);
+        }
+
+        foreach (var index in entity.GetIndexes().Where(index => index.IsUnique && index.Name is null))
+            index.SetDatabaseName($"UX_{table}_{string.Join('_', index.Properties.Select(property => property.Name))}");
     }
 }

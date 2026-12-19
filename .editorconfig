@@ -37,3 +37,12 @@ dotnet_diagnostic.CA1707.severity = none
 # The architecture fixes the folder name "Interface"; the rule only matters to Visual Basic callers.
 [*.cs]
 dotnet_diagnostic.CA1716.severity = none
+
+# The approved database design fixes these names (sec.Permission, sec.RolePermission, ParameterDataType).
+[src/Library/UA.Entities/**.cs]
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1720.severity = none
+
+# Written by dotnet ef.
+[src/Library/UA.DataAccess/Migrations/**.cs]
+generated_code = true

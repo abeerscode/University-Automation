@@ -1,6 +1,6 @@
 # Schema: Administration and Security (SEC1)
 
-- Status: Draft, waiting for approval in `../approvals.md`
+- Status: Approved in `../approvals.md`; built by the migration `SEC1_AdministrationSecurity`
 - Requirements covered: FR-SEC-01 to FR-SEC-16; BR-01, BR-41, BR-42, BR-43; SR-03, SR-04, SR-12 to SR-18, SR-20;
   NFR-SEC-02, NFR-SEC-04, NFR-SEC-06, NFR-PRV-01, NFR-PRV-02, NFR-PRV-04, NFR-PRV-05, NFR-AVL-02, NFR-AVL-03,
   NFR-INT-07 to NFR-INT-10, NFR-DAT-01; the notice part of FR-WEB-03 and FR-WEB-07; the account part of

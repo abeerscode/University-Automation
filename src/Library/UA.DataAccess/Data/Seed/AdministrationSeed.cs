@@ -1,0 +1,222 @@
+using UA.Entities.Administration.Enums;
+using RoleCodes = UA.Framework.Security.Roles;
+
+namespace UA.DataAccess.Data.Seed;
+
+/// <summary>
+/// Reference rows of the approved SEC1 design. Rows are anonymous objects, because the database fills RowVersion.
+/// IDs follow the position in each list: add new rows at the end and never reorder.
+/// </summary>
+internal static class AdministrationSeed
+{
+    private static readonly (string Code, string Name, RoleScopeType Scope, RoleGrant Grant, bool Acting, bool Mfa)[] RoleRows =
+    [
+        (RoleCodes.Applicant, "Applicant", RoleScopeType.OwnData, RoleGrant.Account, false, false),
+        (RoleCodes.Student, "Student", RoleScopeType.OwnData, RoleGrant.Account, false, false),
+        (RoleCodes.Teacher, "Teacher", RoleScopeType.Assignment, RoleGrant.Administrator, false, false),
+        (RoleCodes.Mentor, "Mentor", RoleScopeType.Assignment, RoleGrant.Assignment, false, false),
+        (RoleCodes.DepartmentChairman, "Department Chairman", RoleScopeType.Department, RoleGrant.Administrator, true, false),
+        (RoleCodes.DepartmentCoordinator, "Department Coordinator", RoleScopeType.Department, RoleGrant.Administrator, false, false),
+        (RoleCodes.ExaminationCommitteeChairman, "Examination Committee Chairman", RoleScopeType.Assignment, RoleGrant.Assignment, false, true),
+        (RoleCodes.ExaminationCommitteeMember, "Examination Committee Member", RoleScopeType.Assignment, RoleGrant.Assignment, false, false),
+        (RoleCodes.Examiner, "Examiner", RoleScopeType.Assignment, RoleGrant.Assignment, false, false),
+        (RoleCodes.Tabulator, "Tabulator", RoleScopeType.Assignment, RoleGrant.Assignment, false, false),
+        (RoleCodes.ControllerOfExaminations, "Controller of Examinations", RoleScopeType.University, RoleGrant.Administrator, true, true),
+        (RoleCodes.ExamOfficeStaff, "Exam Office Staff", RoleScopeType.University, RoleGrant.Administrator, false, false),
+        (RoleCodes.Registrar, "Registrar", RoleScopeType.University, RoleGrant.Administrator, true, true),
+        (RoleCodes.AdmissionCommittee, "Admission Committee", RoleScopeType.Admission, RoleGrant.Administrator, false, false),
+        (RoleCodes.Accountant, "Accountant", RoleScopeType.University, RoleGrant.Administrator, true, true),
+        (RoleCodes.ClearanceOfficer, "Clearance Officer", RoleScopeType.Office, RoleGrant.Administrator, false, false),
+        (RoleCodes.WebsiteEditor, "Website Editor", RoleScopeType.Assignment, RoleGrant.Administrator, false, false),
+        (RoleCodes.SystemAdministrator, "System Administrator", RoleScopeType.Technical, RoleGrant.Administrator, false, true)
+    ];
+
+    private static readonly string[] ApprovalRecorders =
+    [
+        RoleCodes.Registrar, RoleCodes.ControllerOfExaminations, RoleCodes.ExamOfficeStaff,
+        RoleCodes.DepartmentChairman, RoleCodes.DepartmentCoordinator, RoleCodes.Accountant,
+        RoleCodes.AdmissionCommittee, RoleCodes.SystemAdministrator
+    ];
+
+    private static readonly string[] ParameterOwners =
+    [
+        RoleCodes.AdmissionCommittee, RoleCodes.Registrar, RoleCodes.DepartmentChairman,
+        RoleCodes.ControllerOfExaminations, RoleCodes.Accountant, RoleCodes.SystemAdministrator
+    ];
+
+    private static readonly string[] AuditReaders =
+    [
+        RoleCodes.SystemAdministrator, RoleCodes.Registrar, RoleCodes.ControllerOfExaminations
+    ];
+
+    private static readonly string[] Administrators = [RoleCodes.SystemAdministrator];
+
+    private static readonly (string Code, string Name, bool IsExport, string[] Roles)[] PermissionRows =
+    [
+        ("SEC.User.View", "See user accounts", false, Administrators),
+        ("SEC.User.Manage", "Create and change user accounts and roles", false, Administrators),
+        ("SEC.Permission.Manage", "Change the permission matrix", false, Administrators),
+        ("SEC.ActingAppointment.Manage", "Record acting appointments", false, Administrators),
+        ("SEC.Audit.View", "Read the audit log", false, AuditReaders),
+        ("SEC.Audit.Export", "Export the audit log", true, AuditReaders),
+        ("SEC.Parameter.View", "See configuration parameters", false, ParameterOwners),
+        ("SEC.Parameter.Manage", "Change the configuration parameters of the own role", false, ParameterOwners),
+        ("SEC.Approval.View", "See approval records", false, ApprovalRecorders),
+        ("SEC.Approval.Record", "Record approvals", false, ApprovalRecorders),
+        ("SEC.Notice.Edit", "Write and change notices", false,
+        [
+            RoleCodes.Registrar, RoleCodes.ControllerOfExaminations, RoleCodes.AdmissionCommittee,
+            RoleCodes.DepartmentChairman, RoleCodes.DepartmentCoordinator, RoleCodes.WebsiteEditor
+        ]),
+        ("SEC.Notice.Approve", "Approve notices written by others", false,
+        [
+            RoleCodes.Registrar, RoleCodes.ControllerOfExaminations, RoleCodes.DepartmentChairman
+        ]),
+        ("SEC.Dashboard.View", "See the dashboards", false,
+        [
+            RoleCodes.Registrar, RoleCodes.ControllerOfExaminations,
+            RoleCodes.DepartmentChairman, RoleCodes.Accountant
+        ]),
+        ("SEC.Template.Manage", "Change notification templates", false, Administrators),
+        ("SEC.Import.Run", "Run data imports", false, Administrators),
+        ("SEC.Backup.View", "See the backup status", false, Administrators),
+        ("SEC.Backup.Run", "Run backups and restores", false, Administrators),
+        ("SEC.Job.View", "See the background jobs of every user", false, Administrators),
+        ("SEC.Incident.Manage", "Handle security incidents", false, Administrators)
+    ];
+
+    private static readonly (string Code, string Name, bool IsDepartmental)[] ApprovingBodyRows =
+    [
+        ("SYN", "Syndicate", false),
+        (AcademicCouncil, "Academic Council", false),
+        ("REG", "Registrar", false),
+        ("COE", "Controller of Examinations", false),
+        ("ADC", "Admission Committee", false),
+        ("UMC", "Unfair Means Committee", false),
+        ("ACC", "Accounts Office", false),
+        ("CHR", "Department Chairman", true),
+        ("ACOM", "Academic Committee", true),
+        ("EXC", "Examination Committee", true)
+    ];
+
+    private static readonly (string Code, string Name)[] ApprovalTypeRows =
+    [
+        ("ACT", "Acting appointment"),
+        ("PAR", "Parameter change"),
+        ("CUR", "Curriculum version"),
+        ("EQV", "Course equivalence"),
+        ("ADEQ", "Admission equivalence"),
+        ("SECT", "Section change"),
+        ("EXA", "Excused absence"),
+        ("MKUP", "Make-up test"),
+        ("STAT", "Student status change"),
+        ("RECO", "Student record change"),
+        ("READ", "Readmission"),
+        ("COMM", "Examination Committee"),
+        ("CORR", "Result correction"),
+        ("UFM", "Unfair means decision"),
+        ("FEE", "Fee approval"),
+        ("REF", "Refund"),
+        ("WAIV", "Free studentship"),
+        ("CONF", "Degree conferment"),
+        ("ORD", "Other order")
+    ];
+
+    private const string Pdf = "application/pdf";
+    private const string Jpeg = "image/jpeg";
+    private const string Png = "image/png";
+    private const string Xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    private const string Csv = "text/csv";
+
+    private static readonly (string Code, string Name, int MaxSizeKb, string[] ContentTypes)[] DocumentCategoryRows =
+    [
+        ("Photo", "Photo", 500, [Jpeg, Png]),
+        ("Signature", "Signature", 200, [Jpeg, Png]),
+        ("ApprovalScan", "Scanned approval", 5 * 1024, [Pdf, Jpeg, Png]),
+        ("CertificateScan", "Certificate or grade sheet", 5 * 1024, [Pdf, Jpeg, Png]),
+        ("MedicalCertificate", "Medical certificate", 5 * 1024, [Pdf, Jpeg, Png]),
+        ("ImportFile", "Import file", 20 * 1024, [Xlsx, Csv]),
+        ("GeneratedReport", "Generated report", 100 * 1024, [Pdf, Xlsx, Csv])
+    ];
+
+    /// <summary>The body whose approval some parameters need.</summary>
+    public const string AcademicCouncil = "AC";
+
+    public static object[] Roles { get; } = RoleRows.Select((row, index) => (object)new
+    {
+        Id = index + 1,
+        row.Code,
+        row.Name,
+        ScopeType = row.Scope,
+        GrantedThrough = row.Grant,
+        CanBeActing = row.Acting,
+        RequiresMfa = row.Mfa,
+        SeedDefaults.CreatedAt
+    }).ToArray();
+
+    public static object[] Permissions { get; } = PermissionRows.Select((row, index) => (object)new
+    {
+        Id = index + 1,
+        row.Code,
+        row.Name,
+        row.IsExport,
+        SeedDefaults.CreatedAt
+    }).ToArray();
+
+    public static object[] RolePermissions { get; } = PermissionRows.SelectMany((row, index) => row.Roles.Select(role => (object)new
+    {
+        Id = (index + 1) * 100 + RoleId(role),
+        RoleId = RoleId(role),
+        PermissionId = index + 1,
+        IsAllowed = true,
+        SeedDefaults.CreatedAt
+    })).ToArray();
+
+    public static object[] ApprovingBodies { get; } = ApprovingBodyRows.Select((row, index) => (object)new
+    {
+        Id = index + 1,
+        row.Code,
+        row.Name,
+        row.IsDepartmental,
+        SeedDefaults.CreatedAt
+    }).ToArray();
+
+    public static object[] ApprovalTypes { get; } = ApprovalTypeRows.Select((row, index) => (object)new
+    {
+        Id = index + 1,
+        row.Code,
+        row.Name,
+        IsActive = true,
+        SeedDefaults.CreatedAt
+    }).ToArray();
+
+    public static object[] DocumentCategories { get; } = DocumentCategoryRows.Select((row, index) => (object)new
+    {
+        Id = index + 1,
+        row.Code,
+        row.Name,
+        row.MaxSizeKb,
+        IsPersonalData = true,
+        SeedDefaults.CreatedAt
+    }).ToArray();
+
+    public static object[] DocumentCategoryFileTypes { get; } = DocumentCategoryRows.SelectMany((row, index) =>
+        row.ContentTypes.Select((contentType, position) => (object)new
+        {
+            Id = (index + 1) * 10 + position + 1,
+            DocumentCategoryId = index + 1,
+            ContentType = contentType,
+            IsAllowed = true,
+            SeedDefaults.CreatedAt
+        })).ToArray();
+
+    public static int RoleId(string code) => Position(RoleRows.Select(row => row.Code), code);
+
+    public static int ApprovingBodyId(string code) => Position(ApprovingBodyRows.Select(row => row.Code), code);
+
+    private static int Position(IEnumerable<string> codes, string code)
+    {
+        var index = codes.ToList().IndexOf(code);
+        return index >= 0 ? index + 1 : throw new ArgumentException($"No seed row has the code '{code}'.", nameof(code));
+    }
+}

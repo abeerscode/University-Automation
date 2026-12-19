@@ -16,9 +16,12 @@ public static class DependencyInjection
     {
         services.TryAddSingleton<IClock>(_ => new DhakaClock());
         services.AddScoped<AuditInterceptor>();
+        services.AddSingleton<NoHardDeleteInterceptor>();
         services.AddDbContext<UniversityAutomationDbContext>((provider, options) => options
             .UseSqlServer(connectionString)
-            .AddInterceptors(provider.GetRequiredService<AuditInterceptor>()));
+            .AddInterceptors(
+                provider.GetRequiredService<NoHardDeleteInterceptor>(),
+                provider.GetRequiredService<AuditInterceptor>()));
 
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();

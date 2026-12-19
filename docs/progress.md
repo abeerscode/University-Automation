@@ -20,7 +20,7 @@
 
 ### Administration and Security — `docs/requirements/07-administration-security.md`
 
-- [ ] **SCHEMA SEC1** Design the tables for users, roles, approvals, audit, configuration, notices, notifications, jobs, documents in `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1` in `docs/database/approvals.md` (design ready, waiting for approval)
+- [x] **SCHEMA SEC1** Design the tables for users, roles, approvals, audit, configuration, notices, notifications, jobs, documents in `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1` in `docs/database/approvals.md`
 - [ ] **FR-SEC-01** (M) Sign users in with username and password
 - [ ] **FR-SEC-03** (M) Enforce role-based access with department and assignment scope, through a configurable…
 - [ ] **FR-SEC-04** (M) Create applicant and student accounts automatically
