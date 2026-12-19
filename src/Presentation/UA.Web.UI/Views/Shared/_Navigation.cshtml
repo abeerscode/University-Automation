@@ -1,0 +1,26 @@
+@inject IAuthorizationService AuthorizationService
+@{
+    var currentArea = ViewContext.RouteData.Values["area"] as string;
+}
+
+<ul class="navbar-nav me-auto">
+    @foreach (var link in AreaNavigation.Links)
+    {
+        if ((await AuthorizationService.AuthorizeAsync(User, link.Policy)).Succeeded)
+        {
+            var isCurrent = link.Area == currentArea;
+            <li class="nav-item">
+                <a class="nav-link @(isCurrent ? "active" : null)" aria-current="@(isCurrent ? "page" : null)"
+                   asp-area="@link.Area" asp-controller="Home" asp-action="Index">@link.Area</a>
+            </li>
+        }
+    }
+</ul>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <span class="navbar-text text-break">@User.Identity.Name</span>
+}
+else
+{
+    <a class="btn btn-outline-primary" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
+}

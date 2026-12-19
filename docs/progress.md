@@ -11,7 +11,7 @@
 - [x] **B-03** Add Directory.Build.props (nullable, implicit usings, latest C#, analyzers) and confirm `dotnet build` is clean (`72eb848`)
 - [x] **B-04** Framework: IClock (Asia/Dhaka), exception types, ICurrentUser contract, role and module constants (`27dfd6e`)
 - [x] **B-05** Entities/Common: base entity and auditable base with RowVersion (`f7c25cb`)
-- [ ] **B-06** DataAccess: IRepository<T>/Repository<T>, IUnitOfWork/UnitOfWork, configuration folder, interceptor skeleton
+- [x] **B-06** DataAccess: IRepository<T>/Repository<T>, IUnitOfWork/UnitOfWork, configuration folder, interceptor skeleton (`503a3ad`)
 - [ ] **B-07** Web.UI: cookie authentication + UseAuthentication, authorization policy skeleton, BusinessRuleException filter, layout with module navigation
 - [ ] **B-08** Local tool manifest with dotnet-ef; verify `dotnet ef` runs against the Docker SQL Server
 - [ ] **B-09** `.claude/hooks/check-architecture.sh` passes and the Stop hook runs green
