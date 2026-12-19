@@ -1,6 +1,6 @@
 # ADR-0010: BCrypt.Net-Next for password hashing
 
-- Status: Proposed (the product owner approved the package in chat on 2026-12-19)
+- Status: Accepted (2026-12-19; the product owner approved the package and left the final decision to Claude)
 - Date: 2026-12-19
 - Requirement IDs: NFR-SEC-02, FR-SEC-01
 
