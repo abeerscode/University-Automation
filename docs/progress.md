@@ -9,7 +9,7 @@
 - [x] **B-01** Remove the UA.API project (the UAS is cookie-based MVC only). Done when this kit was prepared.
 - [x] **B-02** Turn both test projects into xUnit v3 test projects; add Testcontainers.MsSql to DataAccess.Tests; versions in Directory.Packages.props (`fa18350`)
 - [x] **B-03** Add Directory.Build.props (nullable, implicit usings, latest C#, analyzers) and confirm `dotnet build` is clean (`72eb848`)
-- [ ] **B-04** Framework: IClock (Asia/Dhaka), exception types, ICurrentUser contract, role and module constants
+- [x] **B-04** Framework: IClock (Asia/Dhaka), exception types, ICurrentUser contract, role and module constants (`27dfd6e`)
 - [ ] **B-05** Entities/Common: base entity and auditable base with RowVersion
 - [ ] **B-06** DataAccess: IRepository<T>/Repository<T>, IUnitOfWork/UnitOfWork, configuration folder, interceptor skeleton
 - [ ] **B-07** Web.UI: cookie authentication + UseAuthentication, authorization policy skeleton, BusinessRuleException filter, layout with module navigation
