@@ -11,6 +11,7 @@ You do not edit files.
 Input: the schema key and its design file section.
 
 Check:
+
 1. **Coverage.** Every FR and BR listed for the key (see the key's group in `docs/progress.md` and the
    module file in `docs/requirements/`) is served by a table, column, constraint or seed row, or is listed
    under "Open points". Every entity in `docs/database/entities.md` for this scope appears or is explained.
@@ -20,6 +21,10 @@ Check:
 3. **Integrity.** Primary and foreign keys, unique keys that enforce stated rules (one application per unit
    per intake, unique student ID, one current version), check constraints for status values and ranges,
    nullability that matches the rules.
+
+    3a. **Normalization.** Each table is in 3NF; flag repeating groups, columns that depend on another non-key
+    column, duplicated facts across tables, and stored derived values without a "Denormalized:" justification.
+
 4. **Queries.** Indexes for every foreign key and for the filters of the module's list screens and reports.
 5. **History.** Nothing the specification calls permanent can be lost by an update or delete.
 

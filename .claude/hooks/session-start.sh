@@ -11,7 +11,6 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
   CHANGES="$(git status --porcelain | wc -l | tr -d ' ')"
   echo "- Git branch: $BRANCH; uncommitted files: $CHANGES"
-  [ "$BRANCH" = "main" ] || [ "$BRANCH" = "master" ] && echo "  (Create a feature branch before changing code.)"
 else
   echo "- Not a git repository yet: run 'git init' and commit before starting work."
 fi

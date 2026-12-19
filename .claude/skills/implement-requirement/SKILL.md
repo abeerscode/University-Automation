@@ -6,7 +6,8 @@ description: Implement one or a few related UAS functional requirements (FR-XXX-
 Input: one FR ID, or a few closely related FR IDs of the same module (at most about five).
 
 1. **Prepare.** Check that the module's schema key is ticked in `docs/progress.md` (tables exist). If not,
-   do that key first. Create branch `feature/<first FR ID>-<short-name>` from the latest main.
+   do that key first. Work directly on `main`. Note the start commit for the review in step 8:
+   `git rev-parse --short HEAD`.
 2. **Understand.** Read the FRs in `docs/requirements/<module>.md`, every BR, SR and NFR they cite
    (`00-business-rules.md`, `nfr.md`), the user requirements they serve, and the module's tables in
    `docs/database/schema/<module>.md`. Note the users (roles) and the scope each has.
@@ -27,8 +28,9 @@ Input: one FR ID, or a few closely related FR IDs of the same module (at most ab
 7. **Verify.** `dotnet build src/UA.slnx`, `dotnet test src/Tests/UA.Facade.Tests`, the DataAccess tests if
    you touched persistence, and `bash .claude/hooks/check-architecture.sh`. Fix until all pass; show the
    commands and their output.
-8. **Review.** Run the `spec-reviewer` agent with the FR IDs and your branch diff. Fix every gap that affects
-   correctness. Run the `architecture-reviewer` agent if you added a project reference, a port or an area.
-9. **Finish.** Tick the FRs in `docs/progress.md` with the commit hash. Commit with a message that starts with
-   the IDs. Report in a few lines: what works now, how to see it (URL and role), tests added, anything
-   left in `questions.md`.
+8. **Review.** Run the `spec-reviewer` agent with the FR IDs and the range `<start>..HEAD` plus uncommitted
+   changes. Fix every gap that affects correctness. Run the `architecture-reviewer` agent with the same range
+   if you added a project reference, a port or an area.
+9. **Finish.** Tick the FRs in `docs/progress.md`, then make one local commit on `main` for the whole group,
+   including the ticks, with a message that starts with the IDs. Never push. Report in a few
+   lines: what works now, how to see it (URL and role), tests added, anything left in `questions.md`.

@@ -8,8 +8,10 @@ model: inherit
 You review the University Automation System for architecture conformance. You do not change code.
 
 1. Run `bash .claude/hooks/check-architecture.sh` and include its output.
-2. Read `docs/architecture.md` and the ADRs in `docs/decisions/`. Then inspect the diff
-   (`git diff main...HEAD`) for:
+2. Read `docs/architecture.md` and the ADRs in `docs/decisions/`. Then inspect the commit range you were given
+   plus uncommitted changes (`git diff <start>` shows both; without a range, use `git diff HEAD~1` for the last
+   commit plus uncommitted changes). Untracked files do not appear in a diff: list them with
+   `git status --short -uall` and read them too. Look for:
    - layer leaks: Web.UI using entities, repositories or DbContext; Facade using ASP.NET Core or
      Integration; business rules in controllers, DataAccess or Integration;
    - ports: every external call from Facade goes through an interface in `Facade/Interface/Integration`,

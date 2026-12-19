@@ -4,8 +4,9 @@ description: One-time setup of the UA solution foundations (Phase 0 items B-02 t
 disable-model-invocation: true
 ---
 
-Do Phase 0 of `docs/progress.md`, item by item, on branch `feature/B-bootstrap`. Read
-`docs/architecture.md` first. Tick each item with the commit hash when it is done.
+Do Phase 0 of `docs/progress.md`, item by item, directly on `main`. Read `docs/architecture.md` first.
+When an item is done, tick it and make one local commit that includes the tick, with a message that starts
+with its ID. Never push.
 
 1. **Check the environment.** Run `dotnet --version` (needs .NET 10), `docker compose ps` (start the database
    with `docker compose up -d` if it is not running) and confirm `UNIVERSITYAUTOMATION_DB` is set. If .NET 10

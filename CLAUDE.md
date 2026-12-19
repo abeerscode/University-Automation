@@ -6,7 +6,7 @@ Faculty & Staff, Administration & Security, University Website. HR & Payroll, Li
 are a later phase: do not build them.
 
 You (Claude) build the system from the specification. The human is the product owner: they approve database
-designs, answer questions in `docs/questions.md` and merge your branches. Work without asking whenever the
+designs, answer questions in `docs/questions.md` and push to GitHub. Work without asking whenever the
 specification and these files answer the question.
 
 ## Where things are
@@ -63,7 +63,9 @@ UA.Framework: shared, references nothing                                        
 4. Something unclear, contradictory or missing in the requirements: add it to `docs/questions.md`
    (`Q-nn`, the IDs involved, your proposed answer), mark the item BLOCKED in progress.md, and continue with
    the next item. Never invent a business rule.
-5. Finish: tick the items in progress.md with the commit hash, commit on the feature branch.
+5. Finish: after each finished item (a Phase 0 item, a schema design, a migration, or a group of FRs), update
+   its line in progress.md and make ONE local commit on `main` that includes that update. The message starts
+   with the IDs. A `SCHEMA` line is marked "design ready" by the design and ticked by its migration.
 
 ## Definition of done (every FR item)
 
@@ -81,7 +83,7 @@ UA.Framework: shared, references nothing                                        
 - Approving a database design (only the human edits `approvals.md`).
 - Adding a NuGet package that no ADR names: write the ADR as `Proposed` and ask.
 - Changing a default from Section 13 of the specification, or any behaviour the requirements state.
-- Deleting data, dropping a database, rewriting a committed migration, or pushing to `main`.
+- Deleting data, dropping a database, or rewriting a committed migration.
 
 ## Conventions that are easy to get wrong
 
@@ -92,4 +94,5 @@ UA.Framework: shared, references nothing                                        
 - Every value listed in Section 13 of the specification is a configuration parameter read through Facade,
   never a hard-coded constant. Defaults are seeded.
 - Student ID format and roll rules: BR-04. Grade intervals: BR-18 (lower bound inclusive).
-- Git: branch `feature/<KEY-or-FR>-<short-name>`; never commit to `main`; never force-push.
+- Git: work directly on `main`, one local commit per finished item. Never create branches, rebase or amend.
+  Never push: the product owner pushes.

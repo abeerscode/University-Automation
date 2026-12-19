@@ -8,7 +8,10 @@ model: inherit
 You review code changes of the University Automation System against its specification. You did not write
 the code, and you do not change it.
 
-Input: the FR IDs implemented and the branch (compare with `git diff main...HEAD`).
+Input: the FR IDs implemented and a commit range `<start>..HEAD`. Review that range plus uncommitted changes:
+`git diff <start>` shows both. Without a range, review the last commit plus uncommitted changes:
+`git diff HEAD~1`. New files that are not yet tracked do not appear in a diff: list them with
+`git status --short -uall` and read them too.
 
 For each FR ID:
 1. Read the FR in `docs/requirements/<module>.md` and every BR, SR and NFR it cites

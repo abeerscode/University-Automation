@@ -2,7 +2,7 @@
 
 This repository is set up so that **Claude Code builds the UAS** from the specification in `docs/requirements/`,
 inside your n-layer .NET 10 solution in `src/`. You act as product owner: you approve database designs,
-answer questions and merge branches.
+answer questions and push to GitHub.
 
 ## What is where
 
@@ -32,9 +32,9 @@ answer questions and merge branches.
 | No migration for a schema you have not approved | `PreToolUse` hook → `guard-bash.sh` reads `approvals.md` |
 | Specification, approvals and guardrail files are read-only to Claude | deny rules + `guard-files.sh` |
 | Committed migrations are never edited | `guard-files.sh` |
-| No commits on `main`, no push to `main`, no force-push, no database drop | `guard-bash.sh` + deny rules |
+| Claude never pushes, creates branches, rebases, amends or drops the database | `guard-bash.sh` + deny rules |
 | Layer rules (Web.UI → Facade → DataAccess → Entities) and `IClock` instead of `DateTime.Now` | `check-architecture.sh` (run by the Stop hook) |
-| Each session starts knowing the branch, database status, approvals and the next items | `SessionStart` hook |
+| Each session starts knowing the uncommitted changes, database status, approvals and the next items | `SessionStart` hook |
 
 ## First-time setup (about 15 minutes)
 
@@ -53,28 +53,36 @@ answer questions and merge branches.
 5. Open the folder in VS Code, open the Claude panel, and type `/hooks` to see the four hooks are loaded.
    Type `/context` to see that `CLAUDE.md` and the rules were found.
 6. Type `/bootstrap-solution`. Claude sets up the test projects, base classes, unit of work, cookie
-   authentication and EF tools (Phase 0). Review its branch and merge it.
+   authentication and EF tools (Phase 0), with one commit per item on `main`. Read its report, then run
+   `git push` when you want.
 
 ## Daily workflow
 
-1. Open a new Claude session and type `/continue-build`.
-2. Claude takes the next item in `docs/progress.md`:
-   - a **SCHEMA** item: it writes the table design to `docs/database/schema/...` and stops. Read it; if it is
-     right, set the key to `Approved` (with the date) in `docs/database/approvals.md` and commit. If not, set
-     `Changes requested` and write what to change.
-   - an **FR** item: it implements it end to end, tests it, has the spec-reviewer check it, ticks it and commits
-     on a feature branch.
-3. When Claude stops, read its short report. Answer any new rows in `docs/questions.md`.
-4. Review the branch (`git diff main...<branch>` or a pull request) and merge it into `main`.
-5. Start a fresh session for the next batch. Fresh sessions keep Claude's context clean.
+Everything happens on `main`: Claude commits locally, you push.
+
+1. Open Docker and VS Code.
+2. Start a new Claude conversation and type `/continue-build`. Claude works through `docs/progress.md` and makes
+   one commit per finished item: a Phase 0 item, a schema design, a migration or a group of FRs.
+3. When Claude stops, read its short report and do what it is waiting for:
+   - **a design to approve**: read it in `docs/database/schema/`, then type `Approved` and the date on the key's
+     row in `docs/database/approvals.md`. If it is not right, type `Changes requested` and what to change.
+   - **a question to answer**: fill in the Answer column in `docs/questions.md`.
+
+   Just save the file. The next `/continue-build` commits your edits for you.
+4. Run `git push` whenever you want your work on GitHub.
+5. Repeat from step 2. A new conversation each time keeps Claude's context clean.
+
+To undo the latest item, tell Claude "revert the last commit". Each item is one commit, so this undoes exactly
+one item.
 
 ## Tips from experience
 
 - Keep `CLAUDE.md` short. If Claude keeps missing a rule, move it into a hook instead of making the text louder.
 - Approve schemas carefully: they are the one thing that is expensive to change later.
 - Ask for evidence: "show me the test output" is faster than rerunning things yourself.
-- If a session goes wrong, stop it, revert the branch, and improve the instruction that misled it.
-- Run Claude unattended only after the first module goes smoothly, and still merge everything yourself.
+- If a session goes wrong, stop it, tell Claude to "revert the last commit" if the bad work was committed, and
+  improve the instruction that misled it.
+- Run Claude unattended only after the first module goes smoothly, and still read the commits before you push.
 
 ## Requirements of your machine for the hooks
 

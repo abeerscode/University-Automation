@@ -21,7 +21,8 @@ description: Turn an approved UAS schema key into entities, EF Core configuratio
 8. **Tests** in `src/Tests/UA.DataAccess.Tests/<Module>/`: migrations apply on a fresh container; each table
    exists with its keys; one insert and read-back per aggregate; a unique index rejects a duplicate; a
    protected entity cannot be hard-deleted. Run `dotnet test src/Tests/UA.DataAccess.Tests`.
-9. **Commit** on `feature/<KEY>-migration` with message `<KEY>: entities, configurations and migration`.
-   Tick the `SCHEMA <KEY>` line in `docs/progress.md` with the commit hash.
+9. **Tick and commit.** Tick the `SCHEMA <KEY>` line in `docs/progress.md` and remove its "design ready" note.
+   Then make one local commit on `main`, including the tick, with message
+   `<KEY>: entities, configurations and migration`. Never push.
 
 Never edit a migration that is already committed. A design change needs a new key and a new approval.

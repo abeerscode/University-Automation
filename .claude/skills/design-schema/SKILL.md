@@ -21,9 +21,10 @@ Goal: a complete, reviewable table design for one schema key, written to
    otherwise add a new section for this key). Include the Mermaid ER summary.
 5. **Review.** Run the `schema-reviewer` agent on the new section. Fix every finding that affects correctness;
    record the rest under "Open points".
-6. **Stop.** Tick nothing. Commit the design on branch `feature/<KEY>-schema` with message
-   `<KEY>: schema design for review`. Then tell the user, in two or three lines: the key, the file, the number
-   of tables, and the open points they must answer. Ask them to set the key to `Approved` (or
-   `Changes requested` with notes) in `docs/database/approvals.md`.
+6. **Commit and stop.** In `docs/progress.md`, add `(design ready, waiting for approval)` to the end of the
+   `SCHEMA <KEY>` line, but leave the box unticked: `create-migration` ticks it once the tables exist. Make one
+   local commit on `main` with message `<KEY>: schema design for review`. Never push. Then tell
+   the user, in two or three lines: the key, the file, the number of tables, and the open points they must
+   answer. Ask them to set the key to `Approved` (or `Changes requested` with notes) in `docs/database/approvals.md`.
 
 When the user has approved, the next step is the `create-migration` skill.

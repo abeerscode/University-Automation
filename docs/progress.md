@@ -1,6 +1,6 @@
 # UAS build progress
 
-> Claude keeps this file current: tick an item only when its Definition of Done (CLAUDE.md) is met, and add the short commit hash after it.
+> Claude keeps this file current: tick an item only when its Definition of Done (CLAUDE.md) is met, in the same commit as the work (find it with `git log --grep=<ID>`).
 > Work top to bottom. FR items of a group may start only after that group's SCHEMA key is approved (the migration hook enforces it).
 > A blocked item stays unticked: add `BLOCKED: <reason> (questions.md Q-nn)` and move to the next item.
 

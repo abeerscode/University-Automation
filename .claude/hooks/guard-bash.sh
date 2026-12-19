@@ -26,20 +26,14 @@ fi
 # 2. Destructive database and git commands.
 printf '%s' "$CMD" | grep -Eq 'dotnet[[:space:]]+(ef|dotnet-ef)[[:space:]]+database[[:space:]]+drop' \
   && block "Dropping the database is not allowed. Ask the user if a reset is really needed."
-printf '%s' "$CMD" | grep -Eq 'git[[:space:]]+push([^|;&]*)(--force|[[:space:]]-f([[:space:]]|$)|--force-with-lease)' \
-  && block "Force-push is not allowed."
-printf '%s' "$CMD" | grep -Eq 'git[[:space:]]+push[^|;&]*([[:space:]:]|HEAD:)(main|master)([[:space:]]|$)' \
-  && block "Pushing to main is not allowed. Push the feature branch; the user merges."
+printf '%s' "$CMD" | grep -Eq '(^|[[:space:];&|(])git[[:space:]]+push([[:space:]]|$)' \
+  && block "Pushing is done by the product owner. Commit locally on main and say in your report that the work is ready to push."
 printf '%s' "$CMD" | grep -Eq 'git[[:space:]]+(reset[[:space:]]+--hard|clean[[:space:]]+-[a-zA-Z]*f)' \
   && block "This git command discards work. Commit or stash instead, or ask the user."
 
-# 3. No commits directly on main.
-if printf '%s' "$CMD" | grep -Eq 'git[[:space:]]+commit'; then
-  BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
-  case "$BRANCH" in
-    main|master) block "You are on '$BRANCH'. Create a feature branch first: git switch -c feature/<ID>-<short-name>" ;;
-  esac
-fi
+# 3. One line of history: no branches, no rewriting.
+printf '%s' "$CMD" | grep -Eq 'git[[:space:]]+(switch[[:space:]]+-c|checkout[[:space:]]+-b|branch[[:space:]]+[^-]|rebase|commit[^|;&]*--amend)' \
+  && block "This project works directly on main with one commit per finished item. Do not create branches, rebase or amend."
 
 # 4. Protected files cannot be changed through the shell either.
 if printf '%s' "$CMD" | grep -Eq '(docs/requirements|docs/database/approvals\.md|\.claude/hooks|\.claude/settings\.json)'; then
