@@ -1,0 +1,25 @@
+# Build output
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# OS
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# Secrets and local settings
+.env
+**/appsettings.Production*.json
+**/appsettings.*.local.json
+
+# Claude Code: personal files and hook state
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/.state/

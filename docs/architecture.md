@@ -1,0 +1,173 @@
+# UAS architecture and coding conventions
+
+The UAS is an n-layer ASP.NET Core MVC application on .NET 10 with EF Core 10 and SQL Server.
+It is database-centred: the schema is designed first, approved by the product owner, and then built
+code-first with EF Core migrations. Authentication is cookie-based. There is no public REST API.
+
+## 1. Solution map
+
+| Project | Folder | Role | May reference |
+|---|---|---|---|
+| UA.Web.UI | `src/Presentation/UA.Web.UI` | MVC host: areas, controllers, views, view models, cookie auth, authorization policies, filters, middleware, payment callback endpoint | UA.Facade, UA.Integration, UA.Framework |
+| UA.Facade | `src/Business/UA.Facade` | Business layer: use-case services, DTOs, business rules, ports to the outside world | UA.DataAccess, UA.Entities, UA.Framework |
+| UA.DataAccess | `src/Library/UA.DataAccess` | EF Core: DbContext, configurations, repositories, unit of work, interceptors, seed, migrations | UA.Entities, UA.Framework |
+| UA.Entities | `src/Library/UA.Entities` | Persistent classes (one per table) and their enums | UA.Framework |
+| UA.Integration | `src/Library/UA.Integration` | Adapters that implement Facade ports: email/SMS, file storage, PDF/Excel, import, password hashing, payment gateway, background jobs | UA.Facade, UA.Framework |
+| UA.Framework | `src/Library/UA.Framework` | Cross-cutting types: clock, exceptions, current-user contract, constants, options, common helpers | nothing |
+| UA.Facade.Tests | `src/Tests/UA.Facade.Tests` | Unit tests of rules and services (repositories faked) | UA.Facade, UA.Integration |
+| UA.DataAccess.Tests | `src/Tests/UA.DataAccess.Tests` | Database tests against SQL Server in a Testcontainers container | UA.DataAccess |
+
+These references are checked by `.claude/hooks/check-architecture.sh`. Do not add a project reference
+that this table does not allow. In particular Web.UI must not reference DataAccess or Entities, and
+Facade must not reference Integration or ASP.NET Core.
+
+## 2. Request flow
+
+```
+Browser ─► Area controller (Web.UI)
+            [Authorize(Policy = ...)]        ← coarse check: role and department claim
+            validates the view model (format only)
+            maps view model ─► Request DTO
+         ─► I<Use>Service (Facade/Interface/<Module>)
+            ICurrentUser scope check          ← fine check: department, assignment, ownership (SR-04)
+            Rules/<Module>/...                 ← business rules (BR-xx), pure and unit-tested
+            repositories (DataAccess/Interface/<Module>) + IUnitOfWork
+            ports (Facade/Interface/Integration) for email, files, PDF, payment
+            IUnitOfWork.SaveChangesAsync()     ← one use case, one save; audit interceptor runs here
+         ◄─ Result DTO
+         ◄─ controller maps DTO ─► view model, Post/Redirect/Get
+```
+
+Business rule violations are thrown as `BusinessRuleException(ruleId, message)` from UA.Framework.
+A Web.UI filter turns them into ModelState errors that name the cause and the fix (NFR-USA-04).
+
+## 3. Folder conventions per project
+
+### UA.Facade
+
+```
+Interface/<Module>/I<Name>Service.cs        use-case contracts consumed by Web.UI
+Interface/Integration/I<Port>.cs            ports implemented by UA.Integration (IEmailSender, IFileStore, IPdfRenderer, IPaymentGateway, IJobQueue ...)
+Implementation/<Module>/<Name>Service.cs    use-case implementations (internal sealed)
+DTO/<Module>/<Name>Request.cs, <Name>Dto.cs records; no entities leave the Facade
+Rules/<Module>/<Name>.cs                    business rules: pure functions or small classes, no I/O
+DependencyInjection.cs                      registers every service; called by Web.UI
+```
+
+Module folder names: `Admission`, `Students`, `Academics`, `Examinations`, `Finance`, `Faculty`,
+`Administration`, `Website`, plus `Common` for shared use cases (configuration parameters, approvals,
+notifications, documents).
+
+- One service per cohesive use-case group, e.g. `IRegistrationService`, `IAttendanceService`.
+- Services return DTOs. Lists are paged (`PagedResult<T>` in UA.Framework/Common).
+- A rule that needs data receives it as arguments; the service loads the data and calls the rule.
+- Configurable values (Section 13 of the specification) are read through `IConfigurationParameterService`,
+  never hard-coded.
+- Mapping between entities and DTOs is written by hand (extension methods next to the DTO). No AutoMapper.
+
+### UA.DataAccess
+
+```
+Data/UniversityAutomationDbContext.cs        DbSets; applies configurations from this assembly
+Data/Configurations/<Module>/<Entity>Configuration.cs   IEntityTypeConfiguration<T>: table, keys, indexes, precision, FKs
+Data/Interceptors/AuditInterceptor.cs        writes audit entries on SaveChanges
+Data/Interceptors/NoHardDeleteInterceptor.cs blocks deletes of protected entities (BR-42)
+Data/Seed/<Module>Seed.cs                    reference data (departments, grading scale, parameters)
+Interface/Common/IRepository.cs, IUnitOfWork.cs
+Implementation/Common/Repository.cs, UnitOfWork.cs
+Interface/<Module>/I<Entity>Repository.cs    only when a module needs queries beyond the generic repository
+Implementation/<Module>/<Entity>Repository.cs
+Migrations/                                  generated by dotnet ef; named <KEY>_<Name>
+```
+
+- `IRepository<T>`: `GetByIdAsync`, `Query()` returning `IQueryable<T>` for the Facade to shape, `AddAsync`,
+  `Update`. No `Delete` on protected entities.
+- Read queries use `AsNoTracking()` and project to DTOs in the Facade.
+- `IUnitOfWork`: `SaveChangesAsync`, `ExecuteInTransactionAsync(Func<Task>)` for multi-step actions (SR-12).
+- Fluent configuration in DataAccess is the single place for keys, indexes, lengths, precision and
+  relationships. Entities may use data annotations only for `[MaxLength]` and `[Required]`.
+
+### UA.Entities
+
+```
+Common/EntityBase.cs          Id (int identity unless the schema says otherwise)
+Common/AuditableEntity.cs     CreatedAt, CreatedBy, UpdatedAt, UpdatedBy, RowVersion
+<Module>/<Entity>.cs          one class per table in the approved schema
+<Module>/Enums/<Name>.cs      enums stored as strings (nvarchar) unless the schema says otherwise
+```
+
+### UA.Integration
+
+```
+Messaging/        email and SMS senders, the notification queue dispatcher
+Storage/          file store for photos, signatures, documents (type and size limits, SR-20)
+Reporting/        PDF and Excel generation, QR codes for issued documents
+Import/           Excel/CSV import with validation report (SR-18)
+Security/         password hashing (NFR-SEC-02), verification codes
+Payments/         payment gateway adapter (SR-19)
+BackgroundJobs/   hosted services: notification queue, payment status polling, long jobs (SR-15)
+DependencyInjection.cs
+```
+
+Background jobs are hosted services registered by `AddUniversityAutomationIntegration()` and run inside the
+Web.UI process. There is no separate worker or API project.
+
+### UA.Framework
+
+```
+Time/IClock.cs, DhakaClock.cs           the only place that reads the system clock
+Exceptions/                             BusinessRuleException, NotFoundException, ConcurrencyException, AccessDeniedException
+Security/ICurrentUser.cs, Roles.cs, Permissions.cs
+Constants/ModuleCodes.cs                ADM, STU, ACA, EXM, FIN, FAC, SEC, WEB
+Options/                                strongly typed options classes
+Common/PagedResult.cs, Money helpers
+```
+
+### UA.Web.UI
+
+```
+Areas/<Area>/Controllers, Views, Models (view models)
+Areas: Admission, Students, Academics, Examinations, Finance, Faculty, Administration, Website (CMS management)
+Controllers/ (root)                    the public website: home, programs, notices, circular, result search, document verification
+Infrastructure/Security/               cookie authentication setup, CurrentUser (implements ICurrentUser from claims)
+Infrastructure/Authorization/          policies, department-scope requirement handlers
+Infrastructure/Filters/                BusinessRuleException and ConcurrencyException filters
+Infrastructure/Middleware/             request logging, security headers
+```
+
+- Controllers are thin: validate the view model, call one Facade method, map, redirect.
+- Every non-public controller carries `[Authorize(Policy = ...)]`. Public pages carry `[AllowAnonymous]`.
+- Every POST uses the antiforgery token, except the payment gateway callback, which verifies the gateway's
+  signature instead (NFR-INT-01).
+- UI: Bootstrap 5 (already in wwwroot/lib), jQuery validation. Pages work at 360 px width (NFR-USA-01).
+
+## 4. Security model
+
+- Cookie authentication: HttpOnly, Secure, SameSite=Lax, 30-minute sliding expiry (FR-SEC-01).
+- Users and roles live in the UAS database (FR-SEC-03/04); passwords are hashed by the Integration
+  security adapter (NFR-SEC-02). ASP.NET Core Identity UI is not used.
+- Claims: user ID, roles, department IDs per role, acting appointments.
+- Coarse checks in Web.UI policies; fine checks (department, assignment, own record) in the Facade
+  through `ICurrentUser`. Never rely on a hidden field or a route value to prove ownership.
+- Separation of duties (BR-43) is checked in the Facade.
+
+## 5. Data rules
+
+- Code-first EF Core migrations, one migration set per approved schema key (`<KEY>_<Name>`).
+- A committed migration is never edited; a change is a new migration.
+- Protected history (BR-42): students, results, attendance, payments, ledger entries, approvals and audit
+  entries are never deleted. Corrections are new versions or reversing entries.
+- Concurrency: `RowVersion` on every aggregate root; a conflict becomes `ConcurrencyException` with a
+  "someone else changed this record" message (SR-12).
+- Time zone: `IClock` returns Asia/Dhaka time; store `datetime2` values in local time with the clock's
+  offset recorded where a timestamp crosses systems (payments).
+
+## 6. Testing strategy
+
+- Business rules: exhaustive unit tests in UA.Facade.Tests, named `BR18_...`, `BR31_...`, covering every
+  boundary in the specification (for example 39.99 is F and 40.00 is D).
+- Facade services: unit tests with faked repositories and ports (NSubstitute).
+- DataAccess: tests against real SQL Server in Testcontainers (`Testcontainers.MsSql`): migrations apply,
+  configurations map, indexes and constraints exist, interceptors write audit rows.
+- Web.UI: authorization is covered by Facade scope tests; add WebApplicationFactory tests only for
+  authentication flows and the payment callback.

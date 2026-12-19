@@ -1,0 +1,27 @@
+# Local SQL Server for development and for `dotnet ef`.
+# Start: docker compose up -d     Stop: docker compose down     (data stays in the uas-sqldata volume)
+# The SA password comes from .env (copy .env.example to .env first).
+# If you already run SQL Server in your own container on port 1433, you can keep using it instead.
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64          # runs under Rosetta/emulation on Apple Silicon
+    container_name: uas-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      TZ: "Asia/Dhaka"
+    ports:
+      - "1433:1433"
+    volumes:
+      - uas-sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  uas-sqldata:

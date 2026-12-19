@@ -1,0 +1,5 @@
+{
+  "env": {
+    "UNIVERSITYAUTOMATION_DB": "Server=localhost,1433;Database=UniversityAutomationDb;User Id=sa;Password=PUT_THE_SAME_PASSWORD_AS_IN_.env;TrustServerCertificate=True"
+  }
+}

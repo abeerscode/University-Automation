@@ -1,0 +1,263 @@
+# UAS build progress
+
+> Claude keeps this file current: tick an item only when its Definition of Done (CLAUDE.md) is met, and add the short commit hash after it.
+> Work top to bottom. FR items of a group may start only after that group's SCHEMA key is approved (the migration hook enforces it).
+> A blocked item stays unticked: add `BLOCKED: <reason> (questions.md Q-nn)` and move to the next item.
+
+## Phase 0: Bootstrap (one time, run `/bootstrap-solution`)
+
+- [x] **B-01** Remove the UA.API project (the UAS is cookie-based MVC only). Done when this kit was prepared.
+- [ ] **B-02** Turn both test projects into xUnit v3 test projects; add Testcontainers.MsSql to DataAccess.Tests; versions in Directory.Packages.props
+- [ ] **B-03** Add Directory.Build.props (nullable, implicit usings, latest C#, analyzers) and confirm `dotnet build` is clean
+- [ ] **B-04** Framework: IClock (Asia/Dhaka), exception types, ICurrentUser contract, role and module constants
+- [ ] **B-05** Entities/Common: base entity and auditable base with RowVersion
+- [ ] **B-06** DataAccess: IRepository<T>/Repository<T>, IUnitOfWork/UnitOfWork, configuration folder, interceptor skeleton
+- [ ] **B-07** Web.UI: cookie authentication + UseAuthentication, authorization policy skeleton, BusinessRuleException filter, layout with module navigation
+- [ ] **B-08** Local tool manifest with dotnet-ef; verify `dotnet ef` runs against the Docker SQL Server
+- [ ] **B-09** `.claude/hooks/check-architecture.sh` passes and the Stop hook runs green
+
+## Release 1: Foundation
+
+### Administration and Security — `docs/requirements/07-administration-security.md`
+
+- [ ] **SCHEMA SEC1** Design the tables for users, roles, approvals, audit, configuration, notices, notifications, jobs, documents in `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1` in `docs/database/approvals.md`
+- [ ] **FR-SEC-01** (M) Sign users in with username and password
+- [ ] **FR-SEC-03** (M) Enforce role-based access with department and assignment scope, through a configurable…
+- [ ] **FR-SEC-04** (M) Create applicant and student accounts automatically
+- [ ] **FR-SEC-05** (M) On a written order with a reference, the System Administrator shall record an acting appointment
+- [ ] **FR-SEC-06** (M) Enforce the separation of duties of BR-43
+- [ ] **FR-SEC-07** (M) Keep an append-only audit log of who, what, when, old value and new value for
+- [ ] **FR-SEC-08** (M) Provide a configuration area for the parameters of Section 13
+- [ ] **FR-SEC-09** (M) Record approval records under BR-41, with an optional scanned copy, and link each to the record…
+- [ ] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and…
+- [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data…
+- [ ] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator
+- [ ] **FR-SEC-14** (M) Import the data of every batch running at go-live through the import service (SR-18)
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-SEC-02** (S) Require multi-factor authentication for the Registrar, Controller, Accountant, System…
+- [ ] **FR-SEC-11** (S) Show dashboards of counts and trends for the Registrar, Controller, Chairmen and Accountant
+- [ ] **FR-SEC-15** (S) The System Administrator shall maintain the notification templates of Section 12 per channel
+- [ ] **FR-SEC-16** (C) Archive the records of graduated batches without deleting any history
+
+### Academic Management: core — `docs/requirements/03-academic-management.md`
+
+- [ ] **SCHEMA ACA1** Design the tables for departments, programs, curricula, outcomes, equivalence, calendar, batches, sections, rooms, offerings in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA1` in `docs/database/approvals.md`
+- [ ] **FR-ACA-01** (M) Store each department and program
+- [ ] **FR-ACA-02** (M) Hold curriculum versions per program, each with its Academic Council approval reference
+- [ ] **FR-ACA-04** (M) For each pair of curriculum versions of a program, the Chairman shall approve an equivalence…
+- [ ] **FR-ACA-05** (M) The Registrar shall set the academic calendar per semester
+- [ ] **FR-ACA-06** (M) Each year the system shall create the new batch of every department, with the configured seats…
+- [ ] **FR-ACA-07** (M) For each semester the system shall generate offerings for every section from the batch’s curriculum
+- [ ] **FR-ACA-10** (M) Keep a room master
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-ACA-03** (S) Each curriculum version shall store the program educational objectives and program outcomes (POs)
+
+### Faculty and Staff: profiles — `docs/requirements/06-faculty-staff.md`
+
+- [ ] **SCHEMA FAC1** Design the tables for faculty, staff and external examiners in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC1` in `docs/database/approvals.md`
+- [ ] **FR-FAC-01** (M) Keep a faculty profile
+- [ ] **FR-FAC-02** (M) Record faculty type
+- [ ] **FR-FAC-03** (M) Every faculty and staff member shall carry a unique employee reference, so the future HR module…
+- [ ] **FR-FAC-04** (M) Keep a profile of each non-faculty staff member
+
+### Data import, part 1
+
+- [ ] **IMPORT-1** FR-SEC-14: import curricula, batches and sections of the running batches and reconcile counts
+
+## Release 2: Academics and fees
+
+### Student Management: records — `docs/requirements/02-student-management.md`
+
+- [ ] **SCHEMA STU1** Design the tables for students, status and batch/section history in `docs/database/schema/02-student-management.md` → **stop and wait for approval** of `STU1` in `docs/database/approvals.md`
+- [ ] **FR-STU-01** (M) Keep the student record
+- [ ] **FR-STU-02** (M) Every student shall have a permanent ID and roll (BR-04) that never change
+- [ ] **FR-STU-03** (M) Manage the statuses of BR-44
+- [ ] **FR-STU-04** (M) A student who is not Active shall get no registration, no new semester dues and no exam entry
+- [ ] **FR-STU-05** (M) Keep the admission batch, the current batch, the current section and every move, with dates and…
+- [ ] **FR-STU-06** (M) Only the Department Coordinator shall change a section, outside readmission placement, with the…
+- [ ] **FR-STU-15** (M) The student portal shall show
+- [ ] **FR-STU-17** (M) List and search students by ID, name, department, batch, section, year-semester and status
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-STU-16** (S) Students shall edit only phone, address and photo
+
+### Academic Management: registration, routine, attendance — `docs/requirements/03-academic-management.md`
+
+- [ ] **SCHEMA ACA2** Design the tables for registrations, class routine, attendance, excused absence in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA2` in `docs/database/approvals.md`
+- [ ] **FR-ACA-08** (M) Run registration under BR-09
+- [ ] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the…
+- [ ] **FR-ACA-11** (M) The department shall prepare the class routine (offering, teacher, room, day, time) within the…
+- [ ] **FR-ACA-12** (M) The assigned teacher shall record attendance for each class held
+- [ ] **FR-ACA-13** (M) The Coordinator shall record an excused absence with the medical certificate
+- [ ] **FR-ACA-14** (M) Compute each student’s attendance per course and the semester average, and show the standing…
+- [ ] **FR-ACA-15** (M) Convert each course’s attendance to marks by the BR-12 scale and pass the value, with the scale…
+- [ ] **FR-ACA-16** (M) Flag students whose prerequisite course is not passed, without blocking them (BR-08)
+- [ ] **FR-ACA-17** (M) Provide the academic reports of Section 12
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-ACA-18** (S) Notify students and teachers of registration status, routine changes and attendance-standing changes
+
+### Faculty and Staff: assignments — `docs/requirements/06-faculty-staff.md`
+
+- [ ] **SCHEMA FAC2** Design the tables for offering teachers, mentors in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC2` in `docs/database/approvals.md`
+- [ ] **FR-FAC-05** (M) The department shall assign one or more teachers to each offering, including teachers of other…
+- [ ] **FR-FAC-06** (M) Record external examiners and external committee members from other universities, with limited…
+- [ ] **FR-FAC-07** (M) The faculty portal shall show assigned offerings, class lists (regular students only), personal…
+- [ ] **FR-FAC-08** (M) Only the assigned teacher shall enter attendance and in-course marks for an offering, and only…
+- [ ] **FR-FAC-09** (M) Keep faculty status (Active, On leave, Left), which controls new assignments, and support…
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-FAC-10** (S) The department shall assign a mentor to each section, who follows the section’s attendance,…
+- [ ] **FR-FAC-11** (S) Report teaching load (credit hours) and examination duties per teacher per semester
+
+### Fees and Finance — `docs/requirements/05-fees-finance.md`
+
+- [ ] **SCHEMA FIN1** Design the tables for fee types, dues, payments, receipts, callbacks, refunds, waivers in `docs/database/schema/05-fees-finance.md` → **stop and wait for approval** of `FIN1` in `docs/database/approvals.md`
+- [ ] **FR-FIN-01** (M) The Accountant shall configure the fee types of BR-37 per department, with amount, unit (per…
+- [ ] **FR-FIN-02** (M) A student pays the rates of the batch they currently belong to
+- [ ] **FR-FIN-03** (M) Create dues automatically
+- [ ] **FR-FIN-04** (M) A student who is not Active shall get no new semester dues
+- [ ] **FR-FIN-05** (M) Accept online payment through the gateway, with the states pending, successful, failed and…
+- [ ] **FR-FIN-06** (M) The Accountant shall record each deposit at the university’s bank booth with the bank slip number
+- [ ] **FR-FIN-07** (M) Every payment shall get a numbered receipt (PDF)
+- [ ] **FR-FIN-08** (M) Each due shall be paid in full
+- [ ] **FR-FIN-09** (M) Keep a ledger for each student and applicant
+- [ ] **FR-FIN-10** (M) A due becomes overdue the day after its due date
+- [ ] **FR-FIN-11** (M) Payments and ledger entries shall never be edited
+- [ ] **FR-FIN-12** (M) When money must be returned, the Accountant shall record a reversing entry and a refund with…
+- [ ] **FR-FIN-13** (M) Provide a gateway reconciliation report comparing gateway settlements with recorded payments,…
+- [ ] **FR-FIN-14** (M) Apply the late fine once per late action, from the calendar dates (BR-39)
+- [ ] **FR-FIN-16** (M) Provide the finance reports of Section 12
+- [ ] **FR-FIN-17** (M) The payment gateway’s service charge, if any, is paid by the payer
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-FIN-15** (S) Record a full or half free-studentship as a reduction of a student’s semester fee for one…
+
+### Data import, part 2
+
+- [ ] **IMPORT-2** FR-SEC-14: import students and outstanding dues as opening balances
+
+## Release 3: Examinations and results
+
+### Examination and Results — `docs/requirements/04-examination-results.md`
+
+- [ ] **SCHEMA EXM1** Design the tables for examination events, committees, duties, entry forms, holds, sittings, seats, marks, results, scales, cases in `docs/database/schema/04-examination-results.md` → **stop and wait for approval** of `EXM1` in `docs/database/approvals.md`
+- [ ] **FR-EXM-01** (M) Only the Controller shall create examination events (semester-final, special examination) inside…
+- [ ] **FR-EXM-02** (M) Record each Examination Committee (BR-30)
+- [ ] **FR-EXM-03** (M) The committee chairman shall assign, per course, 2 question setters, the first and second…
+- [ ] **FR-EXM-04** (M) In the window of the calendar, each registered student shall submit the exam entry form (BR-33)
+- [ ] **FR-EXM-05** (M) Check eligibility for each student under BR-33 and issue the admit card (PDF) with photo,…
+- [ ] **FR-EXM-06** (M) Generate the semester-final routine from the registered courses and the examination period, with…
+- [ ] **FR-EXM-07** (M) Detect each clash between a student’s regular and retake, improvement or special examinations
+- [ ] **FR-EXM-08** (M) Generate seat plans from hall rows, columns and capacity, so that side-by-side seats hold…
+- [ ] **FR-EXM-09** (M) Print an attendance sheet per sitting and hall
+- [ ] **FR-EXM-11** (M) Store mark schemes per department and course type (BR-13 to BR-15), versioned, with components…
+- [ ] **FR-EXM-12** (M) The course teacher shall enter in-course marks per component, by screen or Excel import, with…
+- [ ] **FR-EXM-13** (M) Each examiner shall enter whole marks per script for their own part
+- [ ] **FR-EXM-14** (M) For project, thesis, internship and viva voce courses, the system shall take marks from the…
+- [ ] **FR-EXM-15** (M) Compute totals, grades, grade points, GPA and CGPA, and produce the tabulation sheet
+- [ ] **FR-EXM-16** (M) The committee chairman shall submit the result to the Controller once both tabulators confirm
+- [ ] **FR-EXM-17** (M) Support the result statuses
+- [ ] **FR-EXM-18** (M) Apply BR-18
+- [ ] **FR-EXM-19** (M) Keep each student’s backlog (F courses, attempts used) and improvement eligibility (courses at…
+- [ ] **FR-EXM-20** (M) After the Year 4, Semester 2 result, the system shall list students eligible for the special…
+- [ ] **FR-EXM-21** (M) When a retake or improvement course has no equivalent in the current curriculum, the committee…
+- [ ] **FR-EXM-22** (M) Only the Controller shall correct a published result, with a reason and an approval reference
+- [ ] **FR-EXM-24** (M) The examination office shall record an unfair-means report, which sets the course result to Withheld
+- [ ] **FR-EXM-25** (M) Produce the semester grade sheet, tabulation sheet, result gazette per batch and semester,…
+- [ ] **FR-EXM-26** (M) Store the grading scale per department, pre-filled with BR-18, and keep the grading and…
+- [ ] **FR-EXM-30** (M) Provide the examination reports of Section 12
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-EXM-10** (S) The Controller shall assign invigilators to each hall and sitting, and each teacher sees their…
+- [ ] **FR-EXM-23** (S) Within 15 working days of publication, a student shall apply online for re-scrutiny of a theory…
+- [ ] **FR-EXM-27** (S) Compute merit positions under BR-26 for the graduation list
+- [ ] **FR-EXM-28** (S) A teacher shall map each mark component or final-exam question to course outcomes
+- [ ] **FR-EXM-29** (S) Send the examination notifications of Section 12
+
+### Student Management: readmission, clearance, graduation — `docs/requirements/02-student-management.md`
+
+- [ ] **SCHEMA STU2** Design the tables for readmission, suspension, withdrawal, clearance, document requests, graduation in `docs/database/schema/02-student-management.md` → **stop and wait for approval** of `STU2` in `docs/database/approvals.md`
+- [ ] **FR-STU-07** (M) Support readmission (BR-24)
+- [ ] **FR-STU-08** (M) After each Semester 2 result, the system shall run the promotion check (BR-23) and list the…
+- [ ] **FR-STU-09** (M) Students who are dis-collegiate (BR-11), or who did not sit a semester’s examinations because of…
+- [ ] **FR-STU-10** (M) When the next batch reaches the year-semester to be repeated, the system shall place each…
+- [ ] **FR-STU-11** (M) When a Suspended student’s end date passes, the Registrar shall record the return
+- [ ] **FR-STU-12** (M) A student shall apply online for withdrawal
+- [ ] **FR-STU-13** (M) List for the Registrar each student who meets a cancellation cause of BR-44
+- [ ] **FR-STU-14** (M) Warn the Chairman and the Registrar on 1 January of the seventh year of a student’s 7-year…
+- [ ] **FR-STU-18** (M) Students shall request a transcript, testimonial, provisional or original certificate, duplicate…
+- [ ] **FR-STU-19** (M) Run a clearance request to each office of BR-38
+- [ ] **FR-STU-20** (M) Run the graduation check (BR-25) after each final result, produce the graduation list for the…
+- [ ] **FR-STU-21** (M) When the Syndicate’s conferment is recorded with its reference, the system shall set Alumni and…
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-STU-22** (S) Produce ID card data and print files for new and replacement cards
+
+### Academic Management: PO attainment — `docs/requirements/03-academic-management.md`
+
+- [ ] **SCHEMA ACA3** Design the tables for attainment results (if new tables are needed) in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA3` in `docs/database/approvals.md`
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-ACA-19** (S) From CO attainment (FR-EXM-28) and the CO–PO mapping, the system shall report PO attainment per…
+
+### Data import, part 3
+
+- [ ] **IMPORT-3** FR-SEC-14: import results of every attempt; list CGPA differences from the official tabulation for the Controller
+
+## Release 4: Admission and website
+
+### Admission — `docs/requirements/01-admission.md`
+
+- [ ] **SCHEMA ADM1** Design the tables for circulars, units, eligibility rules, applicants, applications, results, choices, allocations in `docs/database/schema/01-admission.md` → **stop and wait for approval** of `ADM1` in `docs/database/approvals.md`
+- [ ] **FR-ADM-01** (M) Let the Admission Committee create a circular per intake
+- [ ] **FR-ADM-02** (M) Let applicants register and sign in with a verified mobile number or email (NFR-INT-10)
+- [ ] **FR-ADM-03** (M) Provide an online application with the fields of Section 11.2, photo and signature
+- [ ] **FR-ADM-04** (M) On submission, the system shall check the BR-27 rules of every department in the unit and show…
+- [ ] **FR-ADM-05** (M) For O/A Level and foreign results, the applicant shall enter subjects and grades and upload…
+- [ ] **FR-ADM-06** (M) Block a second application of the same person (same SSC and HSC roll, board and year) to the…
+- [ ] **FR-ADM-07** (M) Mark an application complete only after the application fee is paid, and issue a receipt
+- [ ] **FR-ADM-08** (M) Generate an admit card (PDF) for each complete application, with applicant ID, test roll, photo,…
+- [ ] **FR-ADM-09** (M) Show the applicant the status of each application
+- [ ] **FR-ADM-10** (M) Import test marks (applicant ID, marks, present or absent) from Excel/CSV, with validation and…
+- [ ] **FR-ADM-11** (M) Produce the merit list of each unit by test marks with the BR-28 tie rules, list every tie it…
+- [ ] **FR-ADM-12** (M) In the choice window, each selected applicant shall rank the departments of the unit they are…
+- [ ] **FR-ADM-13** (M) Allocate seats round by round, by merit and choice, filling quota seats from their categories first
+- [ ] **FR-ADM-14** (M) An allocated applicant shall pay the admission fee by the deadline and present original documents
+- [ ] **FR-ADM-15** (M) When an applicant confirms admission in one unit, the system shall cancel that applicant’s…
+- [ ] **FR-ADM-16** (M) On the admission closure date, the system shall run SR-06 for each department
+- [ ] **FR-ADM-17** (M) A payment with no final status shall be checked against the gateway (NFR-INT-03)
+- [ ] **FR-ADM-20** (M) Provide the admission reports of Section 12, with Excel and PDF export
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-ADM-18** (S) An admitted applicant may cancel admission before closure
+- [ ] **FR-ADM-19** (S) Send the admission notifications of Section 12
+
+### University Website — `docs/requirements/08-university-website.md`
+
+- [ ] **SCHEMA WEB1** Design the tables for pages, page versions, issued documents in `docs/database/schema/08-university-website.md` → **stop and wait for approval** of `WEB1` in `docs/database/approvals.md`
+- [ ] **FR-WEB-01** (M) Provide one central website, open without sign-in
+- [ ] **FR-WEB-02** (M) Each department shall have a page that only its Chairman and Coordinator can edit, after…
+- [ ] **FR-WEB-03** (M) Show notices marked public, including examination routines, special-examination dates and…
+- [ ] **FR-WEB-04** (M) Show the current admission circular, deadlines and apply link, taken automatically from the…
+- [ ] **FR-WEB-05** (M) A visitor shall search an admission result with applicant ID and date of birth, and see only…
+- [ ] **FR-WEB-06** (M) Link to the applicant, student, faculty and staff sign-in pages
+- [ ] **FR-WEB-07** (M) Authorised editors shall create, edit and publish pages and notices
+- [ ] **FR-WEB-09** (M) A verification page shall take a document number or QR code and show document type, number,…
+
+*Should / Could items, after the Musts above:*
+
+- [ ] **FR-WEB-08** (S) Show a faculty directory with name, department, designation, qualifications, specialisation and…
+
