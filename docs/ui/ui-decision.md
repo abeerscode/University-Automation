@@ -1,5 +1,16 @@
 # UI decisions
 
+> **When you have answered the questions yourself, type this one command in Claude Code:**
+>
+> ```
+> /finalize-ui final
+> ```
+>
+> Claude then removes the temporary note and every "Implement now (interim)" line, stops using the demos as the main
+> reference, and runs the normal flow with your own answers (see `ui-final.md`, "The whole flow").
+> A question you left empty then takes its **Proposal**, not the interim value. To keep an interim value, copy it into
+> **Your answer** first. Claude lists every question whose result changes, so nothing changes without you seeing it.
+
 > ## TEMPORARY NOTE FROM THE PRODUCT OWNER: read this before the questions below
 >
 > I can't fill in all the UI decisions in this file right now. Until I do, use this note as my answer for the whole
@@ -83,7 +94,7 @@ The product owner decides here how the whole system looks. Claude turns the answ
    - Reference image: menu-example.png
    ```
 
-6. When you have finished, delete the temporary note, make sure the status line says `Status: Ready`, and run `/finalize-ui`.
+6. When you have finished, run `/finalize-ui final` (see the box at the top). You do not need to delete anything yourself.
 
 Good to know:
 

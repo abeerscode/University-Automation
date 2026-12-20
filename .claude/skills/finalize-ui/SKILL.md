@@ -12,7 +12,8 @@ yourself: copying is the owner's approval.
 
 Run `git status`. If the owner's edits to `docs/ui/ui-decision.md` or `docs/requirements/ui.md` are uncommitted, commit
 them unchanged with the message `Product owner: UI decisions`. Run `git add` and `git commit` as separate commands.
-Then read the status lines of both files in `docs/ui/`:
+If the argument is `final` and `ui-decision.md` still has the temporary note, do part F first. Then read the status lines
+of both files in `docs/ui/`:
 
 - `ui-decision.md` is `Draft`: name the ★ questions without an answer, remind the owner to set `Status: Ready`, and stop.
 - `ui-decision.md` is `Ready`, and `ui-final.md` is not `Ready to paste` or is older than the last change of the answers
@@ -20,6 +21,23 @@ Then read the status lines of both files in `docs/ui/`:
 - `ui-final.md` is `Ready to paste` and its part 2 is the same as `docs/requirements/ui.md`: do part B.
 - `ui-final.md` is `Ready to paste` and `docs/requirements/ui.md` is missing or different: say so, show the copy command
   again, and stop.
+
+## F. Leave the interim (`/finalize-ui final`)
+
+The owner has answered the questions themselves. From now on their answers are the only source.
+
+1. Before removing anything, note for each question its `- Implement now (interim):` line, whether it has an own answer,
+   and its proposal.
+2. In `ui-decision.md` remove: the temporary note (the quoted block that starts with "TEMPORARY NOTE"), every line
+   `- Implement now (interim):`, and item 1 of "How to fill this in" (renumber the rest). Keep the box with the command at
+   the top, the proposals, the owner's answers and the reference lines unchanged. Set `Status: Ready`.
+3. The demos in `docs/ui/reference/` are no longer the main reference. Read them only where an answer or a reference line
+   names them. Do not delete them.
+4. Commit: `UI: temporary note removed`. Then do part A as usual: an empty answer takes its proposal, and part 1 gets a third
+   table `D-nn | Interim value | Value now`, one row for each question whose result changes, so the owner sees every
+   change. Remove the interim marks from `ui-final.md` and from part 2.
+5. Continue with the normal flow: the owner copies part 2 and runs `/finalize-ui` again, which does part B and updates
+   `ui.md`, `progress.md` and the connected files where the requirements changed.
 
 ## A. Write `ui-final.md`
 

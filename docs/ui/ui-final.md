@@ -6,7 +6,8 @@ Claude writes this file with `/finalize-ui` from the answers in `ui-decision.md`
 replaces the file.
 
 This version is **interim**. It comes from the temporary note at the top of `ui-decision.md` and the two demos in
-`docs/ui/reference/`. When you answer a question yourself, your answer replaces the requirement with the same number.
+`docs/ui/reference/`. When you have answered the questions yourself, run `/finalize-ui final`: Claude removes the interim
+and writes this file again from your answers only.
 
 ## The whole flow
 
