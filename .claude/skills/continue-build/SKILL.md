@@ -21,6 +21,8 @@ disable-model-invocation: true
    - `FR-...`: use `implement-requirement`. Group it with the next one to four unticked FRs of the same
      module when they share data and screens.
    - `IMPORT-n`: implement that part of FR-SEC-14 with `implement-requirement`.
+   - `UI-nn`: use `implement-requirement` without the schema check (step 1) and without business rules (step 4).
+     The requirements are in `docs/requirements/ui.md`; `spec-reviewer` checks the page against the UI IDs.
 4. Each finished item is one local commit on `main`, made by the skill that did it. Never create branches,
    rebase, amend or push.
 5. Continue with the following items until you reach one that waits for the product owner, or the session's

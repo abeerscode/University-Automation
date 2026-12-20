@@ -1,6 +1,6 @@
 # UI final
 
-Status: Ready to paste (Interim – based on the temporary note)
+Status: Connected (Interim – based on the temporary note)
 
 Claude writes this file with `/finalize-ui` from the answers in `ui-decision.md`. Do not write answers here: the next run
 replaces the file.

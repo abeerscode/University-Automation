@@ -12,7 +12,9 @@ specification and these files answer the question.
 ## Where things are
 
 - Requirements, read-only to you: `docs/requirements/`. Open only the module file you are working on, plus the
-  rules you need from `00-business-rules.md`. Requirement IDs (BR-, FR-, SR-, NFR-, UR-) are the contract.
+  rules you need from `00-business-rules.md`. Requirement IDs (BR-, FR-, SR-, NFR-, UR-, UI-) are the contract.
+- User interface: `docs/requirements/ui.md` (UI-nn, read-only to you) says how every page looks and is built. Read it before
+  creating or changing a page. The owner's decisions behind it are in `docs/ui/` (changed only with `/finalize-ui`).
 - Backlog and status: `docs/progress.md`. Work top to bottom.
 - Architecture and coding conventions: `docs/architecture.md`. Read it before your first code change in a session.
 - Database design: `docs/database/schema.md` (conventions), `docs/database/schema/*.md` (per module),
@@ -74,6 +76,7 @@ UA.Framework: shared, references nothing                                        
 - Sensitive actions write an audit entry (FR-SEC-07); paper decisions store an approval reference (BR-41).
 - Multi-step actions run in one transaction (SR-12); concurrent edits are detected through RowVersion.
 - The page is reachable from the area's navigation, works at 360 px width, and shows the cause and fix on errors.
+- Every page follows `docs/requirements/ui.md`: shared layouts and parts, CSS only in the shared files (UI-65 to UI-67).
 - `dotnet build` and both test projects pass (the Stop hook enforces this), and the architecture check passes.
 - The `spec-reviewer` agent finds no gap that affects correctness for the IDs you implemented.
 - progress.md ticked; commit message starts with the IDs, e.g. `FR-ACA-08, FR-ACA-09: registration window`.

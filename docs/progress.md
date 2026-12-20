@@ -44,6 +44,14 @@
 - [x] **FR-SEC-15** (S) The System Administrator shall maintain the notification templates of Section 12 per channel
 - [ ] **FR-SEC-16** (C) Archive the records of graduated batches without deleting any history BLOCKED: needs the batches of ACA1 and the graduates of STU2
 
+### User interface — `docs/requirements/ui.md`
+
+- [ ] **UI-04 to UI-09, UI-65, UI-66, UI-69** Theme: CSS files with the colours as variables, the old site.css rules moved, and the development page with every part
+- [ ] **UI-10 to UI-25** Shared layouts: portal with the side menu and submenus, sign-in box, public top menu and footer
+- [ ] **UI-37 to UI-64, UI-67, UI-68** Shared parts: table, filter line, page numbers, labels, buttons, form fields, boxes, messages, confirmation, formats, error pages, printing, session warning
+- [ ] **UI-01 to UI-03** Move the existing pages (sign-in, notices, Administration) to the new layouts and parts
+- [ ] **UI-26, UI-34** Dashboard frame, with the System Administrator's boxes (the other dashboards come with their modules and FR-SEC-11)
+
 ### Academic Management: core — `docs/requirements/03-academic-management.md`
 
 - [ ] **SCHEMA ACA1** Design the tables for departments, programs, curricula, outcomes, equivalence, calendar, batches, sections, rooms, offerings in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA1` in `docs/database/approvals.md` (design ready, waiting for approval)
