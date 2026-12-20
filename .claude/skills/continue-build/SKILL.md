@@ -5,7 +5,7 @@ disable-model-invocation: true
 ---
 
 1. Run `git status`. If the only uncommitted changes are the product owner's edits to
-   `docs/database/approvals.md` or `docs/questions.md`, commit them first with the message
+   `docs/database/approvals.md`, `docs/questions.md` or `docs/ui/ui-decision.md`, commit them first with the message
    `Product owner: approvals and answers`. Run `git add` and `git commit` as separate commands: the guard hook
    can mistake the two together for a change to a protected file. If there are other uncommitted changes from
    an earlier session, finish or commit them first (or ask the user if their purpose is unclear).
