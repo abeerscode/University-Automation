@@ -34,7 +34,8 @@ public static class AreaNavigation
             new AreaPage("Notices", "Write notices", "Write, approve and withdraw notices for the university or a department.", Permissions.NoticeEdit),
             new AreaPage("Parameters", "Configuration parameters", "See and change the values that the rules use.", Permissions.ParameterView),
             new AreaPage("Permissions", "Permission matrix", "Choose what each role may do.", Permissions.PermissionManage),
-            new AreaPage("AuditLog", "Audit log", "See who changed what, and when.", Permissions.AuditView)),
+            new AreaPage("AuditLog", "Audit log", "See who changed what, and when.", Permissions.AuditView),
+            new AreaPage("Backups", "Backups", "See the state of the backups, make one, test a restore.", Permissions.BackupView)),
         new("Website", ModuleCodes.Website, Policies.Website)
     ];
 }

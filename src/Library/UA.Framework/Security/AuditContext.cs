@@ -17,6 +17,16 @@ public sealed class AuditContext
     /// <summary>Who acts when no one is signed in, for example a person who sets a new password through a link.</summary>
     public int? UserId { get; set; }
 
+    /// <summary>Set by <see cref="RunAs"/>: the person who asked for the running job.</summary>
+    public int? JobUserId { get; private set; }
+
     /// <summary>Why, when no column of the changed row holds the reason.</summary>
     public string? Summary { get; set; }
+
+    /// <summary>A background job that a person asked for writes its rows and audit entries as that person.</summary>
+    public void RunAs(int? userId, int? actingAppointmentId)
+    {
+        UserId = JobUserId = userId;
+        ActingAppointmentId = actingAppointmentId;
+    }
 }

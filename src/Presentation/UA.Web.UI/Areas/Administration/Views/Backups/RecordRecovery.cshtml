@@ -1,0 +1,43 @@
+@model RecordRecoveryViewModel
+@{
+    ViewData["Title"] = "Record a recovery";
+    var choices = Model.Backups.Select(b => new SelectListItem($"{DisplayText.Show(b.StartedAt)}, {b.FileName}", b.Id.ToString(CultureInfo.InvariantCulture)));
+}
+
+<p><a asp-action="Index">Backups</a></p>
+<h1>Record a recovery</h1>
+<p>Fill in this form after the database was restored on the server. It only keeps the facts; it restores nothing.</p>
+<form asp-action="RecordRecovery" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="BackupRunId" class="form-label"></label>
+        <select asp-for="BackupRunId" asp-items="choices" class="form-select"><option value="">Choose a backup</option></select>
+        <span asp-validation-for="BackupRunId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="RestoredTo" class="form-label"></label>
+        <input asp-for="RestoredTo" type="datetime-local" class="form-control" />
+        <span asp-validation-for="RestoredTo" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="StartedAt" class="form-label"></label>
+        <input asp-for="StartedAt" type="datetime-local" class="form-control" />
+        <span asp-validation-for="StartedAt" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="FinishedAt" class="form-label"></label>
+        <input asp-for="FinishedAt" type="datetime-local" class="form-control" />
+        <span asp-validation-for="FinishedAt" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Notes" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Record the recovery</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

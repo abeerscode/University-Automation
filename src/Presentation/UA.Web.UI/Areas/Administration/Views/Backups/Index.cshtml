@@ -1,0 +1,108 @@
+@model BackupsViewModel
+@{
+    ViewData["Title"] = "Backups";
+    var status = Model.Status;
+    var never = "never";
+}
+
+<h1>Backups</h1>
+@if (status.Problems.Count == 0)
+{
+    <div class="alert alert-success">The backups are in order.</div>
+}
+else
+{
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach (var problem in status.Problems)
+            {
+                <li class="text-break">@problem</li>
+            }
+        </ul>
+    </div>
+}
+<dl class="row">
+    <dt class="col-sm-4">Last full backup</dt><dd class="col-sm-8">@(status.LastFull is null ? never : DisplayText.Show(status.LastFull))</dd>
+    <dt class="col-sm-4">Last log backup</dt><dd class="col-sm-8">@(status.LastLog is null ? never : DisplayText.Show(status.LastLog))</dd>
+    <dt class="col-sm-4">Last successful restore test</dt><dd class="col-sm-8">@(status.LastTest is null ? never : DisplayText.Show(status.LastTest))</dd>
+</dl>
+@foreach (var job in status.Jobs)
+{
+    <div class="alert @(job.Status switch { "Failed" => "alert-danger", "Completed" => "alert-warning", _ => "alert-info" }) text-break" role="status">
+        @job.JobType: @job.Status.ToLowerInvariant()@(job.Status == "Running" ? $", {job.Percentage}%" : "").
+        Asked for by @(job.AskedBy ?? "the schedule"), @DisplayText.Show(job.AskedAt).
+        @job.ErrorMessage
+        @(job.Status is "Queued" or "Running" ? "This page refreshes itself." : "")
+    </div>
+}
+@if (status.MayRun)
+{
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <form asp-action="BackUp" method="post"><button type="submit" class="btn btn-primary">Back up now</button></form>
+        <form asp-action="TestRestore" method="post"><button type="submit" class="btn btn-outline-primary">Test a restore</button></form>
+        <a class="btn btn-outline-secondary" asp-action="RecordRecovery">Record a recovery</a>
+    </div>
+    <p class="small">
+        A restore test works on a copy and does not touch the real data. A recovery is done on the server with the script
+        <code>docs/operations/restore-uas.sql</code>, because the site cannot replace the database that it uses.
+    </p>
+}
+
+<h2 class="h4">Files</h2>
+@if (Model.Runs.Items.Count == 0)
+{
+    <p>There is no backup yet.</p>
+}
+<ul class="list-group">
+    @foreach (var run in Model.Runs.Items)
+    {
+        <li class="list-group-item text-break">
+            <span class="fw-semibold">@run.Kind backup</span>
+            <span class="badge @(run.Status == "Succeeded" ? "text-bg-success" : run.Status == "Failed" ? "text-bg-danger" : "text-bg-info")">@run.Status</span>
+            @if (run.KeepAs is not null)
+            {
+                <span class="badge text-bg-secondary">@run.KeepAs copy</span>
+            }
+            @if (run.RemovedAt is not null)
+            {
+                <span class="badge text-bg-secondary">File removed @DisplayText.Show(run.RemovedAt)</span>
+            }
+            else if (run.Status == "Succeeded")
+            {
+                <span class="badge @(run.IsCopiedOffsite ? "text-bg-success" : "text-bg-warning")">@(run.IsCopiedOffsite ? "Copied off-site" : "No off-site copy yet")</span>
+            }
+            <br />
+            <span class="small">
+                @DisplayText.Show(run.StartedAt), @run.FileName@(run.SizeBytes is { } size ? $", {(size / 1048576m).ToString("N1", CultureInfo.InvariantCulture)} MB" : "")
+            </span>
+            @if (run.ErrorMessage is not null)
+            {
+                <br /><span class="small text-danger">@run.ErrorMessage</span>
+            }
+        </li>
+    }
+</ul>
+<partial name="_Pager" model="PagerViewModel.For(Model.Runs)" />
+
+<h2 class="h4 mt-4">Restores</h2>
+@if (status.Restores.Count == 0)
+{
+    <p>There was no restore test or recovery yet.</p>
+}
+<ul class="list-group">
+    @foreach (var restore in status.Restores)
+    {
+        <li class="list-group-item text-break">
+            <span class="fw-semibold">@restore.Purpose</span>
+            <span class="badge @(restore.Status == "Succeeded" ? "text-bg-success" : restore.Status == "Failed" ? "text-bg-danger" : "text-bg-info")">@restore.Status</span><br />
+            <span class="small">
+                @DisplayText.Show(restore.StartedAt)@(restore.FinishedAt is null ? "" : $" to {DisplayText.Show(restore.FinishedAt)}"),
+                @restore.BackupFile@(restore.RestoredTo is null ? "" : $", data up to {DisplayText.Show(restore.RestoredTo)}")@(restore.EnteredBy is null ? "" : $", by {restore.EnteredBy}")
+            </span>
+            @if (restore.Notes is not null)
+            {
+                <br /><span class="small text-body-secondary">@restore.Notes</span>
+            }
+        </li>
+    }
+</ul>

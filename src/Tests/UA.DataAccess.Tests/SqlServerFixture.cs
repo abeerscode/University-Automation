@@ -33,6 +33,9 @@ public sealed class SqlServerFixture : IAsyncLifetime
         await creator.CreateTablesAsync(cancellationToken);
     }
 
+    public string ConnectionString(string database) =>
+        new SqlConnectionStringBuilder(_container.GetConnectionString()) { InitialCatalog = database }.ConnectionString;
+
     /// <summary>The real model on the migrated database.</summary>
     public UniversityAutomationDbContext CreateContext() => new(Options("UniversityAutomationDb").Options);
 
@@ -42,14 +45,11 @@ public sealed class SqlServerFixture : IAsyncLifetime
             new NoHardDeleteInterceptor(), new AuditInterceptor(clock, user, auditContext ?? new AuditContext())).Options);
 
     /// <summary>The test-only model, with the audit interceptor attached.</summary>
-    public ProbeContext CreateProbeContext(IClock clock, ICurrentUser user) =>
-        new(Options("Probe").AddInterceptors(new AuditInterceptor(clock, user, new AuditContext())).Options);
+    public ProbeContext CreateProbeContext(IClock clock, ICurrentUser user, AuditContext? auditContext = null) =>
+        new(Options("Probe").AddInterceptors(new AuditInterceptor(clock, user, auditContext ?? new AuditContext())).Options);
 
     public ValueTask DisposeAsync() => _container.DisposeAsync();
 
-    private DbContextOptionsBuilder<UniversityAutomationDbContext> Options(string database)
-    {
-        var connection = new SqlConnectionStringBuilder(_container.GetConnectionString()) { InitialCatalog = database };
-        return new DbContextOptionsBuilder<UniversityAutomationDbContext>().UseSqlServer(connection.ConnectionString);
-    }
+    private DbContextOptionsBuilder<UniversityAutomationDbContext> Options(string database) =>
+        new DbContextOptionsBuilder<UniversityAutomationDbContext>().UseSqlServer(ConnectionString(database));
 }

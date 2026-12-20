@@ -27,6 +27,7 @@ public static class DependencyInjection
 
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddSingleton<IDatabaseBackup>(_ => new SqlServerBackup(connectionString));
         return services;
     }
 }

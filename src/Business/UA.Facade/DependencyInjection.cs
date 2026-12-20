@@ -32,6 +32,8 @@ public static class DependencyInjection
         services.AddScoped<INoticeService, NoticeService>();
         services.AddScoped<INoticeBoardService, NoticeBoardService>();
         services.AddScoped<INoticeDeliveryService, NoticeDeliveryService>();
+        services.AddScoped<IBackupService, BackupService>();
+        services.AddScoped<IBackupJobService, BackupJobService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<ISignInService, SignInService>();
         services.AddScoped<IPasswordResetService, PasswordResetService>();

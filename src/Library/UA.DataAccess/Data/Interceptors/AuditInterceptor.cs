@@ -100,14 +100,14 @@ internal sealed class AuditInterceptor(IClock clock, ICurrentUser currentUser, A
             if (entry.State == EntityState.Added)
             {
                 entry.Entity.CreatedAt = now;
-                entry.Entity.CreatedBy = currentUser.UserId;
+                entry.Entity.CreatedBy = currentUser.UserId ?? auditContext.JobUserId;
                 entry.Entity.UpdatedAt = null;
                 entry.Entity.UpdatedBy = null;
             }
             else if (entry.State == EntityState.Modified)
             {
                 entry.Entity.UpdatedAt = now;
-                entry.Entity.UpdatedBy = currentUser.UserId;
+                entry.Entity.UpdatedBy = currentUser.UserId ?? auditContext.JobUserId;
 
                 // Creation facts never change, even when a detached entity is attached with Update().
                 entry.Property(e => e.CreatedAt).IsModified = false;

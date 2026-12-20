@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using UA.Facade.Interface.Integration;
 using UA.Integration.BackgroundJobs;
+using UA.Integration.Backups;
 using UA.Integration.Messaging;
 using UA.Integration.Security;
 using UA.Integration.Storage;
@@ -32,6 +33,8 @@ public static class DependencyInjection
         services.AddHostedService<NotificationQueueJob>();
         services.AddHostedService<ActingAppointmentJob>();
         services.AddHostedService<NoticeDeliveryJob>();
+        services.AddBackupFiles();
+        services.AddHostedService<BackupJob>();
         return services;
     }
 }

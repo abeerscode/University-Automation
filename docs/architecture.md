@@ -103,6 +103,7 @@ Messaging/        email and SMS senders, the notification queue dispatcher
 Storage/          file store for photos, signatures, documents (type and size limits, SR-20)
 Reporting/        PDF and Excel generation, QR codes for issued documents
 Import/           Excel/CSV import with validation report (SR-18)
+Backups/          the backup files: second copy, size, removal (FR-SEC-13)
 Security/         password hashing (NFR-SEC-02), verification codes
 Payments/         payment gateway adapter (SR-19)
 BackgroundJobs/   hosted services: notification queue, payment status polling, long jobs (SR-15)
@@ -173,6 +174,10 @@ Infrastructure/Middleware/             request logging, security headers
   that owns the record checks first who may open it. The files are encrypted with AES-256-GCM in `FileStore__Folder`, with the
   key `FileStore__Key` (32 random bytes in Base64). Outside development the site does not start without both. Back up the
   folder, and keep the key apart from it: without the key no file can be read.
+- Backups (FR-SEC-13) are made by SQL Server through `IDatabaseBackup`; the files are copied and removed through the port
+  `IBackupFiles`. Nothing runs until `Backup__Folder` and `Backup__Certificate` are set. How to set them up and how to recover is in
+  `docs/operations/backup-and-restore.md`.
+- A job that a person asked for calls `AuditContext.RunAs`, so that its rows and audit entries carry that person.
 - Separation of duties (BR-43) is checked in the Facade with `SeparationOfDuties`: before an approval, and before a change that
   gives someone more access.
 

@@ -31,7 +31,7 @@
 - [x] **FR-SEC-09** (M) Record approval records under BR-41, with an optional scanned copy, and link each to the record…
 - [x] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and… (the students and teachers of a department are added with FR-STU-01 and FR-FAC-01; SMS is off until a provider is chosen, Q-02)
 - [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data… BLOCKED: the Excel and PDF packages need ADR-0013 (questions.md Q-16)
-- [ ] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator
+- [x] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator (nothing is backed up until the server is set up: `docs/operations/backup-and-restore.md`, questions.md Q-17)
 - [ ] **FR-SEC-14** (M) Import the data of every batch running at go-live through the import service (SR-18)
 
 - [ ] **SCHEMA SEC1a** Add the scope of an approval record and the authorisation of privileged roles (Q-10, Q-11) to `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1a` in `docs/database/approvals.md` (design ready, waiting for approval; the key has no row there yet)
