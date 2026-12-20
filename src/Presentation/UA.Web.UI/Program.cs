@@ -5,6 +5,7 @@ using UA.Framework.Options;
 using UA.Integration;
 using UA.Web.UI.Infrastructure.Authorization;
 using UA.Web.UI.Infrastructure.Filters;
+using UA.Web.UI.Infrastructure.Middleware;
 using UA.Web.UI.Infrastructure.RateLimiting;
 using UA.Web.UI.Infrastructure.Security;
 
@@ -38,6 +39,7 @@ builder.Services.AddUniversityAutomationIntegration(builder.Environment.IsDevelo
 
 var app = builder.Build();
 
+app.UseTrustedProxies();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -46,7 +48,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-app.UseRateLimiter();
+app.UseUasRateLimiting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets().AllowAnonymous();

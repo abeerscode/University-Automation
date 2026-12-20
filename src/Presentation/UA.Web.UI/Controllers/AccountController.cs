@@ -23,7 +23,7 @@ public class AccountController(
     public IActionResult Login(string? returnUrl) => View(new LoginViewModel { ReturnUrl = returnUrl });
 
     [HttpPost]
-    [EnableRateLimiting(RateLimits.PerAddress)]
+    [EnableRateLimiting(RateLimits.PerUserName)]
     public async Task<IActionResult> Login(LoginViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
@@ -47,7 +47,7 @@ public class AccountController(
     public IActionResult ForgotPassword() => View(new ForgotPasswordViewModel());
 
     [HttpPost]
-    [EnableRateLimiting(RateLimits.PerAddress)]
+    [EnableRateLimiting(RateLimits.PerUserName)]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)

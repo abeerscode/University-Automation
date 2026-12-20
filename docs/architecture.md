@@ -152,6 +152,9 @@ Infrastructure/Middleware/             request logging, security headers
   `FirstAdministrator__UserName`, `FirstAdministrator__Password` and, optionally, `FirstAdministrator__Email` and
   `FirstAdministrator__DisplayName`, when no System Administrator exists. Remove them afterwards.
 - `Site:BaseUrl` is the address used in links inside messages. The site does not start without it.
+- `Site:TrustedProxies` lists the addresses or networks of the reverse proxies in front of the site. Forwarded
+  addresses are believed only from them. Leave it empty when there is no proxy or the site runs in IIS (Q-08).
+- Rate limits are described in ADR-0012.
 - Claims: user ID, roles, department IDs per role, acting appointments.
 - Coarse checks in Web.UI policies; fine checks (department, assignment, own record) in the Facade
   through `ICurrentUser`. Never rely on a hidden field or a route value to prove ownership.
@@ -165,8 +168,8 @@ Infrastructure/Middleware/             request logging, security headers
   entries are never deleted. Corrections are new versions or reversing entries.
 - Concurrency: `RowVersion` on every aggregate root; a conflict becomes `ConcurrencyException` with a
   "someone else changed this record" message (SR-12).
-- Time zone: `IClock` returns Asia/Dhaka time; store `datetime2` values in local time with the clock's
-  offset recorded where a timestamp crosses systems (payments).
+- Time zone: `IClock` returns Asia/Dhaka time with its offset; every timestamp is stored as `datetimeoffset(0)`
+  (Q-04), and a date without a time as `date`.
 
 ## 6. Testing strategy
 
