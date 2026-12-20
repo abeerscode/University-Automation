@@ -32,7 +32,7 @@
 - [x] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and… (the students and teachers of a department are added with FR-STU-01 and FR-FAC-01; SMS is off until a provider is chosen, Q-02)
 - [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data… BLOCKED: the Excel and PDF packages need ADR-0013 (questions.md Q-16)
 - [x] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator (nothing is backed up until the server is set up: `docs/operations/backup-and-restore.md`, questions.md Q-17)
-- [ ] **FR-SEC-14** (M) Import the data of every batch running at go-live through the import service (SR-18)
+- [ ] **FR-SEC-14** (M) Import the data of every batch running at go-live through the import service (SR-18) BLOCKED: the target tables come with ACA1, STU1, FIN1 and EXM1 (built as IMPORT-1 and the later parts); Excel files wait for ADR-0013 (questions.md Q-16)
 
 - [ ] **SCHEMA SEC1a** Add the scope of an approval record and the authorisation of privileged roles (Q-10, Q-11) to `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1a` in `docs/database/approvals.md` (design ready, waiting for approval; the key has no row there yet)
 - [ ] **Q-10, Q-11** (after SEC1a) Ask for the scope of a university-level decision and check it; give a privileged role only with an approval record
@@ -40,13 +40,13 @@
 *Should / Could items, after the Musts above:*
 
 - [x] **FR-SEC-02** (S) Require multi-factor authentication for the Registrar, Controller, Accountant, System… (a code by email or SMS, questions.md Q-18; the committee chairmen get their role with FR-EXM-02; the automated web tests wait for ADR-0011, Q-09)
-- [ ] **FR-SEC-11** (S) Show dashboards of counts and trends for the Registrar, Controller, Chairmen and Accountant
+- [ ] **FR-SEC-11** (S) Show dashboards of counts and trends for the Registrar, Controller, Chairmen and Accountant BLOCKED: there is nothing to count before the tables of STU1, ACA2, FIN1 and EXM1
 - [x] **FR-SEC-15** (S) The System Administrator shall maintain the notification templates of Section 12 per channel
-- [ ] **FR-SEC-16** (C) Archive the records of graduated batches without deleting any history
+- [ ] **FR-SEC-16** (C) Archive the records of graduated batches without deleting any history BLOCKED: needs the batches of ACA1 and the graduates of STU2
 
 ### Academic Management: core — `docs/requirements/03-academic-management.md`
 
-- [ ] **SCHEMA ACA1** Design the tables for departments, programs, curricula, outcomes, equivalence, calendar, batches, sections, rooms, offerings in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA1` in `docs/database/approvals.md`
+- [ ] **SCHEMA ACA1** Design the tables for departments, programs, curricula, outcomes, equivalence, calendar, batches, sections, rooms, offerings in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA1` in `docs/database/approvals.md` (design ready, waiting for approval)
 - [ ] **FR-ACA-01** (M) Store each department and program
 - [ ] **FR-ACA-02** (M) Hold curriculum versions per program, each with its Academic Council approval reference
 - [ ] **FR-ACA-04** (M) For each pair of curriculum versions of a program, the Chairman shall approve an equivalence…
