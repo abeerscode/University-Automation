@@ -46,7 +46,9 @@ internal sealed class AccessService(
     {
         if (access.Count == 0)
             throw new AccessDeniedException($"No role of user {currentUser.UserId} allows {permission} here.");
-        auditContext.ActingAppointmentId = AccessRule.ActingAppointmentUsed(access);
+
+        // An action may need several checks. When one of them passes only through an appointment, so does the action.
+        auditContext.ActingAppointmentId = AccessRule.ActingAppointmentUsed(access) ?? auditContext.ActingAppointmentId;
     }
 
     private async Task<IReadOnlyList<RoleAccess>> FindAccessAsync(string permission, CancellationToken cancellationToken)

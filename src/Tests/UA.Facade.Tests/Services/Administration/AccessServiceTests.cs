@@ -59,10 +59,15 @@ public class AccessServiceTests
     {
         _user.HeldRoles = [new HeldRole(Roles.DepartmentChairman, 2), new HeldRole(Roles.DepartmentChairman, 3, 9)];
 
+        await _service.RequireForAsync(Permissions.NoticeEdit, 2, Token);
+        Assert.Null(_auditContext.ActingAppointmentId);
+
         await _service.RequireForAsync(Permissions.NoticeEdit, 3, Token);
         Assert.Equal(9, _auditContext.ActingAppointmentId);
 
+        // A step that moves a record from department 3 to the own department still needed the appointment.
         await _service.RequireForAsync(Permissions.NoticeEdit, 2, Token);
-        Assert.Null(_auditContext.ActingAppointmentId);
+        await _service.RequireAsync(Permissions.NoticeEdit, Token);
+        Assert.Equal(9, _auditContext.ActingAppointmentId);
     }
 }

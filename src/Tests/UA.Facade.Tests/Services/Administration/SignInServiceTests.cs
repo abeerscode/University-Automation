@@ -21,6 +21,7 @@ public class SignInServiceTests
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly IPasswordHasher _hasher = Substitute.For<IPasswordHasher>();
     private readonly List<UserRole> _roles = [];
+    private readonly List<ActingAppointment> _appointments = [];
     private readonly UserAccount _account = new()
     {
         Id = 7,
@@ -47,7 +48,7 @@ public class SignInServiceTests
         _unitOfWork.ExecuteInTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<CancellationToken>())
             .Returns(call => call.Arg<Func<Task>>()());
         _service = new SignInService(
-            new List<UserAccount> { _account }.AsRepository(), _roles.AsRepository(), _unitOfWork, parameters, _hasher, _clock);
+            new List<UserAccount> { _account }.AsRepository(), _roles.AsRepository(), _appointments.AsRepository(), _unitOfWork, parameters, _hasher, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -76,6 +77,23 @@ public class SignInServiceTests
         Assert.Equal(TimeSpan.FromMinutes(30), timeout);
         Assert.Equal((0, _clock.Now), (_account.FailedSignInCount, _account.LastSignInAt));
         await _unitOfWork.Received(1).ExecuteInTransactionAsync(Arg.Any<Func<Task>>(), Token);
+    }
+
+    [Fact]
+    public async Task FRSEC05_An_acting_appointment_adds_its_role_only_on_its_days()
+    {
+        var registrar = new Role { Code = Roles.Registrar };
+        _appointments.AddRange(
+        [
+            new ActingAppointment { Id = 1, UserAccountId = 7, Role = registrar, StartDate = _clock.Today.AddDays(-3), EndDate = _clock.Today },
+            new ActingAppointment { Id = 2, UserAccountId = 7, Role = registrar, StartDate = _clock.Today.AddDays(1), EndDate = _clock.Today.AddDays(2) },
+            new ActingAppointment { Id = 3, UserAccountId = 8, Role = registrar, StartDate = _clock.Today, EndDate = _clock.Today }
+        ]);
+
+        Assert.Equal(new HeldRole(Roles.Registrar, null, 1), Assert.Single((await SignInAsync()).User.Roles));
+
+        _clock.Now = _clock.Now.AddDays(3);
+        Assert.Empty((await SignInAsync()).User.Roles);
     }
 
     [Fact]

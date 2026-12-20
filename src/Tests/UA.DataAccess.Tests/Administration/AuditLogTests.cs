@@ -126,6 +126,32 @@ public class AuditLogTests(SqlServerFixture fixture)
     }
 
     [Fact]
+    public async Task FRSEC05_A_change_made_through_an_appointment_is_logged_as_acting_for()
+    {
+        await using var context = CreateContext();
+        var account = NewAccount();
+        var order = new ApprovalRecord
+        {
+            ReferenceNo = "REG-ACT-2027-7001", ApprovalTypeId = 1, ApprovingBodyId = 3, DecisionDate = new DateOnly(2027, 1, 9), Subject = "Order"
+        };
+        var appointment = new ActingAppointment
+        {
+            UserAccount = account, RoleId = 1, ApprovalRecord = order, StartDate = new DateOnly(2027, 1, 10), EndDate = new DateOnly(2027, 1, 12)
+        };
+        context.Add(appointment);
+        await context.SaveChangesAsync(Token);
+
+        _user.UserId = account.Id;
+        _auditContext.ActingAppointmentId = appointment.Id;
+        order.IsCurrent = false;
+        await context.SaveChangesAsync(Token);
+
+        var entries = await EntriesAsync(context, "sec.ApprovalRecord", order.Id);
+        Assert.Equal([null, appointment.Id], entries.Select(e => e.ActingAppointmentId));
+        Assert.Equal(account.Id, entries[1].UserAccountId);
+    }
+
+    [Fact]
     public async Task SR12_The_same_user_name_added_twice_is_a_conflict()
     {
         await using var context = CreateContext();

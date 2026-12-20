@@ -1,0 +1,51 @@
+@model ApprovalViewModel
+@inject IApprovalRecordService Approvals
+@{
+    var choices = await Approvals.GetChoicesAsync();
+    var types = choices.Types.Select(t => new SelectListItem($"{t.Name} ({t.Code})", t.Code));
+    var bodies = choices.Bodies.Select(b => new SelectListItem($"{b.Name} ({(b.IsDepartmental ? "choose a department" : b.Code)})", b.Code));
+    var departments = choices.Departments.Select(d => new SelectListItem($"{d.Name} ({d.Code})", d.Id.ToString(CultureInfo.InvariantCulture)));
+}
+
+<div class="mb-3">
+    <label asp-for="TypeCode" class="form-label"></label>
+    <select asp-for="TypeCode" asp-items="types" class="form-select"><option value="">Choose a type</option></select>
+    <span asp-validation-for="TypeCode" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="BodyCode" class="form-label"></label>
+    <select asp-for="BodyCode" asp-items="bodies" class="form-select"><option value="">Choose a body or office</option></select>
+    <span asp-validation-for="BodyCode" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DepartmentId" class="form-label"></label>
+    <select asp-for="DepartmentId" asp-items="departments" class="form-select"><option value="">None</option></select>
+    <span asp-validation-for="DepartmentId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ReferenceNo" class="form-label"></label>
+    <input asp-for="ReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="reference-help" />
+    <span asp-validation-for="ReferenceNo" class="text-danger"></span>
+    <div id="reference-help" class="form-text">As written on the paper: department or office, type, year and number, for example REG-ACT-2027-0001.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="DecisionDate" class="form-label"></label>
+    <input asp-for="DecisionDate" class="form-control" />
+    <span asp-validation-for="DecisionDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ApproverName" class="form-label"></label>
+    <input asp-for="ApproverName" class="form-control" autocomplete="off" />
+    <span asp-validation-for="ApproverName" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Subject" class="form-label"></label>
+    <textarea asp-for="Subject" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Subject" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Scan" class="form-label"></label>
+    <input asp-for="Scan" class="form-control" accept=".pdf,.jpg,.jpeg,.png" aria-describedby="scan-help" />
+    <span asp-validation-for="Scan" class="text-danger"></span>
+    <div id="scan-help" class="form-text">Optional: a PDF, JPEG or PNG file. If the form comes back with an error, choose the file again.</div>
+</div>

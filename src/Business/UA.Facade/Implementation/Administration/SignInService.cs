@@ -14,7 +14,7 @@ using UA.Framework.Time;
 namespace UA.Facade.Implementation.Administration;
 
 internal sealed class SignInService(
-    IRepository<UserAccount> accounts, IRepository<UserRole> userRoles, IUnitOfWork unitOfWork,
+    IRepository<UserAccount> accounts, IRepository<UserRole> userRoles, IRepository<ActingAppointment> appointments, IUnitOfWork unitOfWork,
     IConfigurationParameterService parameters, IPasswordHasher passwordHasher, IClock clock) : ISignInService
 {
     private const string RuleId = "FR-SEC-01";
@@ -113,6 +113,11 @@ internal sealed class SignInService(
             .Where(RoleInForce.On(clock.Today))
             .Select(role => new HeldRole(role.Role.Code, role.DepartmentId, null))
             .ToListAsync(cancellationToken);
+        roles.AddRange(await appointments.Query().AsNoTracking()
+            .Where(appointment => appointment.UserAccountId == account.Id)
+            .Where(ActingAppointmentRule.InForceOn(clock.Today))
+            .Select(appointment => new HeldRole(appointment.Role.Code, appointment.DepartmentId, appointment.Id))
+            .ToListAsync(cancellationToken));
         return new SignedInUserDto(account.Id, account.UserName, account.DisplayName, account.SecurityStamp, roles);
     }
 

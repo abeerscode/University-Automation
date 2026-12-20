@@ -1,0 +1,17 @@
+@model ApprovalViewModel
+@{
+    ViewData["Title"] = "Record a decision";
+}
+
+<p><a asp-action="Index">Approval records</a></p>
+<h1>Record a decision</h1>
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <partial name="_ApprovalFields" />
+    <button type="submit" class="btn btn-primary">Record the decision</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

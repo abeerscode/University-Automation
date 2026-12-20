@@ -11,7 +11,7 @@ public sealed class AuditContext
 
     public string? SourceAddress { get; set; }
 
-    /// <summary>Set when the action was allowed only through this appointment: "acting for" (FR-SEC-05).</summary>
+    /// <summary>Set when a part of the action was allowed only through this appointment: "acting for" (FR-SEC-05).</summary>
     public int? ActingAppointmentId { get; set; }
 
     /// <summary>Who acts when no one is signed in, for example a person who sets a new password through a link.</summary>

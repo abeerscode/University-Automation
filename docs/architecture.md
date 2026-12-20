@@ -165,6 +165,13 @@ Infrastructure/Middleware/             request logging, security headers
 - The audit log (FR-SEC-07) is written by `AuditInterceptor` for the tables listed in `AuditedTables`, in the transaction of
   the change. A service adds only what the row does not show, through `AuditContext` (for example the reason). Personal data
   and secrets are logged as "(not shown)".
+- An action that changes nothing but must be logged, such as opening a personal document, uses `IAuditLogWriter`.
+- A service that needs a paper decision (BR-41) calls `IApprovalReferenceService.RequireAsync(referenceNo, typeCode)`, stores
+  the ID it returns, and adds its records to the uses that `ApprovalRecordService.GetAsync` lists.
+- Files go through `IDocumentService`, which checks size and type (SR-20) and logs the opening of personal data. The service
+  that owns the record checks first who may open it. The files are encrypted with AES-256-GCM in `FileStore__Folder`, with the
+  key `FileStore__Key` (32 random bytes in Base64). Outside development the site does not start without both. Back up the
+  folder, and keep the key apart from it: without the key no file can be read.
 - Separation of duties (BR-43) is checked in the Facade.
 
 ## 5. Data rules

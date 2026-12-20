@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Core.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -18,13 +19,17 @@ internal sealed class ExpiredFormFilter(IModelMetadataProvider metadataProvider)
         if (context.Result is not IAntiforgeryValidationFailedResult)
             return;
 
+        // A form with a file above the limit of the server cannot be read, so its token is missing as well.
+        var request = context.HttpContext.Request;
+        var isTooLarge = request.ContentLength > context.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>()?.MaxRequestBodySize;
         context.Result = new ViewResult
         {
             ViewName = "Message",
-            StatusCode = StatusCodes.Status400BadRequest,
+            StatusCode = isTooLarge ? StatusCodes.Status413PayloadTooLarge : StatusCodes.Status400BadRequest,
             ViewData = new ViewDataDictionary(metadataProvider, new ModelStateDictionary())
             {
-                Model = new MessageViewModel("This page is out of date",
+                Model = isTooLarge ? new MessageViewModel("The file is too large",
+                    "Nothing was saved. Go back, choose a smaller file and try again.") : new MessageViewModel("This page is out of date",
                     "Nothing was saved, because you signed in or out, or your session ended, after the page was opened. Sign in if needed, open the page again and repeat the step.")
             }
         };

@@ -11,6 +11,11 @@ public interface IReferenceDataService
     /// <summary>Every role, by name.</summary>
     Task<IReadOnlyList<RoleDto>> GetRolesAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>The roles that a person may hold through an acting appointment (FR-SEC-05).</summary>
+    Task<IReadOnlyList<RoleDto>> GetActingRolesAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ApprovalTypeDto>> GetApprovalTypesAsync(CancellationToken cancellationToken = default);
+
     /// <summary>The roles that the System Administrator gives; the others come with the account or an assignment.</summary>
     Task<IReadOnlyList<RoleDto>> GetAssignableRolesAsync(CancellationToken cancellationToken = default);
 }

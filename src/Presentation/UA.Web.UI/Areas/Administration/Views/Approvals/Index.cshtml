@@ -1,0 +1,47 @@
+@model ApprovalListViewModel
+@inject IReferenceDataService Reference
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewData["Title"] = "Approval records";
+    var types = (await Reference.GetApprovalTypesAsync()).Select(t => new SelectListItem(t.Name, t.Code));
+    var result = Model.Result!;
+}
+
+<h1>Approval records</h1>
+<p>Decisions are taken on paper. Record each one here, then use its reference number where the system asks for an approval.</p>
+@if ((await AuthorizationService.AuthorizeAsync(User, Permissions.ApprovalRecord)).Succeeded)
+{
+    <p><a class="btn btn-primary" asp-action="Create">Record a decision</a></p>
+}
+
+<form method="get" class="row g-3 align-items-end mb-3">
+    <div class="col-12 col-lg-6">
+        <label asp-for="Text" class="form-label"></label>
+        <input asp-for="Text" type="search" class="form-control" />
+    </div>
+    <div class="col-12 col-lg-4">
+        <label asp-for="Type" class="form-label"></label>
+        <select asp-for="Type" asp-items="types" class="form-select"><option value="">All types</option></select>
+    </div>
+    <div class="col-12 col-lg-2"><button type="submit" class="btn btn-outline-primary w-100">Search</button></div>
+</form>
+
+@if (result.Items.Count == 0)
+{
+    <p>No record matches. Change the filters and search again.</p>
+}
+<div class="list-group">
+    @foreach (var record in result.Items)
+    {
+        <a class="list-group-item list-group-item-action text-break" asp-action="Details" asp-route-id="@record.Id">
+            <span class="fw-semibold">@record.ReferenceNo</span>
+            @if (!record.IsCurrent)
+            {
+                <span class="badge text-bg-secondary">Corrected</span>
+            }
+            <br />@record.Subject
+            <br /><span class="small">@record.TypeName. @record.BodyName@(record.DepartmentName is null ? "" : $", {record.DepartmentName}"), @DisplayText.Show(record.DecisionDate)</span>
+        </a>
+    }
+</div>
+<partial name="_Pager" model="PagerViewModel.For(result)" />

@@ -15,12 +15,19 @@ public static class DependencyInjection
 
         services.AddScoped<IConfigurationParameterService, ConfigurationParameterService>();
         services.AddScoped<IReferenceDataService, ReferenceDataService>();
+        services.AddScoped<IAuditLogWriter, AuditLogWriter>();
+        services.AddScoped<IDocumentService, DocumentService>();
+        services.AddScoped<ApprovalRecordService>();
+        services.AddScoped<IApprovalRecordService>(provider => provider.GetRequiredService<ApprovalRecordService>());
+        services.AddScoped<IApprovalReferenceService>(provider => provider.GetRequiredService<ApprovalRecordService>());
         services.AddScoped<INotificationQueue, NotificationQueue>();
         services.AddScoped<INotificationDispatchService, NotificationDispatchService>();
 
         services.AddScoped<IAccessService, AccessService>();
         services.AddScoped<IPermissionMatrixService, PermissionMatrixService>();
         services.AddScoped<IUserAccountService, UserAccountService>();
+        services.AddScoped<IActingAppointmentService, ActingAppointmentService>();
+        services.AddScoped<IActingAppointmentNoticeService, ActingAppointmentNoticeService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<ISignInService, SignInService>();
         services.AddScoped<IPasswordResetService, PasswordResetService>();

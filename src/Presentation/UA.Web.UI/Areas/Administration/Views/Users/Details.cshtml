@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = Model.DisplayName;
     var mayManage = (await AuthorizationService.AuthorizeAsync(User, Permissions.UserManage)).Succeeded;
+    var mayAppoint = (await AuthorizationService.AuthorizeAsync(User, Permissions.ActingAppointmentManage)).Succeeded;
     var mayReadLog = (await AuthorizationService.AuthorizeAsync(User, Permissions.AuditView)).Succeeded;
 }
 
@@ -32,6 +33,10 @@
             <a class="btn btn-outline-danger" asp-action="Deactivate" asp-route-id="@Model.Id">Deactivate</a>
         }
     }
+    @if (mayAppoint && Model.Status == "Active")
+    {
+        <a class="btn btn-outline-primary" asp-controller="ActingAppointments" asp-action="Create" asp-route-userName="@Model.UserName">Record an acting appointment</a>
+    }
     @if (mayReadLog)
     {
         <a class="btn btn-outline-secondary" asp-controller="AuditLog" asp-action="Index" asp-route-entity="sec.UserAccount" asp-route-key="@Model.Id">Audit log</a>
@@ -41,7 +46,7 @@
 <h2>Roles</h2>
 @if (Model.Roles.Count == 0)
 {
-    <p>This person has no role given by the System Administrator. Roles from assignments, such as Examiner, are not listed here.</p>
+    <p>This person has no role given by the System Administrator. Acting appointments and roles from assignments, such as Examiner, are not listed here.</p>
 }
 <ul class="list-group">
     @foreach (var role in Model.Roles)

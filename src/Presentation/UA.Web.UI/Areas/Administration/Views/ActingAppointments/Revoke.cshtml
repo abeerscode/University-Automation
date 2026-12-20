@@ -1,0 +1,25 @@
+@model ReasonViewModel
+@{
+    ViewData["Title"] = "Revoke the appointment";
+}
+
+<p><a asp-action="Index">Acting appointments</a></p>
+<h1>Revoke the appointment</h1>
+<p class="text-break">@Model.PersonName stops being acting @Model.RoleName at once. The record of the appointment stays.</p>
+<form asp-action="Revoke" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="PersonName" />
+    <input type="hidden" asp-for="RoleName" />
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Revoke the appointment</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

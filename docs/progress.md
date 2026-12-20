@@ -24,11 +24,11 @@
 - [x] **FR-SEC-01** (M) Sign users in with username and password (automated web tests wait for ADR-0011, questions.md Q-09)
 - [x] **FR-SEC-03** (M) Enforce role-based access with department and assignment scope, through a configurable… (assignment scope: each module checks its own assignments)
 - [ ] **FR-SEC-04** (M) Create applicant and student accounts automatically (accounts by the System Administrator are done) BLOCKED: the automatic accounts wait for FR-ADM-02 and the student records (STU1)
-- [ ] **FR-SEC-05** (M) On a written order with a reference, the System Administrator shall record an acting appointment
+- [x] **FR-SEC-05** (M) On a written order with a reference, the System Administrator shall record an acting appointment
 - [ ] **FR-SEC-06** (M) Enforce the separation of duties of BR-43
 - [x] **FR-SEC-07** (M) Keep an append-only audit log of who, what, when, old value and new value for (each module adds its tables to `AuditedTables`; attendance only after the edit window, FR-ACA; exports with FR-SEC-12)
 - [ ] **FR-SEC-08** (M) Provide a configuration area for the parameters of Section 13
-- [ ] **FR-SEC-09** (M) Record approval records under BR-41, with an optional scanned copy, and link each to the record…
+- [x] **FR-SEC-09** (M) Record approval records under BR-41, with an optional scanned copy, and link each to the record…
 - [ ] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and…
 - [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data…
 - [ ] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator

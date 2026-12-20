@@ -1,0 +1,48 @@
+@model ApprovalDetailsDto
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewData["Title"] = Model.Record.ReferenceNo;
+    var record = Model.Record;
+}
+
+<p><a asp-action="Index">Approval records</a></p>
+<h1 class="text-break">@record.ReferenceNo</h1>
+@if (Model.ReplacedBy is not null)
+{
+    <div class="alert alert-warning">This record was wrong. Use the newer one: <a class="alert-link" asp-action="Details" asp-route-id="@Model.ReplacedBy.Id">@Model.ReplacedBy.ReferenceNo</a>.</div>
+}
+<dl class="row text-break">
+    <dt class="col-sm-4 col-lg-3">What was decided</dt><dd class="col-sm-8 col-lg-9">@record.Subject</dd>
+    <dt class="col-sm-4 col-lg-3">Type</dt><dd class="col-sm-8 col-lg-9">@record.TypeName</dd>
+    <dt class="col-sm-4 col-lg-3">Decided by</dt><dd class="col-sm-8 col-lg-9">@record.BodyName@(record.DepartmentName is null ? "" : $", {record.DepartmentName}")</dd>
+    <dt class="col-sm-4 col-lg-3">Signed by</dt><dd class="col-sm-8 col-lg-9">@(Model.ApproverName ?? "Not recorded")</dd>
+    <dt class="col-sm-4 col-lg-3">Date of the decision</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(record.DecisionDate)</dd>
+    <dt class="col-sm-4 col-lg-3">Recorded</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(Model.RecordedAt) by @Model.RecordedBy</dd>
+    @if (Model.Replaces is not null)
+    {
+        <dt class="col-sm-4 col-lg-3">Corrects</dt><dd class="col-sm-8 col-lg-9"><a asp-action="Details" asp-route-id="@Model.Replaces.Id">@Model.Replaces.ReferenceNo</a> (record @Model.Replaces.Id)</dd>
+        <dt class="col-sm-4 col-lg-3">What was wrong</dt><dd class="col-sm-8 col-lg-9">@Model.CorrectionReason</dd>
+    }
+</dl>
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @if (Model.HasScan)
+    {
+        <a class="btn btn-primary" asp-action="Scan" asp-route-id="@record.Id">Download the scanned copy</a>
+    }
+    @if (record.IsCurrent && (await AuthorizationService.AuthorizeAsync(User, Permissions.ApprovalRecord)).Succeeded)
+    {
+        <a class="btn btn-outline-primary" asp-action="Correct" asp-route-id="@record.Id">Correct this record</a>
+    }
+</div>
+
+<h2>What it authorises</h2>
+@if (Model.Uses.Count == 0)
+{
+    <p>Nothing is linked to this decision yet.</p>
+}
+<ul>
+    @foreach (var use in Model.Uses)
+    {
+        <li class="text-break">@use</li>
+    }
+</ul>

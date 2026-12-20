@@ -1,0 +1,26 @@
+@model CorrectApprovalViewModel
+@{
+    ViewData["Title"] = "Correct a record";
+}
+
+<p><a asp-action="Details" asp-route-id="@Model.Id">Back to the record</a></p>
+<h1>Correct a record</h1>
+<p class="text-break">The record @Model.WrongReferenceNo stays as it is, marked as corrected. The data below becomes a new record that refers to it.</p>
+<form asp-action="Correct" method="post" enctype="multipart/form-data" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="WrongReferenceNo" />
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
+    <partial name="_ApprovalFields" />
+    <p>Without a new file, the scanned copy of the old record is kept.</p>
+    <button type="submit" class="btn btn-primary">Record the correction</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

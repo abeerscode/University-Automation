@@ -3,13 +3,15 @@ using UA.Facade.Interface.Integration;
 using UA.Integration.BackgroundJobs;
 using UA.Integration.Messaging;
 using UA.Integration.Security;
+using UA.Integration.Storage;
 
 namespace UA.Integration;
 
 public static class DependencyInjection
 {
     /// <param name="services">The service collection of the host.</param>
-    /// <param name="useFakeAdapters">True in development: messages go to the log, because no provider is chosen yet (Q-02).</param>
+    /// <param name="useFakeAdapters">True in development: messages go to the log, because no provider is chosen yet (Q-02), and the
+    /// file store needs no settings.</param>
     public static IServiceCollection AddUniversityAutomationIntegration(this IServiceCollection services, bool useFakeAdapters)
     {
         services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
@@ -26,7 +28,9 @@ public static class DependencyInjection
             services.AddSingleton<ISmsSender, MissingMessageSender>();
         }
 
+        services.AddFileStore(useFakeAdapters);
         services.AddHostedService<NotificationQueueJob>();
+        services.AddHostedService<ActingAppointmentJob>();
         return services;
     }
 }

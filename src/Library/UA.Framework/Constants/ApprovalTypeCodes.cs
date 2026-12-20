@@ -1,0 +1,7 @@
+namespace UA.Framework.Constants;
+
+/// <summary>Codes of the approval types that the code asks for (BR-41).</summary>
+public static class ApprovalTypeCodes
+{
+    public const string ActingAppointment = "ACT";
+}
