@@ -7,6 +7,7 @@ using UA.Facade.DTO.Administration;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Rules.Administration;
+using UA.Facade.Rules.Common;
 using UA.Framework.Common;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
@@ -18,7 +19,7 @@ namespace UA.Facade.Implementation.Administration;
 internal sealed class UserAccountService(
     IRepository<UserAccount> accounts, IRepository<UserRole> userRoles, IRepository<Role> roles,
     IRepository<Department> departments, IRepository<VerificationToken> tokens, IUnitOfWork unitOfWork, IAccessService access, INotificationQueue notifications,
-    AuditContext auditContext, IClock clock) : IUserAccountService
+    AuditContext auditContext, ICurrentUser currentUser, IClock clock) : IUserAccountService
 {
     private const string RuleId = "FR-SEC-04";
     private const int PageSize = 25;
@@ -123,6 +124,8 @@ internal sealed class UserAccountService(
             account.MobileVerifiedAt = null;
         if (request.ExpiresOn != account.ExpiresOn)
         {
+            if (SeparationOfDuties.FindOwnAccessProblem(currentUser.UserId, account.Id) is { } ownAccess)
+                throw new BusinessRuleException(SeparationOfDuties.RuleId, ownAccess);
             RequireFutureExpiry(request.ExpiresOn);
             if (request.ExpiresOn is not null && IsAdministrator(account))
                 await RequireOtherAdministratorAsync(account.Id, cancellationToken);
@@ -150,6 +153,8 @@ internal sealed class UserAccountService(
     public async Task AddRoleAsync(int userId, NewRole role, CancellationToken cancellationToken = default)
     {
         await access.RequireForAsync(Permissions.UserManage, departmentId: null, cancellationToken);
+        if (SeparationOfDuties.FindOwnAccessProblem(currentUser.UserId, userId) is { } ownAccess)
+            throw new BusinessRuleException(SeparationOfDuties.RuleId, ownAccess);
         var account = await FindAsync(userId, cancellationToken);
         account.Roles.Add(await NewUserRoleAsync(role, account.Roles, cancellationToken));
         account.SecurityStamp = Guid.NewGuid(); // also makes two changes at the same moment conflict (SR-12)

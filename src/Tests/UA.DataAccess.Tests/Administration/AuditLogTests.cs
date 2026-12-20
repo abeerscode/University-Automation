@@ -49,6 +49,26 @@ public class AuditLogTests(SqlServerFixture fixture)
     }
 
     [Fact]
+    public async Task FRWEB07_A_notice_is_audited_without_its_text()
+    {
+        await using var context = CreateContext();
+        var notice = new Notice();
+        var version = new NoticeVersion { VersionNo = 1, Title = "ছুটি", Body = "A long text", Status = NoticeStatus.Draft };
+        notice.Versions.Add(version);
+        context.Add(notice);
+        await context.SaveChangesAsync(Token);
+
+        version.Status = NoticeStatus.Published;
+        version.PublishedAt = new FixedClock().Now;
+        await context.SaveChangesAsync(Token);
+
+        var entries = await EntriesAsync(context, "sec.NoticeVersion", version.Id);
+        Assert.Equal((null, AuditInterceptor.HiddenValue), Change(entries[0], nameof(NoticeVersion.Body)));
+        Assert.Equal((null, "ছুটি"), Change(entries[0], nameof(NoticeVersion.Title)));
+        Assert.Equal(("Draft", "Published"), Change(entries[1], nameof(NoticeVersion.Status)));
+    }
+
+    [Fact]
     public async Task FRSEC07_Create_and_change_log_who_what_when_old_and_new_value()
     {
         await using var context = CreateContext();

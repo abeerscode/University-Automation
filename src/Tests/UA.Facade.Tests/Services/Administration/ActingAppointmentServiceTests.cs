@@ -20,6 +20,7 @@ public class ActingAppointmentServiceTests
     private const string Order = "REG-ACT-2027-0001";
 
     private readonly FixedClock _clock = new();
+    private readonly FakeUser _user = new(99);
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly IAccessService _access = Substitute.For<IAccessService>();
     private readonly IApprovalReferenceService _approvals = Substitute.For<IApprovalReferenceService>();
@@ -42,7 +43,7 @@ public class ActingAppointmentServiceTests
         _service = new ActingAppointmentService(_appointments.AsRepository(), new List<UserAccount> { _account }.AsRepository(),
             new List<Role> { _chairman }.AsRepository(),
             new List<Department> { new() { Id = 2, IsActive = true }, new() { Id = 3, IsActive = false } }.AsRepository(),
-            _approvals, _unitOfWork, _access, _clock);
+            _approvals, _unitOfWork, _access, _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -82,6 +83,15 @@ public class ActingAppointmentServiceTests
 
         await Assert.ThrowsAsync<BusinessRuleException>(() => _service.RecordAsync(Request() with { ReferenceNo = "REG-ACT-2027-0002" }, Token));
 
+        Assert.Empty(_appointments);
+    }
+
+    [Fact]
+    public async Task BR43_Nobody_records_their_own_appointment()
+    {
+        _user.UserId = _account.Id;
+
+        Assert.Equal("BR-43", (await Assert.ThrowsAsync<BusinessRuleException>(() => _service.RecordAsync(Request(), Token))).RuleId);
         Assert.Empty(_appointments);
     }
 

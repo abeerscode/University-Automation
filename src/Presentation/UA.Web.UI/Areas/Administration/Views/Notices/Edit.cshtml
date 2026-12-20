@@ -1,0 +1,55 @@
+@model EditNoticeViewModel
+@inject UA.Facade.Interface.Administration.INoticeService Notices
+@{
+    ViewData["Title"] = Model.NoticeId is null ? "Write a notice" : "Change the notice";
+    var audience = await Notices.GetAudienceAsync();
+    var departments = audience.Departments.Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)));
+}
+
+<p><a asp-action="Index">Write notices</a></p>
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Edit" asp-route-id="" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="NoticeId" />
+    <input type="hidden" asp-for="LatestVersionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Body" class="form-label"></label>
+        <textarea asp-for="Body" class="form-control" rows="10"></textarea>
+        <span asp-validation-for="Body" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-12 col-sm-6 mb-3">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select">
+                @if (audience.ForUniversity)
+                {
+                    <option value="">The whole university</option>
+                }
+            </select>
+            <span asp-validation-for="DepartmentId" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-sm-6 mb-3">
+            <label asp-for="ExpiresOn" class="form-label"></label>
+            <input asp-for="ExpiresOn" class="form-control" />
+            <span asp-validation-for="ExpiresOn" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="IsPublic" class="form-check-input" aria-describedby="public-help" />
+        <label asp-for="IsPublic" class="form-check-label"></label>
+        <div id="public-help" class="form-text">Another person must approve it first. Until then nobody sees it.</div>
+    </div>
+    <button type="submit" name="Submit" value="true" class="btn btn-primary">Publish or send for approval</button>
+    <button type="submit" name="Submit" value="false" class="btn btn-outline-primary">Save as a draft</button>
+    <a class="btn btn-link" asp-action="Index" asp-route-id="">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

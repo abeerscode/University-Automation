@@ -6,6 +6,7 @@ using UA.Facade.DTO.Administration;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Rules.Administration;
+using UA.Facade.Rules.Common;
 using UA.Framework.Common;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
@@ -17,7 +18,7 @@ namespace UA.Facade.Implementation.Administration;
 internal sealed class ActingAppointmentService(
     IRepository<ActingAppointment> appointments, IRepository<UserAccount> accounts, IRepository<Role> roles,
     IRepository<Department> departments, IApprovalReferenceService approvals, IUnitOfWork unitOfWork, IAccessService access,
-    IClock clock) : IActingAppointmentService
+    ICurrentUser currentUser, IClock clock) : IActingAppointmentService
 {
     private const string RuleId = "FR-SEC-05";
     private const int PageSize = 25;
@@ -47,6 +48,8 @@ internal sealed class ActingAppointmentService(
         {
             var account = await accounts.Query().SingleOrDefaultAsync(a => a.UserName == userName, cancellationToken)
                 ?? throw new BusinessRuleException(RuleId, $"There is no account with the user name {userName}. Check it in the list of users.");
+            if (SeparationOfDuties.FindOwnAccessProblem(currentUser.UserId, account.Id) is { } ownAccess)
+                throw new BusinessRuleException(SeparationOfDuties.RuleId, ownAccess);
             if (!AccountStanding.IsUsable(account, request.EndDate))
                 throw new BusinessRuleException(RuleId,
                     "The account of this person is not active until the last day of the appointment. Reactivate it or change its last day first.");

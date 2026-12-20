@@ -4667,7 +4667,7 @@ namespace UA.DataAccess.Migrations
                         new
                         {
                             Id = 482,
-                            Body = "Dear {{RecipientName}},\n\n{{NoticeTitle}}",
+                            Body = "Dear {{RecipientName}},\n\n{{NoticeTitle}}\n\n{{NoticeText}}",
                             Channel = "Email",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsEnabled = true,

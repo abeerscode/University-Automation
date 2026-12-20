@@ -7,4 +7,5 @@ public static class NotificationEventCodes
     public const string ActingAppointmentEnded = "SEC.ActingAppointmentEnded";
     public const string AccountCreated = "SEC.AccountCreated";
     public const string PasswordResetRequested = "SEC.PasswordResetRequested";
+    public const string NoticePublished = "SEC.NoticePublished";
 }

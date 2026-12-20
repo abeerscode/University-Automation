@@ -1,0 +1,28 @@
+namespace UA.Facade.Rules.Common;
+
+/// <summary>
+/// BR-43, FR-SEC-06: no user approves their own entry or request. The rules for examiners, who may not tabulate, verify or
+/// approve a course they examined, come with the examinations (FR-EXM).
+/// </summary>
+public static class SeparationOfDuties
+{
+    public const string RuleId = "BR-43";
+
+    /// <summary>Returns the reason to refuse, or null.</summary>
+    /// <param name="approverId">The user who wants to decide.</param>
+    /// <param name="enteredBy">The user who made the entry or request; null when the system did.</param>
+    public static string? FindApprovalProblem(int? approverId, int? enteredBy) =>
+        enteredBy is not null && approverId == enteredBy
+            ? "You wrote this yourself, so you cannot decide on it. Ask another person who may approve it."
+            : null;
+
+    /// <summary>
+    /// Q-10: nobody gives a role to themselves, or makes their own access last longer. Returns the reason to refuse, or null.
+    /// </summary>
+    /// <param name="userId">The user who acts.</param>
+    /// <param name="accountId">The account that gets more access.</param>
+    public static string? FindOwnAccessProblem(int? userId, int accountId) =>
+        userId == accountId
+            ? "This is your own account. Another System Administrator must give you a role or change the last day of your account."
+            : null;
+}

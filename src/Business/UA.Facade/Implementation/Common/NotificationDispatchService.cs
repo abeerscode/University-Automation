@@ -29,7 +29,8 @@ internal sealed class NotificationDispatchService(
         var now = clock.Now;
         var due = await deliveries.Query().Include(d => d.VerificationToken)
             .Where(d => d.Status == DeliveryStatus.Queued && d.NextAttemptAt <= now)
-            .OrderBy(d => d.NextAttemptAt)
+            .OrderBy(d => d.VerificationTokenId == null) // a person waits for a link or code; a notice to everyone can follow
+            .ThenBy(d => d.NextAttemptAt)
             .Take(BatchSize)
             .ToListAsync(cancellationToken);
         foreach (var delivery in due)

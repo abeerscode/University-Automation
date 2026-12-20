@@ -173,7 +173,8 @@ Infrastructure/Middleware/             request logging, security headers
   that owns the record checks first who may open it. The files are encrypted with AES-256-GCM in `FileStore__Folder`, with the
   key `FileStore__Key` (32 random bytes in Base64). Outside development the site does not start without both. Back up the
   folder, and keep the key apart from it: without the key no file can be read.
-- Separation of duties (BR-43) is checked in the Facade.
+- Separation of duties (BR-43) is checked in the Facade with `SeparationOfDuties`: before an approval, and before a change that
+  gives someone more access.
 
 ## 5. Data rules
 

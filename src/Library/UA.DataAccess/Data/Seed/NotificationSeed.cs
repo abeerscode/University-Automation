@@ -79,9 +79,13 @@ internal static class NotificationSeed
     {
         // The portal is already open when this is read, so a secret is never repeated there.
         Template(index + 1, NotificationChannel.InApp, row.Name, InAppText(row.Code, row.Text), true),
-        Template(index + 1, NotificationChannel.Email, row.Name, $"Dear {{{{RecipientName}}}},\n\n{row.Text}", true),
+        Template(index + 1, NotificationChannel.Email, row.Name, $"Dear {{{{RecipientName}}}},\n\n{EmailText(row.Code, row.Text)}", true),
         Template(index + 1, NotificationChannel.Sms, null, row.Text, SmsFromTheStart.Contains(row.Code))
     }).ToArray();
+
+    /// <summary>FR-SEC-10: the notice itself is sent by email, not only its title.</summary>
+    private static string EmailText(string code, string text) =>
+        code == "SEC.NoticePublished" ? text + "\n\n{{NoticeText}}" : text;
 
     private static string InAppText(string code, string text) => code switch
     {

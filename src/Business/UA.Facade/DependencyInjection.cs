@@ -29,6 +29,9 @@ public static class DependencyInjection
         services.AddScoped<IParameterAdministrationService, ParameterAdministrationService>();
         services.AddScoped<IActingAppointmentService, ActingAppointmentService>();
         services.AddScoped<IActingAppointmentNoticeService, ActingAppointmentNoticeService>();
+        services.AddScoped<INoticeService, NoticeService>();
+        services.AddScoped<INoticeBoardService, NoticeBoardService>();
+        services.AddScoped<INoticeDeliveryService, NoticeDeliveryService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<ISignInService, SignInService>();
         services.AddScoped<IPasswordResetService, PasswordResetService>();

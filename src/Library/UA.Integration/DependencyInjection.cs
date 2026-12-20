@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.AddFileStore(useFakeAdapters);
         services.AddHostedService<NotificationQueueJob>();
         services.AddHostedService<ActingAppointmentJob>();
+        services.AddHostedService<NoticeDeliveryJob>();
         return services;
     }
 }

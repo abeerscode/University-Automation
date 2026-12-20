@@ -22,6 +22,7 @@ public class UserAccountServiceTests
     private readonly IAccessService _access = Substitute.For<IAccessService>();
     private readonly INotificationQueue _notifications = Substitute.For<INotificationQueue>();
     private readonly AuditContext _auditContext = new();
+    private readonly FakeUser _user = new(99);
     private readonly Role _administrator = new()
     {
         Id = 18, Code = Roles.SystemAdministrator, Name = "System Administrator", ScopeType = RoleScopeType.Technical,
@@ -51,7 +52,7 @@ public class UserAccountServiceTests
         _service = new UserAccountService(_accounts.AsRepository(), _userRoles.AsRepository(),
             new List<Role> { _administrator, _chairman }.AsRepository(),
             new List<Department> { new() { Id = 2 }, new() { Id = 3, IsActive = false } }.AsRepository(), _tokens.AsRepository(),
-            _unitOfWork, _access, _notifications, _auditContext, _clock);
+            _unitOfWork, _access, _notifications, _auditContext, _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -71,6 +72,23 @@ public class UserAccountServiceTests
         new(userName, "নতুন শিক্ষক", email, null, null, role);
 
     private static async Task<string> RefusalAsync(Func<Task> action) => (await Assert.ThrowsAsync<BusinessRuleException>(action)).Message;
+
+    [Fact]
+    public async Task BR43_An_administrator_does_not_extend_their_own_access()
+    {
+        _user.UserId = 1;
+
+        Assert.Contains("your own account", await RefusalAsync(() =>
+            _service.AddRoleAsync(1, new NewRole(Roles.DepartmentChairman, 2, _clock.Today, null), Token)), StringComparison.Ordinal);
+        Assert.Contains("your own account", await RefusalAsync(() => _service.UpdateAsync(
+            new UpdateUserRequest(1, Convert.ToBase64String([1]), "Admin", "admin@example.test", null, _clock.Today.AddDays(30)), Token)), StringComparison.Ordinal);
+        Assert.Single(_userRoles);
+        Assert.Null(_account.ExpiresOn);
+
+        // The other data of the own account can be changed.
+        await _service.UpdateAsync(new UpdateUserRequest(1, Convert.ToBase64String([1]), "New name", "admin@example.test", null, null), Token);
+        Assert.Equal("New name", _account.DisplayName);
+    }
 
     [Fact]
     public async Task FRSEC04_Create_makes_an_active_account_and_sends_user_name_and_link()

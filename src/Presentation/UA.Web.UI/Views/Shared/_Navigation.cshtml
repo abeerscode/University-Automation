@@ -4,6 +4,7 @@
 }
 
 <ul class="navbar-nav me-auto">
+    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Notices" asp-action="Index" asp-route-id="">Notices</a></li>
     @foreach (var link in AreaNavigation.Links)
     {
         if ((await AuthorizationService.AuthorizeAsync(User, link.Policy)).Succeeded)

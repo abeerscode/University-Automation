@@ -1,0 +1,33 @@
+@model DecideNoticeViewModel
+@{
+    ViewData["Title"] = "Approve or reject a notice";
+}
+
+<p><a asp-action="Details" asp-route-id="@Model.NoticeId">Back to the notice</a></p>
+<h1>Approve or reject a notice</h1>
+<div class="card mb-3">
+    <div class="card-body text-break">
+        <h2 class="h5">@Model.Title</h2>
+        <p class="small">For: @Model.Audience. It will also appear on the public website.</p>
+        <div class="uas-notice-text">@Model.Body</div>
+    </div>
+</div>
+<form asp-action="Decide" asp-route-id="" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="NoticeId" />
+    <input type="hidden" asp-for="VersionId" />
+    <input type="hidden" asp-for="Title" />
+    <input type="hidden" asp-for="Body" />
+    <input type="hidden" asp-for="Audience" />
+    <div class="mb-3">
+        <label asp-for="Note" class="form-label"></label>
+        <textarea asp-for="Note" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Note" class="text-danger"></span>
+    </div>
+    <button type="submit" name="Approve" value="true" class="btn btn-primary">Approve and publish</button>
+    <button type="submit" name="Approve" value="false" class="btn btn-outline-danger">Reject</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

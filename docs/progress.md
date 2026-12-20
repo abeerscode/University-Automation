@@ -25,11 +25,11 @@
 - [x] **FR-SEC-03** (M) Enforce role-based access with department and assignment scope, through a configurable… (assignment scope: each module checks its own assignments)
 - [ ] **FR-SEC-04** (M) Create applicant and student accounts automatically (accounts by the System Administrator are done) BLOCKED: the automatic accounts wait for FR-ADM-02 and the student records (STU1)
 - [x] **FR-SEC-05** (M) On a written order with a reference, the System Administrator shall record an acting appointment
-- [ ] **FR-SEC-06** (M) Enforce the separation of duties of BR-43
+- [x] **FR-SEC-06** (M) Enforce the separation of duties of BR-43 (nobody decides on their own entry or extends their own access; the examiner rules come with FR-EXM)
 - [x] **FR-SEC-07** (M) Keep an append-only audit log of who, what, when, old value and new value for (each module adds its tables to `AuditedTables`; attendance only after the edit window, FR-ACA; exports with FR-SEC-12)
 - [x] **FR-SEC-08** (M) Provide a configuration area for the parameters of Section 13 (the single values; the scales, schemes and fees come with ACA1, ACA2, EXM1, ADM1, FIN1 and STU2; limits of the values: questions.md Q-13; the automated test of the session timeout waits for ADR-0011, Q-09)
 - [x] **FR-SEC-09** (M) Record approval records under BR-41, with an optional scanned copy, and link each to the record…
-- [ ] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and…
+- [x] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and… (the students and teachers of a department are added with FR-STU-01 and FR-FAC-01; SMS is off until a provider is chosen, Q-02)
 - [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data…
 - [ ] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator
 - [ ] **FR-SEC-14** (M) Import the data of every batch running at go-live through the import service (SR-18)

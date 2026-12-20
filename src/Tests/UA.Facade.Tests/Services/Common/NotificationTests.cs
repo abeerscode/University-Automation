@@ -87,6 +87,22 @@ public class NotificationTests
     }
 
     [Fact]
+    public async Task FRSEC01_A_link_is_sent_before_older_messages_without_one()
+    {
+        for (var id = 1; id <= 50; id++) // a full batch
+            _deliveries.Add(new NotificationDelivery { Subject = "New notice", NextAttemptAt = _clock.Now.AddMinutes(-5), Channel = NotificationChannel.Email });
+        var link = new NotificationDelivery
+        {
+            Subject = "Reset", NextAttemptAt = _clock.Now, Channel = NotificationChannel.Email, VerificationTokenId = 1,
+            VerificationToken = new VerificationToken { Purpose = VerificationPurpose.PasswordReset }
+        };
+        _deliveries.Add(link);
+
+        Assert.Equal(50, await DispatchAsync());
+        Assert.Equal(DeliveryStatus.Sent, link.Status);
+    }
+
+    [Fact]
     public async Task NFRINT07_Failed_message_is_retried_three_times_then_marked_failed()
     {
         _user.MobileNumber = null;

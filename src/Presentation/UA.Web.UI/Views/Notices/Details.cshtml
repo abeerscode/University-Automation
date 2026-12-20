@@ -1,0 +1,11 @@
+@model UA.Facade.DTO.Administration.PublishedNoticeDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<p><a asp-action="Index">Notices</a></p>
+<article class="text-break">
+    <h1>@Model.Title</h1>
+    <p class="small">@DisplayText.Show(Model.PublishedAt). @(Model.DepartmentName ?? "The whole university")</p>
+    <div class="uas-notice-text">@Model.Body</div>
+</article>

@@ -1,0 +1,68 @@
+@model NoticeDetailsDto
+@{
+    ViewData["Title"] = Model.Versions[0].Title;
+    var latest = Model.Versions[0];
+}
+
+<p><a asp-action="Index">Write notices</a></p>
+<h1 class="text-break">@latest.Title</h1>
+@if (Model.WithdrawnAt is not null)
+{
+    <div class="alert alert-warning">This notice was withdrawn on @DisplayText.Show(Model.WithdrawnAt). Readers do not see it.</div>
+}
+else if (latest.Status == "PendingApproval" && !Model.MayDecide)
+{
+    <div class="alert alert-info">This version waits for approval by another person.</div>
+}
+@if (Model.Delivery is { } delivery)
+{
+    <p role="status">
+        Messages: @(delivery.IsRunning ? "running" : "completed"), @delivery.Reached of @delivery.Total readers (@delivery.Percentage%).
+        @(delivery.IsRunning ? "They start within half a minute. This page refreshes itself." : "")
+    </p>
+}
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @if (Model.MayDecide)
+    {
+        <a class="btn btn-primary" asp-action="Decide" asp-route-id="@Model.Id">Approve or reject</a>
+    }
+    @if (Model.MayChange)
+    {
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">@(latest.Status == "Draft" ? "Go on with the draft" : "Write a new version")</a>
+    }
+    @if (Model.WithdrawnAt is null)
+    {
+        <a class="btn btn-outline-danger" asp-action="Withdraw" asp-route-id="@Model.Id">Withdraw</a>
+    }
+</div>
+
+@foreach (var version in Model.Versions)
+{
+    <section class="card mb-3">
+        <div class="card-body text-break">
+            <h2 class="h5">
+                Version @version.VersionNo
+                <span class="badge @(version.Status == "Published" && Model.WithdrawnAt is null ? "text-bg-success" : "text-bg-secondary")">@DisplayText.Words(version.Status)</span>
+                @if (version.IsPublic)
+                {
+                    <span class="badge text-bg-info">Public</span>
+                }
+            </h2>
+            <p class="small">
+                For @(version.DepartmentName ?? "the whole university"). Written by @version.Author, @DisplayText.Show(version.CreatedAt).
+                @(version.PublishedAt is null ? "" : $"Published {DisplayText.Show(version.PublishedAt)}.")
+                @(version.ExpiresOn is null ? "" : $"Last day shown: {DisplayText.Show(version.ExpiresOn)}.")
+                @if (version.DecidedBy is not null)
+                {
+                    <text>@(version.Status == "Rejected" ? "Rejected" : "Approved") by @version.DecidedBy, @DisplayText.Show(version.DecidedAt).</text>
+                }
+            </p>
+            @if (version.DecisionNote is not null)
+            {
+                <p><span class="fw-semibold">Note:</span> @version.DecisionNote</p>
+            }
+            <p class="fw-semibold mb-1">@version.Title</p>
+            <div class="uas-notice-text">@version.Body</div>
+        </div>
+    </section>
+}

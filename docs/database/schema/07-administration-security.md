@@ -626,6 +626,9 @@ Seed data: an in-app and an email template for each event, enabled. An SMS templ
 an SMS provider is chosen (Q-02), except VerificationCode and PasswordResetRequested: without them nobody could
 register or reset a password by mobile. Until then the fake SMS adapter handles them.
 
+The email template of `SEC.NoticePublished` also holds the text of the notice (`{{NoticeText}}`), because FR-SEC-10 sends the
+notice by email. The migration `SEC1_NoticeEmailText` changes this one seed row; no table changes.
+
 The Facade refuses an SMS template that has a marks, grade or amount placeholder (NFR-PRV-04).
 
 ### sec.Notification
