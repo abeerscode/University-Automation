@@ -5,4 +5,5 @@ public static class ApprovalTypeCodes
 {
     public const string ActingAppointment = "ACT";
     public const string ParameterChange = "PAR";
+    public const string RoleAssignment = "ROLE";
 }

@@ -3,6 +3,7 @@ using NSubstitute.ExceptionExtensions;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
+using UA.Entities.Administration.Enums;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
 using UA.Facade.Implementation.Common;
@@ -25,6 +26,22 @@ public class ApprovalRecordServiceTests
     private readonly ApprovalType _acting = new() { Id = 1, Code = "ACT", Name = "Acting appointment", IsActive = true };
     private readonly ApprovingBody _registrar = new() { Id = 1, Code = "REG", Name = "Registrar" };
     private readonly ApprovingBody _committee = new() { Id = 2, Code = "ACOM", Name = "Academic Committee", IsDepartmental = true };
+    private readonly ApprovingBody _syndicate = new() { Id = 3, Code = "SYN", Name = "Syndicate" };
+    private readonly ApprovalType _roleOrder = new() { Id = 3, Code = "ROLE", Name = "Role assignment", IsActive = true };
+    private readonly Role _chairman = new()
+    {
+        Id = 5, Code = Roles.DepartmentChairman, Name = "Department Chairman", ScopeType = RoleScopeType.Department, CanBeActing = true,
+        NeedsAuthorization = true
+    };
+    private readonly Role _registrarRole = new()
+    {
+        Id = 11, Code = Roles.Registrar, Name = "Registrar", ScopeType = RoleScopeType.Office, CanBeActing = true, NeedsAuthorization = true
+    };
+    private readonly Role _teacher = new() { Id = 4, Code = Roles.Teacher, Name = "Teacher", ScopeType = RoleScopeType.Department };
+    private readonly UserAccount _rahim = new() { Id = 7, UserName = "rahim", DisplayName = "Rahim" };
+    private readonly UserAccount _karim = new() { Id = 8, UserName = "karim", DisplayName = "Karim" };
+    private readonly FakeUser _user = new(99);
+    private readonly List<UserRole> _userRoles = [];
     private readonly List<ApprovalRecord> _records = [];
     private readonly List<ActingAppointment> _appointments = [];
     private readonly List<ConfigurationParameterValue> _parameterValues = [];
@@ -36,12 +53,16 @@ public class ApprovalRecordServiceTests
         _unitOfWork.ExecuteInTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<CancellationToken>())
             .Returns(call => call.Arg<Func<Task>>()());
         _service = new ApprovalRecordService(_records.AsRepository(),
-            new List<ApprovalType> { _acting, new() { Id = 2, Code = "OLD", Name = "Old", IsActive = false } }.AsRepository(),
-            new List<ApprovingBody> { _registrar, _committee }.AsRepository(),
-            new List<Department> { new() { Id = 2, Code = "CSE" }, new() { Id = 3, Code = "BBA" } }.AsRepository(),
-            new List<UserAccount> { new() { Id = 9, DisplayName = "Officer" } }.AsRepository(), _appointments.AsRepository(),
-            _parameterValues.AsRepository(),
-            _reference, _documents, _unitOfWork, _access, _clock);
+            new List<ApprovalType> { _acting, new() { Id = 2, Code = "OLD", Name = "Old", IsActive = false }, _roleOrder }.AsRepository(),
+            new List<ApprovingBody> { _registrar, _committee, _syndicate }.AsRepository(),
+            new List<Department>
+            {
+                new() { Id = 2, Code = "CSE", Name = "Computer Science", IsActive = true }, new() { Id = 3, Code = "BBA", Name = "Business", IsActive = true }
+            }.AsRepository(),
+            new List<UserAccount> { new() { Id = 9, UserName = "officer", DisplayName = "Officer" }, _rahim, _karim }.AsRepository(),
+            _appointments.AsRepository(), _parameterValues.AsRepository(),
+            new List<Role> { _chairman, _registrarRole, _teacher }.AsRepository(), _userRoles.AsRepository(),
+            _reference, _documents, _unitOfWork, _access, _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -51,7 +72,41 @@ public class ApprovalRecordServiceTests
             .Returns(new AccessScopeDto(isUniversityWide, departmentIds, []));
 
     private ApprovalRequest Request(string referenceNo = "REG-ACT-2027-0001") =>
-        new(referenceNo, "ACT", "REG", null, " Prof. Rahman ", _clock.Today, " Acting Registrar ", null);
+        new(referenceNo, "ACT", "REG", null, " Prof. Rahman ", _clock.Today, " Acting Registrar ", null, "University", null,
+            [new(" rahim ", Roles.DepartmentChairman, 2), new("", "", null)]);
+
+    private ApprovalRequest RoleRequest(string referenceNo = "SYN-ROLE-2027-0001", params ApprovalLineRequest[] lines) =>
+        new(referenceNo, "ROLE", "SYN", null, null, _clock.Today, "Appointment", null, "University", null,
+            lines.Length == 0 ? [new("rahim", Roles.DepartmentChairman, 2)] : lines);
+
+    private ApprovalRecordRole Line(ApprovalRecord record, UserAccount account, Role role, int? departmentId)
+    {
+        var line = new ApprovalRecordRole
+        {
+            Id = _records.SelectMany(r => r.Roles).Count() + 1, ApprovalRecordId = record.Id, ApprovalRecord = record, UserAccountId = account.Id,
+            UserAccount = account, RoleId = role.Id, Role = role, DepartmentId = departmentId
+        };
+        record.Roles.Add(line);
+        return line;
+    }
+
+    private ApprovalRecord Order(string referenceNo = "SYN-ROLE-2027-0001", bool isCurrent = true)
+    {
+        var record = Existing(referenceNo, isCurrent: isCurrent);
+        (record.ApprovalTypeId, record.ApprovalType, record.ApprovingBodyId, record.ApprovingBody) = (3, _roleOrder, 3, _syndicate);
+        return record;
+    }
+
+    private UserRole Given(ApprovalRecordRole line)
+    {
+        var given = new UserRole
+        {
+            Id = _userRoles.Count + 1, UserAccountId = line.UserAccountId, UserAccount = line.UserAccount, RoleId = line.RoleId, Role = line.Role,
+            DepartmentId = line.DepartmentId, StartDate = _clock.Today, CreatedAt = _clock.Now, ApprovalRecordRoleId = line.Id, ApprovalRecordRole = line
+        };
+        _userRoles.Add(given);
+        return given;
+    }
 
     private ApprovalRecord Existing(string referenceNo = "REG-ACT-2027-0001", int? departmentId = null, bool isCurrent = true)
     {
@@ -59,7 +114,7 @@ public class ApprovalRecordServiceTests
         {
             Id = _records.Count + 1, ReferenceNo = referenceNo, ApprovalTypeId = 1, ApprovalType = _acting, ApprovingBodyId = 1,
             ApprovingBody = _registrar, DepartmentId = departmentId, DecisionDate = _clock.Today, Subject = "Order",
-            IsCurrent = isCurrent, CreatedBy = 9
+            IsCurrent = isCurrent, CreatedBy = 9, Scope = departmentId is null ? ApprovalScope.University : ApprovalScope.OwnDepartment
         };
         _records.Add(record);
         return record;
@@ -217,5 +272,162 @@ public class ApprovalRecordServiceTests
         var bba = Existing("BBA-ACT-2027-0001", departmentId: 3);
         Assert.Equal(bba.Id, await _service.RequireAsync(bba.ReferenceNo, "ACT", 3, cancellationToken: Token));
         Assert.Contains("only for the department", await RefusalAsync(() => _service.RequireAsync(bba.ReferenceNo, "ACT", 2, cancellationToken: Token)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Q11_A_decision_records_for_whom_it_counts()
+    {
+        var id = await _service.RecordAsync(Request(), Token);
+        Assert.Equal(ApprovalScope.University, _records.Single(r => r.Id == id).Scope);
+
+        id = await _service.RecordAsync(Request("REG-ACT-2027-0002") with { Scope = "SelectedDepartments", DepartmentIds = [2, 2] }, Token);
+        var selected = _records.Single(r => r.Id == id);
+        Assert.Equal((ApprovalScope.SelectedDepartments, 2), (selected.Scope, Assert.Single(selected.Departments).DepartmentId));
+
+        id = await _service.RecordAsync(Request("CSE-ACT-2027-0001") with { BodyCode = "ACOM", DepartmentId = 2, Scope = null }, Token);
+        Assert.Equal(ApprovalScope.OwnDepartment, _records.Single(r => r.Id == id).Scope);
+
+        Assert.Contains("Choose for whom", await RefusalAsync(() => _service.RecordAsync(Request("REG-ACT-2027-0003") with { Scope = null }, Token)), StringComparison.Ordinal);
+        Assert.Contains("at least one department", await RefusalAsync(() =>
+            _service.RecordAsync(Request("REG-ACT-2027-0003") with { Scope = "SelectedDepartments" }, Token)), StringComparison.Ordinal);
+        Assert.Contains("only for Computer Science", await RefusalAsync(() => _service.RecordAsync(Request("REG-ACT-2027-0003") with
+        {
+            Scope = "SelectedDepartments", DepartmentIds = [2], Lines = [new("rahim", Roles.DepartmentChairman, 3)]
+        }, Token)), StringComparison.Ordinal);
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            _service.RecordAsync(Request("REG-ACT-2027-0003") with { Scope = "SelectedDepartments", DepartmentIds = [42] }, Token));
+        Assert.Equal(3, _records.Count);
+    }
+
+    [Fact]
+    public async Task Q11_A_decision_for_named_departments_authorises_only_them()
+    {
+        var record = Existing();
+        record.Scope = ApprovalScope.SelectedDepartments;
+        record.Departments.Add(new ApprovalRecordDepartment { DepartmentId = 2, Department = new Department { Name = "Computer Science" } });
+        var old = Existing("REG-ACT-2027-0002");
+        old.Scope = null;
+
+        Assert.Equal(record.Id, await _service.RequireAsync(record.ReferenceNo, "ACT", 2, cancellationToken: Token));
+        Assert.Contains("only for Computer Science", await RefusalAsync(() => _service.RequireAsync(record.ReferenceNo, "ACT", 3, cancellationToken: Token)), StringComparison.Ordinal);
+        Assert.Contains("not for the whole university", await RefusalAsync(() => _service.RequireAsync(record.ReferenceNo, "ACT", null, cancellationToken: Token)), StringComparison.Ordinal);
+        Assert.Contains("authorises nothing new", await RefusalAsync(() => _service.RequireAsync(old.ReferenceNo, "ACT", 2, cancellationToken: Token)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Q10_An_order_names_existing_persons_in_roles_of_its_type()
+    {
+        var id = await _service.RecordAsync(RoleRequest(), Token);
+        var line = Assert.Single(_records.Single(r => r.Id == id).Roles);
+        Assert.Equal((7, 5, 2), (line.UserAccountId, line.RoleId, line.DepartmentId));
+
+        Assert.Contains("Enter at least one line", await RefusalAsync(() => _service.RecordAsync(Request("REG-ACT-2027-0005") with { Lines = [] }, Token)), StringComparison.Ordinal);
+        Assert.Contains("no account with the user name nobody", await RefusalAsync(() =>
+            _service.RecordAsync(RoleRequest("SYN-ROLE-2027-0002", new ApprovalLineRequest("nobody", Roles.DepartmentChairman, 2)), Token)), StringComparison.Ordinal);
+        Assert.Contains("given without an order", await RefusalAsync(() =>
+            _service.RecordAsync(RoleRequest("SYN-ROLE-2027-0002", new ApprovalLineRequest("rahim", Roles.Teacher, 2)), Token)), StringComparison.Ordinal);
+        Assert.Contains("does not appoint a Registrar", await RefusalAsync(() => _service.RecordAsync(
+            RoleRequest("REG-ROLE-2027-0002", new ApprovalLineRequest("rahim", Roles.Registrar, null)) with { BodyCode = "REG" }, Token)), StringComparison.Ordinal);
+        Assert.Contains("there twice", await RefusalAsync(() => _service.RecordAsync(RoleRequest("SYN-ROLE-2027-0002",
+            new ApprovalLineRequest("rahim", Roles.DepartmentChairman, 2), new ApprovalLineRequest("rahim", Roles.DepartmentChairman, 2)), Token)), StringComparison.Ordinal);
+
+        _user.UserId = 7;
+        Assert.Contains("gives you a role", await RefusalAsync(() => _service.RecordAsync(RoleRequest("SYN-ROLE-2027-0002"), Token)), StringComparison.Ordinal);
+        Assert.Single(_records);
+    }
+
+    [Fact]
+    public async Task Q10_A_privileged_role_needs_a_free_line_of_an_independent_order()
+    {
+        var order = Order();
+        var line = Line(order, _rahim, _chairman, 2);
+
+        Assert.Equal(line.Id, await _service.RequireRoleOrderAsync(" syn-role-2027-0001", 7, _chairman, 2, Token));
+        Assert.Contains("does not name this person", await RefusalAsync(() => _service.RequireRoleOrderAsync(order.ReferenceNo, 8, _chairman, 2, Token)), StringComparison.Ordinal);
+        Assert.Contains("does not name this person", await RefusalAsync(() => _service.RequireRoleOrderAsync(order.ReferenceNo, 7, _chairman, 3, Token)), StringComparison.Ordinal);
+        Assert.Contains("needs the type ROLE", await RefusalAsync(() => _service.RequireRoleOrderAsync(Existing().ReferenceNo, 7, _chairman, 2, Token)), StringComparison.Ordinal);
+
+        _user.UserId = 9; // the administrator recorded the order
+        Assert.Contains("recorded this order yourself", await RefusalAsync(() => _service.RequireRoleOrderAsync(order.ReferenceNo, 7, _chairman, 2, Token)), StringComparison.Ordinal);
+        order.CreatedBy = null;
+        Assert.Contains("Nobody is known", await RefusalAsync(() => _service.RequireRoleOrderAsync(order.ReferenceNo, 7, _chairman, 2, Token)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Q10_The_administrator_may_record_the_order_for_the_first_Registrar_only()
+    {
+        _user.UserId = 9;
+        var order = Order();
+        Line(order, _karim, _registrarRole, null);
+
+        await _service.RequireRoleOrderAsync(order.ReferenceNo, 8, _registrarRole, null, Token);
+
+        // Once anybody was given the role, even if it never started, the exception ends for good.
+        _userRoles.Add(new UserRole { Role = _registrarRole, RoleId = 11, StartDate = _clock.Today, RevokedAt = _clock.Now });
+        Assert.Contains("recorded this order yourself", await RefusalAsync(() => _service.RequireRoleOrderAsync(order.ReferenceNo, 8, _registrarRole, null, Token)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Q10_A_line_gives_its_role_once_also_after_the_order_is_corrected()
+    {
+        var wrong = Order(isCurrent: false);
+        var given = Given(Line(wrong, _rahim, _chairman, 2));
+        var right = Order("SYN-ROLE-2027-0002");
+        right.SupersedesId = wrong.Id;
+        Line(right, _rahim, _chairman, 2);
+
+        Assert.Contains("has given this role", await RefusalAsync(() => _service.RequireRoleOrderAsync(right.ReferenceNo, 7, _chairman, 2, Token)), StringComparison.Ordinal);
+
+        given.RevokedAt = _clock.Now; // an entry mistake, put right on the same day
+        await _service.RequireRoleOrderAsync(right.ReferenceNo, 7, _chairman, 2, Token);
+    }
+
+    [Fact]
+    public async Task Q10_A_correction_keeps_every_line_whose_role_is_in_force()
+    {
+        var order = Order();
+        Given(Line(order, _rahim, _chairman, 2));
+
+        Assert.Contains("Rahim holds the role Department Chairman", await RefusalAsync(() => _service.CorrectAsync(order.Id, "wrong person",
+            RoleRequest(lines: new ApprovalLineRequest("karim", Roles.DepartmentChairman, 2)), Token)), StringComparison.Ordinal);
+        Assert.True(order.IsCurrent);
+
+        await _service.CorrectAsync(order.Id, "second person", RoleRequest(lines:
+            [new ApprovalLineRequest("rahim", Roles.DepartmentChairman, 2), new ApprovalLineRequest("karim", Roles.DepartmentChairman, 3)]), Token);
+        Assert.False(order.IsCurrent);
+    }
+
+    [Fact]
+    public async Task FRSEC05_An_acting_appointment_needs_an_order_that_names_the_person_and_the_office()
+    {
+        var old = Existing();
+        Assert.Contains("recorded before the system asked whom", await RefusalAsync(() =>
+            _service.RequireActingOrderAsync(old.ReferenceNo, 7, 5, 2, Token)), StringComparison.Ordinal);
+
+        var order = Existing("REG-ACT-2027-0002");
+        Line(order, _rahim, _chairman, 2);
+        Assert.Equal(order.Id, await _service.RequireActingOrderAsync(order.ReferenceNo, 7, 5, 2, Token));
+        Assert.Contains("does not name this person as acting Department Chairman", await RefusalAsync(() =>
+            _service.RequireActingOrderAsync(order.ReferenceNo, 8, 5, 2, Token)), StringComparison.Ordinal);
+
+        _user.UserId = 9;
+        Assert.Contains("recorded this order yourself", await RefusalAsync(() =>
+            _service.RequireActingOrderAsync(order.ReferenceNo, 7, 5, 2, Token)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SR12_Using_a_line_saves_the_order_too_so_a_correction_at_the_same_moment_conflicts()
+    {
+        var order = Order();
+        Line(order, _rahim, _chairman, 2);
+
+        await _service.RequireRoleOrderAsync(order.ReferenceNo, 7, _chairman, 2, Token);
+        Assert.Equal(_clock.Now, order.UpdatedAt);
+
+        order.UpdatedAt = null;
+        var acting = Existing("REG-ACT-2027-0002");
+        Line(acting, _rahim, _chairman, 2);
+        await _service.RequireActingOrderAsync(acting.ReferenceNo, 7, 5, 2, Token);
+        Assert.Equal(_clock.Now, acting.UpdatedAt);
     }
 }

@@ -55,6 +55,27 @@ public class ApprovalViewModel
     [Display(Name = "Scanned copy")]
     public IFormFile? Scan { get; set; }
 
+    /// <summary>University or SelectedDepartments, for a body of the whole university (Q-11).</summary>
+    [Display(Name = "For whom the decision counts")]
+    public string? Scope { get; set; }
+
+    [Display(Name = "Departments named in the decision")]
+    public List<int> DepartmentIds { get; set; } = [];
+
+    /// <summary>For an order of the type ROLE or ACT: who receives which role (Q-10). Empty rows are ignored.</summary>
+    public List<ApprovalLineViewModel> Lines { get; set; } = [];
+
+    /// <summary>Enough empty rows for an order.</summary>
+    internal ApprovalViewModel WithEmptyLines()
+    {
+        Lines.RemoveAll(l => string.IsNullOrWhiteSpace(l.UserName) && string.IsNullOrWhiteSpace(l.RoleCode));
+        while (Lines.Count < LineRows)
+            Lines.Add(new ApprovalLineViewModel());
+        return this;
+    }
+
+    internal const int LineRows = 5;
+
     internal async Task<ApprovalRequest> ToRequestAsync(CancellationToken cancellationToken)
     {
         FileUpload? upload = null;
@@ -65,8 +86,23 @@ public class ApprovalViewModel
             upload = new FileUpload(Scan.FileName, content.ToArray());
         }
 
-        return new ApprovalRequest(ReferenceNo, TypeCode, BodyCode, DepartmentId, ApproverName, DecisionDate!.Value, Subject, upload);
+        return new ApprovalRequest(ReferenceNo, TypeCode, BodyCode, DepartmentId, ApproverName, DecisionDate!.Value, Subject, upload,
+            Scope, DepartmentIds, [.. Lines.Select(l => new ApprovalLineRequest(l.UserName ?? "", l.RoleCode ?? "", l.DepartmentId))]);
     }
+}
+
+/// <summary>One person and role named by an order.</summary>
+public sealed class ApprovalLineViewModel
+{
+    [StringLength(100, ErrorMessage = "The user name is too long. Use at most {1} characters.")]
+    [Display(Name = "User name")]
+    public string? UserName { get; set; }
+
+    [Display(Name = "Role")]
+    public string? RoleCode { get; set; }
+
+    [Display(Name = "Department")]
+    public int? DepartmentId { get; set; }
 }
 
 /// <summary>The right data of a record that was entered wrongly.</summary>

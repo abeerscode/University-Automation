@@ -10,6 +10,12 @@
     <input type="hidden" asp-for="Id" />
     <input type="hidden" asp-for="PersonName" />
     <partial name="_RoleFields" for="Role" />
+    <div class="mb-3">
+        <label asp-for="OrderReferenceNo" class="form-label"></label>
+        <input asp-for="OrderReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="order-help" />
+        <span asp-validation-for="OrderReferenceNo" class="text-danger"></span>
+        <div id="order-help" class="form-text">Needed for Registrar, Controller of Examinations, Accountant, Department Chairman and System Administrator: the written order (type ROLE) that names this person, recorded by someone else under Approval records. Leave it empty for other roles.</div>
+    </div>
     <button type="submit" class="btn btn-primary">Give the role</button>
     <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
 </form>

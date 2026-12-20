@@ -70,8 +70,8 @@ internal sealed class ActingAppointmentService(
                 DepartmentId = request.DepartmentId,
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
-                ApprovalRecordId = await approvals.RequireAsync(
-                    request.ReferenceNo, ApprovalTypeCodes.ActingAppointment, request.DepartmentId, cancellationToken: cancellationToken)
+                ApprovalRecordId = await approvals.RequireActingOrderAsync(
+                    request.ReferenceNo, account.Id, role.Id, request.DepartmentId, cancellationToken)
             }, cancellationToken);
             account.SecurityStamp = Guid.NewGuid(); // the roles change; two records at the same moment conflict (SR-12)
         }, cancellationToken);

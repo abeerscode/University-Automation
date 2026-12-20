@@ -15,6 +15,7 @@
     <dt class="col-sm-4 col-lg-3">What was decided</dt><dd class="col-sm-8 col-lg-9">@record.Subject</dd>
     <dt class="col-sm-4 col-lg-3">Type</dt><dd class="col-sm-8 col-lg-9">@record.TypeName</dd>
     <dt class="col-sm-4 col-lg-3">Decided by</dt><dd class="col-sm-8 col-lg-9">@record.BodyName@(record.DepartmentName is null ? "" : $", {record.DepartmentName}")</dd>
+    <dt class="col-sm-4 col-lg-3">Counts for</dt><dd class="col-sm-8 col-lg-9">@Model.ScopeText</dd>
     <dt class="col-sm-4 col-lg-3">Signed by</dt><dd class="col-sm-8 col-lg-9">@(Model.ApproverName ?? "Not recorded")</dd>
     <dt class="col-sm-4 col-lg-3">Date of the decision</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(record.DecisionDate)</dd>
     <dt class="col-sm-4 col-lg-3">Recorded</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(Model.RecordedAt) by @Model.RecordedBy</dd>
@@ -34,6 +35,27 @@
         <a class="btn btn-outline-primary" asp-action="Correct" asp-route-id="@record.Id">Correct this record</a>
     }
 </div>
+
+@if (Model.Lines.Count > 0)
+{
+    <h2>Who the order names</h2>
+    <div class="table-responsive mb-4">
+        <table class="table">
+            <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Department</th><th scope="col">Use</th></tr></thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td class="text-break">@line.PersonName <span class="text-body-secondary">@line.UserName</span></td>
+                        <td>@line.RoleName</td>
+                        <td>@(line.DepartmentName ?? "–")</td>
+                        <td>@line.Use</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
 
 <h2>What it authorises</h2>
 @if (Model.Uses.Count == 0)

@@ -33,6 +33,12 @@ public class UserAccountServiceTests
         Id = 5, Code = Roles.DepartmentChairman, Name = "Department Chairman", ScopeType = RoleScopeType.Department,
         GrantedThrough = RoleGrant.Administrator
     };
+    private readonly Role _registrar = new()
+    {
+        Id = 11, Code = Roles.Registrar, Name = "Registrar", ScopeType = RoleScopeType.Office, GrantedThrough = RoleGrant.Administrator,
+        NeedsAuthorization = true
+    };
+    private readonly IApprovalReferenceService _approvals = Substitute.For<IApprovalReferenceService>();
     private readonly UserAccount _account = new()
     {
         Id = 1, UserName = "admin", DisplayName = "Admin", Email = "admin@example.test", EmailVerifiedAt = DateTimeOffset.UnixEpoch,
@@ -50,8 +56,8 @@ public class UserAccountServiceTests
         _unitOfWork.ExecuteInTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<CancellationToken>())
             .Returns(call => call.Arg<Func<Task>>()());
         _service = new UserAccountService(_accounts.AsRepository(), _userRoles.AsRepository(),
-            new List<Role> { _administrator, _chairman }.AsRepository(),
-            new List<Department> { new() { Id = 2 }, new() { Id = 3, IsActive = false } }.AsRepository(), _tokens.AsRepository(),
+            new List<Role> { _administrator, _chairman, _registrar }.AsRepository(),
+            new List<Department> { new() { Id = 2 }, new() { Id = 3, IsActive = false } }.AsRepository(), _tokens.AsRepository(), _approvals,
             _unitOfWork, _access, _notifications, _auditContext, _user, _clock);
     }
 
@@ -128,6 +134,24 @@ public class UserAccountServiceTests
         Assert.NotEqual(stamp, _account.SecurityStamp);
         Assert.Contains("already has the role", await RefusalAsync(() => _service.AddRoleAsync(
             1, new NewRole(Roles.DepartmentChairman, 2, _clock.Today, null), Token)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Q10_A_privileged_role_is_given_only_on_a_line_of_an_order()
+    {
+        _approvals.RequireRoleOrderAsync("SYN-ROLE-2027-0001", 1, _registrar, null, Arg.Any<CancellationToken>()).Returns(41);
+        _user.UserId = 98;
+
+        Assert.Contains("Create the account without this role", await RefusalAsync(() =>
+            _service.CreateAsync(NewUser(role: new NewRole(Roles.Registrar, null, _clock.Today, null, "SYN-ROLE-2027-0001")), Token)), StringComparison.Ordinal);
+        Assert.Contains("order", await RefusalAsync(() =>
+            _service.AddRoleAsync(1, new NewRole(Roles.Registrar, null, _clock.Today, null, " "), Token)), StringComparison.Ordinal);
+        Assert.Single(_accounts);
+        Assert.Single(_userRoles);
+
+        await _service.AddRoleAsync(1, new NewRole(Roles.Registrar, null, _clock.Today, null, "SYN-ROLE-2027-0001"), Token);
+
+        Assert.Equal(41, _account.Roles.Single(r => r.RoleId == 11).ApprovalRecordRoleId);
     }
 
     [Fact]

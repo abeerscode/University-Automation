@@ -101,6 +101,11 @@ public sealed class AddRoleViewModel : IValidatableObject
 
     public RoleFieldsViewModel Role { get; set; } = new();
 
+    /// <summary>Q-10: the order behind a role that needs one.</summary>
+    [StringLength(40, ErrorMessage = "The reference number is too long. Use at most {1} characters.")]
+    [Display(Name = "Reference number of the order")]
+    public string? OrderReferenceNo { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => Role.FindProblems(isRequired: true);
 }
 

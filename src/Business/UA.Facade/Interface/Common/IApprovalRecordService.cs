@@ -1,3 +1,4 @@
+using UA.Entities.Administration;
 using UA.Facade.DTO.Common;
 using UA.Framework.Common;
 
@@ -38,4 +39,19 @@ internal interface IApprovalReferenceService
     /// <exception cref="Framework.Exceptions.BusinessRuleException">There is no such record.</exception>
     Task<int> RequireAsync(
         string referenceNo, string typeCode, int? departmentId, string? bodyCode = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Q-10: the free line of a current order of the type ROLE that names this person, role and department, recorded by
+    /// someone else and given by a body that may appoint to the role.
+    /// </summary>
+    /// <returns>The ID of the line, for <c>UserRole.ApprovalRecordRoleId</c>.</returns>
+    /// <exception cref="Framework.Exceptions.BusinessRuleException">There is no such order or line, or it does not count.</exception>
+    Task<int> RequireRoleOrderAsync(
+        string referenceNo, int userAccountId, Role role, int? departmentId, CancellationToken cancellationToken = default);
+
+    /// <summary>FR-SEC-05, Q-10: a current order of the type ACT, recorded by someone else, that names this person, office and department.</summary>
+    /// <returns>The ID of the record.</returns>
+    /// <exception cref="Framework.Exceptions.BusinessRuleException">There is no such order or line, or it does not count.</exception>
+    Task<int> RequireActingOrderAsync(
+        string referenceNo, int userAccountId, int roleId, int? departmentId, CancellationToken cancellationToken = default);
 }

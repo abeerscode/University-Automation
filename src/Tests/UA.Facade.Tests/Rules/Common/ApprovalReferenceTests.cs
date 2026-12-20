@@ -1,4 +1,5 @@
 using UA.Entities.Administration;
+using UA.Entities.Administration.Enums;
 using UA.Facade.Rules.Common;
 
 namespace UA.Facade.Tests.Rules.Common;
@@ -47,13 +48,34 @@ public class ApprovalReferenceTests
     }
 
     [Theory]
-    [InlineData(2, 2, true)]
-    [InlineData(2, 3, false)]
-    [InlineData(2, null, false)] // a department does not decide for the university
-    [InlineData(null, 3, true)]
-    [InlineData(null, null, true)]
-    public void BR41_A_decision_for_one_department_authorises_nothing_outside_it(int? record, int? action, bool isAllowed) =>
-        Assert.Equal(isAllowed, ApprovalReference.FindScopeProblem(record, action, "Computer Science") is null);
+    [InlineData(null, 2, 2, true)] // before SEC1a: only its department
+    [InlineData(null, 2, 3, false)]
+    [InlineData(null, 2, null, false)] // a department does not decide for the university
+    [InlineData(null, null, 3, false)] // before SEC1a, no department: authorises nothing new
+    [InlineData(ApprovalScope.OwnDepartment, 2, 2, true)]
+    [InlineData(ApprovalScope.OwnDepartment, 2, 3, false)]
+    [InlineData(ApprovalScope.University, null, 3, true)]
+    [InlineData(ApprovalScope.University, null, null, true)]
+    [InlineData(ApprovalScope.SelectedDepartments, null, 2, true)]
+    [InlineData(ApprovalScope.SelectedDepartments, null, 3, false)]
+    [InlineData(ApprovalScope.SelectedDepartments, null, null, false)] // never for the whole university
+    public void Q11_A_decision_authorises_only_what_its_scope_covers(ApprovalScope? scope, int? record, int? action, bool isAllowed) =>
+        Assert.Equal(isAllowed, ApprovalReference.FindCoverProblem(scope, record, [2], action, "Computer Science") is null);
+
+    [Fact]
+    public void Q11_A_university_body_chooses_its_scope_and_a_department_body_names_no_other_department()
+    {
+        var syndicate = new ApprovingBody { Name = "Syndicate" };
+        var committee = new ApprovingBody { Name = "Academic Committee", IsDepartmental = true };
+
+        Assert.Null(ApprovalReference.FindScopeProblem(syndicate, ApprovalScope.University, []));
+        Assert.Null(ApprovalReference.FindScopeProblem(syndicate, ApprovalScope.SelectedDepartments, [2, 3]));
+        Assert.Null(ApprovalReference.FindScopeProblem(committee, ApprovalScope.OwnDepartment, []));
+        Assert.Contains("Choose for whom", ApprovalReference.FindScopeProblem(syndicate, null, []), StringComparison.Ordinal);
+        Assert.Contains("at least one department", ApprovalReference.FindScopeProblem(syndicate, ApprovalScope.SelectedDepartments, []), StringComparison.Ordinal);
+        Assert.Contains("names no departments", ApprovalReference.FindScopeProblem(syndicate, ApprovalScope.University, [2]), StringComparison.Ordinal);
+        Assert.Contains("only for its own department", ApprovalReference.FindScopeProblem(committee, ApprovalScope.OwnDepartment, [3]), StringComparison.Ordinal);
+    }
 
     [Fact]
     public void BR41_Spaces_around_and_small_letters_do_not_make_another_number() =>

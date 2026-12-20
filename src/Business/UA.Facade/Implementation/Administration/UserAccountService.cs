@@ -18,8 +18,8 @@ namespace UA.Facade.Implementation.Administration;
 
 internal sealed class UserAccountService(
     IRepository<UserAccount> accounts, IRepository<UserRole> userRoles, IRepository<Role> roles,
-    IRepository<Department> departments, IRepository<VerificationToken> tokens, IUnitOfWork unitOfWork, IAccessService access, INotificationQueue notifications,
-    AuditContext auditContext, ICurrentUser currentUser, IClock clock) : IUserAccountService
+    IRepository<Department> departments, IRepository<VerificationToken> tokens, IApprovalReferenceService approvals, IUnitOfWork unitOfWork, IAccessService access,
+    INotificationQueue notifications, AuditContext auditContext, ICurrentUser currentUser, IClock clock) : IUserAccountService
 {
     private const string RuleId = "FR-SEC-04";
     private const int PageSize = 25;
@@ -97,7 +97,7 @@ internal sealed class UserAccountService(
             RequireContact(account);
             RequireFutureExpiry(request.ExpiresOn);
             if (request.Role is not null)
-                account.Roles.Add(await NewUserRoleAsync(request.Role, [], cancellationToken));
+                account.Roles.Add(await NewUserRoleAsync(request.Role, null, [], cancellationToken));
             await accounts.AddAsync(account, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken); // the messages need the ID of the account
 
@@ -156,7 +156,7 @@ internal sealed class UserAccountService(
         if (SeparationOfDuties.FindOwnAccessProblem(currentUser.UserId, userId) is { } ownAccess)
             throw new BusinessRuleException(SeparationOfDuties.RuleId, ownAccess);
         var account = await FindAsync(userId, cancellationToken);
-        account.Roles.Add(await NewUserRoleAsync(role, account.Roles, cancellationToken));
+        account.Roles.Add(await NewUserRoleAsync(role, account.Id, account.Roles, cancellationToken));
         account.SecurityStamp = Guid.NewGuid(); // also makes two changes at the same moment conflict (SR-12)
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
@@ -216,7 +216,11 @@ internal sealed class UserAccountService(
                 "This is the only active System Administrator. Give the role to another account first; that person must also have set a password.");
     }
 
-    private async Task<UserRole> NewUserRoleAsync(NewRole request, IEnumerable<UserRole> existing, CancellationToken cancellationToken)
+    /// <param name="request">The role to give.</param>
+    /// <param name="accountId">The account; null while it is being created.</param>
+    /// <param name="existing">The roles the person has or had.</param>
+    /// <param name="cancellationToken">Ends the queries.</param>
+    private async Task<UserRole> NewUserRoleAsync(NewRole request, int? accountId, IEnumerable<UserRole> existing, CancellationToken cancellationToken)
     {
         var role = await roles.Query().AsNoTracking().SingleOrDefaultAsync(r => r.Code == request.RoleCode, cancellationToken)
             ?? throw new NotFoundException($"The role {request.RoleCode} does not exist. Choose one from the list.");
@@ -226,12 +230,26 @@ internal sealed class UserAccountService(
             && !await departments.Query().AnyAsync(d => d.Id == departmentId && d.IsActive, cancellationToken))
             throw new NotFoundException("This department does not exist or is not active. Choose one from the list.");
 
+        // Q-10: a privileged role, with or without a last day, only on an independent written order that names the person.
+        int? orderLineId = null;
+        if (role.NeedsAuthorization)
+        {
+            if (accountId is null)
+                throw new BusinessRuleException(RuleId,
+                    $"The role {role.Name} is given only on a written order that names the account. Create the account without this role, have the order recorded under Approval records, then add the role.");
+            if (string.IsNullOrWhiteSpace(request.OrderReferenceNo))
+                throw new BusinessRuleException(RuleId,
+                    $"The role {role.Name} is given only on a written order. Enter the reference number of the order (type ROLE) that names this person.");
+            orderLineId = await approvals.RequireRoleOrderAsync(request.OrderReferenceNo, accountId.Value, role, request.DepartmentId, cancellationToken);
+        }
+
         return new UserRole
         {
             RoleId = role.Id,
             DepartmentId = request.DepartmentId,
             StartDate = request.StartDate,
-            EndDate = request.EndDate
+            EndDate = request.EndDate,
+            ApprovalRecordRoleId = orderLineId
         };
     }
 

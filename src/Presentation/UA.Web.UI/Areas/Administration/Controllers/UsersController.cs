@@ -89,7 +89,7 @@ public class UsersController(IUserAccountService users, IClock clock) : Controll
         if (!ModelState.IsValid)
             return View(model);
 
-        await users.AddRoleAsync(model.Id, model.Role.ToRequest()!, cancellationToken);
+        await users.AddRoleAsync(model.Id, model.Role.ToRequest()! with { OrderReferenceNo = model.OrderReferenceNo }, cancellationToken);
         return Done(model.Id, "The role is given. The person has to sign in again.");
     }
 

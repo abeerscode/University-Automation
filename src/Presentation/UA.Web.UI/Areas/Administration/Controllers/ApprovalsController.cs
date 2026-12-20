@@ -33,14 +33,14 @@ public class ApprovalsController(IApprovalRecordService approvals) : Controller
 
     [HttpGet]
     [Authorize(Policy = Permissions.ApprovalRecord)]
-    public IActionResult Create() => View(new ApprovalViewModel());
+    public IActionResult Create() => View(new ApprovalViewModel().WithEmptyLines());
 
     [HttpPost]
     [Authorize(Policy = Permissions.ApprovalRecord)]
     public async Task<IActionResult> Create(ApprovalViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
-            return View(model);
+            return View(model.WithEmptyLines());
 
         var id = await approvals.RecordAsync(await model.ToRequestAsync(cancellationToken), cancellationToken);
         TempData.SetMessage("The decision is recorded. Use its reference number where the system asks for an approval.");
@@ -62,8 +62,11 @@ public class ApprovalsController(IApprovalRecordService approvals) : Controller
             DepartmentId = wrong.DepartmentId,
             ApproverName = wrong.ApproverName,
             DecisionDate = wrong.Record.DecisionDate,
-            Subject = wrong.Record.Subject
-        });
+            Subject = wrong.Record.Subject,
+            Scope = wrong.Scope,
+            DepartmentIds = [.. wrong.DepartmentIds],
+            Lines = [.. wrong.Lines.Select(l => new ApprovalLineViewModel { UserName = l.UserName, RoleCode = l.RoleCode, DepartmentId = l.DepartmentId })]
+        }.WithEmptyLines());
     }
 
     [HttpPost]
@@ -71,7 +74,7 @@ public class ApprovalsController(IApprovalRecordService approvals) : Controller
     public async Task<IActionResult> Correct(CorrectApprovalViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
-            return View(model);
+            return View(model.WithEmptyLines());
 
         var id = await approvals.CorrectAsync(model.Id, model.Reason, await model.ToRequestAsync(cancellationToken), cancellationToken);
         TempData.SetMessage("The correction is recorded. The wrong record stays in the list, marked as corrected.");

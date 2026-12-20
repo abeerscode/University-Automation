@@ -24,7 +24,8 @@ public sealed record UserRoleDto(
 public sealed record CreateUserRequest(
     string UserName, string DisplayName, string? Email, string? MobileNumber, DateOnly? ExpiresOn, NewRole? Role);
 
-public sealed record NewRole(string RoleCode, int? DepartmentId, DateOnly StartDate, DateOnly? EndDate);
+/// <param name="OrderReferenceNo">For a role that needs an order (Q-10): the reference number of the order of the type ROLE.</param>
+public sealed record NewRole(string RoleCode, int? DepartmentId, DateOnly StartDate, DateOnly? EndDate, string? OrderReferenceNo = null);
 
 public sealed record UpdateUserRequest(
     int Id, string Version, string DisplayName, string? Email, string? MobileNumber, DateOnly? ExpiresOn);

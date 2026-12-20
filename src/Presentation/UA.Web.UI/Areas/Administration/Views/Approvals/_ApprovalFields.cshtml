@@ -5,6 +5,7 @@
     var types = choices.Types.Select(t => new SelectListItem($"{t.Name} ({t.Code})", t.Code));
     var bodies = choices.Bodies.Select(b => new SelectListItem($"{b.Name} ({(b.IsDepartmental ? "choose a department" : b.Code)})", b.Code));
     var departments = choices.Departments.Select(d => new SelectListItem($"{d.Name} ({d.Code})", d.Id.ToString(CultureInfo.InvariantCulture)));
+    var orderRoles = choices.OrderRoles.Select(r => new SelectListItem(r.NeedsDepartment ? $"{r.Name} (choose a department)" : r.Name, r.Code));
 }
 
 <div class="mb-3">
@@ -22,6 +23,52 @@
     <select asp-for="DepartmentId" asp-items="departments" class="form-select"><option value="">None</option></select>
     <span asp-validation-for="DepartmentId" class="text-danger"></span>
 </div>
+<fieldset class="mb-3" aria-describedby="scope-help">
+    <legend class="form-label fs-6">@Html.DisplayNameFor(m => m.Scope)</legend>
+    <div class="form-check">
+        <input class="form-check-input" type="radio" asp-for="Scope" value="University" id="scope-university" />
+        <label class="form-check-label" for="scope-university">The whole university</label>
+    </div>
+    <div class="form-check">
+        <input class="form-check-input" type="radio" asp-for="Scope" value="SelectedDepartments" id="scope-selected" />
+        <label class="form-check-label" for="scope-selected">Only the departments named below</label>
+    </div>
+    <div id="scope-help" class="form-text">Only for a body of the whole university, such as the Syndicate or the Registrar. A department's own body always decides for its own department: leave this empty.</div>
+</fieldset>
+<fieldset class="mb-3">
+    <legend class="form-label fs-6">@Html.DisplayNameFor(m => m.DepartmentIds)</legend>
+    @foreach (var department in choices.Departments)
+    {
+        var id = $"named-{department.Id}";
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="@nameof(ApprovalViewModel.DepartmentIds)" value="@department.Id" id="@id"
+                   checked="@Model.DepartmentIds.Contains(department.Id)" />
+            <label class="form-check-label" for="@id">@department.Code</label>
+        </div>
+    }
+</fieldset>
+<fieldset class="mb-3" aria-describedby="lines-help">
+    <legend class="form-label fs-6">Who the order names</legend>
+    <div id="lines-help" class="form-text mb-2">Only for an order of the type Role assignment (ROLE) or Acting appointment (ACT): one row for each person and role. The account must exist already. Leave the other rows empty.</div>
+    @for (var i = 0; i < Model.Lines.Count; i++)
+    {
+        <div class="row g-2 mb-2">
+            <div class="col-12 col-md-4">
+                <label asp-for="Lines[i].UserName" class="form-label small mb-0">User name, row @(i + 1)</label>
+                <input asp-for="Lines[i].UserName" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Lines[i].UserName" class="text-danger"></span>
+            </div>
+            <div class="col-12 col-md-4">
+                <label asp-for="Lines[i].RoleCode" class="form-label small mb-0">Role, row @(i + 1)</label>
+                <select asp-for="Lines[i].RoleCode" asp-items="orderRoles" class="form-select"><option value="">None</option></select>
+            </div>
+            <div class="col-12 col-md-4">
+                <label asp-for="Lines[i].DepartmentId" class="form-label small mb-0">Department, row @(i + 1)</label>
+                <select asp-for="Lines[i].DepartmentId" asp-items="departments" class="form-select"><option value="">None</option></select>
+            </div>
+        </div>
+    }
+</fieldset>
 <div class="mb-3">
     <label asp-for="ReferenceNo" class="form-label"></label>
     <input asp-for="ReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="reference-help" />
