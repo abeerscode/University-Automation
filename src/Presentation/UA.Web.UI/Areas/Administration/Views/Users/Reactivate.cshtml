@@ -1,0 +1,12 @@
+@model ReasonViewModel
+@{
+    ViewData["Title"] = "Reactivate the account";
+}
+
+<h1>Reactivate the account</h1>
+<p class="text-break">@Model.PersonName can sign in again, with the roles that are still in force.</p>
+<partial name="_ReasonForm" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

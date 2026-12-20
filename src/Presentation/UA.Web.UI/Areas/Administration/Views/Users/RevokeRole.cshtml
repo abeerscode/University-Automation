@@ -1,0 +1,12 @@
+@model ReasonViewModel
+@{
+    ViewData["Title"] = "Revoke the role";
+}
+
+<h1>Revoke the role</h1>
+<p class="text-break">@Model.PersonName loses the role @Model.RoleName at once. The record of the role stays.</p>
+<partial name="_ReasonForm" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

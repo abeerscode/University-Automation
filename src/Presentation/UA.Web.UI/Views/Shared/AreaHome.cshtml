@@ -1,7 +1,24 @@
+@inject IAuthorizationService AuthorizationService
 @{
     var area = (string)ViewContext.RouteData.Values["area"]!;
+    var pages = AreaNavigation.Links.Single(link => link.Area == area).Pages;
     ViewData["Title"] = area;
 }
 
 <h1>@area</h1>
-<p>This module has no pages yet.</p>
+@if (pages.Count == 0)
+{
+    <p>This module has no pages yet.</p>
+}
+<div class="list-group">
+    @foreach (var link in pages)
+    {
+        if ((await AuthorizationService.AuthorizeAsync(User, link.Permission)).Succeeded)
+        {
+            <a class="list-group-item list-group-item-action" asp-area="@area" asp-controller="@link.Controller" asp-action="Index">
+                <span class="fw-semibold">@link.Title</span><br />
+                <span class="text-body-secondary">@link.Description</span>
+            </a>
+        }
+    }
+</div>

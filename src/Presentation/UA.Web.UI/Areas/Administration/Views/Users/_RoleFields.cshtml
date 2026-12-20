@@ -1,0 +1,32 @@
+@model RoleFieldsViewModel
+@inject IReferenceDataService Reference
+@{
+    var roles = (await Reference.GetAssignableRolesAsync())
+        .Select(r => new SelectListItem(r.NeedsDepartment ? $"{r.Name} (choose a department)" : r.Name, r.Code));
+    var departments = (await Reference.GetDepartmentsAsync())
+        .Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)));
+}
+
+<div class="mb-3">
+    <label asp-for="RoleCode" class="form-label"></label>
+    <select asp-for="RoleCode" asp-items="roles" class="form-select"><option value="">No role</option></select>
+    <span asp-validation-for="RoleCode" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DepartmentId" class="form-label"></label>
+    <select asp-for="DepartmentId" asp-items="departments" class="form-select"><option value="">None</option></select>
+    <span asp-validation-for="DepartmentId" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-12 col-sm-6 mb-3">
+        <label asp-for="StartDate" class="form-label"></label>
+        <input asp-for="StartDate" class="form-control" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
+    </div>
+    <div class="col-12 col-sm-6 mb-3">
+        <label asp-for="EndDate" class="form-label"></label>
+        <input asp-for="EndDate" class="form-control" aria-describedby="end-help" />
+        <span asp-validation-for="EndDate" class="text-danger"></span>
+        <div id="end-help" class="form-text">Leave it empty when no end is planned.</div>
+    </div>
+</div>

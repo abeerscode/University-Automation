@@ -5,7 +5,7 @@ namespace UA.DataAccess.Interface.Common;
 /// <summary>Saves the changes of one use case (ADR-0003).</summary>
 public interface IUnitOfWork
 {
-    /// <exception cref="ConcurrencyException">A row changed after it was read (SR-12).</exception>
+    /// <exception cref="ConcurrencyException">A row changed after it was read, or the same row was added twice (SR-12).</exception>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>

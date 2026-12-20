@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using UA.Facade.DTO.Administration;
+using UA.Framework.Security;
 
 namespace UA.Web.UI.Infrastructure.Security;
 
@@ -16,9 +17,17 @@ internal static class UserPrincipal
             new(ClaimTypes.Name, user.DisplayName),
             new(UasClaimTypes.SecurityStamp, user.SecurityStamp.ToString())
         ];
-        claims.AddRange(user.Roles.Select(role => role.Role).Distinct().Select(role => new Claim(ClaimTypes.Role, role)));
-        claims.AddRange(user.Roles.Where(role => role.DepartmentId is not null).Select(role =>
-            new Claim(UasClaimTypes.RoleDepartment, string.Create(CultureInfo.InvariantCulture, $"{role.Role}:{role.DepartmentId}"))));
+        claims.AddRange(user.Roles.Select(held => held.Role).Distinct().Select(role => new Claim(ClaimTypes.Role, role)));
+        claims.AddRange(user.Roles.Select(held => new Claim(UasClaimTypes.HeldRole,
+            string.Create(CultureInfo.InvariantCulture, $"{held.Role}:{held.DepartmentId}:{held.ActingAppointmentId}"))));
         return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
+    }
+
+    public static HeldRole ToHeldRole(string claimValue)
+    {
+        var parts = claimValue.Split(':');
+        return new HeldRole(parts[0], ToId(parts[1]), ToId(parts[2]));
+
+        static int? ToId(string text) => text.Length == 0 ? null : int.Parse(text, NumberStyles.None, CultureInfo.InvariantCulture);
     }
 }

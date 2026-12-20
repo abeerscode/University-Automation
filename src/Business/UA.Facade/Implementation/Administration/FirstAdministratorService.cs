@@ -18,8 +18,10 @@ internal sealed class FirstAdministratorService(
 {
     public async Task<bool> EnsureExistsAsync(CancellationToken cancellationToken = default)
     {
-        if (await userRoles.Query().Where(RoleInForce.On(clock.Today)).AnyAsync(role =>
-                role.Role.Code == Roles.SystemAdministrator && role.UserAccount.Status == UserAccountStatus.Active, cancellationToken))
+        var today = clock.Today;
+        if (await userRoles.Query().Where(RoleInForce.On(today)).AnyAsync(role =>
+                role.Role.Code == Roles.SystemAdministrator && role.UserAccount.Status == UserAccountStatus.Active
+                && (role.UserAccount.ExpiresOn == null || role.UserAccount.ExpiresOn >= today), cancellationToken))
             return true;
 
         var settings = options.Value;

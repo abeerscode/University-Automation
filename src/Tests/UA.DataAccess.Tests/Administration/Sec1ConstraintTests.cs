@@ -12,6 +12,7 @@ namespace UA.DataAccess.Tests.Administration;
 /// One round trip per aggregate, and the rules the database itself enforces. Every test works in a transaction that
 /// is rolled back, so the tests leave no rows behind.
 /// </summary>
+[Collection("Audit log")]
 public sealed class Sec1ConstraintTests(SqlServerFixture fixture) : IAsyncLifetime
 {
     private readonly FixedClock _clock = new();

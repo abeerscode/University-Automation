@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using UA.Facade;
@@ -8,6 +9,9 @@ using UA.Web.UI.Infrastructure.Filters;
 using UA.Web.UI.Infrastructure.Middleware;
 using UA.Web.UI.Infrastructure.RateLimiting;
 using UA.Web.UI.Infrastructure.Security;
+
+// The interface is in English (A-02). Dates and numbers must not depend on the language of the server.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("en-GB");
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,6 +53,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseUasRateLimiting();
+app.UseMiddleware<AuditContextMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets().AllowAnonymous();

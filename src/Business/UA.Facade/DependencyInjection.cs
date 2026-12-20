@@ -14,9 +14,14 @@ public static class DependencyInjection
         services.AddUniversityAutomationDataAccess(connectionString);
 
         services.AddScoped<IConfigurationParameterService, ConfigurationParameterService>();
+        services.AddScoped<IReferenceDataService, ReferenceDataService>();
         services.AddScoped<INotificationQueue, NotificationQueue>();
         services.AddScoped<INotificationDispatchService, NotificationDispatchService>();
 
+        services.AddScoped<IAccessService, AccessService>();
+        services.AddScoped<IPermissionMatrixService, PermissionMatrixService>();
+        services.AddScoped<IUserAccountService, UserAccountService>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<ISignInService, SignInService>();
         services.AddScoped<IPasswordResetService, PasswordResetService>();
         services.AddScoped<IFirstAdministratorService, FirstAdministratorService>();

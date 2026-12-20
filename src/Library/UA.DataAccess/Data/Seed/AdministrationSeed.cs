@@ -1,4 +1,5 @@
 using UA.Entities.Administration.Enums;
+using PermissionCodes = UA.Framework.Security.Permissions;
 using RoleCodes = UA.Framework.Security.Roles;
 
 namespace UA.DataAccess.Data.Seed;
@@ -53,36 +54,36 @@ internal static class AdministrationSeed
 
     private static readonly (string Code, string Name, bool IsExport, string[] Roles)[] PermissionRows =
     [
-        ("SEC.User.View", "See user accounts", false, Administrators),
-        ("SEC.User.Manage", "Create and change user accounts and roles", false, Administrators),
-        ("SEC.Permission.Manage", "Change the permission matrix", false, Administrators),
-        ("SEC.ActingAppointment.Manage", "Record acting appointments", false, Administrators),
-        ("SEC.Audit.View", "Read the audit log", false, AuditReaders),
-        ("SEC.Audit.Export", "Export the audit log", true, AuditReaders),
-        ("SEC.Parameter.View", "See configuration parameters", false, ParameterOwners),
-        ("SEC.Parameter.Manage", "Change the configuration parameters of the own role", false, ParameterOwners),
-        ("SEC.Approval.View", "See approval records", false, ApprovalRecorders),
-        ("SEC.Approval.Record", "Record approvals", false, ApprovalRecorders),
-        ("SEC.Notice.Edit", "Write and change notices", false,
+        (PermissionCodes.UserView, "See user accounts", false, Administrators),
+        (PermissionCodes.UserManage, "Create and change user accounts and roles", false, Administrators),
+        (PermissionCodes.PermissionManage, "Change the permission matrix", false, Administrators),
+        (PermissionCodes.ActingAppointmentManage, "Record acting appointments", false, Administrators),
+        (PermissionCodes.AuditView, "Read the audit log", false, AuditReaders),
+        (PermissionCodes.AuditExport, "Export the audit log", true, AuditReaders),
+        (PermissionCodes.ParameterView, "See configuration parameters", false, ParameterOwners),
+        (PermissionCodes.ParameterManage, "Change the configuration parameters of the own role", false, ParameterOwners),
+        (PermissionCodes.ApprovalView, "See approval records", false, ApprovalRecorders),
+        (PermissionCodes.ApprovalRecord, "Record approvals", false, ApprovalRecorders),
+        (PermissionCodes.NoticeEdit, "Write and change notices", false,
         [
             RoleCodes.Registrar, RoleCodes.ControllerOfExaminations, RoleCodes.AdmissionCommittee,
             RoleCodes.DepartmentChairman, RoleCodes.DepartmentCoordinator, RoleCodes.WebsiteEditor
         ]),
-        ("SEC.Notice.Approve", "Approve notices written by others", false,
+        (PermissionCodes.NoticeApprove, "Approve notices written by others", false,
         [
             RoleCodes.Registrar, RoleCodes.ControllerOfExaminations, RoleCodes.DepartmentChairman
         ]),
-        ("SEC.Dashboard.View", "See the dashboards", false,
+        (PermissionCodes.DashboardView, "See the dashboards", false,
         [
             RoleCodes.Registrar, RoleCodes.ControllerOfExaminations,
             RoleCodes.DepartmentChairman, RoleCodes.Accountant
         ]),
-        ("SEC.Template.Manage", "Change notification templates", false, Administrators),
-        ("SEC.Import.Run", "Run data imports", false, Administrators),
-        ("SEC.Backup.View", "See the backup status", false, Administrators),
-        ("SEC.Backup.Run", "Run backups and restores", false, Administrators),
-        ("SEC.Job.View", "See the background jobs of every user", false, Administrators),
-        ("SEC.Incident.Manage", "Handle security incidents", false, Administrators)
+        (PermissionCodes.TemplateManage, "Change notification templates", false, Administrators),
+        (PermissionCodes.ImportRun, "Run data imports", false, Administrators),
+        (PermissionCodes.BackupView, "See the backup status", false, Administrators),
+        (PermissionCodes.BackupRun, "Run backups and restores", false, Administrators),
+        (PermissionCodes.JobView, "See the background jobs of every user", false, Administrators),
+        (PermissionCodes.IncidentManage, "Handle security incidents", false, Administrators)
     ];
 
     private static readonly (string Code, string Name, bool IsDepartmental)[] ApprovingBodyRows =

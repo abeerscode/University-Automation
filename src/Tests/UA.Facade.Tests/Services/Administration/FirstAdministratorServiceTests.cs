@@ -48,6 +48,19 @@ public class FirstAdministratorServiceTests
     }
 
     [Fact]
+    public async Task FRSEC04_An_expired_administrator_is_replaced()
+    {
+        _userRoles.Add(new UserRole
+        {
+            Role = _role, StartDate = _clock.Today,
+            UserAccount = new UserAccount { Status = UserAccountStatus.Active, ExpiresOn = _clock.Today.AddDays(-1) }
+        });
+
+        Assert.True(await EnsureAsync());
+        Assert.Single(_accounts);
+    }
+
+    [Fact]
     public async Task FRSEC04_Missing_settings_are_reported()
     {
         _options.Password = null;

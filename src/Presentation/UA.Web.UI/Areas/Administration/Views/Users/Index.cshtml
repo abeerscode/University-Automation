@@ -1,0 +1,54 @@
+@model UserListViewModel
+@inject IReferenceDataService Reference
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewData["Title"] = "Users and roles";
+    var roles = (await Reference.GetRolesAsync()).Select(r => new SelectListItem(r.Name, r.Code));
+    var result = Model.Result!;
+}
+
+<h1>Users and roles</h1>
+@if ((await AuthorizationService.AuthorizeAsync(User, Permissions.UserManage)).Succeeded)
+{
+    <p><a class="btn btn-primary" asp-action="Create">Create an account</a></p>
+}
+
+<form method="get" class="row g-3 align-items-end mb-3">
+    <div class="col-12 col-lg-4">
+        <label asp-for="Text" class="form-label"></label>
+        <input asp-for="Text" type="search" class="form-control" />
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <label asp-for="Role" class="form-label"></label>
+        <select asp-for="Role" asp-items="roles" class="form-select"><option value="">All roles</option></select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            <option value="">All</option>
+            <option value="Active">Active</option>
+            <option value="PendingVerification">Pending verification</option>
+            <option value="Deactivated">Deactivated</option>
+        </select>
+    </div>
+    <div class="col-12 col-lg-2"><button type="submit" class="btn btn-outline-primary w-100">Search</button></div>
+</form>
+
+@if (result.Items.Count == 0)
+{
+    <p>No account matches. Change the filters and search again.</p>
+}
+<div class="list-group">
+    @foreach (var user in result.Items)
+    {
+        <a class="list-group-item list-group-item-action text-break" asp-action="Details" asp-route-id="@user.Id">
+            <span class="fw-semibold">@user.DisplayName</span> <span class="text-body-secondary">@user.UserName</span>
+            @if (user.Status != "Active")
+            {
+                <span class="badge text-bg-secondary">@DisplayText.Words(user.Status)</span>
+            }
+            <br /><span class="small">@(user.RoleNames.Count == 0 ? "No role today" : string.Join(", ", user.RoleNames))</span>
+        </a>
+    }
+</div>
+<partial name="_Pager" model="PagerViewModel.For(result)" />

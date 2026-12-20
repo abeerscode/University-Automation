@@ -9,6 +9,7 @@ using UA.Facade.Interface.Integration;
 using UA.Facade.Tests.Fakes;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
+using UA.Framework.Security;
 
 namespace UA.Facade.Tests.Services.Administration;
 
@@ -21,6 +22,7 @@ public class PasswordResetServiceTests
     private readonly Guid _oldStamp = Guid.NewGuid();
     private readonly UserAccount _account;
     private readonly VerificationToken _token;
+    private readonly AuditContext _auditContext = new();
     private readonly PasswordResetService _service;
 
     public PasswordResetServiceTests()
@@ -41,13 +43,22 @@ public class PasswordResetServiceTests
         var hasher = Substitute.For<IPasswordHasher>();
         hasher.Hash("Correct-Horse-1").Returns("new");
         _service = new PasswordResetService(
-            new List<UserAccount> { _account }.AsRepository(), _tokens.AsRepository(), _unitOfWork, _notifications, generator, hasher, _clock);
+            new List<UserAccount> { _account }.AsRepository(), _tokens.AsRepository(), _unitOfWork, _notifications, generator, hasher,
+            _auditContext, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private Task ResetAsync(string token = "secret", string password = "Correct-Horse-1") =>
         _service.ResetAsync(new ResetPasswordRequest(token, password), Token);
+
+    [Fact]
+    public async Task FRSEC07_Audit_log_names_the_person_who_used_the_link()
+    {
+        await ResetAsync();
+
+        Assert.Equal(7, _auditContext.UserId);
+    }
 
     [Fact]
     public async Task FRSEC01_Request_queues_a_link_for_a_usable_account()

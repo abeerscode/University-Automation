@@ -1,0 +1,24 @@
+@model UserFieldsViewModel
+
+<div class="mb-3">
+    <label asp-for="DisplayName" class="form-label"></label>
+    <input asp-for="DisplayName" class="form-control" autocomplete="off" />
+    <span asp-validation-for="DisplayName" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Email" class="form-label"></label>
+    <input asp-for="Email" class="form-control" autocomplete="off" aria-describedby="contact-help" />
+    <span asp-validation-for="Email" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="MobileNumber" class="form-label"></label>
+    <input asp-for="MobileNumber" type="tel" class="form-control" autocomplete="off" aria-describedby="contact-help" />
+    <span asp-validation-for="MobileNumber" class="text-danger"></span>
+    <div id="contact-help" class="form-text">Enter at least one of the two. The link to set a password is sent there.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="ExpiresOn" class="form-label"></label>
+    <input asp-for="ExpiresOn" class="form-control" aria-describedby="expiry-help" />
+    <span asp-validation-for="ExpiresOn" class="text-danger"></span>
+    <div id="expiry-help" class="form-text">For guest teachers and external examiners. Leave it empty for permanent staff.</div>
+</div>

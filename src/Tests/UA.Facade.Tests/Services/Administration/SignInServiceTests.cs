@@ -72,7 +72,7 @@ public class SignInServiceTests
         var (user, timeout) = await SignInAsync(userName: " registrar ");
 
         Assert.Equal((7, "মুশফিকুর রহমান", _account.SecurityStamp), (user.UserId, user.DisplayName, user.SecurityStamp));
-        Assert.Equal(new RoleInForceDto(Roles.DepartmentChairman, 2), Assert.Single(user.Roles));
+        Assert.Equal(new HeldRole(Roles.DepartmentChairman, 2), Assert.Single(user.Roles));
         Assert.Equal(TimeSpan.FromMinutes(30), timeout);
         Assert.Equal((0, _clock.Now), (_account.FailedSignInCount, _account.LastSignInAt));
         await _unitOfWork.Received(1).ExecuteInTransactionAsync(Arg.Any<Func<Task>>(), Token);

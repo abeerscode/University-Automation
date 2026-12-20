@@ -9,6 +9,7 @@ using UA.Facade.Interface.Integration;
 using UA.Facade.Rules.Administration;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
+using UA.Framework.Security;
 using UA.Framework.Time;
 
 namespace UA.Facade.Implementation.Administration;
@@ -16,7 +17,7 @@ namespace UA.Facade.Implementation.Administration;
 internal sealed class PasswordResetService(
     IRepository<UserAccount> accounts, IRepository<VerificationToken> tokens, IUnitOfWork unitOfWork,
     INotificationQueue notifications, IVerificationTokenGenerator tokenGenerator, IPasswordHasher passwordHasher,
-    IClock clock) : IPasswordResetService
+    AuditContext auditContext, IClock clock) : IPasswordResetService
 {
     private const string RuleId = "FR-SEC-01";
 
@@ -53,13 +54,9 @@ internal sealed class PasswordResetService(
         account.PasswordHash = passwordHasher.Hash(request.NewPassword);
         account.PasswordChangedAt = now;
         account.SecurityStamp = Guid.NewGuid();
+        auditContext.UserId = account.Id;
 
-        // Every other link of this account stops working too, the ones still waiting to be sent included.
-        var openTokens = await tokens.Query()
-            .Where(t => t.UserAccountId == account.Id && t.Purpose == VerificationPurpose.PasswordReset && t.UsedAt == null)
-            .ToListAsync(cancellationToken);
-        foreach (var openToken in openTokens)
-            openToken.UsedAt = now;
+        await tokens.VoidAsync(account.Id, now, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

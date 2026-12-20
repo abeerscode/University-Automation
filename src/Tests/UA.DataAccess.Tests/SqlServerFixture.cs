@@ -37,12 +37,13 @@ public sealed class SqlServerFixture : IAsyncLifetime
     public UniversityAutomationDbContext CreateContext() => new(Options("UniversityAutomationDb").Options);
 
     /// <summary>The real model with the interceptors the application uses.</summary>
-    public UniversityAutomationDbContext CreateContext(IClock clock, ICurrentUser user) =>
-        new(Options("UniversityAutomationDb").AddInterceptors(new NoHardDeleteInterceptor(), new AuditInterceptor(clock, user)).Options);
+    public UniversityAutomationDbContext CreateContext(IClock clock, ICurrentUser user, AuditContext? auditContext = null) =>
+        new(Options("UniversityAutomationDb").AddInterceptors(
+            new NoHardDeleteInterceptor(), new AuditInterceptor(clock, user, auditContext ?? new AuditContext())).Options);
 
     /// <summary>The test-only model, with the audit interceptor attached.</summary>
     public ProbeContext CreateProbeContext(IClock clock, ICurrentUser user) =>
-        new(Options("Probe").AddInterceptors(new AuditInterceptor(clock, user)).Options);
+        new(Options("Probe").AddInterceptors(new AuditInterceptor(clock, user, new AuditContext())).Options);
 
     public ValueTask DisposeAsync() => _container.DisposeAsync();
 

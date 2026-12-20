@@ -1,0 +1,15 @@
+@model IReadOnlyList<RoleSummaryDto>
+@{
+    ViewData["Title"] = "Permission matrix";
+}
+
+<h1>Permission matrix</h1>
+<p>Choose a role to see and change what it may do. An action that is not allowed here is refused. The department, the assignment and the ownership of a record are checked as well.</p>
+<div class="list-group">
+    @foreach (var role in Model)
+    {
+        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" asp-action="Edit" asp-route-id="@role.Code">
+            @role.Name <span class="badge text-bg-secondary">@role.AllowedCount allowed</span>
+        </a>
+    }
+</div>

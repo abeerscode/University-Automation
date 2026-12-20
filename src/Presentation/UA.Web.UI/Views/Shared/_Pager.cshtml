@@ -1,0 +1,21 @@
+@using Microsoft.AspNetCore.Http.Extensions
+@model PagerViewModel
+@functions {
+    string PageUrl(int page)
+    {
+        var query = new QueryBuilder(Context.Request.Query.Where(q => q.Key != "page")) { { "page", page.ToString(System.Globalization.CultureInfo.InvariantCulture) } };
+        return Context.Request.PathBase + Context.Request.Path + query.ToQueryString();
+    }
+}
+
+<nav class="d-flex flex-wrap align-items-center gap-2 mt-3" aria-label="Pages of the list">
+    @if (Model.PageNumber > 1)
+    {
+        <a class="btn btn-outline-secondary" href="@PageUrl(Model.PageNumber - 1)">Previous</a>
+    }
+    <span>@Model.TotalCount in total@(Model.TotalPages > 1 ? $", page {Model.PageNumber} of {Model.TotalPages}" : "")</span>
+    @if (Model.PageNumber < Model.TotalPages)
+    {
+        <a class="btn btn-outline-secondary" href="@PageUrl(Model.PageNumber + 1)">Next</a>
+    }
+</nav>

@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Data;
 using UA.DataAccess.Interface.Common;
@@ -15,6 +16,11 @@ internal sealed class UnitOfWork(UniversityAutomationDbContext context) : IUnitO
         }
         catch (DbUpdateConcurrencyException exception)
         {
+            throw new ConcurrencyException(exception);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            // Two people, or one double click, added the same row: a unique index stopped the second.
             throw new ConcurrencyException(exception);
         }
     }

@@ -1,0 +1,15 @@
+@model AddRoleViewModel
+@{
+    ViewData["Title"] = "Give a role";
+}
+
+<h1>Give a role</h1>
+<p class="text-break">@Model.PersonName</p>
+<form asp-action="AddRole" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="PersonName" />
+    <partial name="_RoleFields" for="Role" />
+    <button type="submit" class="btn btn-primary">Give the role</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+</form>

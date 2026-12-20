@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using UA.Framework.Security;
+using UA.Web.UI.Infrastructure.Navigation;
 
 namespace UA.Web.UI.Infrastructure.Authorization;
 
 /// <summary>
-/// Coarse role checks, one policy per area. The roles are those the user requirements (Section 7) and the module
-/// files name. Department, assignment and own-record scope is checked in the Facade (SR-04); the configurable
-/// permission matrix comes with FR-SEC-03.
+/// The coarse checks of the web host (SR-04). A page uses the permission that opens it as its policy:
+/// <c>[Authorize(Policy = Permissions.UserView)]</c>, which asks the permission matrix (FR-SEC-03). The area policies here
+/// open the menu and the home page of an area. An area without pages goes by role, as the user requirements (Section 7)
+/// name them; with its first pages it changes to their permissions. The Facade checks the scope again.
 /// </summary>
 public static class Policies
 {
@@ -39,7 +41,6 @@ public static class Policies
         ],
         [Finance] = [Roles.Applicant, Roles.Student, Roles.Accountant],
         [Faculty] = [Roles.Teacher, Roles.Mentor, Roles.DepartmentChairman, Roles.DepartmentCoordinator],
-        [Administration] = [Roles.SystemAdministrator, Roles.Registrar],
         [Website] = [Roles.WebsiteEditor, Roles.DepartmentCoordinator]
     };
 
@@ -52,6 +53,14 @@ public static class Policies
         foreach (var (policy, roles) in RolesByPolicy)
             builder.AddPolicy(policy, p => p.RequireRole(roles));
 
+        foreach (var permission in Permissions.All)
+            builder.AddPolicy(permission, p => p.AddRequirements(new PermissionRequirement(permission)));
+
+        foreach (var link in AreaNavigation.Links.Where(link => link.Pages.Count > 0))
+            builder.AddPolicy(link.Policy, p => p.AddRequirements(
+                new PermissionRequirement([.. link.Pages.Select(page => page.Permission).Distinct()])));
+
+        services.AddScoped<IAuthorizationHandler, PermissionHandler>();
         return services;
     }
 }

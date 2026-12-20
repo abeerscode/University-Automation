@@ -1,21 +1,36 @@
+using UA.Framework.Constants;
+using UA.Framework.Security;
 using UA.Web.UI.Infrastructure.Authorization;
 
 namespace UA.Web.UI.Infrastructure.Navigation;
 
-public sealed record AreaLink(string Area, string Policy);
+/// <param name="Area">The MVC area, also its name in the menu.</param>
+/// <param name="ModuleCode">The module the area belongs to.</param>
+/// <param name="Policy">Who sees the area.</param>
+/// <param name="Pages">The links on the home page of the area.</param>
+public sealed record AreaLink(string Area, string ModuleCode, string Policy, params IReadOnlyList<AreaPage> Pages);
+
+/// <param name="Controller">The controller whose Index action is the page.</param>
+/// <param name="Title">The text of the link.</param>
+/// <param name="Description">What the page is for.</param>
+/// <param name="Permission">The permission that opens the page.</param>
+public sealed record AreaPage(string Controller, string Title, string Description, string Permission);
 
 /// <summary>The eight module areas (ADR-0006) in menu order. The layout shows those the user's roles allow.</summary>
 public static class AreaNavigation
 {
     public static IReadOnlyList<AreaLink> Links { get; } =
     [
-        new("Admission", Policies.Admission),
-        new("Students", Policies.Students),
-        new("Academics", Policies.Academics),
-        new("Examinations", Policies.Examinations),
-        new("Finance", Policies.Finance),
-        new("Faculty", Policies.Faculty),
-        new("Administration", Policies.Administration),
-        new("Website", Policies.Website)
+        new("Admission", ModuleCodes.Admission, Policies.Admission),
+        new("Students", ModuleCodes.Students, Policies.Students),
+        new("Academics", ModuleCodes.Academics, Policies.Academics),
+        new("Examinations", ModuleCodes.Examinations, Policies.Examinations),
+        new("Finance", ModuleCodes.Finance, Policies.Finance),
+        new("Faculty", ModuleCodes.Faculty, Policies.Faculty),
+        new("Administration", ModuleCodes.Administration, Policies.Administration,
+            new AreaPage("Users", "Users and roles", "Create accounts, give and revoke roles, deactivate accounts.", Permissions.UserView),
+            new AreaPage("Permissions", "Permission matrix", "Choose what each role may do.", Permissions.PermissionManage),
+            new AreaPage("AuditLog", "Audit log", "See who changed what, and when.", Permissions.AuditView)),
+        new("Website", ModuleCodes.Website, Policies.Website)
     ];
 }

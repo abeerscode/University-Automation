@@ -1,0 +1,58 @@
+@using UA.Framework.Constants
+@model AuditLogViewModel
+@{
+    ViewData["Title"] = "Audit log";
+    var modules = ModuleCodes.All.Select(code => new SelectListItem(code, code));
+    var entities = Model.EntityNames.Select(name => new SelectListItem(name, name));
+    var result = Model.Result!;
+}
+
+<h1>Audit log</h1>
+<form method="get" class="row g-3 align-items-end mb-3">
+    <div class="col-6 col-lg-2">
+        <label asp-for="From" class="form-label"></label>
+        <input asp-for="From" class="form-control" />
+        <span asp-validation-for="From" class="text-danger"></span>
+    </div>
+    <div class="col-6 col-lg-2">
+        <label asp-for="To" class="form-label"></label>
+        <input asp-for="To" class="form-control" />
+        <span asp-validation-for="To" class="text-danger"></span>
+    </div>
+    <div class="col-6 col-lg-2">
+        <label asp-for="Module" class="form-label"></label>
+        <select asp-for="Module" asp-items="modules" class="form-select"><option value="">All</option></select>
+    </div>
+    <div class="col-6 col-lg-2">
+        <label asp-for="Person" class="form-label"></label>
+        <input asp-for="Person" class="form-control" />
+    </div>
+    <div class="col-6 col-lg-2">
+        <label asp-for="Entity" class="form-label"></label>
+        <select asp-for="Entity" asp-items="entities" class="form-select"><option value="">All</option></select>
+    </div>
+    <div class="col-6 col-lg-1">
+        <label asp-for="Key" class="form-label"></label>
+        <input asp-for="Key" class="form-control" />
+    </div>
+    <div class="col-12 col-lg-1"><button type="submit" class="btn btn-outline-primary w-100">Search</button></div>
+</form>
+
+@if (result.Items.Count == 0)
+{
+    <p>No entry matches. Choose a longer period or fewer filters.</p>
+}
+<div class="list-group">
+    @foreach (var entry in result.Items)
+    {
+        <a class="list-group-item list-group-item-action text-break" asp-action="Details" asp-route-id="@entry.Id">
+            <span class="fw-semibold">@entry.Action @entry.EntityName @entry.EntityKey</span> <span class="badge text-bg-secondary">@entry.ModuleCode</span><br />
+            <span class="small">@DisplayText.Show(entry.OccurredAt), @entry.Who@(entry.ActingFor is null ? "" : $", acting for {entry.ActingFor}")</span>
+            @if (entry.Summary is not null)
+            {
+                <br /><span class="small text-body-secondary">@entry.Summary</span>
+            }
+        </a>
+    }
+</div>
+<partial name="_Pager" model="PagerViewModel.For(result)" />

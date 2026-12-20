@@ -8,6 +8,7 @@ using UA.Facade.Interface.Integration;
 using UA.Facade.Rules.Administration;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
+using UA.Framework.Security;
 using UA.Framework.Time;
 
 namespace UA.Facade.Implementation.Administration;
@@ -110,7 +111,7 @@ internal sealed class SignInService(
         var roles = await userRoles.Query().AsNoTracking()
             .Where(role => role.UserAccountId == account.Id)
             .Where(RoleInForce.On(clock.Today))
-            .Select(role => new RoleInForceDto(role.Role.Code, role.DepartmentId))
+            .Select(role => new HeldRole(role.Role.Code, role.DepartmentId, null))
             .ToListAsync(cancellationToken);
         return new SignedInUserDto(account.Id, account.UserName, account.DisplayName, account.SecurityStamp, roles);
     }

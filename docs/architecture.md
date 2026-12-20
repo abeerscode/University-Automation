@@ -155,9 +155,16 @@ Infrastructure/Middleware/             request logging, security headers
 - `Site:TrustedProxies` lists the addresses or networks of the reverse proxies in front of the site. Forwarded
   addresses are believed only from them. Leave it empty when there is no proxy or the site runs in IIS (Q-08).
 - Rate limits are described in ADR-0012.
-- Claims: user ID, roles, department IDs per role, acting appointments.
-- Coarse checks in Web.UI policies; fine checks (department, assignment, own record) in the Facade
+- Claims: user ID and the roles held, each with its department and acting appointment.
+- The permission matrix (`sec.RolePermission`, FR-SEC-03) says what each role may do. A controller names the permission
+  as its policy: `[Authorize(Policy = Permissions.UserView)]`. The Facade service then calls
+  `IAccessService.RequireForAsync(permission, departmentId)`, or `RequireAsync` to filter a list by the scope it returns.
+  A role for assigned work or own data covers no department: the service checks the assignment or the owner itself
   through `ICurrentUser`. Never rely on a hidden field or a route value to prove ownership.
+- A new permission is a constant in `Permissions`, a row in its module's seed and, for a page, a link in `AreaNavigation`.
+- The audit log (FR-SEC-07) is written by `AuditInterceptor` for the tables listed in `AuditedTables`, in the transaction of
+  the change. A service adds only what the row does not show, through `AuditContext` (for example the reason). Personal data
+  and secrets are logged as "(not shown)".
 - Separation of duties (BR-43) is checked in the Facade.
 
 ## 5. Data rules

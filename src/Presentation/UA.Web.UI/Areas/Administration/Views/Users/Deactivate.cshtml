@@ -1,0 +1,12 @@
+@model ReasonViewModel
+@{
+    ViewData["Title"] = "Deactivate the account";
+}
+
+<h1>Deactivate the account</h1>
+<p class="text-break">@Model.PersonName can no longer sign in, and open sessions end at once. Nothing is deleted, and you can reactivate the account later.</p>
+<partial name="_ReasonForm" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
