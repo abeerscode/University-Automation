@@ -61,7 +61,7 @@
 
 ### Faculty and Staff: profiles — `docs/requirements/06-faculty-staff.md`
 
-- [ ] **SCHEMA FAC1** Design the tables for faculty, staff and external examiners in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC1` in `docs/database/approvals.md`
+- [ ] **SCHEMA FAC1** Design the tables for faculty, staff and external examiners in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC1` in `docs/database/approvals.md` (design ready, waiting for approval)
 - [ ] **FR-FAC-01** (M) Keep a faculty profile
 - [ ] **FR-FAC-02** (M) Record faculty type
 - [ ] **FR-FAC-03** (M) Every faculty and staff member shall carry a unique employee reference, so the future HR module…
