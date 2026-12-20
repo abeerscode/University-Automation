@@ -21,6 +21,8 @@ public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomation
     public DbSet<ApprovingBody> ApprovingBodies => Set<ApprovingBody>();
     public DbSet<ApprovalType> ApprovalTypes => Set<ApprovalType>();
     public DbSet<ApprovalRecord> ApprovalRecords => Set<ApprovalRecord>();
+    public DbSet<ApprovalRecordDepartment> ApprovalRecordDepartments => Set<ApprovalRecordDepartment>();
+    public DbSet<ApprovalRecordRole> ApprovalRecordRoles => Set<ApprovalRecordRole>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<AuditEntryChange> AuditEntryChanges => Set<AuditEntryChange>();
     public DbSet<SecurityIncident> SecurityIncidents => Set<SecurityIncident>();

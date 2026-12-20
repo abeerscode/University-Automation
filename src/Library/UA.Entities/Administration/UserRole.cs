@@ -25,4 +25,8 @@ public class UserRole : AuditableEntity
     public DateTimeOffset? RevokedAt { get; set; }
 
     public string? RevocationReason { get; set; }
+
+    public int? ApprovalRecordRoleId { get; set; }
+
+    public ApprovalRecordRole? ApprovalRecordRole { get; set; }
 }

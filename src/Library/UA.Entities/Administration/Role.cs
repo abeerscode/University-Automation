@@ -18,5 +18,7 @@ public class Role : AuditableEntity
 
     public bool RequiresMfa { get; set; }
 
+    public bool NeedsAuthorization { get; set; }
+
     public ICollection<RolePermission> Permissions { get; } = [];
 }

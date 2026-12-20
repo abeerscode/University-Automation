@@ -16,6 +16,7 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
     [
         "aca.Department", "sec.UserAccount", "sec.Role", "sec.UserRole", "sec.Permission", "sec.RolePermission",
         "sec.ActingAppointment", "sec.VerificationToken", "sec.ApprovingBody", "sec.ApprovalType", "sec.ApprovalRecord",
+        "sec.ApprovalRecordDepartment", "sec.ApprovalRecordRole",
         "sec.AuditEntry", "sec.AuditEntryChange", "sec.SecurityIncident", "sec.ConfigurationParameter",
         "sec.ConfigurationParameterValue", "sec.Notice", "sec.NoticeVersion", "sec.NotificationEvent",
         "sec.NotificationTemplate", "sec.Notification", "sec.NotificationDelivery", "sec.BackgroundJob",
@@ -67,6 +68,16 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
     }
 
     [Fact]
+    public async Task FRSEC04_Seed_marks_the_five_roles_that_need_an_order()
+    {
+        await using var context = fixture.CreateContext();
+
+        Assert.Equal(
+            [Roles.Accountant, Roles.ControllerOfExaminations, Roles.DepartmentChairman, Roles.Registrar, Roles.SystemAdministrator],
+            await context.Roles.Where(r => r.NeedsAuthorization).Select(r => r.Code).OrderBy(c => c).ToListAsync(Token));
+    }
+
+    [Fact]
     public async Task FRSEC02_Seed_asks_exactly_five_roles_for_a_second_step()
     {
         await using var context = fixture.CreateContext();
@@ -112,7 +123,7 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
         Assert.Equal(["BBA", "CIVIL", "CSE", "ENG"], await context.Departments.Select(d => d.Code).OrderBy(c => c).ToListAsync(Token));
         Assert.Equal(19, await context.Permissions.CountAsync(Token));
         Assert.Equal(10, await context.ApprovingBodies.CountAsync(Token));
-        Assert.Equal(19, await context.ApprovalTypes.CountAsync(Token));
+        Assert.Equal(20, await context.ApprovalTypes.CountAsync(Token));
         Assert.Equal(41, await context.ConfigurationParameters.CountAsync(Token));
         Assert.Equal(49, await context.NotificationEvents.CountAsync(Token));
         Assert.Equal(49 * 3, await context.NotificationTemplates.CountAsync(Token));

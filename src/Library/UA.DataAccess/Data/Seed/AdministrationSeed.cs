@@ -50,6 +50,13 @@ internal static class AdministrationSeed
         RoleCodes.SystemAdministrator, RoleCodes.Registrar, RoleCodes.ControllerOfExaminations
     ];
 
+    /// <summary>Given only with an approval record (Q-10, SEC1a).</summary>
+    private static readonly string[] PrivilegedRoles =
+    [
+        RoleCodes.Registrar, RoleCodes.ControllerOfExaminations, RoleCodes.Accountant, RoleCodes.DepartmentChairman,
+        RoleCodes.SystemAdministrator
+    ];
+
     private static readonly string[] Administrators = [RoleCodes.SystemAdministrator];
 
     private static readonly (string Code, string Name, bool IsExport, string[] Roles)[] PermissionRows =
@@ -120,7 +127,8 @@ internal static class AdministrationSeed
         ("REF", "Refund"),
         ("WAIV", "Free studentship"),
         ("CONF", "Degree conferment"),
-        ("ORD", "Other order")
+        ("ORD", "Other order"),
+        ("ROLE", "Role assignment")
     ];
 
     private const string Pdf = "application/pdf";
@@ -152,6 +160,7 @@ internal static class AdministrationSeed
         GrantedThrough = row.Grant,
         CanBeActing = row.Acting,
         RequiresMfa = row.Mfa,
+        NeedsAuthorization = PrivilegedRoles.Contains(row.Code),
         SeedDefaults.CreatedAt
     }).ToArray();
 

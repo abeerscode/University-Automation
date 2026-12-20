@@ -1,4 +1,5 @@
 using UA.Entities.Academics;
+using UA.Entities.Administration.Enums;
 using UA.Entities.Common;
 
 namespace UA.Entities.Administration;
@@ -37,4 +38,11 @@ public class ApprovalRecord : AuditableEntity
     public string? CorrectionReason { get; set; }
 
     public bool IsCurrent { get; set; } = true;
+
+    /// <summary>Null only in records made before SEC1a.</summary>
+    public ApprovalScope? Scope { get; set; }
+
+    public ICollection<ApprovalRecordDepartment> Departments { get; } = [];
+
+    public ICollection<ApprovalRecordRole> Roles { get; } = [];
 }

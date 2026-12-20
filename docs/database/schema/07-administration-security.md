@@ -983,9 +983,9 @@ Approving SEC1 accepts the proposed answers below, unless you write otherwise in
     Administrator see marks in the audit log?) and Q-06 (do the session and lockout settings wait for the next
     semester?). Neither answer changes a table.
 
-## SEC1a: approval scope and authorised roles (Draft)
+## SEC1a: approval scope and authorised roles (Approved)
 
-- Status: Draft, waiting for approval in `../approvals.md` (the key has no row there yet)
+- Status: Approved on 2026-12-21, built by the migration `SEC1a_ApprovalScopeAndRoles`
 - Requirements covered: BR-41, BR-43, FR-SEC-03 to FR-SEC-06, FR-SEC-09, SR-04, with the product owner's
   answers Q-10 and Q-11 of 2026-12-20 in `../../questions.md`
 - Depends on approved keys: SEC1

@@ -43,6 +43,8 @@ internal static class AuditedTables
             ]
         },
         [typeof(ApprovalRecord)] = new(ModuleCodes.Administration) { AlwaysLogged = [nameof(ApprovalRecord.ReferenceNo)] },
+        [typeof(ApprovalRecordDepartment)] = new(ModuleCodes.Administration),
+        [typeof(ApprovalRecordRole)] = new(ModuleCodes.Administration),
         [typeof(Notice)] = new(ModuleCodes.Administration),
         [typeof(NoticeVersion)] = new(ModuleCodes.Administration)
         {

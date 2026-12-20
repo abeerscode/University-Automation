@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using UA.DataAccess.Data.Configurations.Common;
 using UA.Entities.Administration;
+using UA.Entities.Administration.Enums;
 
 namespace UA.DataAccess.Data.Configurations.Administration;
 
@@ -15,6 +16,9 @@ internal sealed class ApprovalRecordConfiguration : AuditableEntityConfiguration
                 "[ReferenceNo] LIKE '%_-%_-[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]'");
             table.HasCheckConstraint("CK_ApprovalRecord_Correction",
                 Checks.BothOrNeither("SupersedesId", "CorrectionReason"));
+            table.HasCheckConstraint("CK_ApprovalRecord_Scope", Checks.In<ApprovalScope>("Scope"));
+            table.HasCheckConstraint("CK_ApprovalRecord_ScopeDepartment",
+                "[Scope] IS NULL OR ([Scope] = N'OwnDepartment' AND [DepartmentId] IS NOT NULL) OR ([Scope] <> N'OwnDepartment' AND [DepartmentId] IS NULL)");
         });
         builder.Property(e => e.ReferenceNo).HasMaxLength(40);
         builder.Property(e => e.ApproverName).HasMaxLength(200);

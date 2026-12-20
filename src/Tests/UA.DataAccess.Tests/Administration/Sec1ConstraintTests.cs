@@ -125,6 +125,70 @@ public sealed class Sec1ConstraintTests(SqlServerFixture fixture) : IAsyncLifeti
     }
 
     [Theory]
+    [InlineData(null, null, true)] // made before SEC1a
+    [InlineData(null, 1, true)]
+    [InlineData(ApprovalScope.University, null, true)]
+    [InlineData(ApprovalScope.University, 1, false)]
+    [InlineData(ApprovalScope.SelectedDepartments, null, true)]
+    [InlineData(ApprovalScope.SelectedDepartments, 1, false)]
+    [InlineData(ApprovalScope.OwnDepartment, 1, true)]
+    [InlineData(ApprovalScope.OwnDepartment, null, false)]
+    public async Task BR41_Scope_agrees_with_the_department_of_the_record(ApprovalScope? scope, int? departmentId, bool isAllowed)
+    {
+        var record = NewApproval("REG-ACT-2027-0003");
+        (record.Scope, record.DepartmentId) = (scope, departmentId);
+
+        if (isAllowed)
+            await SaveAsync(record);
+        else
+            await AssertRefusedAsync("CK_ApprovalRecord_ScopeDepartment", record);
+    }
+
+    [Fact]
+    public async Task BR41_An_order_names_each_department_and_each_role_once()
+    {
+        var user = NewUser();
+        await SaveAsync(user);
+        var order = NewApproval("REG-ROLE-2027-0001");
+        order.Scope = ApprovalScope.SelectedDepartments;
+        order.Departments.Add(new ApprovalRecordDepartment { DepartmentId = 2 });
+        var registrar = await RoleIdAsync("Registrar");
+        order.Roles.Add(new ApprovalRecordRole { UserAccountId = user.Id, RoleId = registrar });
+        await SaveAsync(order);
+
+        var saved = await ReadAsync<ApprovalRecord>(order.Id, q => q.Include(r => r.Departments).Include(r => r.Roles));
+        Assert.Equal((2, registrar), (Assert.Single(saved.Departments).DepartmentId, Assert.Single(saved.Roles).RoleId));
+        await AssertRefusedAsync("UX_ApprovalRecordDepartment_ApprovalRecordId_DepartmentId",
+            new ApprovalRecordDepartment { ApprovalRecordId = order.Id, DepartmentId = 2 });
+        await AssertRefusedAsync("UX_ApprovalRecordRole_ApprovalRecordId_UserAccountId_RoleId_DepartmentId",
+            new ApprovalRecordRole { ApprovalRecordId = order.Id, UserAccountId = user.Id, RoleId = registrar });
+    }
+
+    [Fact]
+    public async Task FRSEC04_A_line_of_an_order_gives_one_role_until_that_is_revoked()
+    {
+        var user = NewUser();
+        await SaveAsync(user);
+        var order = NewApproval("REG-ROLE-2027-0002");
+        var registrar = await RoleIdAsync("Registrar");
+        order.Roles.Add(new ApprovalRecordRole { UserAccountId = user.Id, RoleId = registrar });
+        await SaveAsync(order);
+        UserRole NewRole() => new()
+        {
+            UserAccountId = user.Id, RoleId = registrar, StartDate = _clock.Today, EndDate = _clock.Today,
+            ApprovalRecordRoleId = order.Roles.Single().Id
+        };
+        var given = NewRole();
+        await SaveAsync(given);
+        await AssertRefusedAsync("UX_UserRole_ApprovalRecordRoleId", NewRole());
+
+        _context.Attach(given);
+        (given.RevokedAt, given.RevocationReason) = (_clock.Now, "Entered by mistake");
+        await _context.SaveChangesAsync(Token);
+        await SaveAsync(NewRole());
+    }
+
+    [Theory]
     [InlineData("UPDATE sec.AuditEntry SET Summary = N'changed'")]
     [InlineData("DELETE FROM sec.AuditEntryChange")]
     [InlineData("DELETE FROM sec.AuditEntry WHERE Id = -1")]

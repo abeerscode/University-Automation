@@ -34,7 +34,7 @@
 - [x] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator (nothing is backed up until the server is set up: `docs/operations/backup-and-restore.md`, questions.md Q-17)
 - [ ] **FR-SEC-14** (M) Import the data of every batch running at go-live through the import service (SR-18) BLOCKED: the target tables come with ACA1, STU1, FIN1 and EXM1 (built as IMPORT-1 and the later parts); Excel files wait for ADR-0013 (questions.md Q-16)
 
-- [ ] **SCHEMA SEC1a** Add the scope of an approval record and the authorisation of privileged roles (Q-10, Q-11) to `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1a` in `docs/database/approvals.md` (design ready, waiting for approval; the key has no row there yet)
+- [x] **SCHEMA SEC1a** Add the scope of an approval record and the authorisation of privileged roles (Q-10, Q-11) to `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1a` in `docs/database/approvals.md`
 - [ ] **Q-10, Q-11** (after SEC1a) Ask for the scope of a university-level decision and check it; give a privileged role only with an approval record
 
 *Should / Could items, after the Musts above:*

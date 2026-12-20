@@ -21,11 +21,15 @@ internal sealed class UserRoleConfiguration : AuditableEntityConfiguration<UserR
         builder.HasIndex(e => e.UserAccountId);
         builder.HasIndex(e => new { e.RoleId, e.DepartmentId });
         builder.HasIndex(e => e.DepartmentId);
+        builder.HasIndex(e => e.ApprovalRecordRoleId)
+            .IsUnique().HasFilter("[ApprovalRecordRoleId] IS NOT NULL AND [RevokedAt] IS NULL");
 
         builder.HasOne(e => e.UserAccount).WithMany(e => e.Roles).HasForeignKey(e => e.UserAccountId)
             .OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(e => e.Role).WithMany().HasForeignKey(e => e.RoleId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(e => e.Department).WithMany().HasForeignKey(e => e.DepartmentId)
+            .OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(e => e.ApprovalRecordRole).WithMany().HasForeignKey(e => e.ApprovalRecordRoleId)
             .OnDelete(DeleteBehavior.NoAction);
     }
 }

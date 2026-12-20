@@ -256,6 +256,10 @@ namespace UA.DataAccess.Migrations
                     b.Property<int?>("ScannedDocumentId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Scope")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<string>("Subject")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -299,7 +303,111 @@ namespace UA.DataAccess.Migrations
                             t.HasCheckConstraint("CK_ApprovalRecord_Correction", "([SupersedesId] IS NULL AND [CorrectionReason] IS NULL) OR ([SupersedesId] IS NOT NULL AND [CorrectionReason] IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_ApprovalRecord_ReferenceNo", "[ReferenceNo] LIKE '%_-%_-[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]'");
+
+                            t.HasCheckConstraint("CK_ApprovalRecord_Scope", "[Scope] IN (N'University', N'SelectedDepartments', N'OwnDepartment')");
+
+                            t.HasCheckConstraint("CK_ApprovalRecord_ScopeDepartment", "[Scope] IS NULL OR ([Scope] = N'OwnDepartment' AND [DepartmentId] IS NOT NULL) OR ([Scope] <> N'OwnDepartment' AND [DepartmentId] IS NULL)");
                         });
+                });
+
+            modelBuilder.Entity("UA.Entities.Administration.ApprovalRecordDepartment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("ApprovalRecordId", "DepartmentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ApprovalRecordDepartment_ApprovalRecordId_DepartmentId");
+
+                    b.ToTable("ApprovalRecordDepartment", "sec");
+                });
+
+            modelBuilder.Entity("UA.Entities.Administration.ApprovalRecordRole", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserAccountId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("UserAccountId");
+
+                    b.HasIndex("ApprovalRecordId", "UserAccountId", "RoleId", "DepartmentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ApprovalRecordRole_ApprovalRecordId_UserAccountId_RoleId_DepartmentId");
+
+                    b.ToTable("ApprovalRecordRole", "sec");
                 });
 
             modelBuilder.Entity("UA.Entities.Administration.ApprovalType", b =>
@@ -509,6 +617,14 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsActive = true,
                             Name = "Other order"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Code = "ROLE",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsActive = true,
+                            Name = "Role assignment"
                         });
                 });
 
@@ -5027,6 +5143,9 @@ namespace UA.DataAccess.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("NeedsAuthorization")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("RequiresMfa")
                         .HasColumnType("bit");
 
@@ -5074,6 +5193,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Account",
                             Name = "Applicant",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "OwnData"
                         },
@@ -5085,6 +5205,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Account",
                             Name = "Student",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "OwnData"
                         },
@@ -5096,6 +5217,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "Teacher",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "Assignment"
                         },
@@ -5107,6 +5229,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Assignment",
                             Name = "Mentor",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "Assignment"
                         },
@@ -5118,6 +5241,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "Department Chairman",
+                            NeedsAuthorization = true,
                             RequiresMfa = false,
                             ScopeType = "Department"
                         },
@@ -5129,6 +5253,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "Department Coordinator",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "Department"
                         },
@@ -5140,6 +5265,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Assignment",
                             Name = "Examination Committee Chairman",
+                            NeedsAuthorization = false,
                             RequiresMfa = true,
                             ScopeType = "Assignment"
                         },
@@ -5151,6 +5277,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Assignment",
                             Name = "Examination Committee Member",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "Assignment"
                         },
@@ -5162,6 +5289,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Assignment",
                             Name = "Examiner",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "Assignment"
                         },
@@ -5173,6 +5301,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Assignment",
                             Name = "Tabulator",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "Assignment"
                         },
@@ -5184,6 +5313,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "Controller of Examinations",
+                            NeedsAuthorization = true,
                             RequiresMfa = true,
                             ScopeType = "University"
                         },
@@ -5195,6 +5325,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "Exam Office Staff",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "University"
                         },
@@ -5206,6 +5337,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "Registrar",
+                            NeedsAuthorization = true,
                             RequiresMfa = true,
                             ScopeType = "University"
                         },
@@ -5217,6 +5349,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "Admission Committee",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "Admission"
                         },
@@ -5228,6 +5361,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "Accountant",
+                            NeedsAuthorization = true,
                             RequiresMfa = true,
                             ScopeType = "University"
                         },
@@ -5239,6 +5373,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "Clearance Officer",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "Office"
                         },
@@ -5250,6 +5385,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "Website Editor",
+                            NeedsAuthorization = false,
                             RequiresMfa = false,
                             ScopeType = "Assignment"
                         },
@@ -5261,6 +5397,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             GrantedThrough = "Administrator",
                             Name = "System Administrator",
+                            NeedsAuthorization = true,
                             RequiresMfa = true,
                             ScopeType = "Technical"
                         });
@@ -6042,6 +6179,9 @@ namespace UA.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ApprovalRecordRoleId")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasPrecision(0)
                         .HasColumnType("datetimeoffset(0)");
@@ -6086,6 +6226,11 @@ namespace UA.DataAccess.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordRoleId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_UserRole_ApprovalRecordRoleId")
+                        .HasFilter("[ApprovalRecordRoleId] IS NOT NULL AND [RevokedAt] IS NULL");
 
                     b.HasIndex("DepartmentId");
 
@@ -6303,6 +6448,89 @@ namespace UA.DataAccess.Migrations
                     b.Navigation("ScannedDocument");
 
                     b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Administration.ApprovalRecordDepartment", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany("Departments")
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ApprovalRecordDepartment_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ApprovalRecordDepartment_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ApprovalRecordDepartment_Department");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ApprovalRecordDepartment_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("UA.Entities.Administration.ApprovalRecordRole", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany("Roles")
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ApprovalRecordRole_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ApprovalRecordRole_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ApprovalRecordRole_Department");
+
+                    b.HasOne("UA.Entities.Administration.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ApprovalRecordRole_Role");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ApprovalRecordRole_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "UserAccount")
+                        .WithMany()
+                        .HasForeignKey("UserAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ApprovalRecordRole_UserAccount");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Role");
+
+                    b.Navigation("UserAccount");
                 });
 
             modelBuilder.Entity("UA.Entities.Administration.ApprovalType", b =>
@@ -6886,6 +7114,12 @@ namespace UA.DataAccess.Migrations
 
             modelBuilder.Entity("UA.Entities.Administration.UserRole", b =>
                 {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecordRole", "ApprovalRecordRole")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordRoleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_UserRole_ApprovalRecordRole");
+
                     b.HasOne("UA.Entities.Administration.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("CreatedBy")
@@ -6918,6 +7152,8 @@ namespace UA.DataAccess.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_UserRole_UserAccount");
 
+                    b.Navigation("ApprovalRecordRole");
+
                     b.Navigation("Department");
 
                     b.Navigation("Role");
@@ -6947,6 +7183,13 @@ namespace UA.DataAccess.Migrations
                         .HasConstraintName("FK_VerificationToken_UserAccount");
 
                     b.Navigation("UserAccount");
+                });
+
+            modelBuilder.Entity("UA.Entities.Administration.ApprovalRecord", b =>
+                {
+                    b.Navigation("Departments");
+
+                    b.Navigation("Roles");
                 });
 
             modelBuilder.Entity("UA.Entities.Administration.AuditEntry", b =>
