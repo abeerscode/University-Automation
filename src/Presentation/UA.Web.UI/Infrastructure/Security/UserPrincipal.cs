@@ -17,6 +17,8 @@ internal static class UserPrincipal
             new(ClaimTypes.Name, user.DisplayName),
             new(UasClaimTypes.SecurityStamp, user.SecurityStamp.ToString())
         ];
+        if (user.CodeConfirmed)
+            claims.Add(new Claim(UasClaimTypes.CodeConfirmed, "true"));
         claims.AddRange(user.Roles.Select(held => held.Role).Distinct().Select(role => new Claim(ClaimTypes.Role, role)));
         claims.AddRange(user.Roles.Select(held => new Claim(UasClaimTypes.HeldRole,
             string.Create(CultureInfo.InvariantCulture, $"{held.Role}:{held.DepartmentId}:{held.ActingAppointmentId}"))));

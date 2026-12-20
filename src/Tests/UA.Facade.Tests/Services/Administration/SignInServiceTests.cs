@@ -22,6 +22,8 @@ public class SignInServiceTests
     private readonly IPasswordHasher _hasher = Substitute.For<IPasswordHasher>();
     private readonly List<UserRole> _roles = [];
     private readonly List<ActingAppointment> _appointments = [];
+    private readonly List<VerificationToken> _tokens = [];
+    private readonly INotificationQueue _notifications = Substitute.For<INotificationQueue>();
     private readonly UserAccount _account = new()
     {
         Id = 7,
@@ -45,16 +47,45 @@ public class SignInServiceTests
                 _ => 30
             });
         _hasher.Verify(Password, "hash").Returns(true);
+        _hasher.Verify("123456", "code hash").Returns(true);
+        _notifications.EnqueueAsync(_account, NotificationEventCodes.VerificationCode, Arg.Any<string>(),
+            Arg.Any<IReadOnlyDictionary<string, string>>(), VerificationPurpose.SignIn, Arg.Any<CancellationToken>()).Returns(true);
         _unitOfWork.ExecuteInTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<CancellationToken>())
             .Returns(call => call.Arg<Func<Task>>()());
         _service = new SignInService(
-            new List<UserAccount> { _account }.AsRepository(), _roles.AsRepository(), _appointments.AsRepository(), _unitOfWork, parameters, _hasher, _clock);
+            new List<UserAccount> { _account }.AsRepository(), _roles.AsRepository(), _appointments.AsRepository(),
+            _tokens.AsRepository(), _unitOfWork, parameters, _notifications, _hasher, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private Task<SignInResultDto> SignInAsync(string password = Password, string userName = "registrar") =>
-        _service.SignInAsync(new SignInRequest(userName, password), Token);
+    private async Task<SignInResultDto> SignInAsync(string password = Password, string userName = "registrar") =>
+        (await _service.SignInAsync(new SignInRequest(userName, password), Token)).SignedIn!;
+
+    private static Role MfaRole => new() { Code = Roles.Registrar, RequiresMfa = true };
+
+    /// <summary>Gives the right password as a Registrar, for whom a code is then in force.</summary>
+    private async Task<PendingSignInDto> StartCodeStepAsync()
+    {
+        _roles.Add(new UserRole { UserAccountId = 7, Role = MfaRole, StartDate = _clock.Today });
+        var step = await _service.SignInAsync(new SignInRequest("registrar", Password), Token);
+        Assert.Null(step.SignedIn);
+        AddCode();
+        return step.Pending!;
+    }
+
+    private VerificationToken AddCode()
+    {
+        var code = new VerificationToken
+        {
+            UserAccountId = 7, Purpose = VerificationPurpose.SignIn, TokenHash = "code hash", ExpiresAt = _clock.Now.AddMinutes(10)
+        };
+        _tokens.Add(code);
+        return code;
+    }
+
+    private async Task<string> CodeRefusalAsync(PendingSignInDto pending, string code = "123456") =>
+        (await Assert.ThrowsAsync<BusinessRuleException>(() => _service.ConfirmCodeAsync(pending, code, Token))).Message;
 
     private async Task<string> RefusalAsync(string password = Password, string userName = "registrar") =>
         (await Assert.ThrowsAsync<BusinessRuleException>(() => SignInAsync(password, userName))).Message;
@@ -146,15 +177,15 @@ public class SignInServiceTests
     public async Task FRSEC01_Session_ends_with_a_new_stamp_or_a_deactivated_account()
     {
         var stamp = _account.SecurityStamp;
-        Assert.NotNull(await _service.GetSessionAsync(7, stamp, Token));
+        Assert.NotNull(await _service.GetSessionAsync(7, stamp, false, Token));
 
         _account.Status = UserAccountStatus.Deactivated;
-        Assert.Null(await _service.GetSessionAsync(7, stamp, Token));
+        Assert.Null(await _service.GetSessionAsync(7, stamp, false, Token));
 
         _account.Status = UserAccountStatus.Active;
         _account.SecurityStamp = Guid.NewGuid();
-        Assert.Null(await _service.GetSessionAsync(7, stamp, Token));
-        Assert.Null(await _service.GetSessionAsync(99, stamp, Token));
+        Assert.Null(await _service.GetSessionAsync(7, stamp, false, Token));
+        Assert.Null(await _service.GetSessionAsync(99, stamp, false, Token));
     }
 
     /// <summary>The first save conflicts with another attempt, which does <paramref name="other"/>.</summary>
@@ -200,4 +231,151 @@ public class SignInServiceTests
     [Fact]
     public async Task FRSEC01_An_open_session_follows_the_timeout_configured_now() =>
         Assert.Equal(TimeSpan.FromMinutes(30), await _service.GetSessionTimeoutAsync(Token));
+
+    [Fact]
+    public async Task FRSEC02_A_privileged_role_signs_in_only_after_the_code()
+    {
+        _account.FailedSignInCount = 2;
+        var pending = await StartCodeStepAsync();
+
+        Assert.Equal(new PendingSignInDto(7, _account.SecurityStamp), pending);
+        Assert.Equal((2, null), (_account.FailedSignInCount, _account.LastSignInAt)); // the password alone resets nothing
+
+        var (user, timeout) = await _service.ConfirmCodeAsync(pending, " 123 456 ", Token);
+
+        Assert.True(user.CodeConfirmed);
+        Assert.Equal((Roles.Registrar, TimeSpan.FromMinutes(30)), (Assert.Single(user.Roles).Role, timeout));
+        Assert.Equal((0, _clock.Now), (_account.FailedSignInCount, _account.LastSignInAt));
+        Assert.Contains("No code is in force", await CodeRefusalAsync(pending), StringComparison.Ordinal); // a code works once
+    }
+
+    [Fact]
+    public async Task FRSEC02_An_acting_appointment_to_a_privileged_role_needs_the_code_too()
+    {
+        _appointments.Add(new ActingAppointment { Id = 1, UserAccountId = 7, Role = MfaRole, StartDate = _clock.Today, EndDate = _clock.Today });
+
+        Assert.NotNull((await _service.SignInAsync(new SignInRequest("registrar", Password), Token)).Pending);
+    }
+
+    [Fact]
+    public async Task FRSEC02_A_wrong_password_sends_no_code()
+    {
+        _roles.Add(new UserRole { UserAccountId = 7, Role = MfaRole, StartDate = _clock.Today });
+
+        await RefusalAsync("wrong");
+
+        Assert.Empty(_notifications.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task FRSEC02_Without_an_address_for_the_code_the_sign_in_is_refused()
+    {
+        _notifications.EnqueueAsync(_account, "", "", new Dictionary<string, string>(), null, Token).ReturnsForAnyArgs(false);
+        _roles.Add(new UserRole { UserAccountId = 7, Role = MfaRole, StartDate = _clock.Today });
+
+        Assert.Contains("no email address or mobile number", await RefusalAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FRSEC02_Wrong_codes_lock_the_account_even_across_new_codes()
+    {
+        var pending = await StartCodeStepAsync();
+        for (var i = 0; i < 3; i++)
+            Assert.Contains("This code is wrong", await CodeRefusalAsync(pending, "000000"), StringComparison.Ordinal);
+        Assert.Equal(3, _tokens[0].AttemptCount);
+
+        await _service.SignInAsync(new SignInRequest("registrar", Password), Token); // the password again gives no new tries
+        Assert.Equal(_clock.Now, _tokens[0].UsedAt);
+        AddCode();
+        await CodeRefusalAsync(pending, "000000");
+        Assert.Contains("locked", await CodeRefusalAsync(pending, "000000"), StringComparison.Ordinal);
+        Assert.Contains("locked", await CodeRefusalAsync(pending), StringComparison.Ordinal);
+        await Assert.ThrowsAsync<BusinessRuleException>(() => _service.SendNewCodeAsync(pending, Token));
+    }
+
+    [Fact]
+    public async Task FRSEC02_A_code_of_another_person_or_purpose_does_not_count()
+    {
+        var pending = await StartCodeStepAsync();
+        _tokens[0].UserAccountId = 8;
+        Assert.Contains("No code is in force", await CodeRefusalAsync(pending), StringComparison.Ordinal);
+
+        _tokens[0].UserAccountId = 7;
+        _tokens[0].Purpose = VerificationPurpose.MobileVerification;
+        Assert.Contains("No code is in force", await CodeRefusalAsync(pending), StringComparison.Ordinal);
+        Assert.Equal(0, _account.FailedSignInCount);
+    }
+
+    [Fact]
+    public async Task FRSEC02_A_new_code_replaces_the_earlier_one()
+    {
+        var pending = await StartCodeStepAsync();
+        _notifications.ClearReceivedCalls();
+
+        await _service.SendNewCodeAsync(pending, Token);
+
+        Assert.Equal(_clock.Now, _tokens[0].UsedAt);
+        Assert.Single(_notifications.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task FRSEC02_A_changed_or_deactivated_account_starts_again()
+    {
+        var pending = await StartCodeStepAsync();
+        _account.Status = UserAccountStatus.Deactivated;
+        Assert.Contains("sign in again", await CodeRefusalAsync(pending), StringComparison.Ordinal);
+
+        _account.Status = UserAccountStatus.Active;
+        _account.SecurityStamp = Guid.NewGuid();
+        Assert.Contains("sign in again", await CodeRefusalAsync(pending), StringComparison.Ordinal);
+        await Assert.ThrowsAsync<BusinessRuleException>(() => _service.SendNewCodeAsync(pending, Token));
+    }
+
+    [Fact]
+    public async Task FRSEC02_A_session_without_a_code_ends_when_a_privileged_role_starts()
+    {
+        var stamp = _account.SecurityStamp;
+        Assert.NotNull(await _service.GetSessionAsync(7, stamp, false, Token));
+
+        _appointments.Add(new ActingAppointment { Id = 1, UserAccountId = 7, Role = MfaRole, StartDate = _clock.Today, EndDate = _clock.Today });
+
+        Assert.Null(await _service.GetSessionAsync(7, stamp, false, Token));
+        Assert.True((await _service.GetSessionAsync(7, stamp, true, Token))!.CodeConfirmed);
+    }
+
+    [Fact]
+    public async Task FRSEC02_Parallel_wrong_codes_are_all_counted()
+    {
+        var pending = await StartCodeStepAsync();
+        ConflictOnce(() => (_account.FailedSignInCount, _tokens[0].AttemptCount) = (1, 1));
+
+        await CodeRefusalAsync(pending, "000000");
+
+        Assert.Equal((2, 2), (_account.FailedSignInCount, _tokens[0].AttemptCount));
+    }
+
+    [Fact]
+    public async Task FRSEC02_The_same_code_sent_twice_at_once_signs_in_only_once()
+    {
+        var pending = await StartCodeStepAsync();
+        ConflictOnce(() => _tokens[0].UsedAt = _clock.Now);
+
+        Assert.Contains("No code is in force", await CodeRefusalAsync(pending), StringComparison.Ordinal);
+        Assert.Null(_account.LastSignInAt);
+    }
+
+    [Fact]
+    public async Task FRSEC02_A_password_changed_while_the_code_is_confirmed_still_ends_the_session()
+    {
+        var pending = await StartCodeStepAsync();
+        _unitOfWork.ExecuteInTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<CancellationToken>()).Returns(async call =>
+        {
+            await call.Arg<Func<Task>>()();
+            _account.SecurityStamp = Guid.NewGuid(); // right after the commit
+        });
+
+        var (user, _) = await _service.ConfirmCodeAsync(pending, "123456", Token);
+
+        Assert.Null(await _service.GetSessionAsync(7, user.SecurityStamp, true, Token));
+    }
 }

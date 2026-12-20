@@ -56,7 +56,7 @@ internal sealed class PasswordResetService(
         account.SecurityStamp = Guid.NewGuid();
         auditContext.UserId = account.Id;
 
-        await tokens.VoidAsync(account.Id, now, cancellationToken);
+        await tokens.VoidAsync(account.Id, now, [VerificationPurpose.PasswordReset, VerificationPurpose.SignIn], cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

@@ -44,6 +44,8 @@ public static partial class TemplateRule
             return $"{Show(secret)} opens the account, so it must not stand in the title. Move it to the text.";
         if (!used.Contains(secret))
             return $"Without {Show(secret)} the message is of no use. Add it to the text.";
+        if (channel == NotificationChannel.Sms && !isEnabled && eventCode == NotificationEventCodes.VerificationCode)
+            return "Without this SMS a person who has only a mobile number cannot sign in or confirm it. Leave it switched on.";
         return channel == NotificationChannel.Email && !isEnabled
             ? "Without this email people cannot set a password or confirm an address. Leave it switched on."
             : null;

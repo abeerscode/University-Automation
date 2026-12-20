@@ -17,7 +17,7 @@ public class FirstAdministratorServiceTests
     private readonly List<UserAccount> _accounts = [];
     private readonly List<UserRole> _userRoles = [];
     private readonly Role _role = new() { Id = 18, Code = Roles.SystemAdministrator };
-    private readonly FirstAdministratorOptions _options = new() { UserName = "admin", Password = "Correct-Horse-1" };
+    private readonly FirstAdministratorOptions _options = new() { UserName = "admin", Password = "Correct-Horse-1", Email = "admin@example.edu" };
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -45,6 +45,31 @@ public class FirstAdministratorServiceTests
 
         Assert.True(await EnsureAsync());
         Assert.Empty(_accounts);
+    }
+
+    [Fact]
+    public async Task FRSEC02_The_first_administrator_needs_an_address_for_the_code()
+    {
+        _options.Email = " ";
+
+        await Assert.ThrowsAsync<InvalidOperationException>(EnsureAsync);
+        Assert.Empty(_accounts);
+    }
+
+    [Theory]
+    [InlineData("admin", null, null, "admin@example.edu")]
+    [InlineData("admin", "own@example.edu", null, "own@example.edu")]
+    [InlineData("admin", null, "01700000000", null)]
+    [InlineData("other", null, null, null)]
+    public async Task FRSEC02_Only_the_named_administrator_without_an_address_gets_the_one_of_the_settings(
+        string userName, string? email, string? mobileNumber, string? expected)
+    {
+        var account = new UserAccount { UserName = userName, Status = UserAccountStatus.Active, Email = email, MobileNumber = mobileNumber };
+        _userRoles.Add(new UserRole { Role = _role, StartDate = _clock.Today, UserAccount = account });
+
+        Assert.True(await EnsureAsync());
+
+        Assert.Equal(expected, account.Email);
     }
 
     [Fact]

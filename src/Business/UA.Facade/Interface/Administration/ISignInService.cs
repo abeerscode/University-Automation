@@ -2,16 +2,30 @@ using UA.Facade.DTO.Administration;
 
 namespace UA.Facade.Interface.Administration;
 
-/// <summary>Sign-in with user name and password, and the check of open sessions (FR-SEC-01).</summary>
+/// <summary>Sign-in with user name, password and, for some roles, a code; and the check of open sessions (FR-SEC-01, FR-SEC-02).</summary>
 public interface ISignInService
 {
+    /// <summary>Checks the password. For a role that needs a second step, it sends a code instead of signing in.</summary>
     /// <exception cref="Framework.Exceptions.BusinessRuleException">
-    /// The user name or password is wrong, or the account is locked, not active or expired.
+    /// The user name or password is wrong, the account is locked, not active or expired, or a code cannot be sent to it.
     /// </exception>
-    Task<SignInResultDto> SignInAsync(SignInRequest request, CancellationToken cancellationToken = default);
+    Task<PasswordStepDto> SignInAsync(SignInRequest request, CancellationToken cancellationToken = default);
 
-    /// <summary>Returns the user of an open session with their current roles, or null when the session must end.</summary>
-    Task<SignedInUserDto?> GetSessionAsync(int userId, Guid securityStamp, CancellationToken cancellationToken = default);
+    /// <summary>Checks the code and signs in.</summary>
+    /// <exception cref="Framework.Exceptions.BusinessRuleException">
+    /// The code is wrong or too old, or the account is locked or has changed since the password was given.
+    /// </exception>
+    Task<SignInResultDto> ConfirmCodeAsync(PendingSignInDto pending, string code, CancellationToken cancellationToken = default);
+
+    /// <summary>Sends another code. The earlier ones stop working.</summary>
+    Task SendNewCodeAsync(PendingSignInDto pending, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns the user of an open session with their current roles, or null when the session must end. It also ends when
+    /// a role that needs a code has started since a sign-in without one.
+    /// </summary>
+    Task<SignedInUserDto?> GetSessionAsync(
+        int userId, Guid securityStamp, bool codeConfirmed, CancellationToken cancellationToken = default);
 
     /// <summary>The time without activity after which a session ends, as configured now.</summary>
     Task<TimeSpan> GetSessionTimeoutAsync(CancellationToken cancellationToken = default);

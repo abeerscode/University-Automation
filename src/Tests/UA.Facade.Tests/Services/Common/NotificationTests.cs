@@ -24,16 +24,17 @@ public class NotificationTests
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private async Task EnqueueAsync(VerificationPurpose? purpose = VerificationPurpose.PasswordReset, string key = "key")
+    private async Task<bool> EnqueueAsync(VerificationPurpose? purpose = VerificationPurpose.PasswordReset, string key = "key")
     {
         var resetEvent = new NotificationEvent { Id = 3, Code = "SEC.Test" };
         resetEvent.Templates.Add(new() { Channel = NotificationChannel.InApp, Subject = "Reset", Body = "A link was sent.", IsEnabled = true });
         resetEvent.Templates.Add(new() { Channel = NotificationChannel.Email, Subject = "Reset", Body = "Dear {{RecipientName}}, {{Link}}", IsEnabled = true });
         resetEvent.Templates.Add(_smsTemplate);
-        await new NotificationQueue(new List<NotificationEvent> { resetEvent }.AsRepository(), _notifications.AsRepository(), _clock)
+        var isSent = await new NotificationQueue(new List<NotificationEvent> { resetEvent }.AsRepository(), _notifications.AsRepository(), _clock)
             .EnqueueAsync(_user, "SEC.Test", key, new Dictionary<string, string>(), purpose, Token);
         _deliveries.Clear();
         _deliveries.AddRange(_notifications.SelectMany(n => n.Deliveries));
+        return isSent;
     }
 
     private Task<int> DispatchAsync()
@@ -41,7 +42,10 @@ public class NotificationTests
         var generator = Substitute.For<IVerificationTokenGenerator>();
         generator.CreateLinkToken().Returns("secret");
         generator.Hash("secret").Returns("hash");
-        return new NotificationDispatchService(_deliveries.AsRepository(), Substitute.For<IUnitOfWork>(), _email, _sms, generator,
+        generator.CreateCode().Returns("012345");
+        var hasher = Substitute.For<IPasswordHasher>();
+        hasher.Hash("012345").Returns("slow hash");
+        return new NotificationDispatchService(_deliveries.AsRepository(), Substitute.For<IUnitOfWork>(), _email, _sms, generator, hasher,
             Options.Create(new SiteOptions { BaseUrl = "https://uas.example.edu/" }), _clock).DispatchDueAsync(Token);
     }
 
@@ -84,6 +88,30 @@ public class NotificationTests
             Assert.Contains("{{Link}}", d.Body, StringComparison.Ordinal);
         });
         Assert.Equal(0, await DispatchAsync());
+    }
+
+    [Fact]
+    public async Task FRSEC02_Code_is_made_when_sent_and_works_for_10_minutes()
+    {
+        _smsTemplate.Body = "Your code is {{Code}}.";
+        _user.Email = null;
+        await EnqueueAsync(VerificationPurpose.SignIn);
+
+        await DispatchAsync();
+
+        await _sms.Received(1).SendAsync("01700000000", "Your code is 012345.", Token);
+        var token = Assert.Single(_deliveries).VerificationToken!;
+        Assert.Equal(("slow hash", _clock.Now.AddMinutes(10)), (token.TokenHash, token.ExpiresAt));
+    }
+
+    [Fact]
+    public async Task FRSEC02_Queue_says_whether_the_message_leaves_the_portal()
+    {
+        Assert.True(await EnqueueAsync());
+        Assert.True(await EnqueueAsync()); // the same event again
+
+        (_user.Email, _user.MobileNumber) = (null, null);
+        Assert.False(await EnqueueAsync(key: "second"));
     }
 
     [Fact]

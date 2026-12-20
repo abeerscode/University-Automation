@@ -8,4 +8,7 @@ public static class UasClaimTypes
 
     /// <summary>The account's security stamp at sign-in. The session ends when the account has another one.</summary>
     public const string SecurityStamp = "uas:security-stamp";
+
+    /// <summary>Present when the person also gave a code at sign-in (FR-SEC-02).</summary>
+    public const string CodeConfirmed = "uas:code-confirmed";
 }

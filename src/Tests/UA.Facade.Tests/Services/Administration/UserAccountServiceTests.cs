@@ -200,13 +200,14 @@ public class UserAccountServiceTests
     {
         _account.PasswordHash = passwordHash;
         _tokens.Add(new VerificationToken { UserAccountId = 1, Purpose = VerificationPurpose.PasswordReset, Destination = "admin@example.test" });
+        _tokens.Add(new VerificationToken { UserAccountId = 1, Purpose = VerificationPurpose.SignIn, Destination = "admin@example.test" }); // FR-SEC-02
         var request = new UpdateUserRequest(1, Convert.ToBase64String([1]), "New name", "admin@example.test", null, null);
 
         await _service.UpdateAsync(request, Token);
-        Assert.Null(_tokens[0].UsedAt);
+        Assert.All(_tokens, token => Assert.Null(token.UsedAt));
 
         await _service.UpdateAsync(request with { Email = "right@example.test" }, Token);
-        Assert.Equal(_clock.Now, _tokens[0].UsedAt);
+        Assert.All(_tokens, token => Assert.Equal(_clock.Now, token.UsedAt));
         await _notifications.Received(newLinks).EnqueueAsync(_account, NotificationEventCodes.PasswordResetRequested, Arg.Any<string>(),
             Arg.Any<IReadOnlyDictionary<string, string>>(), VerificationPurpose.PasswordReset, Token);
     }

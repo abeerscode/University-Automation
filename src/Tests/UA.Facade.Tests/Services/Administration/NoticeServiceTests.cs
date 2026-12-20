@@ -53,7 +53,7 @@ public class NoticeServiceTests
                 RecipientId = call.Arg<UserAccount>().Id, EventKey = call.ArgAt<string>(2),
                 NotificationEvent = new NotificationEvent { Code = call.ArgAt<string>(1) }
             });
-            return Task.CompletedTask;
+            return true;
         });
         _delivery = new NoticeDeliveryService(_versions.AsRepository(), _accounts.AsRepository(), _userRoles.AsRepository(),
             new List<ActingAppointment>().AsRepository(), _notifications.AsRepository(), _queue, _unitOfWork, _clock);

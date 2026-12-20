@@ -5,7 +5,7 @@ namespace UA.Web.UI.Infrastructure.Security;
 
 internal static class SecurityServiceCollectionExtensions
 {
-    /// <summary>Cookie sign-in (ADR-0004, FR-SEC-01) and the claims-based current user.</summary>
+    /// <summary>Cookie sign-in (ADR-0004, FR-SEC-01, FR-SEC-02) and the claims-based current user.</summary>
     public static IServiceCollection AddUasAuthentication(this IServiceCollection services, IHostEnvironment environment)
     {
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -20,6 +20,15 @@ internal static class SecurityServiceCollectionExtensions
                 options.EventsType = typeof(SessionEvents);
                 options.LoginPath = "/Account/Login";
                 options.AccessDeniedPath = "/Account/AccessDenied";
+            })
+            .AddCookie(PendingSignIn.Scheme, options =>
+            {
+                options.Cookie.Name = PendingSignIn.Scheme;
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.ExpireTimeSpan = PendingSignIn.Lifetime;
+                options.SlidingExpiration = false;
             });
 
         services.AddScoped<SessionEvents>();

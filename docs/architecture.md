@@ -150,8 +150,13 @@ Infrastructure/Middleware/             request logging, security headers
 - The cookie only identifies the user. Every request reads the account and its roles again, so a new password, a
   deactivated account or a role that starts or ends takes effect at once.
 - The first System Administrator is made at start-up from the environment variables
-  `FirstAdministrator__UserName`, `FirstAdministrator__Password` and, optionally, `FirstAdministrator__Email` and
-  `FirstAdministrator__DisplayName`, when no System Administrator exists. Remove them afterwards.
+  `FirstAdministrator__UserName`, `FirstAdministrator__Password`, `FirstAdministrator__Email` and, optionally,
+  `FirstAdministrator__DisplayName`, when no System Administrator exists. Remove them afterwards. If the account exists
+  already without any address, the same settings give it the email address.
+- Second step (FR-SEC-02): a person with a role whose `sec.Role.RequiresMfa` is set gets a code of 6 digits by email or SMS
+  after the password. Until the code is right, only the cookie `UAS.PendingSignIn` exists, which opens no page. Wrong codes
+  count as failed sign-ins. A session opened without a code ends when such a role starts. Outside development these people
+  cannot sign in until an email or SMS provider is set up (Q-02).
 - `Site:BaseUrl` is the address used in links inside messages. The site does not start without it.
 - `Site:TrustedProxies` lists the addresses or networks of the reverse proxies in front of the site. Forwarded
   addresses are believed only from them. Leave it empty when there is no proxy or the site runs in IIS (Q-08).

@@ -14,7 +14,7 @@ in a minute would be refused.
 
 - Sign-in and the request for a reset link, which carry a user name: 10 requests per minute per address and user
   name together, and 300 per minute per address for all names.
-- Setting the new password, the result search and the document verification carry no user name and keep 10 requests
+- Setting the new password, the code at sign-in (FR-SEC-02), the result search and the document verification carry no user name and keep 10 requests
   per minute per address.
 - The limits are constants in `UA.Web.UI/Infrastructure/RateLimiting/RateLimits.cs`.
 

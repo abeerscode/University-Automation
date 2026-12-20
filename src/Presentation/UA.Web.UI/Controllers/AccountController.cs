@@ -13,7 +13,7 @@ using UA.Web.UI.Models.Account;
 
 namespace UA.Web.UI.Controllers;
 
-/// <summary>Sign-in, sign-out and password reset (FR-SEC-01).</summary>
+/// <summary>Sign-in, sign-out and password reset (FR-SEC-01, FR-SEC-02).</summary>
 [AllowAnonymous]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class AccountController(
@@ -29,11 +29,44 @@ public class AccountController(
         if (!ModelState.IsValid)
             return View(model);
 
-        var signedIn = await signInService.SignInAsync(new SignInRequest(model.UserName, model.Password), cancellationToken);
-        var now = clock.Now;
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserPrincipal.Create(signedIn.User),
-            new AuthenticationProperties { IssuedUtc = now, ExpiresUtc = now + signedIn.SessionTimeout });
-        return Url.IsLocalUrl(model.ReturnUrl) ? LocalRedirect(model.ReturnUrl) : RedirectToAction("Index", "Home");
+        var (signedIn, pending) = await signInService.SignInAsync(new SignInRequest(model.UserName, model.Password), cancellationToken);
+        if (signedIn is not null)
+            return await OpenSessionAsync(signedIn, model.ReturnUrl);
+
+        await HttpContext.StartCodeStepAsync(pending!);
+        return RedirectToAction(nameof(Code), new { model.ReturnUrl });
+    }
+
+    /// <summary>The second step for the roles of FR-SEC-02.</summary>
+    [HttpGet]
+    public async Task<IActionResult> Code(string? returnUrl) => await HttpContext.FindPendingSignInAsync() is null
+        ? BackToLogin(returnUrl)
+        : View(new CodeViewModel { ReturnUrl = returnUrl });
+
+    [HttpPost]
+    [EnableRateLimiting(RateLimits.PerAddress)]
+    public async Task<IActionResult> Code(CodeViewModel model, CancellationToken cancellationToken)
+    {
+        if (await HttpContext.FindPendingSignInAsync() is not { } pending)
+            return BackToLogin(model.ReturnUrl);
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var signedIn = await signInService.ConfirmCodeAsync(pending, model.Code, cancellationToken);
+        await HttpContext.EndCodeStepAsync();
+        return await OpenSessionAsync(signedIn, model.ReturnUrl);
+    }
+
+    [HttpPost]
+    [EnableRateLimiting(RateLimits.PerAddress)]
+    public async Task<IActionResult> SendNewCode(string? returnUrl, CancellationToken cancellationToken)
+    {
+        if (await HttpContext.FindPendingSignInAsync() is not { } pending)
+            return BackToLogin(returnUrl);
+
+        await signInService.SendNewCodeAsync(pending, cancellationToken);
+        TempData.SetMessage("A new code is on its way. The earlier one does not work any more.");
+        return RedirectToAction(nameof(Code), new { returnUrl });
     }
 
     [HttpPost]
@@ -86,5 +119,19 @@ public class AccountController(
         return View("Message", new MessageViewModel(
             "Access denied",
             "Your role does not allow this page. If you need it for your work, ask the System Administrator to check your roles."));
+    }
+
+    private async Task<IActionResult> OpenSessionAsync(SignInResultDto signedIn, string? returnUrl)
+    {
+        var now = clock.Now;
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserPrincipal.Create(signedIn.User),
+            new AuthenticationProperties { IssuedUtc = now, ExpiresUtc = now + signedIn.SessionTimeout });
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Index", "Home");
+    }
+
+    private RedirectToActionResult BackToLogin(string? returnUrl)
+    {
+        TempData.SetMessage("The second step is open for 15 minutes after the password. Sign in again to get a new code.");
+        return RedirectToAction(nameof(Login), new { returnUrl });
     }
 }

@@ -67,6 +67,16 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
     }
 
     [Fact]
+    public async Task FRSEC02_Seed_asks_exactly_five_roles_for_a_second_step()
+    {
+        await using var context = fixture.CreateContext();
+
+        Assert.Equal(
+            [Roles.Accountant, Roles.ControllerOfExaminations, Roles.ExaminationCommitteeChairman, Roles.Registrar, Roles.SystemAdministrator],
+            await context.Roles.Where(r => r.RequiresMfa).Select(r => r.Code).OrderBy(c => c).ToListAsync(Token));
+    }
+
+    [Fact]
     public async Task NFRSEC06_Seed_lets_only_three_roles_read_the_audit_log()
     {
         await using var context = fixture.CreateContext();

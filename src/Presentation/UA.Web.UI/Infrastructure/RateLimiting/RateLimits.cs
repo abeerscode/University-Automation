@@ -12,7 +12,7 @@ namespace UA.Web.UI.Infrastructure.RateLimiting;
 /// <summary>The limits of NFR-SEC-05, as ADR-0012 applies them.</summary>
 public static class RateLimits
 {
-    /// <summary>10 a minute per address. For the new password, the result search and the document verification.</summary>
+    /// <summary>10 a minute per address. For the new password, the code at sign-in, the result search and the document verification.</summary>
     public const string PerAddress = "PerAddress";
 
     /// <summary>

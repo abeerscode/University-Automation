@@ -140,8 +140,8 @@ internal sealed class UserAccountService(
         RequireContact(account);
         if (contactChanged)
         {
-            // A link sent to the old address may be in the hands of someone else.
-            await tokens.VoidAsync(account.Id, clock.Now, cancellationToken);
+            // A link or code sent to the old address may be in the hands of someone else.
+            await tokens.VoidAsync(account.Id, clock.Now, [VerificationPurpose.PasswordReset, VerificationPurpose.SignIn], cancellationToken);
             if (account.PasswordHash is null && AccountStanding.IsUsable(account, clock.Today))
                 await notifications.EnqueueAsync(account, NotificationEventCodes.PasswordResetRequested,
                     $"ContactChanged:{Guid.NewGuid():N}", new Dictionary<string, string>(), VerificationPurpose.PasswordReset, cancellationToken);

@@ -49,6 +49,8 @@ public class TemplateRuleTests
         Assert.Contains("not shown in the portal", Find(NotificationChannel.InApp, "Password", "Open {{Link}}", code: Reset));
         Assert.Contains("Leave it switched on", Find(NotificationChannel.Email, "Password", "Open {{Link}}", isEnabled: false, code: Reset));
         Assert.Contains("{{Code}}", Find(NotificationChannel.Sms, null, "Hello", code: "SEC.VerificationCode"));
+        Assert.Contains("Leave it switched on", Find(NotificationChannel.Sms, null, "{{Code}}", isEnabled: false, code: "SEC.VerificationCode")); // FR-SEC-02
+        Assert.Null(Find(NotificationChannel.Sms, null, "{{Code}}", code: "SEC.VerificationCode"));
     }
 
     [Fact]

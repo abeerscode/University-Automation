@@ -16,6 +16,7 @@ internal interface INotificationQueue
     /// <param name="eventKey">Identifies the occurrence, for example "Result:123:v2".</param>
     /// <param name="values">The placeholder values. "RecipientName" is always available.</param>
     /// <param name="tokenPurpose">Set when the message carries a link or code, which is made at the moment of sending.</param>
-    Task EnqueueAsync(UserAccount recipient, string eventCode, string eventKey, IReadOnlyDictionary<string, string> values,
+    /// <returns>False when no email or SMS goes out: the recipient has no address for an enabled channel.</returns>
+    Task<bool> EnqueueAsync(UserAccount recipient, string eventCode, string eventKey, IReadOnlyDictionary<string, string> values,
         VerificationPurpose? tokenPurpose = null, CancellationToken cancellationToken = default);
 }

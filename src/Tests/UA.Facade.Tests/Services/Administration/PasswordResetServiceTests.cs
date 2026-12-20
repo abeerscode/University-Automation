@@ -88,13 +88,15 @@ public class PasswordResetServiceTests
     public async Task FRSEC01_Reset_sets_the_password_ends_sessions_and_voids_every_link()
     {
         var waiting = new VerificationToken { Id = 2, UserAccountId = 7, Purpose = VerificationPurpose.PasswordReset };
-        _tokens.Add(waiting);
+        var signInCode = new VerificationToken { Id = 3, UserAccountId = 7, Purpose = VerificationPurpose.SignIn };
+        _tokens.AddRange([waiting, signInCode]);
 
         await ResetAsync();
 
         Assert.Equal(("new", _clock.Now), (_account.PasswordHash, _account.PasswordChangedAt));
         Assert.NotEqual(_oldStamp, _account.SecurityStamp);
         Assert.Equal((_clock.Now, _clock.Now), (_token.UsedAt, waiting.UsedAt));
+        Assert.Equal(_clock.Now, signInCode.UsedAt);
         await _unitOfWork.Received(1).SaveChangesAsync(Token);
 
         await Assert.ThrowsAsync<BusinessRuleException>(() => ResetAsync()); // a link works once

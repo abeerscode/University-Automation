@@ -9,7 +9,7 @@ namespace UA.Web.UI.Infrastructure.Security;
 
 /// <summary>
 /// Checks the session on every request, so that a new password, a deactivated account or a role that started or ended
-/// takes effect at once and not at the next sign-in (FR-SEC-01, FR-SEC-04, SR-04).
+/// takes effect at once and not at the next sign-in (FR-SEC-01, FR-SEC-02, FR-SEC-04, SR-04).
 /// </summary>
 internal sealed class SessionEvents(ISignInService signInService, IClock clock) : CookieAuthenticationEvents
 {
@@ -31,7 +31,8 @@ internal sealed class SessionEvents(ISignInService signInService, IClock clock) 
             && int.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.None,
                 CultureInfo.InvariantCulture, out var userId)
             && Guid.TryParse(context.Principal.FindFirstValue(UasClaimTypes.SecurityStamp), out var securityStamp)
-                ? await signInService.GetSessionAsync(userId, securityStamp, context.HttpContext.RequestAborted)
+                ? await signInService.GetSessionAsync(userId, securityStamp,
+                    context.Principal.HasClaim(claim => claim.Type == UasClaimTypes.CodeConfirmed), context.HttpContext.RequestAborted)
                 : null;
         if (user is null)
         {

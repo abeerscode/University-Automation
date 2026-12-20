@@ -5,6 +5,7 @@ using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Integration;
+using UA.Facade.Rules.Administration;
 using UA.Facade.Rules.Common;
 using UA.Framework.Options;
 using UA.Framework.Time;
@@ -13,7 +14,7 @@ namespace UA.Facade.Implementation.Common;
 
 internal sealed class NotificationDispatchService(
     IRepository<NotificationDelivery> deliveries, IUnitOfWork unitOfWork, IEmailSender emailSender, ISmsSender smsSender,
-    IVerificationTokenGenerator tokenGenerator, IOptions<SiteOptions> site, IClock clock) : INotificationDispatchService
+    IVerificationTokenGenerator tokenGenerator, IPasswordHasher passwordHasher, IOptions<SiteOptions> site, IClock clock) : INotificationDispatchService
 {
     private const int BatchSize = 50;
     private const int MaxErrorLength = 1000; // sec.NotificationDelivery.LastError
@@ -60,7 +61,7 @@ internal sealed class NotificationDispatchService(
     {
         if (delivery.VerificationToken?.UsedAt is not null)
         {
-            Fail(delivery, "The link was no longer needed.");
+            Fail(delivery, "The link or code was no longer needed.");
             await unitOfWork.SaveChangesAsync(cancellationToken);
             return;
         }
@@ -94,8 +95,16 @@ internal sealed class NotificationDispatchService(
     /// <summary>Makes the secret now, so that the queue never holds a readable one, and returns the finished text.</summary>
     private string IssueToken(VerificationToken token, string body)
     {
+        if (token.Purpose == VerificationPurpose.SignIn)
+        {
+            var code = tokenGenerator.CreateCode();
+            token.TokenHash = passwordHasher.Hash(code);
+            token.ExpiresAt = clock.Now + SignInCode.Lifetime;
+            return MessageTemplate.Render(body, new Dictionary<string, string> { ["Code"] = code });
+        }
+
         if (token.Purpose != VerificationPurpose.PasswordReset)
-            throw new NotSupportedException($"Messages with a {token.Purpose} code are not built yet (FR-SEC-02, FR-ADM-02).");
+            throw new NotSupportedException($"Messages with a {token.Purpose} code are not built yet (FR-ADM-02).");
 
         var secret = tokenGenerator.CreateLinkToken();
         token.TokenHash = tokenGenerator.Hash(secret);

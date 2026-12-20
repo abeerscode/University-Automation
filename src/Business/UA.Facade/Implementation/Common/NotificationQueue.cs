@@ -11,15 +11,16 @@ namespace UA.Facade.Implementation.Common;
 internal sealed class NotificationQueue(
     IRepository<NotificationEvent> events, IRepository<Notification> notifications, IClock clock) : INotificationQueue
 {
-    public async Task EnqueueAsync(UserAccount recipient, string eventCode, string eventKey,
+    public async Task<bool> EnqueueAsync(UserAccount recipient, string eventCode, string eventKey,
         IReadOnlyDictionary<string, string> values, VerificationPurpose? tokenPurpose = null,
         CancellationToken cancellationToken = default)
     {
         var notificationEvent = await events.Query().AsNoTracking().Include(e => e.Templates)
             .SingleAsync(e => e.Code == eventCode, cancellationToken);
-        if (await notifications.Query().AnyAsync(n => n.RecipientId == recipient.Id
-                && n.NotificationEventId == notificationEvent.Id && n.EventKey == eventKey, cancellationToken))
-            return;
+        var existing = await notifications.Query().AsNoTracking().Include(n => n.Deliveries).SingleOrDefaultAsync(
+            n => n.RecipientId == recipient.Id && n.NotificationEventId == notificationEvent.Id && n.EventKey == eventKey, cancellationToken);
+        if (existing is not null)
+            return existing.Deliveries.Count > 0;
 
         var allValues = new Dictionary<string, string>(values) { ["RecipientName"] = recipient.DisplayName };
         var inApp = notificationEvent.Templates.Single(t => t.Channel == NotificationChannel.InApp);
@@ -34,6 +35,7 @@ internal sealed class NotificationQueue(
         AddDelivery(NotificationChannel.Email, recipient.Email);
         AddDelivery(NotificationChannel.Sms, recipient.MobileNumber);
         await notifications.AddAsync(notification, cancellationToken);
+        return notification.Deliveries.Count > 0;
 
         void AddDelivery(NotificationChannel channel, string? destination)
         {
