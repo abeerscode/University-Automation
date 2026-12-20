@@ -1,0 +1,22 @@
+/*
+ * UAS printing (UI-63): no menus and no buttons on paper.
+ * Linked with media="print".
+ */
+
+.uas-side,
+.uas-topbar,
+.uas-public-nav,
+.uas-footer,
+.uas-menu-button,
+.btn,
+.uas-no-print {
+  display: none !important;
+}
+
+body {
+  font-size: 11pt;
+}
+
+a {
+  text-decoration: none;
+}

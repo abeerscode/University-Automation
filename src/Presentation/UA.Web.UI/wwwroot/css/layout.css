@@ -1,0 +1,28 @@
+/*
+ * UAS layouts (UI-10 to UI-21, UI-66): side menu, sign-in box, public top menu and footer.
+ * Colours only through the variables of theme.css.
+ */
+
+/* Interim top bar, until the portal layout with the side menu (UI-10 to UI-25) replaces it. */
+.uas-topbar {
+  background-color: var(--uas-white);
+  border-bottom: 1px solid var(--uas-gray-200);
+}
+
+.uas-topbar .navbar-brand {
+  font-weight: 700;
+  white-space: normal;
+}
+
+.uas-topbar .nav-link {
+  color: var(--uas-black);
+}
+
+.uas-topbar .nav-link:hover {
+  background-color: var(--uas-gray-50);
+  border-radius: var(--uas-radius);
+}
+
+.uas-topbar .nav-link.active {
+  font-weight: 600;
+}

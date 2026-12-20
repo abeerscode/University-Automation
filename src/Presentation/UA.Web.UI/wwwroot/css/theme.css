@@ -1,0 +1,195 @@
+/*
+ * UAS theme (UI-04 to UI-09, UI-66).
+ * The only file with colour values. Every other CSS file uses these variables.
+ * Bootstrap's own variables are mapped to them, so Bootstrap classes show no blue, green or amber.
+ */
+
+/* UI-07: Bangla text in Noto Sans Bengali when the device has it; other text in the device's own font. */
+@font-face {
+  font-family: "UAS Bangla";
+  src: local("Noto Sans Bengali"), local("NotoSansBengali-Regular"), local("NotoSansBengaliUI-Regular");
+  font-weight: 400;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "UAS Bangla";
+  src: local("Noto Sans Bengali Bold"), local("NotoSansBengali-Bold"), local("NotoSansBengaliUI-Bold");
+  font-weight: 600 700;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+:root,
+[data-bs-theme="light"] {
+  /* UI-08: light only. */
+  color-scheme: light;
+
+  /* UI-04: the colours of the system. */
+  --uas-black: #111111;
+  --uas-white: #FFFFFF;
+  --uas-gray-50: #F5F5F5;   /* mouse-over, table heading, every second public section (UI-05) */
+  --uas-gray-200: #DDDDDD;  /* borders (UI-05) */
+  --uas-gray-300: #BBBBBB;  /* public box that is a link, under the mouse (UI-57) */
+  --uas-gray-400: #949494;  /* form fields only (UI-52) */
+  --uas-gray-600: #666666;  /* secondary text (UI-05) */
+  --uas-gray-700: #333333;  /* main button under the mouse (UI-46) */
+  --uas-gray-800: #2B2B2B;  /* side menu item under the mouse (UI-19) */
+  --uas-red: #C8102E;       /* dangerous actions, errors and bad states only (UI-06) */
+
+  --uas-black-rgb: 17, 17, 17;
+  --uas-white-rgb: 255, 255, 255;
+  --uas-gray-50-rgb: 245, 245, 245;
+  --uas-gray-600-rgb: 102, 102, 102;
+  --uas-gray-700-rgb: 51, 51, 51;
+  --uas-red-rgb: 200, 16, 46;
+
+  /* Pictures drawn by the browser (select arrow, check mark), in the same colours. */
+  --uas-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23111111' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --uas-check-mark: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23FFFFFF' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  --uas-radio-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23FFFFFF'/%3e%3c/svg%3e");
+
+  /* UI-07: font. */
+  --uas-font: "UAS Bangla", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+
+  /* UI-09, UI-14, UI-16: sizes. */
+  --uas-radius: 6px;
+  --uas-radius-label: 4px;
+  --uas-box-space: 16px;
+  --uas-content-space: 24px;
+  --uas-side-width: 240px;
+  --uas-public-width: 1200px;
+  --uas-public-space: 20px;
+  --uas-form-width: 720px;
+  --uas-submenu-slide: 0.2s;
+  --uas-focus-ring: 0 0 0 0.2rem var(--uas-gray-200);
+
+  /* Bootstrap, mapped to the colours above. */
+  --bs-font-sans-serif: var(--uas-font);
+  --bs-body-font-family: var(--uas-font);
+  --bs-body-color: var(--uas-black);
+  --bs-body-color-rgb: var(--uas-black-rgb);
+  --bs-body-bg: var(--uas-white);
+  --bs-body-bg-rgb: var(--uas-white-rgb);
+  --bs-emphasis-color: var(--uas-black);
+  --bs-emphasis-color-rgb: var(--uas-black-rgb);
+  --bs-secondary-color: var(--uas-gray-600);
+  --bs-secondary-color-rgb: var(--uas-gray-600-rgb);
+  --bs-secondary-bg: var(--uas-gray-50);
+  --bs-secondary-bg-rgb: var(--uas-gray-50-rgb);
+  --bs-tertiary-color: var(--uas-gray-600);
+  --bs-tertiary-color-rgb: var(--uas-gray-600-rgb);
+  --bs-tertiary-bg: var(--uas-gray-50);
+  --bs-tertiary-bg-rgb: var(--uas-gray-50-rgb);
+  --bs-heading-color: var(--uas-black);
+  --bs-link-color: var(--uas-black);
+  --bs-link-color-rgb: var(--uas-black-rgb);
+  --bs-link-hover-color: var(--uas-gray-700);
+  --bs-link-hover-color-rgb: var(--uas-gray-700-rgb);
+  --bs-code-color: var(--uas-black);
+  --bs-highlight-color: var(--uas-black);
+  --bs-highlight-bg: var(--uas-gray-50);
+  --bs-border-color: var(--uas-gray-200);
+  --bs-border-color-translucent: var(--uas-gray-200);
+  --bs-border-radius: var(--uas-radius);
+  --bs-border-radius-sm: var(--uas-radius);
+  --bs-border-radius-lg: var(--uas-radius);
+  --bs-border-radius-xl: var(--uas-radius);
+  --bs-border-radius-xxl: var(--uas-radius);
+  --bs-box-shadow: none;
+  --bs-box-shadow-sm: none;
+  --bs-box-shadow-lg: none;
+  --bs-box-shadow-inset: none;
+  --bs-focus-ring-color: var(--uas-gray-200);
+  --bs-form-valid-color: var(--uas-black);
+  --bs-form-valid-border-color: var(--uas-gray-400);
+  --bs-form-invalid-color: var(--uas-red);
+  --bs-form-invalid-border-color: var(--uas-red);
+
+  --bs-blue: var(--uas-black);
+  --bs-indigo: var(--uas-black);
+  --bs-purple: var(--uas-black);
+  --bs-pink: var(--uas-red);
+  --bs-red: var(--uas-red);
+  --bs-orange: var(--uas-black);
+  --bs-yellow: var(--uas-black);
+  --bs-green: var(--uas-black);
+  --bs-teal: var(--uas-black);
+  --bs-cyan: var(--uas-black);
+  --bs-gray: var(--uas-gray-600);
+  --bs-gray-dark: var(--uas-gray-700);
+
+  --bs-primary: var(--uas-black);
+  --bs-primary-rgb: var(--uas-black-rgb);
+  --bs-secondary: var(--uas-gray-600);
+  --bs-secondary-rgb: var(--uas-gray-600-rgb);
+  --bs-success: var(--uas-black);
+  --bs-success-rgb: var(--uas-black-rgb);
+  --bs-info: var(--uas-gray-600);
+  --bs-info-rgb: var(--uas-gray-600-rgb);
+  --bs-warning: var(--uas-black);
+  --bs-warning-rgb: var(--uas-black-rgb);
+  --bs-danger: var(--uas-red);
+  --bs-danger-rgb: var(--uas-red-rgb);
+  --bs-light: var(--uas-gray-50);
+  --bs-light-rgb: var(--uas-gray-50-rgb);
+  --bs-dark: var(--uas-black);
+  --bs-dark-rgb: var(--uas-black-rgb);
+
+  --bs-primary-text-emphasis: var(--uas-black);
+  --bs-secondary-text-emphasis: var(--uas-gray-700);
+  --bs-success-text-emphasis: var(--uas-black);
+  --bs-info-text-emphasis: var(--uas-black);
+  --bs-warning-text-emphasis: var(--uas-black);
+  --bs-danger-text-emphasis: var(--uas-red);
+  --bs-light-text-emphasis: var(--uas-gray-700);
+  --bs-dark-text-emphasis: var(--uas-black);
+
+  --bs-primary-bg-subtle: var(--uas-gray-50);
+  --bs-secondary-bg-subtle: var(--uas-gray-50);
+  --bs-success-bg-subtle: var(--uas-gray-50);
+  --bs-info-bg-subtle: var(--uas-gray-50);
+  --bs-warning-bg-subtle: var(--uas-gray-50);
+  --bs-danger-bg-subtle: var(--uas-gray-50);
+  --bs-light-bg-subtle: var(--uas-gray-50);
+  --bs-dark-bg-subtle: var(--uas-gray-50);
+
+  --bs-primary-border-subtle: var(--uas-gray-200);
+  --bs-secondary-border-subtle: var(--uas-gray-200);
+  --bs-success-border-subtle: var(--uas-gray-200);
+  --bs-info-border-subtle: var(--uas-gray-200);
+  --bs-warning-border-subtle: var(--uas-gray-200);
+  --bs-danger-border-subtle: var(--uas-gray-200);
+  --bs-light-border-subtle: var(--uas-gray-200);
+  --bs-dark-border-subtle: var(--uas-gray-200);
+}
+
+/* Moved from site.css: a smaller base size on phones. */
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+/* UI-09: no smooth scrolling. */
+:root {
+  scroll-behavior: auto;
+}
+
+/* UI-09: flat and still. The only movement is the submenu slide in layout.css. */
+*,
+*::before,
+*::after {
+  transition: none !important;
+  animation: none !important;
+  box-shadow: none;
+}
+
+/* Keyboard focus in black, never the browser's blue (UI-04). Fields keep their ring of components.css. */
+:focus-visible {
+  outline: 2px solid var(--uas-black);
+  outline-offset: 2px;
+}

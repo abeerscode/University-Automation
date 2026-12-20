@@ -1,0 +1,216 @@
+@{
+    ViewData["Title"] = "Parts";
+}
+
+@* UI-69: every button, table, form field, box, label and message in one place. Only in development. *@
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <div class="uas-path"><a asp-controller="Home" asp-action="Index">Home</a> / Development / Parts</div>
+        <h1 class="uas-title">Parts</h1>
+    </div>
+    <button type="button" class="btn btn-primary">Main button</button>
+</div>
+
+<div class="uas-message" role="status">Saved. The registration window for Spring 2027 is open.</div>
+<div class="uas-message" role="status">Warning: the semester has started; the change applies from the next semester.</div>
+<div class="uas-message uas-message-error" role="alert">
+    <p class="fw-semibold mb-1">The form has 2 errors.</p>
+    <ul class="mb-0"><li>Enter the user name.</li><li>Choose a role.</li></ul>
+</div>
+
+<h2 class="h5 mt-4">Number boxes</h2>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3"><div class="uas-box h-100"><div class="uas-stat-label">Active users</div><div class="uas-stat-value">4,812</div></div></div>
+    <div class="col-6 col-xl-3"><div class="uas-box h-100"><div class="uas-stat-label">Locked accounts</div><div class="uas-stat-value">3</div></div></div>
+    <div class="col-6 col-xl-3"><div class="uas-box h-100"><div class="uas-stat-label">Failed messages</div><div class="uas-stat-value">0</div></div></div>
+    <div class="col-6 col-xl-3"><div class="uas-box h-100"><div class="uas-stat-label">Last backup</div><div class="uas-stat-value">21 Dec</div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-5">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">To do</h2>
+            <ul class="uas-todo">
+                <li><a href="#">Approve notice – Winter vacation</a><span class="uas-label uas-label-wait">Waiting</span></li>
+                <li><a href="#">Name correction – Rahim Uddin</a><span class="uas-label uas-label-bad">Overdue</span></li>
+                <li><a href="#">Check the backup of 20 Dec 2026</a><span class="uas-label uas-label-on">Done</span></li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">Compact table in a box</h2>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th scope="col">Department</th><th scope="col" class="text-end">Active</th><th scope="col" class="text-end">On leave</th></tr></thead>
+                    <tbody>
+                        <tr><td>CSE</td><td class="text-end">1,204</td><td class="text-end">18</td></tr>
+                        <tr><td>BBA</td><td class="text-end">1,530</td><td class="text-end">25</td></tr>
+                        <tr><td>Civil</td><td class="text-end">1,198</td><td class="text-end">14</td></tr>
+                        <tr><td>English</td><td class="text-end">880</td><td class="text-end">9</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mt-4">Boxes that are links (public website)</h2>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><a href="#" class="uas-box h-100"><h3 class="uas-box-title">Admission</h3><p class="uas-muted small mb-0">Apply, pay the fee and download the admit card.</p></a></div>
+    <div class="col-6 col-md-3"><a href="#" class="uas-box h-100"><h3 class="uas-box-title">Results</h3><p class="uas-muted small mb-0">Published semester and admission results.</p></a></div>
+</div>
+
+<h2 class="h5 mt-4">Labels</h2>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <span class="uas-label uas-label-on">Active</span>
+    <span class="uas-label uas-label-wait">Waiting</span>
+    <span class="uas-label uas-label-off">Inactive</span>
+    <span class="uas-label uas-label-bad">Locked</span>
+</div>
+
+<h2 class="h5 mt-4">Buttons</h2>
+<div class="d-flex flex-wrap gap-2 mb-2">
+    <button type="button" class="btn btn-primary">Save</button>
+    <button type="button" class="btn btn-primary">Approve</button>
+    <button type="button" class="btn btn-outline-secondary">Edit</button>
+    <button type="button" class="btn btn-outline-secondary">Excel</button>
+    <button type="button" class="btn btn-outline-danger">Deactivate</button>
+    <button type="button" class="btn btn-danger">Deactivate the account</button>
+    <button type="button" class="btn btn-link">Cancel</button>
+</div>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <button type="button" class="btn btn-sm btn-primary">Search</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary">View</button>
+    <button type="button" class="btn btn-sm btn-outline-danger">Revoke</button>
+    <button type="button" class="btn btn-sm btn-link">Clear</button>
+    <button type="button" class="btn btn-sm btn-primary" disabled>Saving…</button>
+</div>
+
+<h2 class="h5 mt-4">List: filter line, table, page numbers</h2>
+<div class="uas-box mb-3">
+    <form class="row g-2 align-items-end mb-3" method="get">
+        <div class="col-12 col-md-4"><label class="form-label small mb-1" for="parts-q">Search</label><input id="parts-q" class="form-control form-control-sm" placeholder="Name or user name" /></div>
+        <div class="col-6 col-md-3"><label class="form-label small mb-1" for="parts-role">Role</label><select id="parts-role" class="form-select form-select-sm"><option>All roles</option><option>Teacher</option></select></div>
+        <div class="col-6 col-md-2"><label class="form-label small mb-1" for="parts-status">Status</label><select id="parts-status" class="form-select form-select-sm"><option>All</option><option>Active</option></select></div>
+        <div class="col-12 col-md-3 d-flex gap-2"><button type="button" class="btn btn-sm btn-primary">Search</button><a href="#" class="btn btn-sm btn-link">Clear</a></div>
+    </form>
+    <div class="table-responsive">
+        <table class="table mb-2">
+            <thead>
+                <tr>
+                    <th scope="col"><a href="#" class="uas-sort" aria-sort="ascending">User name</a></th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Fee due</th>
+                    <th scope="col" class="text-end">Last sign-in</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><a href="#">nasrin.akter</a></td><td>Dr. Nasrin Akter</td><td><span class="uas-label uas-label-on">Active</span></td><td class="text-end">৳ 0.00</td><td class="text-end">21 Dec 2026, 9:14 AM</td>
+                    <td class="uas-actions"><a href="#" class="btn btn-sm btn-outline-secondary">Edit</a> <a href="#" class="btn btn-sm btn-outline-danger">Deactivate</a></td></tr>
+                <tr><td><a href="#">tanvir.ahmed</a></td><td>Tanvir Ahmed</td><td><span class="uas-label uas-label-bad">Locked</span></td><td class="text-end">৳ 12,500.00</td><td class="text-end">18 Dec 2026, 4:02 PM</td>
+                    <td class="uas-actions"><a href="#" class="btn btn-sm btn-outline-secondary">Edit</a></td></tr>
+                <tr><td><a href="#">salma.begum</a></td><td>সালমা বেগম</td><td><span class="uas-label uas-label-off">Inactive</span></td><td class="text-end">৳ 700.00</td><td class="text-end">2 Mar 2026, 11:30 AM</td>
+                    <td class="uas-actions"><a href="#" class="btn btn-sm btn-outline-secondary">View</a></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <nav class="uas-pager d-flex flex-wrap justify-content-between align-items-center gap-2" aria-label="Page numbers">
+        <span class="uas-muted">Showing 1–20 of 236</span>
+        <div class="d-flex gap-1">
+            <a href="#" class="btn btn-sm btn-outline-secondary">Previous</a>
+            <a href="#" class="btn btn-sm btn-primary" aria-current="page">1</a>
+            <a href="#" class="btn btn-sm btn-outline-secondary">2</a>
+            <a href="#" class="btn btn-sm btn-outline-secondary">Next</a>
+        </div>
+    </nav>
+</div>
+
+<h2 class="h5 mt-4">Empty list</h2>
+<div class="uas-box mb-3">
+    <p class="uas-empty mb-0">No account matches. Change the filters.</p>
+</div>
+
+<h2 class="h5 mt-4">Table on the pages of students (rows become boxes on a phone)</h2>
+<table class="table uas-table-cards mb-3">
+    <thead><tr><th scope="col">Course</th><th scope="col" class="text-end">Credits</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+        <tr><td data-label="Course">CSE 1101 Structured Programming</td><td data-label="Credits" class="text-end">3.00</td><td data-label="Status"><span class="uas-label uas-label-on">Registered</span></td></tr>
+        <tr><td data-label="Course">MAT 1103 Calculus</td><td data-label="Credits" class="text-end">3.00</td><td data-label="Status"><span class="uas-label uas-label-wait">Waiting</span></td></tr>
+    </tbody>
+</table>
+
+<h2 class="h5 mt-4">Form</h2>
+<div class="uas-box uas-form mb-3">
+    <p class="uas-muted small">Fields with * are required</p>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label uas-required" for="parts-name">Full name</label>
+            <input id="parts-name" class="form-control" value="Rahim Uddin" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label uas-required" for="parts-user">User name</label>
+            <input id="parts-user" class="form-control input-validation-error" aria-describedby="parts-user-error" />
+            <span id="parts-user-error" class="field-validation-error">Enter a user name of 3 to 50 letters or digits.</span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="parts-department">Department</label>
+            <select id="parts-department" class="form-select"><option>CSE</option><option>BBA</option><option>Civil</option><option>English</option></select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="parts-date">Starts on</label>
+            <input id="parts-date" type="date" class="form-control" />
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="parts-reason">Reason</label>
+            <textarea id="parts-reason" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="parts-file">Scanned copy</label>
+            <input id="parts-file" type="file" class="form-control" aria-describedby="parts-file-hint" />
+            <div id="parts-file-hint" class="form-text">PDF, JPG or PNG, at most 5 MB.</div>
+        </div>
+        <div class="col-12">
+            <div class="form-check"><input id="parts-check" type="checkbox" class="form-check-input" checked /><label class="form-check-label" for="parts-check">Send by email</label></div>
+            <div class="form-check"><input id="parts-radio-1" name="parts-radio" type="radio" class="form-check-input" checked /><label class="form-check-label" for="parts-radio-1">Whole university</label></div>
+            <div class="form-check"><input id="parts-radio-2" name="parts-radio" type="radio" class="form-check-input" /><label class="form-check-label" for="parts-radio-2">One department</label></div>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="button" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-outline-secondary">Back</button>
+        <a href="#" class="btn btn-link">Cancel</a>
+    </div>
+</div>
+
+<h2 class="h5 mt-4">History</h2>
+<div class="table-responsive mb-3">
+    <table class="table">
+        <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Old value</th><th scope="col">New value</th></tr></thead>
+        <tbody>
+            <tr><td>21 Dec 2026, 9:14 AM</td><td>admin</td><td>Session timeout</td><td>30</td><td>15</td></tr>
+            <tr><td>20 Dec 2026, 2:30 PM</td><td>admin</td><td>Role Registrar given</td><td></td><td>karim.hossain</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h5 mt-4">Tabs</h2>
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Profile</a></li>
+    <li class="nav-item"><a class="nav-link" href="#">Roles</a></li>
+    <li class="nav-item"><a class="nav-link" href="#">History</a></li>
+</ul>
+
+<h2 class="h5 mt-4">Formats</h2>
+<dl class="row mb-3">
+    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">21 Dec 2026</dd>
+    <dt class="col-sm-3">Time</dt><dd class="col-sm-9">2:30 PM</dd>
+    <dt class="col-sm-3">Date and time</dt><dd class="col-sm-9">21 Dec 2026, 9:14 AM</dd>
+    <dt class="col-sm-3">Money</dt><dd class="col-sm-9">৳ 12,500.00</dd>
+    <dt class="col-sm-3">Marks</dt><dd class="col-sm-9">78.50</dd>
+    <dt class="col-sm-3">GPA</dt><dd class="col-sm-9">3.75</dd>
+    <dt class="col-sm-3">Bangla text</dt><dd class="col-sm-9">ঢাকা বিশ্ববিদ্যালয় – <strong>পরীক্ষার ফলাফল</strong></dd>
+</dl>

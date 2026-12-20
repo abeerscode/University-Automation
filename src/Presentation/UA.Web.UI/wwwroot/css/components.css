@@ -1,0 +1,588 @@
+/*
+ * UAS components (UI-37 to UI-61, UI-66): tables, buttons, form fields, boxes, labels, messages.
+ * Bootstrap classes come first (UI-65); the uas- classes add what Bootstrap does not have.
+ * Colours only through the variables of theme.css.
+ */
+
+/* Links: black, underlined. */
+a {
+  color: var(--uas-black);
+}
+
+a:hover {
+  color: var(--uas-gray-700);
+}
+
+/* Moved from site.css: the paragraphs of a notice as its author typed them. */
+.uas-notice-text {
+  white-space: pre-line;
+}
+
+/* Secondary text (UI-05). */
+.uas-muted {
+  color: var(--uas-gray-600);
+}
+
+/* ---------- Buttons (UI-46 to UI-50) ---------- */
+
+.btn {
+  --bs-btn-border-radius: var(--uas-radius);
+  --bs-btn-font-weight: 500;
+  --bs-btn-focus-box-shadow: none;
+  --bs-btn-active-shadow: none;
+}
+
+.btn-sm {
+  --bs-btn-border-radius: var(--uas-radius);
+}
+
+/* Main and Approve: filled black, dark gray under the mouse. */
+.btn-primary,
+.btn-dark {
+  --bs-btn-color: var(--uas-white);
+  --bs-btn-bg: var(--uas-black);
+  --bs-btn-border-color: var(--uas-black);
+  --bs-btn-hover-color: var(--uas-white);
+  --bs-btn-hover-bg: var(--uas-gray-700);
+  --bs-btn-hover-border-color: var(--uas-gray-700);
+  --bs-btn-active-color: var(--uas-white);
+  --bs-btn-active-bg: var(--uas-gray-700);
+  --bs-btn-active-border-color: var(--uas-gray-700);
+  --bs-btn-disabled-color: var(--uas-white);
+  --bs-btn-disabled-bg: var(--uas-gray-600);
+  --bs-btn-disabled-border-color: var(--uas-gray-600);
+}
+
+/* Normal and Export: white, gray border, black text, light gray under the mouse. */
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-dark,
+.btn-secondary,
+.btn-light {
+  --bs-btn-color: var(--uas-black);
+  --bs-btn-bg: var(--uas-white);
+  --bs-btn-border-color: var(--uas-gray-200);
+  --bs-btn-hover-color: var(--uas-black);
+  --bs-btn-hover-bg: var(--uas-gray-50);
+  --bs-btn-hover-border-color: var(--uas-gray-200);
+  --bs-btn-active-color: var(--uas-black);
+  --bs-btn-active-bg: var(--uas-gray-50);
+  --bs-btn-active-border-color: var(--uas-gray-200);
+  --bs-btn-disabled-color: var(--uas-gray-600);
+  --bs-btn-disabled-bg: var(--uas-white);
+  --bs-btn-disabled-border-color: var(--uas-gray-200);
+}
+
+/* Danger: red outline, filled red under the mouse. */
+.btn-outline-danger {
+  --bs-btn-color: var(--uas-red);
+  --bs-btn-bg: var(--uas-white);
+  --bs-btn-border-color: var(--uas-red);
+  --bs-btn-hover-color: var(--uas-white);
+  --bs-btn-hover-bg: var(--uas-red);
+  --bs-btn-hover-border-color: var(--uas-red);
+  --bs-btn-active-color: var(--uas-white);
+  --bs-btn-active-bg: var(--uas-red);
+  --bs-btn-active-border-color: var(--uas-red);
+  --bs-btn-disabled-color: var(--uas-red);
+  --bs-btn-disabled-bg: var(--uas-white);
+  --bs-btn-disabled-border-color: var(--uas-red);
+}
+
+/* Danger, last confirmation (UI-51): filled red. */
+.btn-danger {
+  --bs-btn-color: var(--uas-white);
+  --bs-btn-bg: var(--uas-red);
+  --bs-btn-border-color: var(--uas-red);
+  --bs-btn-hover-color: var(--uas-white);
+  --bs-btn-hover-bg: var(--uas-red);
+  --bs-btn-hover-border-color: var(--uas-red);
+  --bs-btn-active-color: var(--uas-white);
+  --bs-btn-active-bg: var(--uas-red);
+  --bs-btn-active-border-color: var(--uas-red);
+  --bs-btn-disabled-color: var(--uas-white);
+  --bs-btn-disabled-bg: var(--uas-red);
+  --bs-btn-disabled-border-color: var(--uas-red);
+}
+
+/* Cancel and Clear: gray underlined text. */
+.btn-link {
+  --bs-btn-color: var(--uas-gray-600);
+  --bs-btn-hover-color: var(--uas-black);
+  --bs-btn-active-color: var(--uas-black);
+  --bs-btn-disabled-color: var(--uas-gray-600);
+  text-decoration: underline;
+}
+
+/* UI-48: buttons at the end of a form take the full width on a phone. */
+@media (max-width: 575.98px) {
+  .uas-form-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .uas-form-buttons > .btn:not(.btn-link) {
+    width: 100%;
+  }
+}
+
+/* ---------- Tables (UI-37 to UI-40, UI-44, UI-45) ---------- */
+
+.table {
+  --bs-table-color: var(--uas-black);
+  --bs-table-bg: var(--uas-white);
+  --bs-table-border-color: var(--uas-gray-200);
+  --bs-table-hover-color: var(--uas-black);
+  --bs-table-hover-bg: var(--uas-gray-50);
+  --bs-table-striped-bg: var(--uas-white);
+  border: 1px solid var(--uas-gray-200);
+  vertical-align: middle;
+}
+
+.table > thead > tr > th {
+  background-color: var(--uas-gray-50);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table > tbody > tr:hover > * {
+  --bs-table-bg-state: var(--uas-gray-50);
+}
+
+/* The first column links to the details, in bold black. */
+.table > tbody > tr > :first-child > a {
+  color: var(--uas-black);
+  font-weight: 600;
+}
+
+/* Buttons in the last column. */
+.table .uas-actions {
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* Sortable heading (UI-40): the arrow shows the direction. */
+.uas-sort {
+  color: var(--uas-black);
+  text-decoration: none;
+}
+
+.uas-sort:hover {
+  text-decoration: underline;
+}
+
+.uas-sort[aria-sort="ascending"]::after {
+  content: " \2191";
+}
+
+.uas-sort[aria-sort="descending"]::after {
+  content: " \2193";
+}
+
+/* UI-44: on the pages of students and applicants a row becomes a small box on a phone. */
+@media (max-width: 575.98px) {
+  .uas-table-cards,
+  .uas-table-cards > tbody,
+  .uas-table-cards > tbody > tr,
+  .uas-table-cards > tbody > tr > td {
+    display: block;
+    width: 100%;
+  }
+
+  .uas-table-cards {
+    border: 0;
+  }
+
+  .uas-table-cards > thead {
+    display: none;
+  }
+
+  .uas-table-cards > tbody > tr {
+    border: 1px solid var(--uas-gray-200);
+    border-radius: var(--uas-radius);
+    margin-bottom: 8px;
+    padding: 8px 12px;
+  }
+
+  .uas-table-cards > tbody > tr > td {
+    border: 0;
+    padding: 2px 0;
+    text-align: start !important;
+  }
+
+  .uas-table-cards > tbody > tr > td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--uas-gray-600);
+  }
+}
+
+/* UI-45: entry tables keep the heading row and the name in view. */
+.uas-entry-table {
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.uas-entry-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.uas-entry-table tbody th,
+.uas-entry-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--uas-white);
+}
+
+.uas-entry-table thead th:first-child {
+  z-index: 3;
+  background-color: var(--uas-gray-50);
+}
+
+/* Compact tables in dashboard boxes. */
+.uas-box .table {
+  margin-bottom: 0;
+}
+
+/* ---------- Status labels (UI-06) ---------- */
+
+.uas-label {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--uas-radius-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Active or done: black filled. */
+.uas-label-on {
+  background-color: var(--uas-black);
+  border-color: var(--uas-black);
+  color: var(--uas-white);
+}
+
+/* Waiting: black outline. */
+.uas-label-wait {
+  background-color: var(--uas-white);
+  border-color: var(--uas-black);
+  color: var(--uas-black);
+}
+
+/* Not active: gray text on light gray. */
+.uas-label-off {
+  background-color: var(--uas-gray-50);
+  border-color: var(--uas-gray-200);
+  color: var(--uas-gray-600);
+}
+
+/* Refused, ended, locked or overdue: red outline. */
+.uas-label-bad {
+  background-color: var(--uas-white);
+  border-color: var(--uas-red);
+  color: var(--uas-red);
+}
+
+/* Bootstrap badges in older pages look like a label that is not active. */
+.badge {
+  --bs-badge-border-radius: var(--uas-radius-label);
+  --bs-badge-color: var(--uas-gray-600);
+  border: 1px solid var(--uas-gray-200);
+}
+
+.badge.text-bg-secondary,
+.badge.text-bg-info,
+.badge.text-bg-light {
+  background-color: var(--uas-gray-50) !important;
+  color: var(--uas-gray-600) !important;
+}
+
+.badge.text-bg-dark,
+.badge.text-bg-primary,
+.badge.text-bg-success {
+  background-color: var(--uas-black) !important;
+  border-color: var(--uas-black);
+  color: var(--uas-white) !important;
+}
+
+.badge.text-bg-warning {
+  background-color: var(--uas-white) !important;
+  border-color: var(--uas-black);
+  color: var(--uas-black) !important;
+}
+
+.badge.text-bg-danger {
+  background-color: var(--uas-white) !important;
+  border-color: var(--uas-red);
+  color: var(--uas-red) !important;
+}
+
+/* ---------- Boxes (UI-57, UI-26) ---------- */
+
+.uas-box,
+.card {
+  --bs-card-border-color: var(--uas-gray-200);
+  --bs-card-border-radius: var(--uas-radius);
+  --bs-card-inner-border-radius: var(--uas-radius);
+  --bs-card-spacer-y: var(--uas-box-space);
+  --bs-card-spacer-x: var(--uas-box-space);
+  --bs-card-cap-bg: var(--uas-white);
+  background-color: var(--uas-white);
+  border: 1px solid var(--uas-gray-200);
+  border-radius: var(--uas-radius);
+}
+
+.uas-box {
+  padding: var(--uas-box-space);
+}
+
+.uas-box-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* A box that is a link (public website). */
+a.uas-box {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.uas-box:hover {
+  border-color: var(--uas-gray-300);
+}
+
+/* Number box: small gray label, large bold number. */
+.uas-stat-label {
+  font-size: 0.8rem;
+  color: var(--uas-gray-600);
+}
+
+.uas-stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* "To do": one line per thing that waits, with its label. */
+.uas-todo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.uas-todo > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--uas-gray-200);
+}
+
+.uas-todo > li:last-child {
+  border-bottom: 0;
+}
+
+/* Lists of Bootstrap (older pages). */
+.list-group {
+  --bs-list-group-border-color: var(--uas-gray-200);
+  --bs-list-group-border-radius: var(--uas-radius);
+  --bs-list-group-action-hover-bg: var(--uas-gray-50);
+  --bs-list-group-action-active-bg: var(--uas-gray-50);
+  --bs-list-group-active-bg: var(--uas-black);
+  --bs-list-group-active-border-color: var(--uas-black);
+  --bs-list-group-active-color: var(--uas-white);
+}
+
+/* ---------- Top of a page (UI-15) ---------- */
+
+.uas-path {
+  font-size: 0.8rem;
+  color: var(--uas-gray-600);
+}
+
+.uas-path a {
+  color: var(--uas-gray-600);
+}
+
+.uas-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+/* ---------- Messages (UI-54, UI-59) ---------- */
+
+.uas-message,
+.alert {
+  --bs-alert-bg: var(--uas-gray-50);
+  --bs-alert-color: var(--uas-black);
+  --bs-alert-border-color: var(--uas-gray-200);
+  --bs-alert-link-color: var(--uas-black);
+  --bs-alert-padding-y: 10px;
+  --bs-alert-padding-x: 14px;
+  --bs-alert-border-radius: var(--uas-radius);
+  background-color: var(--uas-gray-50);
+  color: var(--uas-black);
+  border: 1px solid var(--uas-gray-200);
+  border-left: 4px solid var(--uas-black);
+  border-radius: var(--uas-radius);
+}
+
+.uas-message {
+  padding: 10px 14px;
+  margin-bottom: 1rem;
+}
+
+.uas-message-error,
+.alert-danger {
+  border-left-color: var(--uas-red);
+}
+
+.uas-message-error > :first-child,
+.alert-danger > :first-child {
+  color: var(--uas-red);
+}
+
+.uas-message > :last-child,
+.alert > :last-child {
+  margin-bottom: 0;
+}
+
+/* Summary of the errors at the top of a form (UI-54). */
+.validation-summary-valid {
+  display: none;
+}
+
+/* ---------- Empty list (UI-43) ---------- */
+
+.uas-empty {
+  color: var(--uas-gray-600);
+  padding: 16px 0;
+}
+
+/* ---------- Page numbers (UI-42) ---------- */
+
+.uas-pager {
+  font-size: 0.875rem;
+}
+
+/* ---------- Form fields (UI-52 to UI-56) ---------- */
+
+.uas-form {
+  max-width: var(--uas-form-width);
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.form-control,
+.form-select {
+  border-color: var(--uas-gray-400);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--uas-black);
+  box-shadow: var(--uas-focus-ring);
+}
+
+/* Fields show focus with their border and ring, not with the outline of theme.css. */
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+  outline: 0;
+}
+
+.form-select {
+  --bs-form-select-bg-img: var(--uas-select-arrow);
+}
+
+.form-check-input {
+  border-color: var(--uas-gray-400);
+}
+
+.form-check-input:focus {
+  border-color: var(--uas-black);
+  box-shadow: var(--uas-focus-ring);
+}
+
+.form-check-input:checked {
+  background-color: var(--uas-black);
+  border-color: var(--uas-black);
+}
+
+.form-check-input:checked[type="checkbox"] {
+  --bs-form-check-bg-image: var(--uas-check-mark);
+}
+
+.form-check-input:checked[type="radio"] {
+  --bs-form-check-bg-image: var(--uas-radio-dot);
+}
+
+.form-control::placeholder {
+  color: var(--uas-gray-600);
+}
+
+/* UI-54: a wrong value gets a red border and a red message under the field. */
+.input-validation-error,
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--uas-red);
+}
+
+.field-validation-error,
+.invalid-feedback,
+.text-danger {
+  color: var(--uas-red) !important;
+}
+
+/* UI-53: required fields. */
+.uas-required::after {
+  content: " *";
+  color: var(--uas-black);
+  font-weight: 700;
+}
+
+/* UI-56 and hints under a field. */
+.form-text {
+  color: var(--uas-gray-600);
+}
+
+/* Moved from site.css: placeholders of floating labels. */
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* ---------- Tabs (UI-58) ---------- */
+
+.nav-tabs {
+  --bs-nav-tabs-border-color: var(--uas-gray-200);
+  --bs-nav-tabs-link-hover-border-color: var(--uas-gray-200);
+  --bs-nav-tabs-link-active-color: var(--uas-black);
+  --bs-nav-tabs-link-active-border-color: var(--uas-gray-200);
+  --bs-nav-link-color: var(--uas-gray-600);
+  --bs-nav-link-hover-color: var(--uas-black);
+}
+
+.nav-link:focus-visible {
+  box-shadow: none;
+}
+
+.nav-tabs .nav-link.active {
+  font-weight: 600;
+}
