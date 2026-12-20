@@ -29,7 +29,7 @@ sed -n '/^<!-- BEGIN ui.md -->$/,/^<!-- END ui.md -->$/{/^<!-- /!p;}' docs/ui/ui
 ## Part 1. Please check
 
 Not written yet. Claude lists here what it changed in the meaning of an answer, what does not fit another requirement, and
-what is still unclear.
+what is still unclear. A second table shows each reference link or image and what Claude took from it.
 
 ## Part 2. Text for `docs/requirements/ui.md`
 

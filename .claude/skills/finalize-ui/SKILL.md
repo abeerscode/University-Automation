@@ -25,6 +25,16 @@ Then read the status lines of both files in `docs/ui/`:
 
 1. Take every question D-nn. An empty answer accepts the proposal. An empty ★ answer also takes the proposal, and is listed
    in part 1.
+   **References.** For each `- Reference:` line, and for links or images named in an answer:
+   - Open every image in `docs/ui/images/` with the Read tool and look at it. A file that is named but missing goes to part 1.
+   - Read a link with the `web-fetch` agent. It returns text, not the look: take from it only what text can show (menu items,
+     structure, wording). When the answer asks for its look and there is no image, list it in part 1 and ask for a screenshot.
+   - Take only what the owner says they like, and write it as exact values: colour codes measured on the image, sizes,
+     positions. A requirement never says only "like the reference". It may add "see `images/<file>`" for the overall feel.
+   - Never use the logos, photos or texts of other sites. Only `images/logo.*` is used as it is: copy it to `wwwroot/images/`
+     in the first UI task.
+   - An image that shows personal data (real names, IDs, marks, phone numbers) goes to part 1 with a request to replace it.
+     Do not repeat that data anywhere.
 2. Correct the language, never the meaning. Make each answer exact: colour codes, sizes, which pages and which roles.
    If an answer can mean two things, choose nothing: list it in part 1 with both meanings and keep the proposal until it is
    answered.
@@ -36,7 +46,8 @@ Then read the status lines of both files in `docs/ui/`:
    An answer that does not pass is not changed silently: list it in part 1 with the reason and a suggestion.
 4. Rewrite `ui-final.md`. Keep its headings, the flow and the copy command, and set `Status: Ready to paste`.
    - **Part 1:** a table `D-nn | What you wrote | What the requirement says | Why`, only for a changed meaning, a conflict or an
-     unclear answer. Say "Nothing to check" when it is empty.
+     unclear answer. Say "Nothing to check" when it is empty. Then a second table
+     `D-nn | Reference | What was taken from it`, one row for each reference, so the owner sees how it was understood.
    - **Part 2:** the full text of `ui.md` between the lines `<!-- BEGIN ui.md -->` and `<!-- END ui.md -->`, each alone on its
      line, with no other HTML comment between them. Start with a heading and the note used by the other files in
      `docs/requirements/`. Group by topic, as tables `ID | Requirement | Pri`, with "shall" sentences and priorities M, S or C.
