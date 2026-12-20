@@ -23,7 +23,12 @@ Then read the status lines of both files in `docs/ui/`:
 
 ## A. Write `ui-final.md`
 
-1. Take every question D-nn. An empty answer accepts the proposal. An empty ★ answer also takes the proposal, and is listed
+0. **Temporary note.** If `ui-decision.md` starts with a temporary note from the product owner, it is the answer to every
+   question that has no answer of its own. Mark `ui-final.md` and `ui.md` "Interim – based on the temporary note". Write
+   what is decided for each question in its line `- Implement now (interim):`, so the owner sees the present state; that
+   line and the note may be changed by you, the owner's answers never. When the note is gone, remove the interim lines
+   and the interim marks.
+1. Take every question D-nn. An own answer always wins over the temporary note. An empty answer accepts the proposal. An empty ★ answer also takes the proposal, and is listed
    in part 1.
    **References.** For each `- Reference website:` and `- Reference image:` line that is filled in, and for links or images named in an answer:
    - Open every image in `docs/ui/images/` with the Read tool and look at it. A file that is named but missing goes to part 1.
