@@ -437,3 +437,10 @@
   padding-top: 16px;
   font-size: 0.8rem;
 }
+
+/* ---------- Printing (UI-63) ---------- */
+
+/* The heading of a printed page; print.css shows it. */
+.uas-print-heading {
+  display: none;
+}

@@ -20,7 +20,7 @@ internal sealed class NoticeService(
 {
     private const string RuleId = "FR-SEC-10";
     private const string Withdrawn = "Withdrawn";
-    private const int PageSize = 25;
+    private const int PageSize = ListPaging.PageSize;
 
     public async Task<PagedResult<NoticeListItemDto>> ListAsync(string? status, int pageNumber, CancellationToken cancellationToken = default)
     {
@@ -36,7 +36,7 @@ internal sealed class NoticeService(
             query = query.Where(v => v.Status == wanted && v.Notice.WithdrawnAt == null);
 
         var total = await query.CountAsync(cancellationToken);
-        pageNumber = Math.Max(1, pageNumber);
+        pageNumber = ListPaging.PageFor(pageNumber, total);
         var page = await query.OrderByDescending(v => v.CreatedAt).ThenByDescending(v => v.Id)
             .Skip((pageNumber - 1) * PageSize).Take(PageSize)
             .Include(v => v.Department).Include(v => v.Notice).ToListAsync(cancellationToken);

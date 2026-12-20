@@ -22,7 +22,7 @@ internal sealed class UserAccountService(
     INotificationQueue notifications, AuditContext auditContext, ICurrentUser currentUser, IClock clock) : IUserAccountService
 {
     private const string RuleId = "FR-SEC-04";
-    private const int PageSize = 25;
+    private const int PageSize = ListPaging.PageSize;
 
     public async Task<PagedResult<UserListItemDto>> SearchAsync(UserSearchRequest request, CancellationToken cancellationToken = default)
     {
@@ -41,7 +41,7 @@ internal sealed class UserAccountService(
         }
 
         var total = await query.CountAsync(cancellationToken);
-        var pageNumber = Math.Max(1, request.PageNumber);
+        var pageNumber = ListPaging.PageFor(request.PageNumber, total);
         var page = await query.OrderBy(a => a.DisplayName).ThenBy(a => a.Id)
             .Skip((pageNumber - 1) * PageSize).Take(PageSize)
             .Select(a => new { a.Id, a.UserName, a.DisplayName, a.Status })

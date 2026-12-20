@@ -171,11 +171,11 @@ a:hover {
   text-decoration: underline;
 }
 
-.uas-sort[aria-sort="ascending"]::after {
+th[aria-sort="ascending"] .uas-sort::after {
   content: " \2191";
 }
 
-.uas-sort[aria-sort="descending"]::after {
+th[aria-sort="descending"] .uas-sort::after {
   content: " \2193";
 }
 
@@ -369,6 +369,17 @@ a.uas-box:hover {
   line-height: 1.2;
 }
 
+/* A number box that is a link. */
+a.uas-number-box {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.uas-number-box:hover {
+  background-color: var(--uas-gray-50);
+}
+
 /* "To do": one line per thing that waits, with its label. */
 .uas-todo {
   list-style: none;
@@ -484,6 +495,13 @@ a.uas-box:hover {
   padding: 16px 0;
 }
 
+/* ---------- Filter line (UI-41) ---------- */
+
+.uas-filter .form-label {
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+
 /* ---------- Page numbers (UI-42) ---------- */
 
 .uas-pager {
@@ -561,7 +579,11 @@ a.uas-box:hover {
   color: var(--uas-red) !important;
 }
 
-/* UI-53: required fields. */
+/* UI-53: required fields; the line above the form shows the star alone. */
+.uas-required:empty::after {
+  content: "*";
+}
+
 .uas-required::after {
   content: " *";
   color: var(--uas-black);

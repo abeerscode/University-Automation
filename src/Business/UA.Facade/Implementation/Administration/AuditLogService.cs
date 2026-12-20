@@ -19,7 +19,7 @@ internal sealed class AuditLogService(
     IRepository<Permission> permissions, IRepository<Department> departments, IAccessService access,
     IClock clock) : IAuditLogService
 {
-    private const int PageSize = 50;
+    private const int PageSize = ListPaging.PageSize;
 
     private static readonly Expression<Func<AuditEntry, AuditListItemDto>> ToListItem = e => new AuditListItemDto(
         e.Id, e.OccurredAt, e.UserAccount == null ? "System" : e.UserAccount.DisplayName + " (" + e.UserAccount.UserName + ")",
@@ -56,7 +56,7 @@ internal sealed class AuditLogService(
         }
 
         var total = await query.CountAsync(cancellationToken);
-        var pageNumber = Math.Max(1, request.PageNumber);
+        var pageNumber = ListPaging.PageFor(request.PageNumber, total);
         var page = await query.OrderByDescending(e => e.OccurredAt).ThenByDescending(e => e.Id)
             .Skip((pageNumber - 1) * PageSize).Take(PageSize).Select(ToListItem).ToListAsync(cancellationToken);
         return new PagedResult<AuditListItemDto>(page, pageNumber, PageSize, total);

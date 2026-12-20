@@ -19,7 +19,7 @@ internal sealed class BackupService(
     IUnitOfWork unitOfWork, IAccessService access, AuditContext auditContext, IOptions<BackupOptions> options, IClock clock) : IBackupService
 {
     private const string RuleId = "FR-SEC-13";
-    private const int PageSize = 25;
+    private const int PageSize = ListPaging.PageSize;
     private const int ShownRestores = 10;
 
     public async Task<BackupStatusDto> GetStatusAsync(CancellationToken cancellationToken = default)
@@ -69,10 +69,11 @@ internal sealed class BackupService(
     public async Task<PagedResult<BackupRunDto>> ListAsync(int page, CancellationToken cancellationToken = default)
     {
         await access.RequireAsync(Permissions.BackupView, cancellationToken);
-        var pageNumber = Math.Max(1, page);
+        var total = await backups.Query().CountAsync(cancellationToken);
+        var pageNumber = ListPaging.PageFor(page, total);
         var rows = await backups.Query().AsNoTracking().OrderByDescending(b => b.StartedAt).ThenByDescending(b => b.Id)
             .Skip((pageNumber - 1) * PageSize).Take(PageSize).ToListAsync(cancellationToken);
-        return new PagedResult<BackupRunDto>([.. rows.Select(ToDto)], pageNumber, PageSize, await backups.Query().CountAsync(cancellationToken));
+        return new PagedResult<BackupRunDto>([.. rows.Select(ToDto)], pageNumber, PageSize, total);
     }
 
     public async Task RequestBackupAsync(CancellationToken cancellationToken = default)

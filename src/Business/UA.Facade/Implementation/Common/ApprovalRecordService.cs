@@ -26,7 +26,7 @@ internal sealed class ApprovalRecordService(
     : IApprovalRecordService, IApprovalReferenceService
 {
     private const string RuleId = "BR-41";
-    private const int PageSize = 25;
+    private const int PageSize = ListPaging.PageSize;
 
     public async Task<PagedResult<ApprovalListItemDto>> SearchAsync(
         ApprovalSearchRequest request, CancellationToken cancellationToken = default)
@@ -46,7 +46,7 @@ internal sealed class ApprovalRecordService(
             query = query.Where(r => r.ApprovalType.Code == request.TypeCode);
 
         var total = await query.CountAsync(cancellationToken);
-        var pageNumber = Math.Max(1, request.PageNumber);
+        var pageNumber = ListPaging.PageFor(request.PageNumber, total);
         var page = await Detailed(query).OrderByDescending(r => r.DecisionDate).ThenByDescending(r => r.Id)
             .Skip((pageNumber - 1) * PageSize).Take(PageSize).ToListAsync(cancellationToken);
         return new PagedResult<ApprovalListItemDto>([.. page.Select(ToListItem)], pageNumber, PageSize, total);

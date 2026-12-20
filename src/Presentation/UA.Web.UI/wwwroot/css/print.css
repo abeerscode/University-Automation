@@ -1,15 +1,32 @@
 /*
- * UAS printing (UI-63): no menus and no buttons on paper.
- * Linked with media="print".
+ * UAS printing (UI-63): no side menu, no top menu and no buttons; the name and the date at the top.
+ * Linked with media="print". Official documents are always PDF.
  */
 
 .uas-side,
 .uas-public-nav,
 .uas-footer,
 .uas-menu-button,
+.uas-pager,
+.uas-filter,
+.uas-form-buttons,
+.modal,
 .btn,
 .uas-no-print {
   display: none !important;
+}
+
+.uas-print-heading {
+  display: block !important;
+  font-weight: 600;
+  border-bottom: 1px solid var(--uas-gray-200);
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+
+.uas-main,
+.uas-public-main {
+  padding: 0;
 }
 
 body {
@@ -18,4 +35,8 @@ body {
 
 a {
   text-decoration: none;
+}
+
+.table-responsive {
+  overflow: visible !important;
 }

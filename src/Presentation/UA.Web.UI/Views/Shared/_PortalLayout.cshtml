@@ -10,11 +10,14 @@
         <main class="uas-main">
             <button class="uas-menu-button d-lg-none mb-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#uas-side"
                     aria-controls="uas-side">☰ Menu</button>
+            <partial name="_PrintHeading" />
             <partial name="_StatusMessage" />
             @RenderBody()
         </main>
     </div>
+    <partial name="_SessionWarning" />
     <partial name="_Scripts" />
+    <script src="~/js/session.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

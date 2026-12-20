@@ -1,12 +1,31 @@
 @model ErrorViewModel
 @{
     ViewData["Title"] = "Error";
+    // UI-62: the normal layout of the person, with a way back.
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    Layout = signedIn ? "_PortalLayout" : "_PublicLayout";
 }
 
-<h1>Something went wrong</h1>
+@if (signedIn)
+{
+    <partial name="_PageTop" model='new PageTopViewModel("Something went wrong")' />
+}
+else
+{
+    <h1 class="uas-public-title">Something went wrong</h1>
+}
 <p>The system could not complete your request. Go back and try again. If it fails again, contact the IT office.</p>
 
 @if (Model.ShowRequestId)
 {
     <p>Give them this request ID: <code class="text-break">@Model.RequestId</code></p>
+}
+
+@if (signedIn)
+{
+    <a class="btn btn-primary" asp-area="" asp-controller="Dashboard" asp-action="Index">Back to the dashboard</a>
+}
+else
+{
+    <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Go to the home page</a>
 }

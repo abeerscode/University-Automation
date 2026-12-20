@@ -1,0 +1,28 @@
+@model IReadOnlyList<HistoryRowViewModel>
+@* UI-60, UI-67: a history, newest on top. *@
+@if (Model.Count == 0)
+{
+    <empty-list>Nothing has changed yet.</empty-list>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Old value</th><th scope="col">New value</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.OrderByDescending(row => row.When))
+                {
+                    <tr>
+                        <td class="text-nowrap">@DisplayText.Show(row.When)</td>
+                        <td class="text-break">@row.Who</td>
+                        <td class="text-break">@row.What</td>
+                        <td class="text-break">@row.OldValue</td>
+                        <td class="text-break">@row.NewValue</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

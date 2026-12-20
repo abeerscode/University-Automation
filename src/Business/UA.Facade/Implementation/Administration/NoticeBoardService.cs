@@ -13,13 +13,13 @@ namespace UA.Facade.Implementation.Administration;
 
 internal sealed class NoticeBoardService(IRepository<NoticeVersion> versions, ICurrentUser currentUser, IClock clock) : INoticeBoardService
 {
-    private const int PageSize = 20;
+    private const int PageSize = ListPaging.PageSize;
 
     public async Task<PagedResult<PublishedNoticeDto>> ListAsync(int pageNumber, CancellationToken cancellationToken = default)
     {
         var query = Visible();
         var total = await query.CountAsync(cancellationToken);
-        pageNumber = Math.Max(1, pageNumber);
+        pageNumber = ListPaging.PageFor(pageNumber, total);
         var page = await query.Include(v => v.Department).OrderByDescending(v => v.PublishedAt).ThenByDescending(v => v.Id)
             .Skip((pageNumber - 1) * PageSize).Take(PageSize).ToListAsync(cancellationToken);
         return new PagedResult<PublishedNoticeDto>([.. page.Select(ToDto)], pageNumber, PageSize, total);

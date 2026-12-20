@@ -163,6 +163,18 @@
   --bs-dark-border-subtle: var(--uas-gray-200);
 }
 
+/* The shade behind a window or the side menu on a phone. */
+.modal,
+.offcanvas,
+.offcanvas-lg {
+  --bs-backdrop-bg: var(--uas-black);
+}
+
+.modal-backdrop,
+.offcanvas-backdrop {
+  --bs-backdrop-bg: var(--uas-black);
+}
+
 /* Moved from site.css: a smaller base size on phones. */
 html {
   font-size: 14px;

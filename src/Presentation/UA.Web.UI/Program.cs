@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using UA.Facade;
 using UA.Framework.Options;
 using UA.Integration;
+using UA.Web.UI.Controllers;
 using UA.Web.UI.Infrastructure.Authorization;
 using UA.Web.UI.Infrastructure.Filters;
 using UA.Web.UI.Infrastructure.Middleware;
@@ -50,6 +51,8 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// UI-62: "not found" and the other error statuses without a page of their own get a page of the normal layout.
+app.UseStatusCodePagesWithReExecute("/Status/{0}");
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseUasRateLimiting();
@@ -62,6 +65,9 @@ app.MapControllerRoute("areas", "{area:exists}/{controller=Home}/{action=Index}/
    .WithStaticAssets();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}")
    .WithStaticAssets();
+
+// UI-62: an address that matches no page shows "Page not found", also to a visitor.
+app.MapFallbackToController(nameof(StatusController.Unknown), "Status");
 
 await app.EnsureFirstAdministratorAsync();
 app.Run();

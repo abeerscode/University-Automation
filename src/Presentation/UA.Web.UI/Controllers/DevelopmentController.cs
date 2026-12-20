@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using UA.Web.UI.Models;
 
 namespace UA.Web.UI.Controllers;
 
@@ -7,11 +8,24 @@ namespace UA.Web.UI.Controllers;
 [AllowAnonymous]
 public class DevelopmentController(IWebHostEnvironment environment) : Controller
 {
+    [HttpGet]
     public IActionResult Parts()
     {
         if (!environment.IsDevelopment())
             return NotFound();
 
         return View();
+    }
+
+    /// <summary>The example forms of the page send here; nothing is saved.</summary>
+    [HttpPost]
+    [ActionName(nameof(Parts))]
+    public IActionResult PartsPosted()
+    {
+        if (!environment.IsDevelopment())
+            return NotFound();
+
+        TempData.SetMessage("Sent. Nothing is saved on this page.");
+        return RedirectToAction(nameof(Parts));
     }
 }

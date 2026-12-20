@@ -1,5 +1,6 @@
 @using Microsoft.AspNetCore.Http.Extensions
 @model PagerViewModel
+@* UI-42, UI-67: "Showing 1–20 of 236" on the left; Previous, page numbers and Next on the right. *@
 @functions {
     string PageUrl(int page)
     {
@@ -8,14 +9,37 @@
     }
 }
 
-<nav class="d-flex flex-wrap align-items-center gap-2 mt-3" aria-label="Pages of the list">
-    @if (Model.PageNumber > 1)
-    {
-        <a class="btn btn-outline-secondary" href="@PageUrl(Model.PageNumber - 1)">Previous</a>
-    }
-    <span>@Model.TotalCount in total@(Model.TotalPages > 1 ? $", page {Model.PageNumber} of {Model.TotalPages}" : "")</span>
-    @if (Model.PageNumber < Model.TotalPages)
-    {
-        <a class="btn btn-outline-secondary" href="@PageUrl(Model.PageNumber + 1)">Next</a>
-    }
-</nav>
+@if (Model.TotalCount > 0)
+{
+    <nav class="uas-pager d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2" aria-label="Pages of the list">
+        <span class="uas-muted">Showing @DisplayText.Count(Model.FirstRow)–@DisplayText.Count(Model.LastRow) of @DisplayText.Count(Model.TotalCount)</span>
+        @if (Model.TotalPages > 1)
+        {
+            <div class="d-flex flex-wrap gap-1">
+                @if (Model.PageNumber > 1)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" href="@PageUrl(Model.PageNumber - 1)">Previous</a>
+                }
+                @foreach (var number in Model.Numbers())
+                {
+                    if (number is null)
+                    {
+                        <span class="uas-muted px-1" aria-hidden="true">…</span>
+                    }
+                    else if (number == Model.PageNumber)
+                    {
+                        <a class="btn btn-sm btn-primary" href="@PageUrl(number.Value)" aria-current="page">@number</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="@PageUrl(number.Value)" aria-label="Page @number">@number</a>
+                    }
+                }
+                @if (Model.PageNumber < Model.TotalPages)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" href="@PageUrl(Model.PageNumber + 1)">Next</a>
+                }
+            </div>
+        }
+    </nav>
+}

@@ -8,6 +8,12 @@
 
 @{
     var top = new PageTopViewModel("Parts") { ButtonText = "Main button", ButtonUrl = "#" }.Under("Development", null);
+    var now = new DateTimeOffset(2026, 12, 21, 9, 14, 0, TimeSpan.FromHours(6));
+    IReadOnlyList<HistoryRowViewModel> History =
+    [
+        new(now.AddDays(-1), "admin", "Role Registrar given", null, "karim.hossain"),
+        new(now, "admin", "Session timeout (minutes)", "30", "15")
+    ];
 }
 <partial name="_PageTop" model="top" />
 
@@ -20,10 +26,10 @@
 
 <h2 class="h5 mt-4">Number boxes</h2>
 <div class="row g-3 mb-3">
-    <div class="col-6 col-xl-3"><div class="uas-box h-100"><div class="uas-stat-label">Active users</div><div class="uas-stat-value">4,812</div></div></div>
-    <div class="col-6 col-xl-3"><div class="uas-box h-100"><div class="uas-stat-label">Locked accounts</div><div class="uas-stat-value">3</div></div></div>
-    <div class="col-6 col-xl-3"><div class="uas-box h-100"><div class="uas-stat-label">Failed messages</div><div class="uas-stat-value">0</div></div></div>
-    <div class="col-6 col-xl-3"><div class="uas-box h-100"><div class="uas-stat-label">Last backup</div><div class="uas-stat-value">21 Dec</div></div></div>
+    <div class="col-6 col-xl-3"><number-box label="Active users" value="4,812" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Locked accounts" value="3" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Failed messages" value="0" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Last backup" value="21 Dec" /></div>
 </div>
 
 <div class="row g-3 mb-3">
@@ -31,9 +37,9 @@
         <div class="uas-box h-100">
             <h2 class="uas-box-title">To do</h2>
             <ul class="uas-todo">
-                <li><a href="#">Approve notice – Winter vacation</a><span class="uas-label uas-label-wait">Waiting</span></li>
-                <li><a href="#">Name correction – Rahim Uddin</a><span class="uas-label uas-label-bad">Overdue</span></li>
-                <li><a href="#">Check the backup of 20 Dec 2026</a><span class="uas-label uas-label-on">Done</span></li>
+                <li><a href="#">Approve notice – Winter vacation</a><status-label state="Wait">Waiting</status-label></li>
+                <li><a href="#">Name correction – Rahim Uddin</a><status-label state="Bad">Overdue</status-label></li>
+                <li><a href="#">Check the backup of 20 Dec 2026</a><status-label state="On">Done</status-label></li>
             </ul>
         </div>
     </div>
@@ -63,10 +69,10 @@
 
 <h2 class="h5 mt-4">Labels</h2>
 <div class="d-flex flex-wrap gap-2 mb-3">
-    <span class="uas-label uas-label-on">Active</span>
-    <span class="uas-label uas-label-wait">Waiting</span>
-    <span class="uas-label uas-label-off">Inactive</span>
-    <span class="uas-label uas-label-bad">Locked</span>
+    <status-label state="On">Active</status-label>
+    <status-label state="Wait">Waiting</status-label>
+    <status-label state="Off">Inactive</status-label>
+    <status-label state="Bad">Locked</status-label>
 </div>
 
 <h2 class="h5 mt-4">Buttons</h2>
@@ -86,20 +92,24 @@
     <button type="button" class="btn btn-sm btn-link">Clear</button>
     <button type="button" class="btn btn-sm btn-primary" disabled>Saving…</button>
 </div>
+<p class="uas-muted small">A form sent with POST switches its buttons off and shows "Saving…" (UI-50); try it here:</p>
+<form method="post" class="mb-3">
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
 
 <h2 class="h5 mt-4">List: filter line, table, page numbers</h2>
 <div class="uas-box mb-3">
-    <form class="row g-2 align-items-end mb-3" method="get">
+    <form class="row g-2 align-items-end mb-3 uas-filter" method="get">
         <div class="col-12 col-md-4"><label class="form-label small mb-1" for="parts-q">Search</label><input id="parts-q" class="form-control form-control-sm" placeholder="Name or user name" /></div>
         <div class="col-6 col-md-3"><label class="form-label small mb-1" for="parts-role">Role</label><select id="parts-role" class="form-select form-select-sm"><option>All roles</option><option>Teacher</option></select></div>
         <div class="col-6 col-md-2"><label class="form-label small mb-1" for="parts-status">Status</label><select id="parts-status" class="form-select form-select-sm"><option>All</option><option>Active</option></select></div>
-        <div class="col-12 col-md-3 d-flex gap-2"><button type="button" class="btn btn-sm btn-primary">Search</button><a href="#" class="btn btn-sm btn-link">Clear</a></div>
+        <partial name="_FilterButtons" />
     </form>
     <div class="table-responsive">
         <table class="table mb-2">
             <thead>
                 <tr>
-                    <th scope="col"><a href="#" class="uas-sort" aria-sort="ascending">User name</a></th>
+                    <th scope="col" aria-sort="ascending"><a href="#" class="uas-sort">User name</a></th>
                     <th scope="col">Name</th>
                     <th scope="col">Status</th>
                     <th scope="col" class="text-end">Fee due</th>
@@ -108,43 +118,35 @@
                 </tr>
             </thead>
             <tbody>
-                <tr><td><a href="#">nasrin.akter</a></td><td>Dr. Nasrin Akter</td><td><span class="uas-label uas-label-on">Active</span></td><td class="text-end">৳ 0.00</td><td class="text-end">21 Dec 2026, 9:14 AM</td>
+                <tr><td><a href="#">nasrin.akter</a></td><td>Dr. Nasrin Akter</td><td><status-label state="On">Active</status-label></td><td class="text-end">৳ 0.00</td><td class="text-end">21 Dec 2026, 9:14 AM</td>
                     <td class="uas-actions"><a href="#" class="btn btn-sm btn-outline-secondary">Edit</a> <a href="#" class="btn btn-sm btn-outline-danger">Deactivate</a></td></tr>
-                <tr><td><a href="#">tanvir.ahmed</a></td><td>Tanvir Ahmed</td><td><span class="uas-label uas-label-bad">Locked</span></td><td class="text-end">৳ 12,500.00</td><td class="text-end">18 Dec 2026, 4:02 PM</td>
+                <tr><td><a href="#">tanvir.ahmed</a></td><td>Tanvir Ahmed</td><td><status-label state="Bad">Locked</status-label></td><td class="text-end">৳ 12,500.00</td><td class="text-end">18 Dec 2026, 4:02 PM</td>
                     <td class="uas-actions"><a href="#" class="btn btn-sm btn-outline-secondary">Edit</a></td></tr>
-                <tr><td><a href="#">salma.begum</a></td><td>সালমা বেগম</td><td><span class="uas-label uas-label-off">Inactive</span></td><td class="text-end">৳ 700.00</td><td class="text-end">2 Mar 2026, 11:30 AM</td>
+                <tr><td><a href="#">salma.begum</a></td><td>সালমা বেগম</td><td><status-label state="Off">Inactive</status-label></td><td class="text-end">৳ 700.00</td><td class="text-end">2 Mar 2026, 11:30 AM</td>
                     <td class="uas-actions"><a href="#" class="btn btn-sm btn-outline-secondary">View</a></td></tr>
             </tbody>
         </table>
     </div>
-    <nav class="uas-pager d-flex flex-wrap justify-content-between align-items-center gap-2" aria-label="Page numbers">
-        <span class="uas-muted">Showing 1–20 of 236</span>
-        <div class="d-flex gap-1">
-            <a href="#" class="btn btn-sm btn-outline-secondary">Previous</a>
-            <a href="#" class="btn btn-sm btn-primary" aria-current="page">1</a>
-            <a href="#" class="btn btn-sm btn-outline-secondary">2</a>
-            <a href="#" class="btn btn-sm btn-outline-secondary">Next</a>
-        </div>
-    </nav>
+    <partial name="_Pager" model="new PagerViewModel(3, 20, 12, 236)" />
 </div>
 
 <h2 class="h5 mt-4">Empty list</h2>
 <div class="uas-box mb-3">
-    <p class="uas-empty mb-0">No account matches. Change the filters.</p>
+    <empty-list>No account matches. Change the filters.</empty-list>
 </div>
 
 <h2 class="h5 mt-4">Table on the pages of students (rows become boxes on a phone)</h2>
 <table class="table uas-table-cards mb-3">
     <thead><tr><th scope="col">Course</th><th scope="col" class="text-end">Credits</th><th scope="col">Status</th></tr></thead>
     <tbody>
-        <tr><td data-label="Course">CSE 1101 Structured Programming</td><td data-label="Credits" class="text-end">3.00</td><td data-label="Status"><span class="uas-label uas-label-on">Registered</span></td></tr>
-        <tr><td data-label="Course">MAT 1103 Calculus</td><td data-label="Credits" class="text-end">3.00</td><td data-label="Status"><span class="uas-label uas-label-wait">Waiting</span></td></tr>
+        <tr><td data-label="Course">CSE 1101 Structured Programming</td><td data-label="Credits" class="text-end">3.00</td><td data-label="Status"><status-label state="On">Registered</status-label></td></tr>
+        <tr><td data-label="Course">MAT 1103 Calculus</td><td data-label="Credits" class="text-end">3.00</td><td data-label="Status"><status-label state="Wait">Waiting</status-label></td></tr>
     </tbody>
 </table>
 
 <h2 class="h5 mt-4">Form</h2>
 <div class="uas-box uas-form mb-3">
-    <p class="uas-muted small">Fields with * are required</p>
+    <partial name="_RequiredNote" />
     <div class="row g-3">
         <div class="col-md-6">
             <label class="form-label uas-required" for="parts-name">Full name</label>
@@ -186,15 +188,17 @@
 </div>
 
 <h2 class="h5 mt-4">History</h2>
-<div class="table-responsive mb-3">
-    <table class="table">
-        <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Old value</th><th scope="col">New value</th></tr></thead>
-        <tbody>
-            <tr><td>21 Dec 2026, 9:14 AM</td><td>admin</td><td>Session timeout</td><td>30</td><td>15</td></tr>
-            <tr><td>20 Dec 2026, 2:30 PM</td><td>admin</td><td>Role Registrar given</td><td></td><td>karim.hossain</td></tr>
-        </tbody>
-    </table>
+<div class="mb-3">
+    <partial name="_History" model="History" />
 </div>
+
+<h2 class="h5 mt-4">Confirmation of a dangerous action</h2>
+<form method="post" class="mb-3">
+    <confirmation effect="Rahim Uddin can no longer sign in, and open sessions end at once. Nothing is deleted." button="Deactivate the account" cancel-url="#">
+        <label class="form-label uas-required" for="parts-confirm-reason">Reason</label>
+        <textarea id="parts-confirm-reason" class="form-control" rows="3"></textarea>
+    </confirmation>
+</form>
 
 <h2 class="h5 mt-4">Tabs</h2>
 <ul class="nav nav-tabs mb-3">
@@ -205,11 +209,11 @@
 
 <h2 class="h5 mt-4">Formats</h2>
 <dl class="row mb-3">
-    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">21 Dec 2026</dd>
-    <dt class="col-sm-3">Time</dt><dd class="col-sm-9">2:30 PM</dd>
-    <dt class="col-sm-3">Date and time</dt><dd class="col-sm-9">21 Dec 2026, 9:14 AM</dd>
-    <dt class="col-sm-3">Money</dt><dd class="col-sm-9">৳ 12,500.00</dd>
-    <dt class="col-sm-3">Marks</dt><dd class="col-sm-9">78.50</dd>
-    <dt class="col-sm-3">GPA</dt><dd class="col-sm-9">3.75</dd>
+    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">@DisplayText.Show(new DateOnly(2026, 12, 21))</dd>
+    <dt class="col-sm-3">Time</dt><dd class="col-sm-9">@DisplayText.Show(new TimeOnly(14, 30))</dd>
+    <dt class="col-sm-3">Date and time</dt><dd class="col-sm-9">@DisplayText.Show(new DateTimeOffset(2026, 12, 21, 9, 14, 0, TimeSpan.FromHours(6)))</dd>
+    <dt class="col-sm-3">Money</dt><dd class="col-sm-9">@DisplayText.Money(12500m)</dd>
+    <dt class="col-sm-3">Marks</dt><dd class="col-sm-9">@DisplayText.Marks(78.5m)</dd>
+    <dt class="col-sm-3">GPA</dt><dd class="col-sm-9">@DisplayText.Gpa(3.75m)</dd>
     <dt class="col-sm-3">Bangla text</dt><dd class="col-sm-9">ঢাকা বিশ্ববিদ্যালয় – <strong>পরীক্ষার ফলাফল</strong></dd>
 </dl>

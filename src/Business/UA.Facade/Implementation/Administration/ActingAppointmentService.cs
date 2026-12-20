@@ -21,13 +21,13 @@ internal sealed class ActingAppointmentService(
     ICurrentUser currentUser, IClock clock) : IActingAppointmentService
 {
     private const string RuleId = "FR-SEC-05";
-    private const int PageSize = 25;
+    private const int PageSize = ListPaging.PageSize;
 
     public async Task<PagedResult<ActingAppointmentDto>> ListAsync(int pageNumber, CancellationToken cancellationToken = default)
     {
         await access.RequireForAsync(Permissions.ActingAppointmentManage, departmentId: null, cancellationToken);
-        pageNumber = Math.Max(1, pageNumber);
         var total = await appointments.Query().CountAsync(cancellationToken);
+        pageNumber = ListPaging.PageFor(pageNumber, total);
         var page = await Detailed().OrderByDescending(a => a.StartDate).ThenByDescending(a => a.Id)
             .Skip((pageNumber - 1) * PageSize).Take(PageSize).ToListAsync(cancellationToken);
         return new PagedResult<ActingAppointmentDto>([.. page.Select(ToDto)], pageNumber, PageSize, total);

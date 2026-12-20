@@ -1,0 +1,25 @@
+@using UA.Facade.Interface.Administration
+@inject ISignInService SignInService
+@{
+    // UI-64: the session ends after this time without activity (FR-SEC-01); every page starts it again.
+    var timeout = await SignInService.GetSessionTimeoutAsync(Context.RequestAborted);
+}
+<div class="modal" id="uas-session-warning" tabindex="-1" aria-labelledby="uas-session-warning-title" aria-hidden="true"
+     data-session-seconds="@((int)timeout.TotalSeconds)"
+     data-keep-alive-url="@Url.Action("KeepAlive", "MyAccount", new { area = "" })"
+     data-sign-in-url="@Url.Action("Login", "Account", new { area = "" })">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                <h2 class="uas-box-title" id="uas-session-warning-title">Stay signed in?</h2>
+                <p class="mb-0">You will be signed out in two minutes because nothing happened on this page.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-uas-stay>Stay signed in</button>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-link">Sign out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

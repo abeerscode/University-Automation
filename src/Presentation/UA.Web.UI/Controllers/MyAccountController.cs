@@ -11,4 +11,9 @@ public class MyAccountController(IMyAccountService myAccountService) : Controlle
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
         await myAccountService.GetAsync(cancellationToken) is { } account ? View(account) : Challenge();
+
+    /// <summary>"Stay signed in" (UI-64): a request of a signed-in person starts the session time again.</summary>
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult KeepAlive() => NoContent();
 }

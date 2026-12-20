@@ -1,5 +1,17 @@
-@* UI-59: the message after an action, until the next page. *@
+@* UI-59, UI-67: the message after an action, until the next page. *@
 @if (TempData[StatusMessage.Key] is string message)
 {
-    <div class="uas-message" role="status">@message</div>
+    var kind = TempData[StatusMessage.KindKey] as string;
+    if (kind == StatusMessage.Error)
+    {
+        <div class="uas-message uas-message-error" role="alert">@message</div>
+    }
+    else if (kind == StatusMessage.Warning)
+    {
+        <div class="uas-message" role="status">Warning: @message</div>
+    }
+    else
+    {
+        <div class="uas-message" role="status">@message</div>
+    }
 }
