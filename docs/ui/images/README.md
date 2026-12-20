@@ -6,7 +6,7 @@ Put the images that you name in `../ui-decision.md` here.
 - **Format:** PNG or JPG; SVG also for the logo. At most about 2 MB each, so the repository stays small.
 - **Names:** short, in lower case, with no spaces, saying what is shown: `menu-example.png`, `student-dashboard-sketch.jpg`.
   The logo is `logo.png` or `logo.svg`.
-- **In the answer:** write the file name after `- Reference:` and say what you like in it.
+- **In the answer:** write the file name after `- Reference image:` and say in your answer what you like in it.
 - **Screenshot on a Mac:** press Shift + Command + 4 and drag over the part you want. The picture is saved on the desktop;
   move it here and rename it.
 

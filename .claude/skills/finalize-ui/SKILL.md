@@ -25,7 +25,7 @@ Then read the status lines of both files in `docs/ui/`:
 
 1. Take every question D-nn. An empty answer accepts the proposal. An empty ★ answer also takes the proposal, and is listed
    in part 1.
-   **References.** For each `- Reference:` line, and for links or images named in an answer:
+   **References.** For each `- Reference website:` and `- Reference image:` line that is filled in, and for links or images named in an answer:
    - Open every image in `docs/ui/images/` with the Read tool and look at it. A file that is named but missing goes to part 1.
    - Read a link with the `web-fetch` agent. It returns text, not the look: take from it only what text can show (menu items,
      structure, wording). When the answer asks for its look and there is no image, list it in part 1 and ask for a screenshot.
