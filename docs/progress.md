@@ -34,6 +34,9 @@
 - [ ] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator
 - [ ] **FR-SEC-14** (M) Import the data of every batch running at go-live through the import service (SR-18)
 
+- [ ] **SCHEMA SEC1a** Add the scope of an approval record and the authorisation of privileged roles (Q-10, Q-11) to `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1a` in `docs/database/approvals.md` (design ready, waiting for approval; the key has no row there yet)
+- [ ] **Q-10, Q-11** (after SEC1a) Ask for the scope of a university-level decision and check it; give a privileged role only with an approval record
+
 *Should / Could items, after the Musts above:*
 
 - [ ] **FR-SEC-02** (S) Require multi-factor authentication for the Registrar, Controller, Accountant, System…

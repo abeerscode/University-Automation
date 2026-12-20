@@ -982,3 +982,149 @@ Approving SEC1 accepts the proposed answers below, unless you write otherwise in
 14. **Two requirement questions** are in `docs/questions.md` with proposed answers: Q-05 (may the System
     Administrator see marks in the audit log?) and Q-06 (do the session and lockout settings wait for the next
     semester?). Neither answer changes a table.
+
+## SEC1a: approval scope and authorised roles (Draft)
+
+- Status: Draft, waiting for approval in `../approvals.md` (the key has no row there yet)
+- Requirements covered: BR-41, BR-43, FR-SEC-03 to FR-SEC-06, FR-SEC-09, SR-04, with the product owner's
+  answers Q-10 and Q-11 of 2026-12-20 in `../../questions.md`
+- Depends on approved keys: SEC1
+- Size: 2 new tables, 1 new column in each of 3 tables of SEC1, 1 new seed row and 5 changed ones. No column of SEC1 changes or disappears.
+
+Why: Q-11 asks that a decision of a university-level body counts in a department only when its scope says so, and SEC1
+has no column for that scope. Q-10 asks for an independent authorisation of permanent privileged roles, and
+`sec.UserRole` cannot refer to one.
+
+### Tables of SEC1a
+
+#### sec.ApprovalRecord (one new column)
+
+Purpose: says for whom the decision counts. Requirements: BR-41, FR-SEC-09, Q-11.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Scope | nvarchar(30) | Yes | | | University, SelectedDepartments, OwnDepartment. Null only in records made before SEC1a |
+
+Indexes: none.
+Check constraints: `CK_ApprovalRecord_Scope`: one of the values above or null; `CK_ApprovalRecord_ScopeDepartment`:
+`Scope IS NULL`, or `Scope = 'OwnDepartment'` with `DepartmentId` set, or another scope with `DepartmentId` null.
+Seed data: none.
+
+- A departmental body (Department Chairman, Academic Committee, Examination Committee) always has `OwnDepartment`.
+- For every other body the person who records the decision must choose the whole university or name the departments.
+  Nothing is chosen in advance.
+- A record with `Scope` null counts only in its `DepartmentId`. When that is null too, it authorises nothing new. It is
+  put right by a correction (BR-41), which asks for the scope. What it authorised before stays valid.
+- `SelectedDepartments` authorises an action of a named department, never one for the whole university.
+
+#### sec.ApprovalRecordDepartment (new)
+
+Purpose: the departments a decision of a university-level body names. Requirements: BR-41, FR-SEC-09, Q-11. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| ApprovalRecordId | int | No | FK | sec.ApprovalRecord.Id | a record with `Scope = SelectedDepartments` has one row or more; the Facade checks this, because it spans two tables |
+| DepartmentId | int | No | FK | aca.Department.Id | |
+
+Indexes: `UX_ApprovalRecordDepartment_ApprovalRecordId_DepartmentId` (unique),
+`IX_ApprovalRecordDepartment_DepartmentId`.
+Seed data: none.
+
+The rows are saved with their record and never changed or deleted (BR-42). Only a record with
+`Scope = SelectedDepartments` may have rows here; the Facade refuses them for any other scope.
+
+#### sec.ApprovalRecordRole (new)
+
+Purpose: the person, role and department that an order of the type ROLE or ACT (acting appointment) names, one row for
+each. Requirements: BR-41, BR-43, FR-SEC-04, FR-SEC-05, Q-10. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| ApprovalRecordId | int | No | FK | sec.ApprovalRecord.Id | a record of the type ROLE or ACT has one row or more, a record of another type has none; the Facade checks both |
+| UserAccountId | int | No | FK | sec.UserAccount.Id | who receives the role. The account is therefore created before the order is recorded |
+| RoleId | int | No | FK | sec.Role.Id | a role with `NeedsAuthorization = 1` |
+| DepartmentId | int | Yes | FK | aca.Department.Id | set when the role's scope is Department, otherwise null. The scope of the record must cover it |
+
+Indexes: `UX_ApprovalRecordRole_ApprovalRecordId_UserAccountId_RoleId_DepartmentId` (unique; SQL Server treats two
+nulls as equal here), `IX_ApprovalRecordRole_UserAccountId`, `IX_ApprovalRecordRole_RoleId`,
+`IX_ApprovalRecordRole_DepartmentId`.
+Seed data: none.
+
+The text in `Subject` is for readers only: the system compares these rows with the role or the acting appointment that
+is given. The rows are saved with their record and never changed or deleted (BR-42).
+
+`sec.ActingAppointment` already refers to its order and needs no new column. The Facade checks that the order has a row
+for the same person, office and department. An ACT record made before SEC1a has no rows: it stays valid for the
+appointments it already authorised, and needs a correction before a new one.
+
+#### sec.Role (one new column)
+
+Purpose: marks the privileged roles. Requirements: FR-SEC-04, FR-SEC-06, Q-10.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| NeedsAuthorization | bit | No | | | default 0. 1: the role is given only with an approval record |
+
+Seed data: 1 for Registrar, ControllerOfExaminations, Accountant, DepartmentChairman and SystemAdministrator.
+
+#### sec.UserRole (one new column)
+
+Purpose: the authorisation behind a privileged role. Requirements: FR-SEC-04, FR-SEC-06, BR-41, Q-10.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| ApprovalRecordRoleId | int | Yes | FK | sec.ApprovalRecordRole.Id | required by the Facade when the role has `NeedsAuthorization = 1`; its person, role and department must be those of this row. Null for other roles, for roles given before SEC1a and for the first administrator, who is made at start-up |
+
+Indexes: `UX_UserRole_ApprovalRecordRoleId` (unique, where `ApprovalRecordRoleId IS NOT NULL AND RevokedAt IS NULL`):
+one line of an order gives one role. When a used line is free again is open point 5; the Facade checks it.
+
+When an order is corrected (BR-41), the Facade follows `SupersedesId`: a line that the earlier version had used counts as
+used in the correction too. If the correction leaves out or changes a line whose role or acting appointment is still in
+force or still to come, that role or appointment must be ended first. Otherwise the correction is refused, so that
+nobody keeps a role that only a wrong order supports.
+
+#### sec.ApprovalType (one new seed row)
+
+Seed data: ROLE Role assignment.
+
+### Relationships of SEC1a
+
+```mermaid
+erDiagram
+    ApprovalRecord ||--o{ ApprovalRecordDepartment : "counts for"
+    Department ||--o{ ApprovalRecordDepartment : "named in"
+    ApprovalRecord ||--o{ ApprovalRecordRole : orders
+    UserAccount ||--o{ ApprovalRecordRole : receives
+    Role ||--o{ ApprovalRecordRole : "given by"
+    Department |o--o{ ApprovalRecordRole : "role in"
+    ApprovalRecordRole |o--o{ UserRole : authorises
+```
+
+### Open points of SEC1a for the product owner
+
+Approving SEC1a accepts the proposed answers below, unless you write otherwise in the Notes column.
+
+1. **Which roles are privileged?** Q-10 does not name them. Proposed: Registrar, Controller of Examinations,
+   Accountant, Department Chairman and System Administrator, that is, the four offices of FR-SEC-05 and the
+   administrator.
+2. **What is an independent authorisation?** Proposed: a written order, recorded as an approval record of the type
+   ROLE. The person who records it is neither the System Administrator who gives the role nor someone who receives a
+   role by it (BR-43). A record without a known recorder does not count. One exception is needed on a new
+   installation, where nobody else can record approvals yet: the administrator may record the order for the first
+   Registrar. The exception ends for good once any account has been given the role Registrar, even if that role never
+   started, has ended or was revoked.
+3. **Roles with an end date and acting appointments.** Q-10 speaks of permanent assignments. Proposed: the order is
+   needed for these roles with and without an end date, and the rule of point 2 on who records it also holds for the
+   orders of acting appointments. Otherwise an end date far in the future would avoid the rule.
+4. **Who may order a privileged role?** Q-11 asks the system to check the issuing authority, but the requirements do
+   not say which body appoints whom. Proposed: the Syndicate for all five roles, and the Registrar also for the
+   Accountant, the Department Chairman and the System Administrator. An order of another body is refused. The same
+   question for acting appointments is Q-12 in `../../questions.md`.
+5. **May one order give a role twice?** Proposed: no, except to put an entry mistake right. The line of the order is
+   free again only when the role was revoked before its start date or on the day it was entered. Who loses the role
+   later and is to receive it again needs a new order.
+
+SEC1a does not settle Q-15 (an administrator who widens their own role in the permission matrix). If the answer is a
+second administrator who confirms the change, that needs a further table change.
