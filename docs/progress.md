@@ -41,7 +41,7 @@
 
 - [ ] **FR-SEC-02** (S) Require multi-factor authentication for the Registrar, Controller, Accountant, System…
 - [ ] **FR-SEC-11** (S) Show dashboards of counts and trends for the Registrar, Controller, Chairmen and Accountant
-- [ ] **FR-SEC-15** (S) The System Administrator shall maintain the notification templates of Section 12 per channel
+- [x] **FR-SEC-15** (S) The System Administrator shall maintain the notification templates of Section 12 per channel
 - [ ] **FR-SEC-16** (C) Archive the records of graduated batches without deleting any history
 
 ### Academic Management: core — `docs/requirements/03-academic-management.md`

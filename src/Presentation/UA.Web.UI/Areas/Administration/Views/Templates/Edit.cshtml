@@ -1,0 +1,55 @@
+@model EditTemplateViewModel
+@{
+    var channel = Model.Channel switch { "InApp" => "Portal", "Sms" => "SMS", _ => Model.Channel };
+    ViewData["Title"] = $"{Model.EventName}: {channel}";
+}
+
+<p><a asp-action="Index">Notification templates</a></p>
+<h1 class="text-break">@Model.EventName: @channel</h1>
+<form asp-action="Edit" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    @if (Model.Channel != "Sms")
+    {
+        <div class="mb-3">
+            <label asp-for="Subject" class="form-label"></label>
+            <input asp-for="Subject" class="form-control" />
+            <span asp-validation-for="Subject" class="text-danger"></span>
+        </div>
+    }
+    <div class="mb-3">
+        <label asp-for="Body" class="form-label"></label>
+        <textarea asp-for="Body" class="form-control" rows="8" aria-describedby="placeholders"></textarea>
+        <span asp-validation-for="Body" class="text-danger"></span>
+        <div id="placeholders" class="form-text text-break">
+            The system fills in these placeholders:
+            @foreach (var name in Model.Placeholders)
+            {
+                <code class="me-2">@($"{{{{{name}}}}}")</code>
+            }
+            @if (Model.Channel == "Sms")
+            {
+                <br /><text>Never write marks, grades or amounts in an SMS.</text>
+            }
+        </div>
+    </div>
+    @if (Model.Channel == "InApp")
+    {
+        <input type="hidden" asp-for="IsEnabled" value="true" />
+        <p class="small">The message in the portal is always on.</p>
+    }
+    else
+    {
+        <div class="form-check mb-3">
+            <input asp-for="IsEnabled" class="form-check-input" />
+            <label asp-for="IsEnabled" class="form-check-label"></label>
+        </div>
+    }
+    <button type="submit" class="btn btn-primary">Save the template</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

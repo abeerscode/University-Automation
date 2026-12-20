@@ -83,6 +83,9 @@ internal static class NotificationSeed
         Template(index + 1, NotificationChannel.Sms, null, row.Text, SmsFromTheStart.Contains(row.Code))
     }).ToArray();
 
+    /// <summary>The fullest first text of each event: the email.</summary>
+    public static IEnumerable<(string Code, string Text)> FirstTexts => EventRows.Select(row => (row.Code, EmailText(row.Code, row.Text)));
+
     /// <summary>FR-SEC-10: the notice itself is sent by email, not only its title.</summary>
     private static string EmailText(string code, string text) =>
         code == "SEC.NoticePublished" ? text + "\n\n{{NoticeText}}" : text;

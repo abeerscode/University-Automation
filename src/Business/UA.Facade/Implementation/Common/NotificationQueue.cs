@@ -28,7 +28,7 @@ internal sealed class NotificationQueue(
             RecipientId = recipient.Id,
             NotificationEventId = notificationEvent.Id,
             EventKey = eventKey,
-            Title = MessageTemplate.Render(inApp.Subject!, allValues),
+            Title = MessageTemplate.RenderTitle(inApp.Subject!, allValues),
             Body = MessageTemplate.Render(inApp.Body, allValues)
         };
         AddDelivery(NotificationChannel.Email, recipient.Email);
@@ -45,7 +45,7 @@ internal sealed class NotificationQueue(
             {
                 Channel = channel,
                 Destination = destination,
-                Subject = template.Subject is null ? null : MessageTemplate.Render(template.Subject, allValues),
+                Subject = template.Subject is null ? null : MessageTemplate.RenderTitle(template.Subject, allValues),
                 Body = MessageTemplate.Render(template.Body, allValues),
                 Status = DeliveryStatus.Queued,
                 NextAttemptAt = clock.Now,

@@ -1,0 +1,30 @@
+@model IReadOnlyList<TemplateEventDto>
+@{
+    ViewData["Title"] = "Notification templates";
+    var modules = new Dictionary<string, string>
+    {
+        ["ADM"] = "Admission", ["STU"] = "Students", ["ACA"] = "Academics", ["EXM"] = "Examinations", ["FIN"] = "Finance", ["SEC"] = "Security and notices"
+    };
+    var channels = new Dictionary<string, string> { ["InApp"] = "Portal", ["Email"] = "Email", ["Sms"] = "SMS" };
+}
+
+<h1>Notification templates</h1>
+<p>The system sends these messages. Choose a channel to change its text. A grey channel is switched off.</p>
+@foreach (var module in Model.GroupBy(e => e.ModuleCode))
+{
+    <h2 class="h4 mt-4">@modules.GetValueOrDefault(module.Key, module.Key)</h2>
+    <ul class="list-group">
+        @foreach (var item in module)
+        {
+            <li class="list-group-item d-flex flex-wrap gap-2 align-items-center">
+                <span class="me-auto">@item.Name</span>
+                @foreach (var template in item.Templates)
+                {
+                    var channel = channels.GetValueOrDefault(template.Channel, template.Channel);
+                    <a class="btn btn-sm @(template.IsEnabled ? "btn-outline-primary" : "btn-outline-secondary")" asp-action="Edit" asp-route-id="@template.Id"
+                       aria-label="@item.Name, @channel@(template.IsEnabled ? "" : ", switched off")">@channel@(template.IsEnabled ? "" : " (off)")</a>
+                }
+            </li>
+        }
+    </ul>
+}

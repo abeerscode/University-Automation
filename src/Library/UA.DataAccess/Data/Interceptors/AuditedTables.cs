@@ -50,6 +50,10 @@ internal static class AuditedTables
             WithoutValue = [nameof(NoticeVersion.Body)],
             AlwaysLogged = [nameof(NoticeVersion.NoticeId), nameof(NoticeVersion.VersionNo)]
         },
+        [typeof(NotificationTemplate)] = new(ModuleCodes.Administration)
+        {
+            AlwaysLogged = [nameof(NotificationTemplate.NotificationEventId), nameof(NotificationTemplate.Channel)]
+        },
         [typeof(RestoreRun)] = new(ModuleCodes.Administration) { AlwaysLogged = [nameof(RestoreRun.BackupRunId), nameof(RestoreRun.Purpose)] },
         [typeof(ConfigurationParameter)] = new(ModuleCodes.Administration),
         [typeof(ConfigurationParameterValue)] = new(ModuleCodes.Administration)
