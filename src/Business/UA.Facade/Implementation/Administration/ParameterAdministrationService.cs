@@ -88,9 +88,11 @@ internal sealed class ParameterAdministrationService(
 
         await unitOfWork.ExecuteInTransactionAsync(async () =>
         {
-            var partner = await FindPartnerAsync(parameter.Code, change.DepartmentId, effectiveFrom, cancellationToken);
-            if (ParameterRule.FindProblem(parameter, value, partner) is { } problem)
-                throw new BusinessRuleException(RuleId, problem);
+            foreach (var (department, partner) in await FindPartnersAsync(parameter.Code, change.DepartmentId, effectiveFrom, cancellationToken))
+            {
+                if (ParameterRule.FindProblem(parameter, value, partner) is { } problem)
+                    throw new BusinessRuleException(RuleId, department is null ? problem : $"{department} has a value of its own. {problem}");
+            }
 
             var last = await values.Query()
                 .Where(v => v.ConfigurationParameterId == parameter.Id && v.DepartmentId == change.DepartmentId)
@@ -133,21 +135,34 @@ internal sealed class ParameterAdministrationService(
         parameters.Query().AsNoTracking().AsSplitQuery().Include(p => p.OwnerRole).Include(p => p.AuthorityBody);
 
     /// <summary>
-    /// The value that the new one is compared with, when the parameter is one of a pair. Every change of the pair also writes
+    /// The values that the new one is compared with, when the parameter is one of a pair; otherwise one null. A change for the
+    /// whole university also counts in a department that has its own value only for the partner (Q-13). Every change of the pair also writes
     /// the same parameter row, read here before the value: of two changes at the same moment the second conflicts (SR-12).
     /// </summary>
-    private async Task<decimal?> FindPartnerAsync(
+    private async Task<List<(string? Department, decimal? Value)>> FindPartnersAsync(
         string code, int? departmentId, DateOnly date, CancellationToken cancellationToken)
     {
         if (ParameterRule.PartnerOf(code) is not { } partnerCode)
-            return null;
+            return [(null, null)];
 
         var firstCode = string.CompareOrdinal(code, partnerCode) < 0 ? code : partnerCode;
         parameters.Update(await parameters.Query().SingleAsync(p => p.Code == firstCode, cancellationToken));
-        var rows = await values.Query().AsNoTracking()
-            .Where(v => v.ConfigurationParameter.Code == partnerCode && v.IsCurrent && v.EffectiveFrom <= date)
+        var rows = await values.Query().AsNoTracking().Include(v => v.ConfigurationParameter).Include(v => v.Department)
+            .Where(v => (v.ConfigurationParameter.Code == partnerCode || v.ConfigurationParameter.Code == code)
+                && v.IsCurrent && v.EffectiveFrom <= date)
             .ToListAsync(cancellationToken);
-        return decimal.Parse(InForce(rows, departmentId, date)!.Value, CultureInfo.InvariantCulture);
+        var partners = rows.Where(v => v.ConfigurationParameter.Code == partnerCode).ToList();
+        List<(string? Department, decimal? Value)> found = [(null, PartnerFor(departmentId))];
+        if (departmentId is null)
+        {
+            var withOwnValue = rows.Where(v => v.ConfigurationParameter.Code == code).Select(v => v.DepartmentId).ToHashSet();
+            found.AddRange(partners.Where(v => v.DepartmentId is not null && !withOwnValue.Contains(v.DepartmentId))
+                .DistinctBy(v => v.DepartmentId).Select(v => ((string?)v.Department!.Name, PartnerFor(v.DepartmentId))));
+        }
+
+        return found;
+
+        decimal? PartnerFor(int? department) => decimal.Parse(InForce(partners, department, date)!.Value, CultureInfo.InvariantCulture);
     }
 
     /// <summary>The department's own value when it has one, otherwise the university's.</summary>

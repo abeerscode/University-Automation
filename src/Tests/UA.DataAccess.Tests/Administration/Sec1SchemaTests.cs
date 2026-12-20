@@ -115,6 +115,22 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
         Assert.Equal(expected, value.Value);
     }
 
+    [Theory]
+    [InlineData("SEC.SessionTimeoutMinutes", 5, 30)]
+    [InlineData("SEC.LockoutFailedAttempts", 3, 10)]
+    [InlineData("SEC.LockoutMinutes", 5, 60)]
+    [InlineData("ACA.CollegiateThreshold", 75, 100)]
+    [InlineData("ACA.SectionSize", 1, null)]
+    [InlineData("ACA.MaximumDurationYears", 1, null)]
+    public async Task FRSEC08_Seed_has_the_limits_that_the_product_owner_set(string code, int minimum, int? maximum)
+    {
+        await using var context = fixture.CreateContext();
+
+        var parameter = await context.ConfigurationParameters.SingleAsync(p => p.Code == code, Token);
+
+        Assert.Equal((minimum, maximum), (parameter.MinValue, parameter.MaxValue));
+    }
+
     [Fact]
     public async Task Seed_has_every_reference_row()
     {

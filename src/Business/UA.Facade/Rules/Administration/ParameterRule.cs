@@ -11,12 +11,6 @@ public static class ParameterRule
     /// <summary>BR-20: the grades of a passed course (BR-18).</summary>
     private static readonly string[] PassedGrades = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "D"];
 
-    /// <summary>With zero nobody could sign in, or no section could have a student.</summary>
-    private static readonly string[] AtLeastOne =
-    [
-        ParameterCodes.SectionSize, ParameterCodes.SessionTimeoutMinutes, ParameterCodes.LockoutFailedAttempts, ParameterCodes.LockoutMinutes
-    ];
-
     /// <summary>The first of each pair is never more than the second.</summary>
     private static readonly (string Lower, string Upper)[] Pairs =
     [
@@ -65,7 +59,7 @@ public static class ParameterRule
                 : $"{value} is not a grade of a passed course. Use one of these: {string.Join(", ", PassedGrades)}.";
 
         var number = decimal.Parse(value, CultureInfo.InvariantCulture);
-        var minimum = parameter.MinValue ?? (AtLeastOne.Contains(parameter.Code) ? 1 : 0);
+        var minimum = parameter.MinValue ?? 0;
         var maximum = parameter.MaxValue ?? parameter.Unit switch { "%" => 100m, "GPA" or "CGPA" => 4m, _ => null as decimal? };
         if (number < minimum)
             return $"The value is too low. Use {Show(minimum)} or more.";

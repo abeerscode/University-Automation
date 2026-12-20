@@ -1,6 +1,7 @@
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using UA.DataAccess.Interface.Common;
+using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
 using UA.Facade.DTO.Administration;
@@ -72,6 +73,8 @@ public class ParameterAdministrationServiceTests
             IsPerDepartment = isPerDepartment, DataType = ParameterDataType.Integer, RequirementId = "BR-06"
         };
         _parameters.Add(parameter);
+        if (id == Timeout)
+            (parameter.MinValue, parameter.MaxValue) = (5, 30);
         AddValue(parameter, null, 1, value, new DateOnly(2000, 1, 1));
     }
 
@@ -153,6 +156,20 @@ public class ParameterAdministrationServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => _service.ChangeAsync(CreditsChange() with { DepartmentId = 9 }, Token));
         await Assert.ThrowsAsync<NotFoundException>(() => _service.ChangeAsync(CreditsChange() with { ParameterId = 99 }, Token));
         Assert.Equal(3, _values.Count);
+    }
+
+    [Fact]
+    public async Task FRSEC08_A_university_value_also_fits_the_own_values_of_the_departments()
+    {
+        _approvals.RequireAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(31);
+        AddValue(_parameters[2], 1, 1, "20", new DateOnly(2026, 1, 1)).Department = new Department { Id = 1, Name = "Computer Science" };
+        var change = CreditsChange("22", lastVersionNo: 1) with { DepartmentId = null };
+
+        Assert.StartsWith("Computer Science has a value of its own. The value is higher than 20", await RefusalAsync(change), StringComparison.Ordinal);
+
+        AddValue(_parameters[0], 1, 1, "16", new DateOnly(2026, 1, 1)); // the department no longer follows the university
+        await _service.ChangeAsync(change, Token);
+        Assert.Equal("22", _values.Last().Value);
     }
 
     [Fact]

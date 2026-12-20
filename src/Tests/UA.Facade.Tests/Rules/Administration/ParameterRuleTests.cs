@@ -47,13 +47,23 @@ public class ParameterRuleTests
             Parameter(ParameterCodes.CollegiateThreshold, "%", ParameterDataType.Decimal, min: 75), value, partner: 60) is null);
 
     [Theory]
-    [InlineData(ParameterCodes.SessionTimeoutMinutes, "0", false)]
-    [InlineData(ParameterCodes.SessionTimeoutMinutes, "1", true)]
-    [InlineData(ParameterCodes.LockoutFailedAttempts, "0", false)]
-    [InlineData(ParameterCodes.LockoutMinutes, "0", false)]
-    [InlineData("ACA.SectionOverflowTolerance", "0", true)]
-    public void FRSEC08_Zero_is_refused_where_nothing_would_work_with_it(string code, string value, bool isAllowed) =>
-        Assert.Equal(isAllowed, ParameterRule.FindProblem(Parameter(code), value, partner: null) is null);
+    [InlineData("4", "too low")]
+    [InlineData("5", null)]
+    [InlineData("30", null)]
+    [InlineData("31", "too high")]
+    public void FRSEC08_A_value_outside_the_limits_of_the_parameter_is_refused(string value, string? expected)
+    {
+        var problem = ParameterRule.FindProblem(Parameter(ParameterCodes.SessionTimeoutMinutes, "minutes", min: 5, max: 30), value, partner: null);
+
+        if (expected is null)
+            Assert.Null(problem);
+        else
+            Assert.Contains(expected, problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FRSEC08_Zero_is_allowed_when_the_parameter_has_no_lower_limit() =>
+        Assert.Null(ParameterRule.FindProblem(Parameter("ACA.SectionOverflowTolerance"), "0", partner: null));
 
     [Fact]
     public void FRSEC08_A_grade_point_is_at_most_4()

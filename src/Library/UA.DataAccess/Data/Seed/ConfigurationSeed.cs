@@ -5,7 +5,7 @@ namespace UA.DataAccess.Data.Seed;
 
 /// <summary>
 /// The single-value parameters of Section 13 with their defaults. IDs follow the position in the list: add new rows
-/// at the end and never reorder.
+/// at the end and never reorder. The limits are those of Q-13; ParameterRule adds the ones that follow from the unit.
 /// </summary>
 internal static class ConfigurationSeed
 {
@@ -16,9 +16,9 @@ internal static class ConfigurationSeed
     [
         new("ADM.SeatsPerIntake", "Seats per department per intake", "120", ParameterDataType.Integer, "seats", RoleCodes.AdmissionCommittee, null, ParameterAppliesFrom.NextBatch, true, "BR-03"),
         new("ADM.ApplicantRetentionYears", "Years to keep the data of applicants not admitted", "2", ParameterDataType.Integer, "years", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, false, "NFR-PRV-03"),
-        new("ACA.SectionSize", "Section size", "40", ParameterDataType.Integer, "students", RoleCodes.Registrar, null, ParameterAppliesFrom.NextBatch, true, "BR-03"),
+        new("ACA.SectionSize", "Section size", "40", ParameterDataType.Integer, "students", RoleCodes.Registrar, null, ParameterAppliesFrom.NextBatch, true, "BR-03", MinValue: 1m),
         new("ACA.SectionOverflowTolerance", "Students allowed above the section size", "5", ParameterDataType.Integer, "students", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, true, "BR-03"),
-        new("ACA.MaximumDurationYears", "Maximum duration of the program", "7", ParameterDataType.Integer, "years", RoleCodes.Registrar, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, false, "BR-02"),
+        new("ACA.MaximumDurationYears", "Maximum duration of the program", "7", ParameterDataType.Integer, "years", RoleCodes.Registrar, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, false, "BR-02", MinValue: 1m),
         new("ACA.SemesterCreditsMin", "Minimum credits per semester", "15", ParameterDataType.Decimal, "credits", RoleCodes.DepartmentChairman, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, true, "BR-06"),
         new("ACA.SemesterCreditsMax", "Maximum credits per semester", "25", ParameterDataType.Decimal, "credits", RoleCodes.DepartmentChairman, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, true, "BR-06"),
         new("ACA.ProgramCreditsMin", "Minimum credits of a program", "140", ParameterDataType.Decimal, "credits", RoleCodes.DepartmentChairman, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, true, "BR-06"),
@@ -26,7 +26,7 @@ internal static class ConfigurationSeed
         new("ACA.LateRegistrationDays", "Length of the late registration period", "5", ParameterDataType.Integer, "working days", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, false, "BR-09"),
         new("ACA.LastRegistrationDay", "Last registration day, counted from the start of the semester", "15", ParameterDataType.Integer, "working days", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, false, "BR-09"),
         new("ACA.ExcusedAbsenceWeeks", "Excused absence limit per semester", "3", ParameterDataType.Integer, "weeks", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, false, "BR-10"),
-        new("ACA.CollegiateThreshold", "Collegiate attendance threshold", "75", ParameterDataType.Decimal, "%", RoleCodes.DepartmentChairman, null, ParameterAppliesFrom.NextSemester, true, "BR-11", MinValue: 75m),
+        new("ACA.CollegiateThreshold", "Collegiate attendance threshold", "75", ParameterDataType.Decimal, "%", RoleCodes.DepartmentChairman, null, ParameterAppliesFrom.NextSemester, true, "BR-11", MinValue: 75m, MaxValue: 100m),
         new("ACA.DisCollegiateThreshold", "Attendance below which a student is dis-collegiate", "60", ParameterDataType.Decimal, "%", RoleCodes.DepartmentChairman, null, ParameterAppliesFrom.NextSemester, true, "BR-11"),
         new("EXM.ClassTestsHeld", "Class tests held, course of 3 or more credits", "4", ParameterDataType.Integer, "tests", RoleCodes.DepartmentChairman, null, ParameterAppliesFrom.NextSemester, true, "BR-13"),
         new("EXM.ClassTestsCounted", "Best class tests counted, course of 3 or more credits", "3", ParameterDataType.Integer, "tests", RoleCodes.DepartmentChairman, null, ParameterAppliesFrom.NextSemester, true, "BR-13"),
@@ -52,9 +52,9 @@ internal static class ConfigurationSeed
         new("STU.GraduationCgpa", "Lowest CGPA for graduation", "2.50", ParameterDataType.Decimal, "CGPA", RoleCodes.Registrar, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, false, "BR-25"),
         new("STU.DistinctionCgpa", "Lowest CGPA for a degree with distinction", "3.75", ParameterDataType.Decimal, "CGPA", RoleCodes.Registrar, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, false, "BR-25"),
         new("FAC.GuestAccountExpiryDays", "Life of a guest account after the last result", "30", ParameterDataType.Integer, "days", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.NextSemester, false, "FR-FAC-02"),
-        new("SEC.SessionTimeoutMinutes", "Session timeout without activity", "30", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01"),
-        new("SEC.LockoutFailedAttempts", "Failed sign-ins before an account locks", "5", ParameterDataType.Integer, "attempts", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01"),
-        new("SEC.LockoutMinutes", "Length of the account lock", "15", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01")
+        new("SEC.SessionTimeoutMinutes", "Session timeout without activity", "30", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01", MinValue: 5m, MaxValue: 30m),
+        new("SEC.LockoutFailedAttempts", "Failed sign-ins before an account locks", "5", ParameterDataType.Integer, "attempts", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01", MinValue: 3m, MaxValue: 10m),
+        new("SEC.LockoutMinutes", "Length of the account lock", "15", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01", MinValue: 5m, MaxValue: 60m)
     ];
 
     public static object[] Parameters { get; } = Rows.Select((row, index) => (object)new
@@ -65,6 +65,7 @@ internal static class ConfigurationSeed
         row.DataType,
         row.Unit,
         row.MinValue,
+        row.MaxValue,
         OwnerRoleId = AdministrationSeed.RoleId(row.OwnerRole),
         AuthorityBodyId = row.AuthorityBody is null ? (int?)null : AdministrationSeed.ApprovingBodyId(row.AuthorityBody),
         row.AppliesFrom,
@@ -87,5 +88,6 @@ internal static class ConfigurationSeed
 
     private sealed record Row(
         string Code, string Name, string Default, ParameterDataType DataType, string Unit, string OwnerRole, string? AuthorityBody,
-        ParameterAppliesFrom AppliesFrom, bool IsPerDepartment, string RequirementId, decimal? MinValue = null);
+        ParameterAppliesFrom AppliesFrom, bool IsPerDepartment, string RequirementId, decimal? MinValue = null,
+        decimal? MaxValue = null);
 }
