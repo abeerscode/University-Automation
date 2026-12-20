@@ -7,19 +7,20 @@ To request changes: set `Changes requested` and write what to change in the Note
 
 A migration named `<KEY>_<Name>` can only be created when `<KEY>` is `Approved` here.
 
-| Key  | Status   | Date       | Design file                          | Notes |
-| ---- | -------- | ---------- | ------------------------------------ | ----- |
-| SEC1 | Approved | 2026-12-19 | schema/07-administration-security.md |       |
-| ACA1 | Pending  |            | schema/03-academic-management.md     |       |
-| FAC1 | Pending  |            | schema/06-faculty-staff.md           |       |
-| STU1 | Pending  |            | schema/02-student-management.md      |       |
-| ACA2 | Pending  |            | schema/03-academic-management.md     |       |
-| FAC2 | Pending  |            | schema/06-faculty-staff.md           |       |
-| FIN1 | Pending  |            | schema/05-fees-finance.md            |       |
-| EXM1 | Pending  |            | schema/04-examination-results.md     |       |
-| STU2 | Pending  |            | schema/02-student-management.md      |       |
-| ACA3 | Pending  |            | schema/03-academic-management.md     |       |
-| ADM1 | Pending  |            | schema/01-admission.md               |       |
-| WEB1 | Pending  |            | schema/08-university-website.md      |       |
+| Key   | Status   | Date       | Design file                          | Notes |
+| ----- | -------- | ---------- | ------------------------------------ | ----- |
+| SEC1  | Approved | 2026-12-19 | schema/07-administration-security.md |       |
+| SEC1a | Approved | 2026-12-21 | schema/07-administration-security.md |       |
+| ACA1  | Approved | 2026-12-21 | schema/03-academic-management.md     |       |
+| FAC1  | Approved | 2026-12-21 | schema/06-faculty-staff.md           |       |
+| STU1  | Pending  |            | schema/02-student-management.md      |       |
+| ACA2  | Pending  |            | schema/03-academic-management.md     |       |
+| FAC2  | Pending  |            | schema/06-faculty-staff.md           |       |
+| FIN1  | Pending  |            | schema/05-fees-finance.md            |       |
+| EXM1  | Pending  |            | schema/04-examination-results.md     |       |
+| STU2  | Pending  |            | schema/02-student-management.md      |       |
+| ACA3  | Pending  |            | schema/03-academic-management.md     |       |
+| ADM1  | Pending  |            | schema/01-admission.md               |       |
+| WEB1  | Pending  |            | schema/08-university-website.md      |       |
 
 <!-- For a later change to an approved design, add a new key such as ACA1a with status Pending. -->
