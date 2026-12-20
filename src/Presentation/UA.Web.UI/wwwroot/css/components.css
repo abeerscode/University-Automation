@@ -402,6 +402,23 @@ a.uas-box:hover {
 
 /* ---------- Top of a page (UI-15) ---------- */
 
+/* The main button on the right; on a phone under the title. */
+.uas-page-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 576px) {
+  .uas-page-top {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+}
+
 .uas-path {
   font-size: 0.8rem;
   color: var(--uas-gray-600);

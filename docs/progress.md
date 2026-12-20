@@ -47,7 +47,7 @@
 ### User interface — `docs/requirements/ui.md`
 
 - [x] **UI-04 to UI-09, UI-65, UI-66, UI-69** Theme: CSS files with the colours as variables, the old site.css rules moved, and the development page with every part (`/Development/Parts`, development only)
-- [ ] **UI-10 to UI-25** Shared layouts: portal with the side menu and submenus, sign-in box, public top menu and footer
+- [x] **UI-10 to UI-25** Shared layouts: portal with the side menu and submenus, sign-in box, public top menu and footer (the public pages About, Departments, Admission, Results and Contact are placeholders until FR-WEB-01, FR-WEB-04, FR-WEB-05)
 - [ ] **UI-37 to UI-64, UI-67, UI-68** Shared parts: table, filter line, page numbers, labels, buttons, form fields, boxes, messages, confirmation, formats, error pages, printing, session warning
 - [ ] **UI-01 to UI-03** Move the existing pages (sign-in, notices, Administration) to the new layouts and parts
 - [ ] **UI-26, UI-34** Dashboard frame, with the System Administrator's boxes (the other dashboards come with their modules and FR-SEC-11)

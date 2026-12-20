@@ -1,16 +1,15 @@
 @{
     ViewData["Title"] = "Parts";
+    // The parts are checked inside the portal, where most of them are used.
+    Layout = "_PortalLayout";
 }
 
 @* UI-69: every button, table, form field, box, label and message in one place. Only in development. *@
 
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-    <div>
-        <div class="uas-path"><a asp-controller="Home" asp-action="Index">Home</a> / Development / Parts</div>
-        <h1 class="uas-title">Parts</h1>
-    </div>
-    <button type="button" class="btn btn-primary">Main button</button>
-</div>
+@{
+    var top = new PageTopViewModel("Parts") { ButtonText = "Main button", ButtonUrl = "#" }.Under("Development", null);
+}
+<partial name="_PageTop" model="top" />
 
 <div class="uas-message" role="status">Saved. The registration window for Spring 2027 is open.</div>
 <div class="uas-message" role="status">Warning: the semester has started; the change applies from the next semester.</div>

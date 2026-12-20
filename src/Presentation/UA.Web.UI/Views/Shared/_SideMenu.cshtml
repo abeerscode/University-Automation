@@ -1,0 +1,91 @@
+@using UA.Facade.Interface.Administration
+@inject IAuthorizationService AuthorizationService
+@inject IMyAccountService MyAccountService
+@{
+    // UI-11, UI-16 to UI-19, UI-22 to UI-24: one side menu with the pages of all the person's roles.
+    var currentArea = ViewContext.RouteData.Values["area"] as string;
+    var currentController = ViewContext.RouteData.Values["controller"] as string;
+    var account = await MyAccountService.GetAsync(Context.RequestAborted);
+
+    var modules = new List<(AreaLink Area, List<AreaPage> Pages)>();
+    foreach (var link in AreaNavigation.Links)
+    {
+        var pages = new List<AreaPage>();
+        foreach (var areaPage in link.Pages)
+        {
+            if ((await AuthorizationService.AuthorizeAsync(User, areaPage.Permission)).Succeeded)
+                pages.Add(areaPage);
+        }
+        if (pages.Count > 0)
+            modules.Add((link, pages));
+    }
+
+    string? Current(bool isCurrent) => isCurrent ? "page" : null;
+}
+
+<aside class="uas-side offcanvas-lg offcanvas-start" tabindex="-1" id="uas-side" aria-label="Main menu">
+    <div class="uas-side-body offcanvas-body">
+        <div class="uas-brand">
+            <a class="uas-brand-name" asp-area="" asp-controller="Dashboard" asp-action="Index">UAS<small>University Automation System</small></a>
+            <button type="button" class="uas-side-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#uas-side">Close</button>
+        </div>
+
+        <nav class="uas-menu-scroll" aria-label="Pages">
+            <ul class="uas-menu" id="uas-menu">
+                <li>
+                    @{ var onDashboard = currentArea is null && currentController == "Dashboard"; }
+                    <a class="uas-menu-link @(onDashboard ? "active" : null)" aria-current="@Current(onDashboard)"
+                       asp-area="" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                </li>
+                <li>
+                    @{ var onNotices = currentArea is null && currentController == "Notices"; }
+                    <a class="uas-menu-link @(onNotices ? "active" : null)" aria-current="@Current(onNotices)"
+                       asp-area="" asp-controller="Notices" asp-action="Index" asp-route-id="">Notices</a>
+                </li>
+                @foreach (var (link, pages) in modules)
+                {
+                    var isOpen = link.Area == currentArea;
+                    var submenuId = $"uas-submenu-{link.Area.ToLowerInvariant()}";
+                    <li>
+                        <button type="button" class="uas-menu-main @(isOpen ? "current" : "collapsed")"
+                                data-bs-toggle="collapse" data-bs-target="#@submenuId"
+                                aria-expanded="@(isOpen ? "true" : "false")" aria-controls="@submenuId">@link.Area</button>
+                        <ul class="uas-submenu collapse @(isOpen ? "show" : null)" id="@submenuId" data-bs-parent="#uas-menu">
+                            @foreach (var menuPage in pages)
+                            {
+                                var isCurrent = isOpen && menuPage.Controller == currentController;
+                                <li>
+                                    <a class="uas-menu-link @(isCurrent ? "active" : null)" aria-current="@Current(isCurrent)"
+                                       asp-area="@link.Area" asp-controller="@menuPage.Controller" asp-action="Index" asp-route-id="">@menuPage.Title</a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ul>
+        </nav>
+
+        <div class="uas-user">
+            @if (account is not null)
+            {
+                <div class="uas-user-name">@account.DisplayName</div>
+                <ul class="uas-user-roles">
+                    @foreach (var role in account.Roles)
+                    {
+                        <li>@DisplayText.Role(role)</li>
+                    }
+                </ul>
+            }
+            <div class="uas-user-links">
+                <a asp-area="" asp-controller="MyAccount" asp-action="Index">My account</a>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="uas-user-signout">Sign out</button>
+                </form>
+            </div>
+            <div class="uas-user-small">
+                <a asp-area="" asp-controller="Home" asp-action="Help">Help</a>
+                <a asp-area="" asp-controller="Home" asp-action="About">About</a>
+            </div>
+        </div>
+    </div>
+</aside>

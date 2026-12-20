@@ -1,0 +1,20 @@
+@* UI-10, UI-11, UI-14, UI-16, UI-17: every page after sign-in. The side menu, no header and no footer. *@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <partial name="_Head" />
+</head>
+<body>
+    <div class="uas-portal">
+        <partial name="_SideMenu" />
+        <main class="uas-main">
+            <button class="uas-menu-button d-lg-none mb-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#uas-side"
+                    aria-controls="uas-side">☰ Menu</button>
+            <partial name="_StatusMessage" />
+            @RenderBody()
+        </main>
+    </div>
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

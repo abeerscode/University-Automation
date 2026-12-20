@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Help";
+    // Opened from the side menu (UI-11): in the portal for a signed-in person.
+    var inPortal = User.Identity?.IsAuthenticated == true;
+    Layout = inPortal ? "_PortalLayout" : "_PublicLayout";
+}
+
+@if (inPortal)
+{
+    <partial name="_PageTop" model='new PageTopViewModel("Help")' />
+}
+else
+{
+    <h1 class="uas-public-title">Help</h1>
+}
+<div class="uas-form">
+    <h2 class="h5 mt-4">Finding a page</h2>
+    <p>After you sign in, the menu on the left shows every page your roles allow. Click a module to see its pages. On a phone, open the menu with the button ☰ Menu at the top of the page.</p>
+    <h2 class="h5 mt-4">Signing in</h2>
+    <p>If you forgot your password, choose "Forgot your password?" on the sign-in page; a link for a new one is sent to you. After too many wrong passwords the account is locked for a while; the sign-in page says until when.</p>
+    <h2 class="h5 mt-4">A page you need is missing</h2>
+    <p>Pages depend on your roles. Ask the System Administrator if you need a role that you do not have.</p>
+</div>

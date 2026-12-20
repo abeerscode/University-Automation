@@ -1,0 +1,18 @@
+@* UI-10: the sign-in layout, one small white box in the middle of the page. *@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="uas-signin-page">
+    <main class="uas-signin">
+        <a class="uas-signin-brand" asp-area="" asp-controller="Home" asp-action="Index">UAS<small>University Automation System</small></a>
+        <div class="uas-signin-box">
+            <partial name="_StatusMessage" />
+            @RenderBody()
+        </div>
+    </main>
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

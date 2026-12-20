@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IAccessService, AccessService>();
         services.AddScoped<IPermissionMatrixService, PermissionMatrixService>();
         services.AddScoped<IUserAccountService, UserAccountService>();
+        services.AddScoped<IMyAccountService, MyAccountService>();
         services.AddScoped<IParameterAdministrationService, ParameterAdministrationService>();
         services.AddScoped<IActingAppointmentService, ActingAppointmentService>();
         services.AddScoped<IActingAppointmentNoticeService, ActingAppointmentNoticeService>();

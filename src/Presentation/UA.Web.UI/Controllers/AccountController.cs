@@ -126,7 +126,7 @@ public class AccountController(
         var now = clock.Now;
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserPrincipal.Create(signedIn.User),
             new AuthenticationProperties { IssuedUtc = now, ExpiresUtc = now + signedIn.SessionTimeout });
-        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Index", "Home");
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Index", "Dashboard");
     }
 
     private RedirectToActionResult BackToLogin(string? returnUrl)

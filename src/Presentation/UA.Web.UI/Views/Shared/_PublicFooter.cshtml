@@ -1,0 +1,27 @@
+@inject UA.Framework.Time.IClock Clock
+@* UI-12, UI-13: the footer of the public website. The contact details are placeholders until the university gives them. *@
+<footer class="uas-footer">
+    <div class="uas-wrap">
+        <div class="row g-4">
+            <div class="col-md-5">
+                <h2 class="uas-footer-title">University Automation System</h2>
+                <div class="uas-placeholder">[Address – to be provided]</div>
+                <div class="uas-placeholder">[Telephone – to be provided]</div>
+                <div class="uas-placeholder">[Email – to be provided]</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <h2 class="uas-footer-title">Useful links</h2>
+                <div><a asp-area="" asp-controller="Home" asp-action="Admission">Admission</a></div>
+                <div><a asp-area="" asp-controller="Notices" asp-action="Index" asp-route-id="">Notices</a></div>
+                <div><a asp-area="" asp-controller="Home" asp-action="Results">Results</a></div>
+            </div>
+            <div class="col-6 col-md-4">
+                <h2 class="uas-footer-title">Help</h2>
+                <div><a asp-area="" asp-controller="Home" asp-action="Contact">Contact</a></div>
+                <div><a asp-area="" asp-controller="Home" asp-action="About">About</a></div>
+                <div><a asp-area="" asp-controller="Account" asp-action="Login">Sign in</a></div>
+            </div>
+        </div>
+        <div class="uas-footer-bottom">© @Clock.Today.Year University Automation System</div>
+    </div>
+</footer>

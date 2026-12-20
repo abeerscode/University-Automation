@@ -1,0 +1,28 @@
+@model PageTopViewModel
+@* UI-15, UI-67: the top of every portal page, built once. *@
+<div class="uas-page-top">
+    <div>
+        <nav class="uas-path" aria-label="Path">
+            <a asp-area="" asp-controller="Dashboard" asp-action="Index">Home</a>
+            @foreach (var step in Model.Path)
+            {
+                <span aria-hidden="true">/</span>
+                if (step.Url is null)
+                {
+                    <span>@step.Text</span>
+                }
+                else
+                {
+                    <a href="@step.Url">@step.Text</a>
+                }
+            }
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">@Model.Title</span>
+        </nav>
+        <h1 class="uas-title">@Model.Title</h1>
+    </div>
+    @if (Model.ButtonText is not null && Model.ButtonUrl is not null)
+    {
+        <a class="btn btn-primary" href="@Model.ButtonUrl">@Model.ButtonText</a>
+    }
+</div>

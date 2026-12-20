@@ -1,0 +1,69 @@
+@* UI-10, UI-12, UI-14, UI-20: the public website with the white top menu and the black footer. *@
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
+    var items = new (string Text, string Controller, string Action)[]
+    {
+        ("Home", "Home", "Index"), ("About", "Home", "About"), ("Departments", "Home", "Departments"),
+        ("Admission", "Home", "Admission"), ("Notices", "Notices", "Index"), ("Results", "Home", "Results"),
+        ("Contact", "Home", "Contact")
+    };
+    bool IsCurrent((string Text, string Controller, string Action) item) =>
+        item.Controller == controller && (item.Controller != "Home" || item.Action == action);
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <partial name="_Head" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg uas-public-nav" aria-label="Main menu">
+        <div class="uas-wrap d-flex flex-wrap align-items-center">
+            <a class="uas-brand-name me-4" asp-area="" asp-controller="Home" asp-action="Index">UAS<small>University Automation System</small></a>
+            <button class="uas-menu-button ms-auto d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#uas-public-menu"
+                    aria-controls="uas-public-menu" aria-expanded="false">☰ Menu</button>
+            <div class="collapse navbar-collapse" id="uas-public-menu">
+                <ul class="navbar-nav me-auto gap-lg-1">
+                    @foreach (var item in items)
+                    {
+                        var isCurrent = IsCurrent(item);
+                        <li class="nav-item">
+                            <a class="nav-link @(isCurrent ? "active" : null)" aria-current="@(isCurrent ? "page" : null)"
+                               asp-area="" asp-controller="@item.Controller" asp-action="@item.Action" asp-route-id="">@item.Text</a>
+                        </li>
+                    }
+                </ul>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="btn btn-primary my-2 my-lg-0" asp-area="" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                }
+                else
+                {
+                    <a class="btn btn-primary my-2 my-lg-0" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    @if (ViewData["FullWidth"] is true)
+    {
+        @* The page sets its own sections, each with a uas-wrap inside (the home page). *@
+        <main>
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        <main class="uas-public-main">
+            <div class="uas-wrap">
+                <partial name="_StatusMessage" />
+                @RenderBody()
+            </div>
+        </main>
+    }
+
+    <partial name="_PublicFooter" />
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,28 +1,439 @@
 /*
- * UAS layouts (UI-10 to UI-21, UI-66): side menu, sign-in box, public top menu and footer.
+ * UAS layouts (UI-10 to UI-21, UI-66): portal with the side menu, sign-in box, public top menu and footer.
  * Colours only through the variables of theme.css.
  */
 
-/* Interim top bar, until the portal layout with the side menu (UI-10 to UI-25) replaces it. */
-.uas-topbar {
+/* ---------- Name of the system (UI-01, UI-02) ---------- */
+
+.uas-brand-name {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+  text-decoration: none;
+  color: inherit;
+}
+
+.uas-brand-name:hover {
+  color: inherit;
+}
+
+.uas-brand-name small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  color: var(--uas-gray-600);
+}
+
+/* ☰ Menu button (UI-17, UI-20, UI-21). */
+.uas-menu-button {
+  background-color: var(--uas-white);
+  color: var(--uas-black);
+  border: 1px solid var(--uas-gray-200);
+  border-radius: var(--uas-radius);
+  padding: 4px 12px;
+  font-size: 0.875rem;
+}
+
+.uas-menu-button:hover {
+  background-color: var(--uas-gray-50);
+}
+
+/* ---------- Portal (UI-10, UI-11, UI-14 to UI-19) ---------- */
+
+.uas-portal {
+  min-height: 100vh;
+}
+
+@media (min-width: 992px) {
+  .uas-portal {
+    display: flex;
+  }
+}
+
+.uas-main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--uas-content-space);
+}
+
+/* The side menu: black, 240 px; from 992 px always open and fixed while the page scrolls. */
+.uas-side,
+.uas-side.offcanvas-lg {
+  --bs-offcanvas-width: var(--uas-side-width);
+  --bs-offcanvas-bg: var(--uas-black);
+  --bs-offcanvas-color: var(--uas-white);
+  background-color: var(--uas-black);
+  color: var(--uas-white);
+}
+
+@media (min-width: 992px) {
+  .uas-side {
+    flex: 0 0 var(--uas-side-width);
+    width: var(--uas-side-width);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    background-color: var(--uas-black) !important;
+  }
+}
+
+.uas-side-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.uas-side .uas-brand {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px;
+  border-bottom: 1px solid var(--uas-gray-800);
+}
+
+.uas-side .uas-brand-name small {
+  color: var(--uas-gray-200);
+}
+
+.uas-side-close {
+  background: none;
+  border: 1px solid var(--uas-gray-600);
+  border-radius: var(--uas-radius);
+  color: var(--uas-white);
+  font-size: 0.8rem;
+  padding: 2px 10px;
+}
+
+.uas-side-close:hover {
+  background-color: var(--uas-gray-800);
+}
+
+.uas-menu-scroll {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.uas-menu,
+.uas-submenu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.uas-menu {
+  padding: 12px 0;
+}
+
+/* Links and main items: light text on black, dark gray under the mouse (UI-19). */
+.uas-menu-link,
+.uas-menu-main {
+  display: block;
+  width: 100%;
+  padding: 8px 20px;
+  color: var(--uas-gray-200);
+  background: none;
+  border: 0;
+  text-align: start;
+  text-decoration: none;
+}
+
+.uas-menu-link:hover,
+.uas-menu-main:hover {
+  background-color: var(--uas-gray-800);
+  color: var(--uas-white);
+}
+
+.uas-submenu .uas-menu-link {
+  padding-left: 32px;
+  font-size: 0.925rem;
+}
+
+/* The current page: white with black bold text; its main item bold (UI-19). */
+.uas-menu-link.active,
+.uas-menu-link.active:hover {
+  background-color: var(--uas-white);
+  color: var(--uas-black);
+  font-weight: 600;
+}
+
+.uas-menu-main.current {
+  color: var(--uas-white);
+  font-weight: 600;
+}
+
+/* The arrow of a main item turns when its submenu opens (UI-18). */
+.uas-menu-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.uas-menu-main::after {
+  content: "\25B8";
+  font-size: 0.8rem;
+  transform: rotate(90deg);
+}
+
+.uas-menu-main.collapsed::after {
+  transform: none;
+}
+
+/* UI-18: the submenu slides open in about 0.2 seconds, the only movement of the system (UI-09). */
+.uas-submenu.collapsing {
+  transition: height var(--uas-submenu-slide) ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uas-submenu.collapsing {
+    transition: none !important;
+  }
+}
+
+/* Keyboard focus on black: a white outline. */
+.uas-side :focus-visible {
+  outline-color: var(--uas-white);
+  outline-offset: -2px;
+}
+
+/* The person at the bottom of the side menu (UI-11, UI-24). */
+.uas-user {
+  padding: 16px 20px;
+  border-top: 1px solid var(--uas-gray-800);
+  font-size: 0.85rem;
+}
+
+.uas-user-name {
+  font-weight: 600;
+}
+
+.uas-user-roles {
+  list-style: none;
+  margin: 2px 0 8px;
+  padding: 0;
+  color: var(--uas-gray-200);
+  font-size: 0.8rem;
+}
+
+.uas-user-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.uas-user-links form {
+  margin: 0;
+}
+
+.uas-user a,
+.uas-user-signout {
+  color: var(--uas-gray-200);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.uas-user a:hover,
+.uas-user-signout:hover {
+  color: var(--uas-white);
+  text-decoration: underline;
+}
+
+.uas-user-small {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+}
+
+/* ---------- Sign-in (UI-10) ---------- */
+
+.uas-signin {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--uas-public-space);
+}
+
+.uas-signin-brand {
+  font-weight: 700;
+  font-size: 1.4rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--uas-black);
+  margin-bottom: 16px;
+}
+
+.uas-signin-brand small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--uas-gray-600);
+}
+
+.uas-signin-box {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--uas-white);
+  border: 1px solid var(--uas-gray-200);
+  border-radius: var(--uas-radius);
+  padding: 24px;
+}
+
+.uas-signin-box h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+/* ---------- Public website (UI-10, UI-12 to UI-14, UI-20) ---------- */
+
+.uas-wrap {
+  width: 100%;
+  max-width: var(--uas-public-width);
+  margin: 0 auto;
+  padding: 0 var(--uas-public-space);
+}
+
+.uas-public-nav {
   background-color: var(--uas-white);
   border-bottom: 1px solid var(--uas-gray-200);
 }
 
-.uas-topbar .navbar-brand {
-  font-weight: 700;
-  white-space: normal;
-}
-
-.uas-topbar .nav-link {
+.uas-public-nav .nav-link {
   color: var(--uas-black);
-}
-
-.uas-topbar .nav-link:hover {
-  background-color: var(--uas-gray-50);
   border-radius: var(--uas-radius);
 }
 
-.uas-topbar .nav-link.active {
+.uas-public-nav .nav-link:hover {
+  background-color: var(--uas-gray-50);
+  color: var(--uas-black);
+}
+
+.uas-public-nav .nav-link.active {
   font-weight: 600;
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--uas-black);
+}
+
+.uas-public-main {
+  padding: 32px 0 48px;
+}
+
+.uas-public-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+/* The black block of the home page. */
+.uas-hero {
+  --bs-heading-color: var(--uas-white);
+  background-color: var(--uas-black);
+  color: var(--uas-white);
+  padding: 64px 0;
+}
+
+.uas-hero p {
+  color: var(--uas-gray-200);
+  max-width: 620px;
+}
+
+.uas-hero .btn-outline-light {
+  --bs-btn-color: var(--uas-white);
+  --bs-btn-border-color: var(--uas-white);
+  --bs-btn-hover-color: var(--uas-black);
+  --bs-btn-hover-bg: var(--uas-gray-50);
+  --bs-btn-hover-border-color: var(--uas-gray-50);
+  --bs-btn-active-color: var(--uas-black);
+  --bs-btn-active-bg: var(--uas-gray-50);
+  --bs-btn-active-border-color: var(--uas-gray-50);
+  --bs-btn-disabled-color: var(--uas-white);
+  --bs-btn-disabled-border-color: var(--uas-white);
+}
+
+/* Sections; every second one light gray (UI-05). */
+.uas-section {
+  padding: 48px 0;
+}
+
+.uas-section-gray {
+  background-color: var(--uas-gray-50);
+}
+
+.uas-section-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+/* The latest notices on the home page. */
+.uas-notice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.uas-notice-list > li {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--uas-gray-200);
+}
+
+.uas-notice-date {
+  font-size: 0.8rem;
+  color: var(--uas-gray-600);
+  white-space: nowrap;
+  min-width: 92px;
+}
+
+/* The black footer (UI-12, UI-13). */
+.uas-footer {
+  background-color: var(--uas-black);
+  color: var(--uas-gray-200);
+  padding: 40px 0 20px;
+  font-size: 0.9rem;
+}
+
+.uas-footer-title {
+  color: var(--uas-white);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.uas-footer a {
+  color: var(--uas-gray-200);
+  text-decoration: none;
+}
+
+.uas-footer a:hover {
+  color: var(--uas-white);
+  text-decoration: underline;
+}
+
+.uas-footer :focus-visible {
+  outline-color: var(--uas-white);
+}
+
+.uas-placeholder {
+  color: var(--uas-gray-200);
+  font-style: italic;
+}
+
+.uas-footer-bottom {
+  border-top: 1px solid var(--uas-gray-700);
+  margin-top: 28px;
+  padding-top: 16px;
+  font-size: 0.8rem;
 }

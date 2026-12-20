@@ -1,6 +1,54 @@
+@model IReadOnlyList<UA.Facade.DTO.Administration.PublishedNoticeDto>
 @{
+    // UI-10: the black block with the title, a short text and two buttons; sections with boxes and the latest notices.
     ViewData["Title"] = "Home";
+    ViewData["FullWidth"] = true;
 }
 
-<h1>University Automation System</h1>
-<p>Admission, academic, examination and fee services for students, teachers and staff.</p>
+<header class="uas-hero">
+    <div class="uas-wrap">
+        <h1 class="display-6 fw-bold mb-3">University Automation System</h1>
+        <p class="mb-4">Admission, registration, examinations, results and payments in one place for students, teachers and staff.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-light" asp-controller="Home" asp-action="Admission">Apply for admission</a>
+            <a class="btn btn-outline-light" asp-controller="Home" asp-action="Results">See results</a>
+        </div>
+    </div>
+</header>
+
+<section class="uas-section">
+    <div class="uas-wrap">
+        <h2 class="uas-section-title">Quick links</h2>
+        <div class="row g-3">
+            <div class="col-6 col-md-3"><a class="uas-box h-100" asp-controller="Home" asp-action="Admission"><h3 class="uas-box-title">Admission</h3><p class="uas-muted small mb-0">The admission circular, deadlines and how to apply.</p></a></div>
+            <div class="col-6 col-md-3"><a class="uas-box h-100" asp-controller="Home" asp-action="Results"><h3 class="uas-box-title">Results</h3><p class="uas-muted small mb-0">Published admission results.</p></a></div>
+            <div class="col-6 col-md-3"><a class="uas-box h-100" asp-controller="Notices" asp-action="Index" asp-route-id=""><h3 class="uas-box-title">Notices</h3><p class="uas-muted small mb-0">Notices of the university and the departments.</p></a></div>
+            <div class="col-6 col-md-3"><a class="uas-box h-100" asp-controller="Account" asp-action="Login"><h3 class="uas-box-title">Sign in</h3><p class="uas-muted small mb-0">For applicants, students, teachers and staff.</p></a></div>
+        </div>
+    </div>
+</section>
+
+<section class="uas-section uas-section-gray">
+    <div class="uas-wrap">
+        <div class="d-flex justify-content-between align-items-baseline">
+            <h2 class="uas-section-title">Latest notices</h2>
+            <a class="small" asp-controller="Notices" asp-action="Index" asp-route-id="">All notices</a>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <p class="uas-empty mb-0">There is no notice at the moment.</p>
+        }
+        else
+        {
+            <ul class="uas-notice-list">
+                @foreach (var notice in Model)
+                {
+                    <li>
+                        <span class="uas-notice-date">@DisplayText.Show(DateOnly.FromDateTime(notice.PublishedAt.DateTime))</span>
+                        <a class="text-break" asp-controller="Notices" asp-action="Details" asp-route-id="@notice.Id">@notice.Title</a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>

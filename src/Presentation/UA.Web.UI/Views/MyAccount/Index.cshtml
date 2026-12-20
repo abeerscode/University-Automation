@@ -1,0 +1,45 @@
+@model UA.Facade.DTO.Administration.MyAccountDto
+@{
+    ViewData["Title"] = "My account";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My account")' />
+
+<div class="row g-3 uas-form">
+    <div class="col-12">
+        <div class="uas-box">
+            <h2 class="uas-box-title">Account</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">User name</dt><dd class="col-sm-8 text-break">@Model.UserName</dd>
+                <dt class="col-sm-4">Email</dt><dd class="col-sm-8 text-break">@(Model.Email ?? "None")</dd>
+                <dt class="col-sm-4">Mobile number</dt><dd class="col-sm-8">@(Model.Mobile ?? "None")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="uas-box">
+            <h2 class="uas-box-title">Roles today</h2>
+            @if (Model.Roles.Count == 0)
+            {
+                <p class="uas-empty mb-0">You hold no role today. Ask the System Administrator if you need one.</p>
+            }
+            else
+            {
+                <ul class="mb-0">
+                    @foreach (var role in Model.Roles)
+                    {
+                        <li>@DisplayText.Role(role)@(role.Until is { } until ? $" until {DisplayText.Show(until)}" : null)</li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="uas-box">
+            <h2 class="uas-box-title">Password</h2>
+            <p>To choose a new password, ask for a link by email. Your open sessions end when the new password is saved.</p>
+            <a class="btn btn-outline-secondary" asp-controller="Account" asp-action="ForgotPassword">Get a link for a new password</a>
+        </div>
+    </div>
+    <p class="uas-muted small">To change your name, email or mobile number, ask the System Administrator.</p>
+</div>

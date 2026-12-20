@@ -1,6 +1,7 @@
 @model MessageViewModel
 @{
     ViewData["Title"] = Model.Title;
+    Layout = User.Identity?.IsAuthenticated == true ? "_PortalLayout" : "_SignInLayout";
 }
 
 <h1>@Model.Title</h1>

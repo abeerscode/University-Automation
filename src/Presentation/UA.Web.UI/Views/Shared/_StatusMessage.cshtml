@@ -1,0 +1,5 @@
+@* UI-59: the message after an action, until the next page. *@
+@if (TempData[StatusMessage.Key] is string message)
+{
+    <div class="uas-message" role="status">@message</div>
+}
