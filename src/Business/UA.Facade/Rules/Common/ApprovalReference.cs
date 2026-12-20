@@ -23,6 +23,18 @@ public static partial class ApprovalReference
         return decisionDate > today ? "The date of the decision is in the future. Enter the date on the paper." : null;
     }
 
+    /// <summary>
+    /// Q-11: a decision for one department authorises nothing outside it, so neither an action of another department nor
+    /// one for the whole university. Returns the reason to refuse, or null.
+    /// </summary>
+    /// <param name="recordDepartmentId">The department of the decision; null only for a body of the whole university.</param>
+    /// <param name="actionDepartmentId">The department of the action; null when it is for the whole university.</param>
+    /// <param name="departmentName">The department of the decision, for the message.</param>
+    public static string? FindScopeProblem(int? recordDepartmentId, int? actionDepartmentId, string? departmentName) =>
+        recordDepartmentId is null || recordDepartmentId == actionDepartmentId
+            ? null
+            : $"This decision is only for the department {departmentName}. Use the reference of a decision that covers this action.";
+
     /// <summary>The reference number. Returns the reason to refuse, or null.</summary>
     /// <param name="referenceNo">The normalized number.</param>
     /// <param name="deptCode">The code of the department, or of the body when the decision is not a department's.</param>

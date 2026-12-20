@@ -38,7 +38,7 @@ public class ActingAppointmentServiceTests
     {
         _unitOfWork.ExecuteInTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<CancellationToken>())
             .Returns(call => call.Arg<Func<Task>>()());
-        _approvals.RequireAsync(Order, ApprovalTypeCodes.ActingAppointment, Arg.Any<CancellationToken>()).Returns(31);
+        _approvals.RequireAsync(Order, ApprovalTypeCodes.ActingAppointment, 2, null, Arg.Any<CancellationToken>()).Returns(31);
         _service = new ActingAppointmentService(_appointments.AsRepository(), new List<UserAccount> { _account }.AsRepository(),
             new List<Role> { _chairman }.AsRepository(),
             new List<Department> { new() { Id = 2, IsActive = true }, new() { Id = 3, IsActive = false } }.AsRepository(),
@@ -78,7 +78,7 @@ public class ActingAppointmentServiceTests
     [Fact]
     public async Task BR41_Without_an_approval_record_there_is_no_appointment()
     {
-        _approvals.RequireAsync("REG-ACT-2027-0002", Arg.Any<string>(), Arg.Any<CancellationToken>()).ThrowsAsync(new BusinessRuleException("BR-41", "none"));
+        _approvals.RequireAsync("REG-ACT-2027-0002", Arg.Any<string>(), 2, null, Arg.Any<CancellationToken>()).ThrowsAsync(new BusinessRuleException("BR-41", "none"));
 
         await Assert.ThrowsAsync<BusinessRuleException>(() => _service.RecordAsync(Request() with { ReferenceNo = "REG-ACT-2027-0002" }, Token));
 

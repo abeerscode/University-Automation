@@ -27,6 +27,7 @@ public class ApprovalRecordServiceTests
     private readonly ApprovingBody _committee = new() { Id = 2, Code = "ACOM", Name = "Academic Committee", IsDepartmental = true };
     private readonly List<ApprovalRecord> _records = [];
     private readonly List<ActingAppointment> _appointments = [];
+    private readonly List<ConfigurationParameterValue> _parameterValues = [];
     private readonly ApprovalRecordService _service;
 
     public ApprovalRecordServiceTests()
@@ -39,6 +40,7 @@ public class ApprovalRecordServiceTests
             new List<ApprovingBody> { _registrar, _committee }.AsRepository(),
             new List<Department> { new() { Id = 2, Code = "CSE" }, new() { Id = 3, Code = "BBA" } }.AsRepository(),
             new List<UserAccount> { new() { Id = 9, DisplayName = "Officer" } }.AsRepository(), _appointments.AsRepository(),
+            _parameterValues.AsRepository(),
             _reference, _documents, _unitOfWork, _access, _clock);
     }
 
@@ -148,9 +150,15 @@ public class ApprovalRecordServiceTests
             StartDate = _clock.Today, EndDate = _clock.Today.AddDays(2)
         });
 
+        _parameterValues.Add(new ConfigurationParameterValue
+        {
+            ApprovalRecordId = right.Id, ConfigurationParameter = new ConfigurationParameter { Name = "Maximum duration" }, Value = "8",
+            EffectiveFrom = new DateOnly(2028, 1, 1)
+        });
+
         var details = await _service.GetAsync(right.Id, Token);
 
-        Assert.Equal("Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", Assert.Single(details.Uses));
+        Assert.Equal(["Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", "Maximum duration: 8, from 1 Jan 2028"], details.Uses);
         Assert.Equal((wrong.Id, "Officer"), (details.Replaces!.Id, details.RecordedBy));
         Assert.Equal(right.Id, (await _service.GetAsync(wrong.Id, Token)).ReplacedBy!.Id);
     }
@@ -200,8 +208,14 @@ public class ApprovalRecordServiceTests
         Existing("REG-ACT-2027-0009", isCurrent: false);
         var record = Existing();
 
-        Assert.Equal(record.Id, await _service.RequireAsync(" reg-act-2027-0001 ", ApprovalTypeCodes.ActingAppointment, Token));
-        Assert.Contains("There is no approval record", await RefusalAsync(() => _service.RequireAsync("REG-ACT-2027-0009", "ACT", Token)), StringComparison.Ordinal);
-        Assert.Contains("needs the type FEE", await RefusalAsync(() => _service.RequireAsync(record.ReferenceNo, "FEE", Token)), StringComparison.Ordinal);
+        Assert.Equal(record.Id, await _service.RequireAsync(" reg-act-2027-0001 ", ApprovalTypeCodes.ActingAppointment, 2, cancellationToken: Token));
+        Assert.Equal(record.Id, await _service.RequireAsync(record.ReferenceNo, "ACT", null, "REG", Token));
+        Assert.Contains("decision of the Registrar", await RefusalAsync(() => _service.RequireAsync(record.ReferenceNo, "ACT", null, "AC", Token)), StringComparison.Ordinal);
+        Assert.Contains("There is no approval record", await RefusalAsync(() => _service.RequireAsync("REG-ACT-2027-0009", "ACT", null, null, Token)), StringComparison.Ordinal);
+        Assert.Contains("needs the type FEE", await RefusalAsync(() => _service.RequireAsync(record.ReferenceNo, "FEE", null, null, Token)), StringComparison.Ordinal);
+
+        var bba = Existing("BBA-ACT-2027-0001", departmentId: 3);
+        Assert.Equal(bba.Id, await _service.RequireAsync(bba.ReferenceNo, "ACT", 3, cancellationToken: Token));
+        Assert.Contains("only for the department", await RefusalAsync(() => _service.RequireAsync(bba.ReferenceNo, "ACT", 2, cancellationToken: Token)), StringComparison.Ordinal);
     }
 }

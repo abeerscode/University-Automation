@@ -29,10 +29,13 @@ public interface IApprovalRecordService
 /// <summary>Lets a service of the Facade require the paper decision behind an action (BR-41).</summary>
 internal interface IApprovalReferenceService
 {
-    /// <summary>Returns the ID of the current record with this number and type.</summary>
+    /// <summary>Returns the ID of the current record with this number and type that covers the department.</summary>
     /// <param name="referenceNo">As the user typed it.</param>
     /// <param name="typeCode">A constant of <see cref="Framework.Constants.ApprovalTypeCodes"/>.</param>
+    /// <param name="departmentId">The department of the action; null when it is for the whole university (Q-11).</param>
+    /// <param name="bodyCode">The only body that may decide this; null when the rule names none.</param>
     /// <param name="cancellationToken">Ends the query.</param>
     /// <exception cref="Framework.Exceptions.BusinessRuleException">There is no such record.</exception>
-    Task<int> RequireAsync(string referenceNo, string typeCode, CancellationToken cancellationToken = default);
+    Task<int> RequireAsync(
+        string referenceNo, string typeCode, int? departmentId, string? bodyCode = null, CancellationToken cancellationToken = default);
 }

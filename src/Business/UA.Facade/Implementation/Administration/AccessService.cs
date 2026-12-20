@@ -30,17 +30,32 @@ internal sealed class AccessService(
     {
         var access = await FindAccessAsync(permission, cancellationToken);
         Use(access, permission);
-        return new AccessScopeDto(
-            access.Any(a => a.CoversUniversity),
-            [.. access.Where(a => a.Held.DepartmentId is { } id && a.Covers(id)).Select(a => a.Held.DepartmentId!.Value).Distinct()],
-            [.. access.Select(a => a.Held.Role).Distinct()]);
+        return ToScope(access);
     }
 
     public async Task RequireForAsync(string permission, int? departmentId, CancellationToken cancellationToken = default)
     {
         var access = await FindAccessAsync(permission, cancellationToken);
-        Use([.. access.Where(a => departmentId is { } id ? a.Covers(id) : a.CoversUniversity)], permission);
+        Use([.. access.Where(a => Reaches(a, departmentId))], permission);
     }
+
+    public async Task RequireRoleForAsync(
+        string permission, string role, int? departmentId, CancellationToken cancellationToken = default)
+    {
+        var access = await FindAccessAsync(permission, cancellationToken);
+        Use([.. access.Where(a => a.Held.Role == role && Reaches(a, departmentId))], permission);
+    }
+
+    public async Task<AccessScopeDto> FindScopeAsync(string permission, string role, CancellationToken cancellationToken = default) =>
+        ToScope([.. (await FindAccessAsync(permission, cancellationToken)).Where(a => a.Held.Role == role)]);
+
+    private static bool Reaches(RoleAccess access, int? departmentId) =>
+        departmentId is { } id ? access.Covers(id) : access.CoversUniversity;
+
+    private static AccessScopeDto ToScope(IReadOnlyList<RoleAccess> access) => new(
+        access.Any(a => a.CoversUniversity),
+        [.. access.Where(a => a.Held.DepartmentId is { } id && a.Covers(id)).Select(a => a.Held.DepartmentId!.Value).Distinct()],
+        [.. access.Select(a => a.Held.Role).Distinct()]);
 
     private void Use(IReadOnlyList<RoleAccess> access, string permission)
     {

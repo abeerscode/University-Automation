@@ -1563,7 +1563,7 @@ namespace UA.DataAccess.Migrations
                         new
                         {
                             Id = 39,
-                            AppliesFrom = "NextSemester",
+                            AppliesFrom = "Immediately",
                             Code = "SEC.SessionTimeoutMinutes",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             DataType = "Integer",
@@ -1576,7 +1576,7 @@ namespace UA.DataAccess.Migrations
                         new
                         {
                             Id = 40,
-                            AppliesFrom = "NextSemester",
+                            AppliesFrom = "Immediately",
                             Code = "SEC.LockoutFailedAttempts",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             DataType = "Integer",
@@ -1589,7 +1589,7 @@ namespace UA.DataAccess.Migrations
                         new
                         {
                             Id = 41,
-                            AppliesFrom = "NextSemester",
+                            AppliesFrom = "Immediately",
                             Code = "SEC.LockoutMinutes",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             DataType = "Integer",

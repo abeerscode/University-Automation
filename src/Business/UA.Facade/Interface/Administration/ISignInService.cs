@@ -12,4 +12,7 @@ public interface ISignInService
 
     /// <summary>Returns the user of an open session with their current roles, or null when the session must end.</summary>
     Task<SignedInUserDto?> GetSessionAsync(int userId, Guid securityStamp, CancellationToken cancellationToken = default);
+
+    /// <summary>The time without activity after which a session ends, as configured now.</summary>
+    Task<TimeSpan> GetSessionTimeoutAsync(CancellationToken cancellationToken = default);
 }

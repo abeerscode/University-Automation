@@ -46,6 +46,15 @@ public class ApprovalReferenceTests
         Assert.Contains("in the future", ApprovalReference.FindProblem(registrar, null, today.AddDays(1), today), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(2, 2, true)]
+    [InlineData(2, 3, false)]
+    [InlineData(2, null, false)] // a department does not decide for the university
+    [InlineData(null, 3, true)]
+    [InlineData(null, null, true)]
+    public void BR41_A_decision_for_one_department_authorises_nothing_outside_it(int? record, int? action, bool isAllowed) =>
+        Assert.Equal(isAllowed, ApprovalReference.FindScopeProblem(record, action, "Computer Science") is null);
+
     [Fact]
     public void BR41_Spaces_around_and_small_letters_do_not_make_another_number() =>
         Assert.Equal("REG-ACT-2027-0001", ApprovalReference.Normalize(" reg-act-2027-0001 "));

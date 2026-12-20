@@ -21,4 +21,11 @@ public interface IAccessService
     /// <summary>Also requires that the role covers the department, or the whole university when it is null.</summary>
     /// <exception cref="AccessDeniedException">The action is not allowed, or not there.</exception>
     Task RequireForAsync(string permission, int? departmentId, CancellationToken cancellationToken = default);
+
+    /// <summary>For something that belongs to one role: that role itself must allow the action and cover the department.</summary>
+    /// <exception cref="AccessDeniedException">The user does not hold the role there, or it does not allow the action.</exception>
+    Task RequireRoleForAsync(string permission, string role, int? departmentId, CancellationToken cancellationToken = default);
+
+    /// <summary>How far one role of the user reaches for the action, to show only the buttons that work. Nothing is refused.</summary>
+    Task<AccessScopeDto> FindScopeAsync(string permission, string role, CancellationToken cancellationToken = default);
 }

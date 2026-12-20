@@ -513,6 +513,9 @@ Batch means the change applies from the next batch, Semester from the next semes
 | SEC.LockoutFailedAttempts | 5 | attempts | SystemAdministrator | Semester (Q-06) | No | FR-SEC-01 |
 | SEC.LockoutMinutes | 15 | minutes | SystemAdministrator | Semester (Q-06) | No | FR-SEC-01 |
 
+Q-06 was answered on 2026-12-20: the three `SEC.*` parameters apply at once (`AppliesFrom = Immediately`). The migration
+`SEC1_ImmediateSecurityParameters` changes these three seed rows; no table changes.
+
 Parameters of Section 13 that are a list or a table, not one value, get their own versioned tables in the module
 that uses them:
 

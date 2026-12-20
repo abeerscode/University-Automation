@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Data;
+using UA.Entities.Administration;
+using UA.Entities.Administration.Enums;
 using UA.Framework.Constants;
 using UA.Framework.Security;
 
@@ -119,6 +121,16 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
 
         Assert.False(await context.NotificationTemplates
             .AnyAsync(t => t.Channel == Entities.Administration.Enums.NotificationChannel.Sms && t.Body.Contains("{{" + word), Token));
+    }
+
+    [Fact]
+    public async Task FRSEC08_Only_the_session_and_lockout_settings_apply_at_once()
+    {
+        await using var context = fixture.CreateContext();
+
+        Assert.Equal(["SEC.LockoutFailedAttempts", "SEC.LockoutMinutes", "SEC.SessionTimeoutMinutes"],
+            await context.Set<ConfigurationParameter>().Where(p => p.AppliesFrom == ParameterAppliesFrom.Immediately)
+                .Select(p => p.Code).OrderBy(code => code).ToListAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]

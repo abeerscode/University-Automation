@@ -1,8 +1,19 @@
 namespace UA.Framework.Constants;
 
-/// <summary>Codes of the configuration parameters of Section 13 that the code reads (FR-SEC-08).</summary>
+/// <summary>Codes of the configuration parameters of Section 13 that the code uses (FR-SEC-08).</summary>
 public static class ParameterCodes
 {
+    public const string SectionSize = "ACA.SectionSize";
+    public const string SemesterCreditsMin = "ACA.SemesterCreditsMin";
+    public const string SemesterCreditsMax = "ACA.SemesterCreditsMax";
+    public const string CollegiateThreshold = "ACA.CollegiateThreshold";
+    public const string DisCollegiateThreshold = "ACA.DisCollegiateThreshold";
+    public const string ClassTestsHeld = "EXM.ClassTestsHeld";
+    public const string ClassTestsCounted = "EXM.ClassTestsCounted";
+    public const string ClassTestsHeldSmallCourse = "EXM.ClassTestsHeldSmallCourse";
+    public const string ClassTestsCountedSmallCourse = "EXM.ClassTestsCountedSmallCourse";
+    public const string MakeUpDaysMin = "EXM.MakeUpDaysMin";
+    public const string MakeUpDaysMax = "EXM.MakeUpDaysMax";
     public const string SessionTimeoutMinutes = "SEC.SessionTimeoutMinutes";
     public const string LockoutFailedAttempts = "SEC.LockoutFailedAttempts";
     public const string LockoutMinutes = "SEC.LockoutMinutes";

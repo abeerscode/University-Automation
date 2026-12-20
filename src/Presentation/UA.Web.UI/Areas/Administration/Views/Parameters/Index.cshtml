@@ -1,0 +1,29 @@
+@model IReadOnlyList<ParameterListItemDto>
+@{
+    ViewData["Title"] = "Configuration parameters";
+    var modules = new Dictionary<string, string>
+    {
+        ["ADM"] = "Admission", ["STU"] = "Students", ["ACA"] = "Academics", ["EXM"] = "Examinations", ["FIN"] = "Finance",
+        ["FAC"] = "Faculty and staff", ["SEC"] = "Security", ["WEB"] = "Website"
+    };
+}
+
+<h1>Configuration parameters</h1>
+<p>The rules of the system use these values. Choose one to see its earlier values, or to change it if it belongs to your role.</p>
+@foreach (var module in Model.GroupBy(p => p.ModuleCode))
+{
+    <h2 class="h4 mt-4">@modules.GetValueOrDefault(module.Key, module.Key)</h2>
+    <div class="list-group">
+        @foreach (var parameter in module)
+        {
+            <a class="list-group-item list-group-item-action text-break" asp-action="Details" asp-route-id="@parameter.Id">
+                @parameter.Name: <span class="fw-semibold">@parameter.Value</span>
+                @foreach (var note in parameter.Notes)
+                {
+                    <span class="badge text-bg-info text-wrap">@note</span>
+                }
+                <br /><span class="small">Changed by: @parameter.OwnerRole</span>
+            </a>
+        }
+    </div>
+}

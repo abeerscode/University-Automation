@@ -52,9 +52,9 @@ internal static class ConfigurationSeed
         new("STU.GraduationCgpa", "Lowest CGPA for graduation", "2.50", ParameterDataType.Decimal, "CGPA", RoleCodes.Registrar, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, false, "BR-25"),
         new("STU.DistinctionCgpa", "Lowest CGPA for a degree with distinction", "3.75", ParameterDataType.Decimal, "CGPA", RoleCodes.Registrar, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, false, "BR-25"),
         new("FAC.GuestAccountExpiryDays", "Life of a guest account after the last result", "30", ParameterDataType.Integer, "days", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.NextSemester, false, "FR-FAC-02"),
-        new("SEC.SessionTimeoutMinutes", "Session timeout without activity", "30", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.NextSemester, false, "FR-SEC-01"),
-        new("SEC.LockoutFailedAttempts", "Failed sign-ins before an account locks", "5", ParameterDataType.Integer, "attempts", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.NextSemester, false, "FR-SEC-01"),
-        new("SEC.LockoutMinutes", "Length of the account lock", "15", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.NextSemester, false, "FR-SEC-01")
+        new("SEC.SessionTimeoutMinutes", "Session timeout without activity", "30", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01"),
+        new("SEC.LockoutFailedAttempts", "Failed sign-ins before an account locks", "5", ParameterDataType.Integer, "attempts", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01"),
+        new("SEC.LockoutMinutes", "Length of the account lock", "15", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01")
     ];
 
     public static object[] Parameters { get; } = Rows.Select((row, index) => (object)new

@@ -196,4 +196,8 @@ public class SignInServiceTests
         Assert.Contains("locked", await RefusalAsync(), StringComparison.Ordinal);
         Assert.Null(_account.LastSignInAt);
     }
+
+    [Fact]
+    public async Task FRSEC01_An_open_session_follows_the_timeout_configured_now() =>
+        Assert.Equal(TimeSpan.FromMinutes(30), await _service.GetSessionTimeoutAsync(Token));
 }

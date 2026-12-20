@@ -55,6 +55,22 @@ public class AccessServiceTests
     }
 
     [Fact]
+    public async Task SR04_What_belongs_to_a_role_needs_that_role()
+    {
+        _user.HeldRoles = [new HeldRole(Roles.DepartmentChairman, 2), new HeldRole(Roles.Registrar, null, 9)];
+
+        // The own chairman role allows the action too, but the thing belongs to the Registrar.
+        await _service.RequireRoleForAsync(Permissions.NoticeEdit, Roles.Registrar, 2, Token);
+        Assert.Equal(9, _auditContext.ActingAppointmentId);
+
+        await Assert.ThrowsAsync<AccessDeniedException>(() => _service.RequireRoleForAsync(Permissions.NoticeEdit, Roles.DepartmentChairman, 3, Token));
+        await Assert.ThrowsAsync<AccessDeniedException>(() => _service.RequireRoleForAsync(Permissions.NoticeEdit, Roles.DepartmentChairman, null, Token));
+        await Assert.ThrowsAsync<AccessDeniedException>(() => _service.RequireRoleForAsync(Permissions.NoticeEdit, Roles.Accountant, null, Token));
+        Assert.Equal([2], (await _service.FindScopeAsync(Permissions.NoticeEdit, Roles.DepartmentChairman, Token)).DepartmentIds);
+        Assert.Empty((await _service.FindScopeAsync(Permissions.NoticeEdit, Roles.Accountant, Token)).Roles);
+    }
+
+    [Fact]
     public async Task FRSEC05_Audit_names_the_appointment_that_allowed_the_action()
     {
         _user.HeldRoles = [new HeldRole(Roles.DepartmentChairman, 2), new HeldRole(Roles.DepartmentChairman, 3, 9)];

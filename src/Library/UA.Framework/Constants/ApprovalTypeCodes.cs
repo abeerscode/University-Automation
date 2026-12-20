@@ -4,4 +4,5 @@ namespace UA.Framework.Constants;
 public static class ApprovalTypeCodes
 {
     public const string ActingAppointment = "ACT";
+    public const string ParameterChange = "PAR";
 }

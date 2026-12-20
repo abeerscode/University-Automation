@@ -1,0 +1,50 @@
+@model ChangeParameterViewModel
+@{
+    ViewData["Title"] = "Change a parameter";
+}
+
+<p><a asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></p>
+<h1 class="text-break">Change: @Model.Name</h1>
+<p>For: @Model.ScopeName. Present value: <span class="fw-semibold">@Model.PresentValue</span>. The present value stays in the history.</p>
+<form asp-action="Change" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="DepartmentId" />
+    <input type="hidden" asp-for="LastVersionNo" />
+    <input type="hidden" asp-for="Name" />
+    <input type="hidden" asp-for="ScopeName" />
+    <input type="hidden" asp-for="PresentValue" />
+    <input type="hidden" asp-for="Unit" />
+    <input type="hidden" asp-for="AuthorityBody" />
+    <div class="mb-3">
+        <label asp-for="Value" class="form-label"></label>
+        <div class="input-group">
+            <input asp-for="Value" class="form-control" autocomplete="off" />
+            @if (Model.Unit is not null)
+            {
+                <span class="input-group-text">@Model.Unit</span>
+            }
+        </div>
+        <span asp-validation-for="Value" class="text-danger"></span>
+    </div>
+    @if (Model.AuthorityBody is not null)
+    {
+        <div class="mb-3">
+            <label asp-for="ReferenceNo" class="form-label"></label>
+            <input asp-for="ReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="reference-help" />
+            <span asp-validation-for="ReferenceNo" class="text-danger"></span>
+            <div id="reference-help" class="form-text">The @Model.AuthorityBody approves this change. Its decision must be recorded first under Approval records, with the type Parameter change. Someone with a role for the whole university does that, for example the Registrar.</div>
+        </div>
+    }
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Save the new value</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

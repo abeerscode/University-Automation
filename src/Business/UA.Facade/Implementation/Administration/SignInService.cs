@@ -35,10 +35,10 @@ internal sealed class SignInService(
             throw Locked(account.LockedUntil!.Value);
 
         // Read before the save, so that a failure here leaves no recorded sign-in without a session.
-        var timeout = await parameters.GetIntAsync(ParameterCodes.SessionTimeoutMinutes, cancellationToken: cancellationToken);
+        var timeout = await GetSessionTimeoutAsync(cancellationToken);
         var isRightPassword = passwordHasher.Verify(request.Password, account.PasswordHash);
         await RecordAttemptAsync(account, isRightPassword, cancellationToken);
-        return new SignInResultDto(await ToSignedInUserAsync(account, cancellationToken), TimeSpan.FromMinutes(timeout));
+        return new SignInResultDto(await ToSignedInUserAsync(account, cancellationToken), timeout);
     }
 
     public async Task<SignedInUserDto?> GetSessionAsync(int userId, Guid securityStamp, CancellationToken cancellationToken = default)
@@ -48,6 +48,9 @@ internal sealed class SignInService(
             ? await ToSignedInUserAsync(account, cancellationToken)
             : null;
     }
+
+    public async Task<TimeSpan> GetSessionTimeoutAsync(CancellationToken cancellationToken = default) => TimeSpan.FromMinutes(
+        await parameters.GetIntAsync(ParameterCodes.SessionTimeoutMinutes, cancellationToken: cancellationToken));
 
     /// <summary>
     /// Saves the outcome, or throws the reason for refusing it. Two attempts at the same moment (a double click, or

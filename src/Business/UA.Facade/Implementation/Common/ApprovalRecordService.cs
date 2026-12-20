@@ -18,6 +18,7 @@ namespace UA.Facade.Implementation.Common;
 internal sealed class ApprovalRecordService(
     IRepository<ApprovalRecord> records, IRepository<ApprovalType> types, IRepository<ApprovingBody> bodies,
     IRepository<Department> departments, IRepository<UserAccount> accounts, IRepository<ActingAppointment> appointments,
+    IRepository<ConfigurationParameterValue> parameterValues,
     IReferenceDataService reference, IDocumentService documents, IUnitOfWork unitOfWork, IAccessService access, IClock clock)
     : IApprovalRecordService, IApprovalReferenceService
 {
@@ -66,10 +67,14 @@ internal sealed class ApprovalRecordService(
         // Each module adds the records that its approvals authorise (FR-SEC-09).
         var uses = await appointments.Query().AsNoTracking().Where(a => ids.Contains(a.ApprovalRecordId))
             .Select(a => new { a.UserAccount.DisplayName, a.Role.Name, a.StartDate, a.EndDate }).ToListAsync(cancellationToken);
+        var parameters = await parameterValues.Query().AsNoTracking()
+            .Where(v => v.ApprovalRecordId != null && ids.Contains(v.ApprovalRecordId.Value))
+            .Select(v => new { v.ConfigurationParameter.Name, v.Value, v.EffectiveFrom }).ToListAsync(cancellationToken);
         return new ApprovalDetailsDto(ToListItem(record), record.ApprovalType.Code, record.ApprovingBody.Code, record.DepartmentId,
             record.ApproverName, record.CorrectionReason, record.ScannedDocumentId is not null, recordedBy ?? "System", record.CreatedAt,
             replaces, replacedBy,
-            [.. uses.Select(a => $"Acting {a.Name}: {a.DisplayName}, {Show(a.StartDate)} to {Show(a.EndDate)}")]);
+            [.. uses.Select(a => $"Acting {a.Name}: {a.DisplayName}, {Show(a.StartDate)} to {Show(a.EndDate)}"),
+                .. parameters.Select(v => $"{v.Name}: {v.Value}, from {Show(v.EffectiveFrom)}")]);
 
         static string Show(DateOnly date) => date.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
     }
@@ -137,15 +142,24 @@ internal sealed class ApprovalRecordService(
             : throw new NotFoundException("This record has no scanned copy.");
     }
 
-    public async Task<int> RequireAsync(string referenceNo, string typeCode, CancellationToken cancellationToken = default)
+    public async Task<int> RequireAsync(
+        string referenceNo, string typeCode, int? departmentId, string? bodyCode = null, CancellationToken cancellationToken = default)
     {
         referenceNo = ApprovalReference.Normalize(referenceNo);
         var found = await records.Query().AsNoTracking().Where(r => r.ReferenceNo == referenceNo && r.IsCurrent)
-            .Select(r => new { r.Id, r.ApprovalType.Code }).SingleOrDefaultAsync(cancellationToken);
+            .Select(r => new
+            {
+                r.Id, r.ApprovalType.Code, BodyCode = r.ApprovingBody.Code, BodyName = r.ApprovingBody.Name, r.DepartmentId,
+                DepartmentName = r.Department == null ? null : r.Department.Name
+            }).SingleOrDefaultAsync(cancellationToken);
         if (found is null)
             throw new BusinessRuleException(RuleId, $"There is no approval record {referenceNo}. Record the paper decision first, under Approval records.");
         if (found.Code != typeCode)
             throw new BusinessRuleException(RuleId, $"The approval record {referenceNo} is of the type {found.Code}, but this step needs the type {typeCode}. Use the right reference.");
+        if (bodyCode is not null && found.BodyCode != bodyCode)
+            throw new BusinessRuleException(RuleId, $"The approval record {referenceNo} is a decision of the {found.BodyName}, but this step needs one of another body ({bodyCode}). Use the right reference.");
+        if (ApprovalReference.FindScopeProblem(found.DepartmentId, departmentId, found.DepartmentName) is { } problem)
+            throw new BusinessRuleException(RuleId, problem);
         return found.Id;
     }
 
