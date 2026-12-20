@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAS – Public website demo (visual reference only)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<style>
+  /* Demo only. In the real system these values live in wwwroot/css/theme.css (see D-66). */
+  :root {
+    --uas-black: #111111;
+    --uas-white: #FFFFFF;
+    --uas-gray-50: #F5F5F5;
+    --uas-gray-200: #DDDDDD;
+    --uas-gray-600: #666666;
+    --uas-red: #C8102E;
+  }
+  body { color: var(--uas-black); background: var(--uas-white); }
+  .uas-wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+  /* Top menu */
+  .uas-nav { border-bottom: 1px solid var(--uas-gray-200); background: var(--uas-white); }
+  .uas-nav .navbar-brand { font-weight: 700; letter-spacing: .5px; color: var(--uas-black); }
+  .uas-nav .navbar-brand small { display: block; font-weight: 400; font-size: .7rem; color: var(--uas-gray-600); line-height: 1; }
+  .uas-nav .nav-link { color: var(--uas-black); }
+  .uas-nav .nav-link:hover { background: var(--uas-gray-50); border-radius: 6px; }
+  .uas-nav .nav-link.active { font-weight: 600; box-shadow: inset 0 -2px 0 var(--uas-black); }
+
+  .btn { border-radius: 6px; }
+  .btn-uas { background: var(--uas-black); color: var(--uas-white); border: 1px solid var(--uas-black); }
+  .btn-uas:hover { background: #333333; color: var(--uas-white); }
+  .btn-uas-outline { background: transparent; color: inherit; border: 1px solid currentColor; }
+  .btn-uas-outline:hover { background: var(--uas-gray-50); color: var(--uas-black); }
+
+  /* Hero: plain black block, no photo needed */
+  .uas-hero { background: var(--uas-black); color: var(--uas-white); padding: 64px 0; }
+  .uas-hero p { color: #CCCCCC; max-width: 620px; }
+
+  .uas-section { padding: 48px 0; }
+  .uas-section.gray { background: var(--uas-gray-50); }
+  .uas-section h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 20px; }
+
+  .uas-box { border: 1px solid var(--uas-gray-200); border-radius: 6px; background: var(--uas-white); padding: 18px; height: 100%; }
+  .uas-box:hover { border-color: #BBBBBB; }
+  .uas-box h3 { font-size: 1rem; font-weight: 600; }
+  .uas-box p { color: var(--uas-gray-600); font-size: .9rem; margin: 0; }
+  a.uas-box { display: block; color: inherit; text-decoration: none; }
+
+  .uas-notices li { padding: 12px 0; border-bottom: 1px solid var(--uas-gray-200); display: flex; gap: 16px; align-items: baseline; }
+  .uas-notices .date { font-size: .8rem; color: var(--uas-gray-600); white-space: nowrap; min-width: 92px; }
+  .uas-notices a { color: var(--uas-black); }
+  .uas-label { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: .7rem; font-weight: 600; margin-left: 6px; }
+  .uas-label.urgent { color: var(--uas-red); border: 1px solid var(--uas-red); }
+
+  .uas-footer { background: var(--uas-black); color: #CCCCCC; padding: 40px 0 20px; font-size: .9rem; }
+  .uas-footer h4 { color: var(--uas-white); font-size: .95rem; font-weight: 600; }
+  .uas-footer a { color: #CCCCCC; text-decoration: none; }
+  .uas-footer a:hover { color: var(--uas-white); text-decoration: underline; }
+  .uas-footer .bottom { border-top: 1px solid #333333; margin-top: 28px; padding-top: 16px; font-size: .8rem; }
+  .uas-placeholder { color: #999999; font-style: italic; }
+</style>
+</head>
+<body>
+
+<!-- TOP MENU -->
+<nav class="navbar navbar-expand-lg uas-nav">
+  <div class="uas-wrap d-flex flex-wrap align-items-center w-100">
+    <a class="navbar-brand me-4" href="#">UAS<small>University Automation System</small></a>
+    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#pubNav" aria-controls="pubNav" aria-expanded="false" aria-label="Open menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="pubNav">
+      <ul class="navbar-nav me-auto gap-lg-1">
+        <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Departments</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Admission</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Notices</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Results</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+      </ul>
+      <a href="#" class="btn btn-uas my-2 my-lg-0">Sign in</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="uas-hero">
+  <div class="uas-wrap">
+    <h1 class="display-6 fw-bold mb-3">University Automation System</h1>
+    <p class="mb-4">Admission, registration, examinations, results and payments in one place for students, teachers and staff.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="#" class="btn btn-light">Apply for admission</a>
+      <a href="#" class="btn btn-uas-outline">See results</a>
+    </div>
+  </div>
+</header>
+
+<!-- QUICK LINKS -->
+<section class="uas-section">
+  <div class="uas-wrap">
+    <h2>Quick links</h2>
+    <div class="row g-3">
+      <div class="col-6 col-md-3"><a href="#" class="uas-box"><h3>Admission</h3><p>Apply, pay the fee and download the admit card.</p></a></div>
+      <div class="col-6 col-md-3"><a href="#" class="uas-box"><h3>Results</h3><p>Published semester and admission results.</p></a></div>
+      <div class="col-6 col-md-3"><a href="#" class="uas-box"><h3>Academic calendar</h3><p>Classes, holidays and examination dates.</p></a></div>
+      <div class="col-6 col-md-3"><a href="#" class="uas-box"><h3>Student portal</h3><p>Sign in for registration, dues and marks.</p></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- NOTICES -->
+<section class="uas-section gray">
+  <div class="uas-wrap">
+    <div class="d-flex justify-content-between align-items-baseline">
+      <h2>Latest notices</h2>
+      <a href="#" class="text-dark small">All notices</a>
+    </div>
+    <ul class="list-unstyled uas-notices mb-0">
+      <li><span class="date">20 Dec 2026</span><a href="#">Spring 2027 course registration opens on 2 January</a><span class="uas-label urgent">Important</span></li>
+      <li><span class="date">18 Dec 2026</span><a href="#">Final examination routine – Fall 2026</a></li>
+      <li><span class="date">15 Dec 2026</span><a href="#">Admission test result – undergraduate programmes</a></li>
+      <li><span class="date">10 Dec 2026</span><a href="#">Winter vacation: offices closed 25–31 December</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- DEPARTMENTS -->
+<section class="uas-section">
+  <div class="uas-wrap">
+    <h2>Departments</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-3"><a href="#" class="uas-box"><h3>Computer Science &amp; Engineering</h3><p>B.Sc. and M.Sc. programmes</p></a></div>
+      <div class="col-md-6 col-lg-3"><a href="#" class="uas-box"><h3>Business Administration</h3><p>BBA and MBA programmes</p></a></div>
+      <div class="col-md-6 col-lg-3"><a href="#" class="uas-box"><h3>English</h3><p>BA and MA programmes</p></a></div>
+      <div class="col-md-6 col-lg-3"><a href="#" class="uas-box"><h3>Electrical &amp; Electronic Engineering</h3><p>B.Sc. programme</p></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER (public website only) -->
+<footer class="uas-footer">
+  <div class="uas-wrap">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <h4>University Automation System</h4>
+        <div class="uas-placeholder">[Address – to be provided]</div>
+        <div class="uas-placeholder">[Telephone – to be provided]</div>
+        <div class="uas-placeholder">[Email – to be provided]</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <h4>Useful links</h4>
+        <div><a href="#">Admission</a></div>
+        <div><a href="#">Notices</a></div>
+        <div><a href="#">Results</a></div>
+      </div>
+      <div class="col-6 col-md-4">
+        <h4>Help</h4>
+        <div><a href="#">Contact</a></div>
+        <div><a href="#">About</a></div>
+        <div><a href="#">Sign in</a></div>
+      </div>
+    </div>
+    <div class="bottom">© 2026 University Automation System</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

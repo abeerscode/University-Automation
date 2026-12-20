@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAS – Portal demo (visual reference only)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<style>
+  /* Demo only. In the real system these values live in wwwroot/css/theme.css (see D-66). */
+  :root {
+    --uas-black: #111111;
+    --uas-white: #FFFFFF;
+    --uas-gray-50: #F5F5F5;   /* hover, table heading */
+    --uas-gray-200: #DDDDDD;  /* borders */
+    --uas-gray-600: #666666;  /* secondary text */
+    --uas-gray-800: #2B2B2B;  /* hover inside the black side menu */
+    --uas-red: #C8102E;       /* dangerous actions only */
+  }
+  body { background: var(--uas-white); color: var(--uas-black); }
+
+  /* Side menu: the only navigation. No header, no footer. */
+  .uas-side, .uas-side .offcanvas-body { background: var(--uas-black) !important; color: var(--uas-white); }
+  .uas-side { width: 240px; flex-shrink: 0; }
+  @media (min-width: 992px) { .uas-side { position: sticky; top: 0; height: 100vh; } }
+  .uas-side .offcanvas-body { display: flex; flex-direction: column; padding: 0; }
+  .uas-brand { padding: 20px; font-weight: 700; font-size: 1.15rem; letter-spacing: .5px; border-bottom: 1px solid var(--uas-gray-800); }
+  .uas-brand small { display: block; font-weight: 400; font-size: .75rem; color: #AAAAAA; }
+  .uas-menu { list-style: none; margin: 0; padding: 12px 0; flex: 1; overflow-y: auto; }
+  .uas-menu .group { padding: 14px 20px 6px; font-size: .7rem; text-transform: uppercase; letter-spacing: 1px; color: #999999; }
+  .uas-menu a { display: block; padding: 8px 20px; color: #E6E6E6; text-decoration: none; border-left: 3px solid transparent; }
+  .uas-menu a:hover { background: var(--uas-gray-800); color: var(--uas-white); }
+  .uas-menu a.active { background: var(--uas-white); color: var(--uas-black); font-weight: 600; }
+  .uas-user { padding: 16px 20px; border-top: 1px solid var(--uas-gray-800); font-size: .85rem; }
+  .uas-user a { color: #CCCCCC; text-decoration: none; margin-right: 12px; }
+  .uas-user a:hover { color: var(--uas-white); text-decoration: underline; }
+  .uas-user .links { margin-top: 8px; font-size: .75rem; }
+
+  /* Content */
+  .uas-main { flex: 1; min-width: 0; padding: 24px; }
+  .uas-path { font-size: .8rem; color: var(--uas-gray-600); }
+  .uas-path a { color: var(--uas-gray-600); }
+  .uas-box { border: 1px solid var(--uas-gray-200); border-radius: 6px; background: var(--uas-white); padding: 16px; }
+  .uas-box h2 { font-size: .95rem; font-weight: 600; margin-bottom: 12px; }
+  .uas-stat .label { font-size: .8rem; color: var(--uas-gray-600); }
+  .uas-stat .value { font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+
+  /* Buttons */
+  .btn { border-radius: 6px; }
+  .btn-uas { background: var(--uas-black); color: var(--uas-white); border: 1px solid var(--uas-black); }
+  .btn-uas:hover { background: #333333; color: var(--uas-white); }
+  .btn-uas-outline { background: var(--uas-white); color: var(--uas-black); border: 1px solid var(--uas-gray-200); }
+  .btn-uas-outline:hover { background: var(--uas-gray-50); border-color: #BBBBBB; }
+  .btn-uas-danger { background: var(--uas-white); color: var(--uas-red); border: 1px solid var(--uas-red); }
+  .btn-uas-danger:hover { background: var(--uas-red); color: var(--uas-white); }
+  .btn-uas-text { color: var(--uas-gray-600); text-decoration: underline; border: 0; background: none; }
+
+  /* Tables */
+  .uas-table { border: 1px solid var(--uas-gray-200); }
+  .uas-table thead th { background: var(--uas-gray-50); font-weight: 600; border-bottom: 1px solid var(--uas-gray-200); white-space: nowrap; }
+  .uas-table td, .uas-table th { border-color: var(--uas-gray-200); vertical-align: middle; }
+  .uas-table tbody tr:hover td { background: var(--uas-gray-50); }
+  .uas-table a { color: var(--uas-black); font-weight: 600; }
+
+  /* Status labels: only black, gray and red. The word always says the state. */
+  .uas-label { display: inline-block; white-space: nowrap; padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 600; }
+  .uas-label.on { background: var(--uas-black); color: var(--uas-white); }
+  .uas-label.wait { background: var(--uas-white); color: var(--uas-black); border: 1px solid var(--uas-gray-600); }
+  .uas-label.off { background: var(--uas-gray-200); color: var(--uas-gray-600); }
+  .uas-label.bad { background: var(--uas-white); color: var(--uas-red); border: 1px solid var(--uas-red); }
+
+  .uas-todo li { padding: 8px 0; border-bottom: 1px solid var(--uas-gray-200); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .uas-todo li:last-child { border-bottom: 0; }
+  .uas-todo a { color: var(--uas-black); }
+
+  /* Message after an action */
+  .uas-msg { border: 1px solid var(--uas-gray-200); border-left: 4px solid var(--uas-black); padding: 10px 14px; border-radius: 6px; background: var(--uas-gray-50); }
+  .uas-msg.error { border-left-color: var(--uas-red); }
+
+  /* Phone: menu button instead of the side menu */
+  .uas-menu-btn { border: 1px solid var(--uas-gray-200); background: var(--uas-white); }
+  .form-control:focus, .form-select:focus { border-color: var(--uas-black); box-shadow: 0 0 0 .2rem rgba(0,0,0,.12); }
+</style>
+</head>
+<body>
+<div class="d-flex">
+
+  <!-- SIDE MENU (offcanvas on phones, fixed on computers) -->
+  <aside class="uas-side offcanvas-lg offcanvas-start" tabindex="-1" id="uasSide" aria-label="Main menu">
+    <div class="offcanvas-body">
+      <div class="uas-brand d-flex justify-content-between align-items-start">
+        <div>UAS<small>University Automation System</small></div>
+        <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#uasSide" aria-label="Close menu"></button>
+      </div>
+      <ul class="uas-menu">
+        <li><a href="#" class="active">Dashboard</a></li>
+        <li class="group">Students</li>
+        <li><a href="#">All students</a></li>
+        <li><a href="#">Registration</a></li>
+        <li><a href="#">Attendance</a></li>
+        <li class="group">Examinations</li>
+        <li><a href="#">Exam events</a></li>
+        <li><a href="#">Mark submission</a></li>
+        <li><a href="#">Results</a></li>
+        <li class="group">Accounts</li>
+        <li><a href="#">Payments</a></li>
+        <li><a href="#">Dues</a></li>
+        <li class="group">Administration</li>
+        <li><a href="#">Users</a></li>
+        <li><a href="#">Audit log</a></li>
+      </ul>
+      <div class="uas-user">
+        <div class="fw-semibold">Md. Karim Hossain</div>
+        <div class="text-white-50 small mb-2">Registrar</div>
+        <a href="#">My account</a><a href="#">Sign out</a>
+        <div class="links"><a href="#">Help</a><a href="#">About</a></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="uas-main">
+    <button class="btn btn-sm uas-menu-btn d-lg-none mb-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#uasSide" aria-controls="uasSide">☰ Menu</button>
+
+    <!-- Top of page: path, title, main button -->
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+      <div>
+        <div class="uas-path"><a href="#">Home</a> / Dashboard</div>
+        <h1 class="h4 fw-bold mb-0">Dashboard</h1>
+      </div>
+      <a href="#" class="btn btn-uas">New student</a>
+    </div>
+
+    <div class="uas-msg mb-3">Saved. The registration window for Spring 2027 is open.</div>
+
+    <!-- Number boxes -->
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-xl-3"><div class="uas-box uas-stat h-100"><div class="label">Active students</div><div class="value">4,812</div></div></div>
+      <div class="col-6 col-xl-3"><div class="uas-box uas-stat h-100"><div class="label">Registered this semester</div><div class="value">3,950</div></div></div>
+      <div class="col-6 col-xl-3"><div class="uas-box uas-stat h-100"><div class="label">Requests to approve</div><div class="value">17</div></div></div>
+      <div class="col-6 col-xl-3"><div class="uas-box uas-stat h-100"><div class="label">Admissions open</div><div class="value">2</div></div></div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <!-- To do -->
+      <div class="col-lg-5">
+        <div class="uas-box h-100">
+          <h2>To do</h2>
+          <ul class="list-unstyled uas-todo mb-0">
+            <li><a href="#">Approve semester drop – 7 requests</a><span class="uas-label wait">Waiting</span></li>
+            <li><a href="#">Check transcript requests – 6</a><span class="uas-label wait">Waiting</span></li>
+            <li><a href="#">Name correction – Rahim Uddin</a><span class="uas-label bad">Overdue</span></li>
+            <li><a href="#">Sign admission list – CSE</a><span class="uas-label wait">Waiting</span></li>
+          </ul>
+        </div>
+      </div>
+      <!-- Short table -->
+      <div class="col-lg-7">
+        <div class="uas-box h-100">
+          <h2>Students per department</h2>
+          <div class="table-responsive">
+            <table class="table table-sm uas-table mb-0">
+              <thead><tr><th>Department</th><th class="text-end">Active</th><th class="text-end">On leave</th><th class="text-end">Registered</th></tr></thead>
+              <tbody>
+                <tr><td>Computer Science</td><td class="text-end">1,204</td><td class="text-end">18</td><td class="text-end">1,102</td></tr>
+                <tr><td>Business Administration</td><td class="text-end">1,530</td><td class="text-end">25</td><td class="text-end">1,288</td></tr>
+                <tr><td>English</td><td class="text-end">880</td><td class="text-end">9</td><td class="text-end">760</td></tr>
+                <tr><td>Electrical Engineering</td><td class="text-end">1,198</td><td class="text-end">14</td><td class="text-end">800</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full list example: filter line, table, paging -->
+    <div class="uas-box">
+      <h2>Users</h2>
+      <form class="row g-2 align-items-end mb-3">
+        <div class="col-12 col-md-4"><label class="form-label small mb-1" for="q">Search</label><input id="q" class="form-control form-control-sm" placeholder="Name or ID"></div>
+        <div class="col-6 col-md-3"><label class="form-label small mb-1" for="r">Role</label><select id="r" class="form-select form-select-sm"><option>All roles</option><option>Teacher</option><option>Student</option></select></div>
+        <div class="col-6 col-md-2"><label class="form-label small mb-1" for="s">Status</label><select id="s" class="form-select form-select-sm"><option>All</option><option>Active</option><option>Locked</option></select></div>
+        <div class="col-12 col-md-3 d-flex gap-2"><button type="button" class="btn btn-sm btn-uas">Search</button><button type="button" class="btn btn-sm btn-uas-text">Clear</button></div>
+      </form>
+      <div class="table-responsive">
+        <table class="table uas-table mb-2">
+          <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Status</th><th class="text-end">Last sign-in</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#">T-1021</a></td><td>Dr. Nasrin Akter</td><td>Teacher, Chairman</td><td><span class="uas-label on">Active</span></td><td class="text-end">21 Dec 2026, 9:14 AM</td>
+              <td class="text-end text-nowrap"><a href="#" class="btn btn-sm btn-uas-outline">Edit</a> <a href="#" class="btn btn-sm btn-uas-danger">Deactivate</a></td></tr>
+            <tr><td><a href="#">S-22034</a></td><td>Tanvir Ahmed</td><td>Student</td><td><span class="uas-label bad">Locked</span></td><td class="text-end">18 Dec 2026, 4:02 PM</td>
+              <td class="text-end text-nowrap"><a href="#" class="btn btn-sm btn-uas-outline">Edit</a> <a href="#" class="btn btn-sm btn-uas-outline">Unlock</a></td></tr>
+            <tr><td><a href="#">E-0456</a></td><td>Salma Begum</td><td>Accountant</td><td><span class="uas-label wait">Invited</span></td><td class="text-end">–</td>
+              <td class="text-end text-nowrap"><a href="#" class="btn btn-sm btn-uas-outline">Edit</a> <a href="#" class="btn btn-sm btn-uas-danger">Revoke</a></td></tr>
+            <tr><td><a href="#">T-0988</a></td><td>Abdul Malek</td><td>Teacher</td><td><span class="uas-label off">Inactive</span></td><td class="text-end">02 Mar 2026, 11:30 AM</td>
+              <td class="text-end text-nowrap"><a href="#" class="btn btn-sm btn-uas-outline">View</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+        <span class="text-secondary">Showing 1–20 of 236</span>
+        <div class="d-flex gap-1">
+          <a href="#" class="btn btn-sm btn-uas-outline">Previous</a>
+          <a href="#" class="btn btn-sm btn-uas">1</a>
+          <a href="#" class="btn btn-sm btn-uas-outline">2</a>
+          <a href="#" class="btn btn-sm btn-uas-outline">3</a>
+          <a href="#" class="btn btn-sm btn-uas-outline">Next</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
