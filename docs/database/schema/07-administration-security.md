@@ -1326,3 +1326,188 @@ Approving SEC1b accepts the proposed answers below, unless you write otherwise i
     the key, the operator adds the new key with the next version; each secret is decrypted with the key of its version
     and saved again with the new one at its next use. If a key is lost, every authenticator encrypted with it needs a
     Recovery permit. Keep the keys apart from the backups.
+
+
+## SEC1c: who may order which appointment (Draft)
+
+- Status: Draft, waiting for approval in `../approvals.md`
+- Requirements covered: FR-SEC-05, FR-SEC-03, FR-SEC-07, FR-SEC-09, BR-41, BR-42, BR-43, with the product owner's answers
+  to Q-12 (2026-12-20) and Q-19 to Q-22 (2026-12-22) in `../../questions.md`; Q-23 is still open (open point 1)
+- Depends on approved keys: SEC1, SEC1a. Not on SEC1b: whichever of the two is built second sets
+  `RequiresAuthenticator = 1` on the new permission
+- Size: 2 new tables, 1 new column in `sec.ApprovingBody`, new seed rows (1 approval type, 1 permission and its matrix
+  row, 6 list entries) and 4 changed ones. No column of SEC1, SEC1a or SEC1b changes or disappears.
+
+Why: Q-12 asks that the issuing authority of every acting appointment order is checked against a configurable list per
+office, and that no authority is hard-coded. Q-19 to Q-22 answered who is on the list at the start, who approves it, who
+keeps it and how a change is approved. Today the body of an ACT order is not checked at all (SEC1a, open point 4 covers
+only permanent roles), and no table can hold the list.
+
+How it works:
+
+1. **The list.** Each entry says: this body or office (`sec.ApprovingBody`) may order this kind of appointment
+   (acting, and permanent if Q-23 says so) for this role. When an order of the type ACT is recorded, each of its lines
+   (`sec.ApprovalRecordRole`, SEC1a) must name a role for which the body of the order has an entry **in force at that
+   moment** (the `CreatedAt` of the record, which is when it is saved). Otherwise the order is refused, naming the
+   bodies that may order it. A correction of an ACT order (BR-41) is a new record and is checked again when it is
+   saved. Appointments recorded earlier stay valid when an entry ends later (BR-42).
+2. **The first entries** are the answer to Q-19, seeded in force: the Syndicate for all four offices of FR-SEC-05; the
+   Registrar also for the Accountant and the Department Chairman, never for an acting Registrar.
+3. **A change** (a new entry, or the end of one) is entered by a System Administrator (Q-21) with the approval record of
+   the Syndicate that decides it (Q-20, new type AUTH, current at entry and at confirmation) and a reason. It counts only
+   after **a second System Administrator** confirms it (Q-22); until then the list is unchanged. The second one may also
+   reject it with a reason, and the first one may withdraw it while it waits.
+4. **Conflict of interest** (Q-22, BR-43): the person who enters and the person who confirms are not the same, the one
+   who confirms did not record the AUTH record either, and neither may gain by the change. Neither may hold, today or
+   from a later start date, as a given or acting role, the office that the entry gives the power to order (the role in
+   `sec.ApprovingBody.OfficeRoleId`, for example the Registrar for an entry of the body REG), nor the role the entry is
+   for. Every change and decision is written to the audit log (FR-SEC-07).
+5. **No office orders its own acting holder** (Q-19: "never for an acting Registrar"): the Facade refuses an entry whose
+   role is the `OfficeRoleId` of its body, so no list change can undo that answer.
+
+### Tables of SEC1c
+
+#### sec.AppointingAuthority (new)
+
+Purpose: one entry of the list: a body or office may order one kind of appointment for one role. Requirements:
+FR-SEC-05, BR-41, Q-12, Q-19, Q-23. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| AppointmentKind | nvarchar(30) | No | | | Acting (FR-SEC-05). Permanent only after Q-23 is answered yes (open point 1) |
+| RoleId | int | No | FK | sec.Role.Id | Acting: a role with `CanBeActing = 1`; Permanent: a role with `NeedsAuthorization = 1`. The Facade checks it |
+| ApprovingBodyId | int | No | FK | sec.ApprovingBody.Id | the body or office that may give the order |
+| Status | nvarchar(30) | No | | | Proposed (its addition waits for confirmation), InForce, NotAdopted (the addition was rejected or withdrawn), Ended. Denormalized: the change rows say the same, but the filtered unique index and the in-force check need it |
+| InForceFrom | datetimeoffset(0) | Yes | | | the `DecidedAt` of the confirmed Add; the seed date for the seed rows. Denormalized, as `Status` |
+| EndedAt | datetimeoffset(0) | Yes | | | the `DecidedAt` of the confirmed End. Denormalized, as `Status` |
+
+Indexes: `UX_AppointingAuthority_AppointmentKind_RoleId_ApprovingBodyId` (unique, where `Status IN ('Proposed',
+'InForce')`): one live entry per body, role and kind; `IX_AppointingAuthority_RoleId`,
+`IX_AppointingAuthority_ApprovingBodyId`.
+Check constraints: `CK_AppointingAuthority_AppointmentKind`: `'Acting'` only; the key that applies Q-23 widens it.
+`CK_AppointingAuthority_Status`: the values above;
+`CK_AppointingAuthority_Dates`: `InForceFrom` is set for InForce and Ended and null otherwise; `EndedAt` is set exactly
+for Ended, and not before `InForceFrom`.
+Seed data (status InForce, kind Acting; Q-19):
+
+| Role | Bodies |
+|---|---|
+| Registrar | SYN |
+| ControllerOfExaminations | SYN |
+| Accountant | SYN, REG |
+| DepartmentChairman | SYN, REG |
+
+An entry covers every department: the department of an ACT order is checked by the scope of the record (SEC1a, Q-11).
+An entry is never deleted and never changes its body, role or kind; a different entry is a new row.
+
+#### sec.AppointingAuthorityChange (new)
+
+Purpose: one proposed change to the list, with its Syndicate decision and the second person's confirmation.
+Requirements: FR-SEC-05, FR-SEC-07, BR-41, BR-43, Q-20, Q-21, Q-22. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| AppointingAuthorityId | int | No | FK | sec.AppointingAuthority.Id | for an addition, the new entry with status Proposed |
+| ChangeType | nvarchar(30) | No | | | Add, End |
+| ApprovalRecordId | int | No | FK | sec.ApprovalRecord.Id | the Syndicate's decision (Q-20): body SYN, type AUTH, scope University. The Facade checks all three |
+| Reason | nvarchar(500) | No | | | |
+| RequestedById | int | No | FK | sec.UserAccount.Id | the System Administrator who entered it (Q-21). Denormalized: repeats `CreatedBy`, which may be null, while the check on the confirmation needs a requester |
+| RequestedAt | datetimeoffset(0) | No | | | Denormalized, as `RequestedById` |
+| Status | nvarchar(30) | No | | | Pending, Confirmed, Rejected, Withdrawn |
+| DecidedById | int | Yes | FK | sec.UserAccount.Id | the second System Administrator who confirmed or rejected it, or the requester who withdrew it |
+| DecidedAt | datetimeoffset(0) | Yes | | | |
+| DecisionNote | nvarchar(500) | Yes | | | required for Rejected |
+
+Indexes: `UX_AppointingAuthorityChange_AppointingAuthorityId_Pending` (unique on AppointingAuthorityId, where
+`Status = 'Pending'`): one waiting change per entry; `UX_AppointingAuthorityChange_AppointingAuthorityId_Add` (unique on
+AppointingAuthorityId, where `ChangeType = 'Add'`): an entry is added once, and a seed entry never;
+`UX_AppointingAuthorityChange_AppointingAuthorityId_End` (unique on AppointingAuthorityId, where
+`ChangeType = 'End' AND Status = 'Confirmed'`): an entry ends once; `IX_AppointingAuthorityChange_AppointingAuthorityId`
+(the history of an entry); `IX_AppointingAuthorityChange_Status_RequestedAt` (the list of waiting changes),
+`IX_AppointingAuthorityChange_ApprovalRecordId`, `IX_AppointingAuthorityChange_RequestedById`,
+`IX_AppointingAuthorityChange_DecidedById`.
+Check constraints: `CK_AppointingAuthorityChange_ChangeType`, `CK_AppointingAuthorityChange_Status`: the values above;
+`CK_AppointingAuthorityChange_Decision`: `DecidedById` and `DecidedAt` are both null exactly for Pending, and
+`DecidedAt >= RequestedAt`;
+`CK_AppointingAuthorityChange_NotOwnConfirmation`: for Confirmed and Rejected, `DecidedById <> RequestedById`; for
+Withdrawn, `DecidedById = RequestedById` (BR-43); `CK_AppointingAuthorityChange_RejectNote`: `DecisionNote` is set for
+Rejected and null for Pending.
+Seed data: none. The seed entries came from the product owner's answer to Q-19, not from a Syndicate record.
+
+A change is saved with its entry in one transaction (SR-12): Add makes the entry Proposed; confirming it makes the entry
+InForce, rejecting or withdrawing it makes it NotAdopted. End leaves the entry InForce until it is confirmed, which makes
+it Ended. Rows are never deleted (BR-42). The rules that span both tables are kept by the Facade, and the tests of SEC1c
+prove each one:
+
+- An Add is entered only together with its new Proposed entry; an End only for an InForce entry.
+- Proposed means one pending Add; NotAdopted means its Add was rejected or withdrawn; Ended means one confirmed End.
+- An InForce entry that is not a seed row has a confirmed Add, and its `InForceFrom` is that Add's `DecidedAt`.
+- The conflict-of-interest rule of point 4 is checked when the change is entered and again when it is confirmed.
+
+#### sec.ApprovingBody (one new column)
+
+Purpose: the office that a body stands for, so that the conflict-of-interest rule and point 5 need no fixed list.
+Requirements: BR-43, Q-12, Q-19, Q-22.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| OfficeRoleId | int | Yes | FK | sec.Role.Id | the role whose holder decides for this body; null for a council or committee |
+
+Indexes: `IX_ApprovingBody_OfficeRoleId`.
+Seed data (changed rows): REG Registrar; COE ControllerOfExaminations; ACC Accountant; CHR DepartmentChairman. SYN, AC,
+ADC, UMC, ACOM and EXC stay null.
+
+#### sec.ApprovalType, sec.Permission and sec.RolePermission (new seed rows)
+
+Seed data:
+
+- Approval type `AUTH` "Appointing authority": the Syndicate's decision on the list (Q-20).
+- Permission `SEC.AppointingAuthority.Manage` ("Propose, confirm and withdraw changes to who may order appointments"),
+  allowed for SystemAdministrator only, with `RequiresAuthenticator = 1` set by whichever of SEC1b and SEC1c is built
+  second. Like
+  `SEC.ActingAppointment.Manage` it cannot be given to another role (Q-10). Everyone with `SEC.User.View` sees the list.
+
+### Relationships of SEC1c
+
+```mermaid
+erDiagram
+    Role ||--o{ AppointingAuthority : "may be ordered for"
+    ApprovingBody ||--o{ AppointingAuthority : "may order"
+    AppointingAuthority ||--o{ AppointingAuthorityChange : "changed by"
+    ApprovalRecord ||--o{ AppointingAuthorityChange : decides
+    UserAccount ||--o{ AppointingAuthorityChange : "requests (RequestedBy)"
+    UserAccount |o--o{ AppointingAuthorityChange : "confirms (DecidedBy)"
+    Role |o--o{ ApprovingBody : "office of"
+```
+
+### Open points of SEC1c for the product owner
+
+Approving SEC1c accepts the proposed answers below, unless you write otherwise in the Notes column.
+
+1. **Permanent privileged roles (Q-23, still open).** The column `AppointmentKind` lets the same list hold the bodies
+   that may order a permanent role. If Q-23 is answered yes, the approved answer of SEC1a, open point 4, becomes five
+   more entries of kind Permanent (SYN for all five roles; REG also for Accountant, Department Chairman and System
+   Administrator), and the fixed check in `RoleOrder` goes. Until then only Acting entries exist and permanent roles
+   follow SEC1a as approved. Note that a Permanent entry for the System Administrator could then never be changed,
+   because everyone who keeps the list is a System Administrator and would gain by it (point 4); such an entry would
+   change only through a migration.
+2. **Who confirms** (Q-22 says "a second person"). Proposed: another System Administrator, because only that role keeps
+   the list (Q-21). With only one System Administrator, no change can be confirmed and the list stays as it is.
+3. **Bodies of a department** (Department Chairman, Academic Committee, Examination Committee) may be put on the list
+   later, but then they order only for their own department, by the scope of SEC1a. Q-19 gives them no entry.
+4. **The check is made when the order is recorded**, not when the appointment is entered. An order recorded while its
+   body was on the list stays good for appointments made from it later, also after the entry has ended. The other choice
+   is to check again when each appointment is entered; say so if you want it.
+5. **ACT orders recorded before SEC1c** are not checked again, and the appointments already made from them stay valid
+   (BR-42).
+6. **The first list has no Syndicate decision.** Q-20 asks the Syndicate to approve the list and every change; the seed
+   entries rest on your answer to Q-19. Proposed: your answer is the authority for the first list. If the Syndicate
+   later confirms the list on paper, the record is kept as an approval record of the type AUTH, with no change rows.
+7. **A corrected AUTH record.** When the Syndicate's decision is corrected (BR-41) after a change was confirmed, the
+   confirmed change stays; if the correction undoes it, an End or a new Add is entered with the corrected record.
+   Proposed: a correction of a record that a pending change uses makes that change wait until it is withdrawn and entered
+   again with the current record.
+8. **The last entry for an office.** Proposed: the Facade refuses to end the last InForce entry of a role, so that
+   somebody can always order its acting holder. The Syndicate's entries are expected to stay.
