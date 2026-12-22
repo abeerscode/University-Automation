@@ -512,9 +512,14 @@ Batch means the change applies from the next batch, Semester from the next semes
 | SEC.SessionTimeoutMinutes | 30 | minutes | SystemAdministrator | Semester (Q-06) | No | FR-SEC-01 |
 | SEC.LockoutFailedAttempts | 5 | attempts | SystemAdministrator | Semester (Q-06) | No | FR-SEC-01 |
 | SEC.LockoutMinutes | 15 | minutes | SystemAdministrator | Semester (Q-06) | No | FR-SEC-01 |
+| SEC.SessionLimitHours | 8 (1 to 8) | hours | SystemAdministrator | Immediately | No | FR-SEC-01 (Q-25) |
 
 Q-06 was answered on 2026-12-20: the three `SEC.*` parameters apply at once (`AppliesFrom = Immediately`). The migration
 `SEC1_ImmediateSecurityParameters` changes these three seed rows; no table changes.
+
+Q-25 was answered on 2026-12-22: a session also ends a configured time after the sign-in, even when the user stays active.
+The migration `SEC1_SessionLimit` adds the seed row `SEC.SessionLimitHours` (default 8, from 1 to 8, applies at once);
+no table changes. Q-24 keeps the session timeout without activity at 30 minutes, which is also its highest value.
 
 Parameters of Section 13 that are a list or a table, not one value, get their own versioned tables in the module
 that uses them:

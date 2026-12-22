@@ -1723,6 +1723,21 @@ namespace UA.DataAccess.Migrations
                             OwnerRoleId = 18,
                             RequirementId = "FR-SEC-01",
                             Unit = "minutes"
+                        },
+                        new
+                        {
+                            Id = 42,
+                            AppliesFrom = "Immediately",
+                            Code = "SEC.SessionLimitHours",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DataType = "Integer",
+                            IsPerDepartment = false,
+                            MaxValue = 8m,
+                            MinValue = 1m,
+                            Name = "Session limit after the sign-in, also when active",
+                            OwnerRoleId = 18,
+                            RequirementId = "FR-SEC-01",
+                            Unit = "hours"
                         });
                 });
 
@@ -2216,6 +2231,16 @@ namespace UA.DataAccess.Migrations
                             EffectiveFrom = new DateOnly(2000, 1, 1),
                             IsCurrent = true,
                             Value = "15",
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 42,
+                            ConfigurationParameterId = 42,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            Value = "8",
                             VersionNo = 1
                         });
                 });

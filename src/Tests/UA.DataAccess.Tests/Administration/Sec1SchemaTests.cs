@@ -105,6 +105,7 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
     [InlineData("EXM.ImprovementGradeLimit", "C+")]
     [InlineData("STU.PromotionYear2Cgpa", "2.25")]
     [InlineData("SEC.LockoutMinutes", "15")]
+    [InlineData("SEC.SessionLimitHours", "8")]
     public async Task Seed_has_the_parameter_defaults_of_Section_13(string code, string expected)
     {
         await using var context = fixture.CreateContext();
@@ -119,6 +120,7 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
     [InlineData("SEC.SessionTimeoutMinutes", 5, 30)]
     [InlineData("SEC.LockoutFailedAttempts", 3, 10)]
     [InlineData("SEC.LockoutMinutes", 5, 60)]
+    [InlineData("SEC.SessionLimitHours", 1, 8)]
     [InlineData("ACA.CollegiateThreshold", 75, 100)]
     [InlineData("ACA.SectionSize", 1, null)]
     [InlineData("ACA.MaximumDurationYears", 1, null)]
@@ -140,7 +142,7 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
         Assert.Equal(19, await context.Permissions.CountAsync(Token));
         Assert.Equal(10, await context.ApprovingBodies.CountAsync(Token));
         Assert.Equal(20, await context.ApprovalTypes.CountAsync(Token));
-        Assert.Equal(41, await context.ConfigurationParameters.CountAsync(Token));
+        Assert.Equal(42, await context.ConfigurationParameters.CountAsync(Token));
         Assert.Equal(49, await context.NotificationEvents.CountAsync(Token));
         Assert.Equal(49 * 3, await context.NotificationTemplates.CountAsync(Token));
         Assert.Equal(7, await context.DocumentCategories.CountAsync(Token));
@@ -165,7 +167,7 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
     {
         await using var context = fixture.CreateContext();
 
-        Assert.Equal(["SEC.LockoutFailedAttempts", "SEC.LockoutMinutes", "SEC.SessionTimeoutMinutes"],
+        Assert.Equal(["SEC.LockoutFailedAttempts", "SEC.LockoutMinutes", "SEC.SessionLimitHours", "SEC.SessionTimeoutMinutes"],
             await context.Set<ConfigurationParameter>().Where(p => p.AppliesFrom == ParameterAppliesFrom.Immediately)
                 .Select(p => p.Code).OrderBy(code => code).ToListAsync(TestContext.Current.CancellationToken));
     }

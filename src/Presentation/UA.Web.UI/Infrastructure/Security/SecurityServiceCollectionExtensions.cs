@@ -15,7 +15,8 @@ internal static class SecurityServiceCollectionExtensions
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
                 options.Cookie.SameSite = SameSiteMode.Lax;
-                // The length of the session is the parameter SEC.SessionTimeoutMinutes, set at sign-in and again by SessionEvents.
+                // The length of the session is the parameter SEC.SessionTimeoutMinutes, capped by SEC.SessionLimitHours after the
+                // sign-in; set at sign-in and again by SessionEvents.
                 options.SlidingExpiration = true;
                 options.EventsType = typeof(SessionEvents);
                 options.LoginPath = "/Account/Login";

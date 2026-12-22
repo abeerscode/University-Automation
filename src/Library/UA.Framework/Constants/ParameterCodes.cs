@@ -15,6 +15,7 @@ public static class ParameterCodes
     public const string MakeUpDaysMin = "EXM.MakeUpDaysMin";
     public const string MakeUpDaysMax = "EXM.MakeUpDaysMax";
     public const string SessionTimeoutMinutes = "SEC.SessionTimeoutMinutes";
+    public const string SessionLimitHours = "SEC.SessionLimitHours";
     public const string LockoutFailedAttempts = "SEC.LockoutFailedAttempts";
     public const string LockoutMinutes = "SEC.LockoutMinutes";
 }

@@ -144,7 +144,8 @@ Infrastructure/Middleware/             request logging, security headers
 
 ## 4. Security model
 
-- Cookie authentication: HttpOnly, Secure, SameSite=Lax, 30-minute sliding expiry (FR-SEC-01).
+- Cookie authentication: HttpOnly, Secure, SameSite=Lax, 30-minute sliding expiry (FR-SEC-01), and an end 8 hours after the
+  sign-in even for an active user (`SEC.SessionLimitHours`, Q-25). The moment of the sign-in is kept in the cookie's properties.
 - Users and roles live in the UAS database (FR-SEC-03/04); passwords are hashed by the Integration
   security adapter (NFR-SEC-02). ASP.NET Core Identity UI is not used.
 - The cookie only identifies the user. Every request reads the account and its roles again, so a new password, a

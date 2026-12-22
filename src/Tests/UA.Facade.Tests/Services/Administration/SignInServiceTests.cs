@@ -44,6 +44,7 @@ public class SignInServiceTests
             {
                 ParameterCodes.LockoutFailedAttempts => 5,
                 ParameterCodes.LockoutMinutes => 15,
+                ParameterCodes.SessionLimitHours => 8,
                 _ => 30
             });
         _hasher.Verify(Password, "hash").Returns(true);
@@ -177,15 +178,15 @@ public class SignInServiceTests
     public async Task FRSEC01_Session_ends_with_a_new_stamp_or_a_deactivated_account()
     {
         var stamp = _account.SecurityStamp;
-        Assert.NotNull(await _service.GetSessionAsync(7, stamp, false, Token));
+        Assert.NotNull(await _service.GetSessionAsync(7, stamp, false, _clock.Now, Token));
 
         _account.Status = UserAccountStatus.Deactivated;
-        Assert.Null(await _service.GetSessionAsync(7, stamp, false, Token));
+        Assert.Null(await _service.GetSessionAsync(7, stamp, false, _clock.Now, Token));
 
         _account.Status = UserAccountStatus.Active;
         _account.SecurityStamp = Guid.NewGuid();
-        Assert.Null(await _service.GetSessionAsync(7, stamp, false, Token));
-        Assert.Null(await _service.GetSessionAsync(99, stamp, false, Token));
+        Assert.Null(await _service.GetSessionAsync(7, stamp, false, _clock.Now, Token));
+        Assert.Null(await _service.GetSessionAsync(99, stamp, false, _clock.Now, Token));
     }
 
     /// <summary>The first save conflicts with another attempt, which does <paramref name="other"/>.</summary>
@@ -226,6 +227,18 @@ public class SignInServiceTests
 
         Assert.Contains("locked", await RefusalAsync(), StringComparison.Ordinal);
         Assert.Null(_account.LastSignInAt);
+    }
+
+    [Fact]
+    public async Task FRSEC01_Session_ends_at_the_limit_after_the_sign_in_even_when_active()
+    {
+        var signedInAt = _clock.Now;
+        _clock.Now = signedInAt.AddHours(7).AddMinutes(50);
+        Assert.NotNull(await _service.GetSessionAsync(7, _account.SecurityStamp, false, signedInAt, Token));
+        Assert.Equal(signedInAt.AddHours(8), await _service.GetSessionEndAsync(signedInAt, Token));
+
+        _clock.Now = signedInAt.AddHours(8);
+        Assert.Null(await _service.GetSessionAsync(7, _account.SecurityStamp, false, signedInAt, Token));
     }
 
     [Fact]
@@ -335,12 +348,12 @@ public class SignInServiceTests
     public async Task FRSEC02_A_session_without_a_code_ends_when_a_privileged_role_starts()
     {
         var stamp = _account.SecurityStamp;
-        Assert.NotNull(await _service.GetSessionAsync(7, stamp, false, Token));
+        Assert.NotNull(await _service.GetSessionAsync(7, stamp, false, _clock.Now, Token));
 
         _appointments.Add(new ActingAppointment { Id = 1, UserAccountId = 7, Role = MfaRole, StartDate = _clock.Today, EndDate = _clock.Today });
 
-        Assert.Null(await _service.GetSessionAsync(7, stamp, false, Token));
-        Assert.True((await _service.GetSessionAsync(7, stamp, true, Token))!.CodeConfirmed);
+        Assert.Null(await _service.GetSessionAsync(7, stamp, false, _clock.Now, Token));
+        Assert.True((await _service.GetSessionAsync(7, stamp, true, _clock.Now, Token))!.CodeConfirmed);
     }
 
     [Fact]
@@ -376,6 +389,6 @@ public class SignInServiceTests
 
         var (user, _) = await _service.ConfirmCodeAsync(pending, "123456", Token);
 
-        Assert.Null(await _service.GetSessionAsync(7, user.SecurityStamp, true, Token));
+        Assert.Null(await _service.GetSessionAsync(7, user.SecurityStamp, true, _clock.Now, Token));
     }
 }

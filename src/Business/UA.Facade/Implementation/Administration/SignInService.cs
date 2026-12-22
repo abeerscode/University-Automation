@@ -73,8 +73,11 @@ internal sealed class SignInService(
         }, cancellationToken);
 
     public async Task<SignedInUserDto?> GetSessionAsync(
-        int userId, Guid securityStamp, bool codeConfirmed, CancellationToken cancellationToken = default)
+        int userId, Guid securityStamp, bool codeConfirmed, DateTimeOffset signedInAt, CancellationToken cancellationToken = default)
     {
+        if (SessionLimit.IsPastAbsoluteLimit(signedInAt, clock.Now, await GetSessionLimitAsync(cancellationToken)))
+            return null;
+
         var account = await accounts.Query().AsNoTracking().SingleOrDefaultAsync(a => a.Id == userId, cancellationToken);
         if (account is null || account.SecurityStamp != securityStamp || !AccountStanding.IsUsable(account, clock.Today))
             return null;
@@ -85,6 +88,12 @@ internal sealed class SignInService(
 
     public async Task<TimeSpan> GetSessionTimeoutAsync(CancellationToken cancellationToken = default) => TimeSpan.FromMinutes(
         await parameters.GetIntAsync(ParameterCodes.SessionTimeoutMinutes, cancellationToken: cancellationToken));
+
+    public async Task<DateTimeOffset> GetSessionEndAsync(DateTimeOffset signedInAt, CancellationToken cancellationToken = default) =>
+        SessionLimit.EndsAt(signedInAt, clock.Now, await GetSessionTimeoutAsync(cancellationToken), await GetSessionLimitAsync(cancellationToken));
+
+    private async Task<TimeSpan> GetSessionLimitAsync(CancellationToken cancellationToken) => TimeSpan.FromHours(
+        await parameters.GetIntAsync(ParameterCodes.SessionLimitHours, cancellationToken: cancellationToken));
 
     /// <summary>
     /// Saves the outcome, or throws the reason for refusing it. Two attempts at the same moment (a double click, or

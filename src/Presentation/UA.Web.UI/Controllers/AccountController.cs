@@ -124,8 +124,9 @@ public class AccountController(
     private async Task<IActionResult> OpenSessionAsync(SignInResultDto signedIn, string? returnUrl)
     {
         var now = clock.Now;
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserPrincipal.Create(signedIn.User),
-            new AuthenticationProperties { IssuedUtc = now, ExpiresUtc = now + signedIn.SessionTimeout });
+        var properties = new AuthenticationProperties { IssuedUtc = now, ExpiresUtc = now + signedIn.SessionTimeout };
+        SessionEvents.SetSignedInAt(properties, now);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserPrincipal.Create(signedIn.User), properties);
         return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Index", "Dashboard");
     }
 

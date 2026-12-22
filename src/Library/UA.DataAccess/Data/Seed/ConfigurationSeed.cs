@@ -54,7 +54,8 @@ internal static class ConfigurationSeed
         new("FAC.GuestAccountExpiryDays", "Life of a guest account after the last result", "30", ParameterDataType.Integer, "days", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.NextSemester, false, "FR-FAC-02"),
         new("SEC.SessionTimeoutMinutes", "Session timeout without activity", "30", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01", MinValue: 5m, MaxValue: 30m),
         new("SEC.LockoutFailedAttempts", "Failed sign-ins before an account locks", "5", ParameterDataType.Integer, "attempts", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01", MinValue: 3m, MaxValue: 10m),
-        new("SEC.LockoutMinutes", "Length of the account lock", "15", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01", MinValue: 5m, MaxValue: 60m)
+        new("SEC.LockoutMinutes", "Length of the account lock", "15", ParameterDataType.Integer, "minutes", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01", MinValue: 5m, MaxValue: 60m),
+        new("SEC.SessionLimitHours", "Session limit after the sign-in, also when active", "8", ParameterDataType.Integer, "hours", RoleCodes.SystemAdministrator, null, ParameterAppliesFrom.Immediately, false, "FR-SEC-01", MinValue: 1m, MaxValue: 8m)
     ];
 
     public static object[] Parameters { get; } = Rows.Select((row, index) => (object)new
