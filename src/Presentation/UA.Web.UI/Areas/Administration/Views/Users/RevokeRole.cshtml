@@ -1,11 +1,16 @@
 @model ReasonViewModel
 @{
     ViewData["Title"] = "Revoke the role";
+    var top = new PageTopViewModel("Revoke the role").Under("Administration", Url.Action("Index", "Home"))
+        .Under("Users and roles", Url.Action("Index")).Under(Model.PersonName, Url.Action("Details", new { id = Model.Id }));
 }
 
-<h1>Revoke the role</h1>
-<p class="text-break">@Model.PersonName loses the role @Model.RoleName at once. The record of the role stays.</p>
-<partial name="_ReasonForm" />
+<partial name="_PageTop" model="top" />
+<form method="post" class="uas-box">
+    <confirmation effect="@($"{Model.PersonName} loses the role {Model.RoleName} at once. The record of the role stays.")" button="Revoke the role" cancel-url="@Url.Action("Details", new { id = Model.Id })">
+        <partial name="_ReasonForm" />
+    </confirmation>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

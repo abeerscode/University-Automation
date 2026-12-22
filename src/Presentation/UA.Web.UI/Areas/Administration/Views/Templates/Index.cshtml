@@ -8,23 +8,30 @@
     var channels = new Dictionary<string, string> { ["InApp"] = "Portal", ["Email"] = "Email", ["Sms"] = "SMS" };
 }
 
-<h1>Notification templates</h1>
-<p>The system sends these messages. Choose a channel to change its text. A grey channel is switched off.</p>
+<partial name="_PageTop" model='new PageTopViewModel("Notification templates").Under("Administration", Url.Action("Index", "Home"))' />
+<p class="uas-muted">The system sends these messages. Choose a channel to change its text. A channel marked "Off" is switched off.</p>
 @foreach (var module in Model.GroupBy(e => e.ModuleCode))
 {
-    <h2 class="h4 mt-4">@modules.GetValueOrDefault(module.Key, module.Key)</h2>
-    <ul class="list-group">
-        @foreach (var item in module)
-        {
-            <li class="list-group-item d-flex flex-wrap gap-2 align-items-center">
-                <span class="me-auto">@item.Name</span>
-                @foreach (var template in item.Templates)
+    <h2 class="h5 mt-4">@modules.GetValueOrDefault(module.Key, module.Key)</h2>
+    <div class="uas-box table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th scope="col">Message</th><th scope="col" class="text-end">Channels</th></tr></thead>
+            <tbody>
+                @foreach (var item in module)
                 {
-                    var channel = channels.GetValueOrDefault(template.Channel, template.Channel);
-                    <a class="btn btn-sm @(template.IsEnabled ? "btn-outline-primary" : "btn-outline-secondary")" asp-action="Edit" asp-route-id="@template.Id"
-                       aria-label="@item.Name, @channel@(template.IsEnabled ? "" : ", switched off")">@channel@(template.IsEnabled ? "" : " (off)")</a>
+                    <tr>
+                        <td class="text-break fw-semibold">@item.Name</td>
+                        <td class="uas-actions">
+                            @foreach (var template in item.Templates)
+                            {
+                                var channel = channels.GetValueOrDefault(template.Channel, template.Channel);
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@template.Id"
+                                   aria-label="@item.Name, @channel@(template.IsEnabled ? "" : ", switched off")">@channel@(template.IsEnabled ? "" : " (Off)")</a>
+                            }
+                        </td>
+                    </tr>
                 }
-            </li>
-        }
-    </ul>
+            </tbody>
+        </table>
+    </div>
 }

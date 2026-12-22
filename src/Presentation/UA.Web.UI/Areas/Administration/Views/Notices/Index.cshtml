@@ -3,39 +3,52 @@
     ViewData["Title"] = "Write notices";
     var result = Model.Result!;
     var statuses = new[] { "Draft", "PendingApproval", "Published", "Rejected", "Withdrawn" }.Select(s => new SelectListItem(DisplayText.Words(s), s));
+    var top = new PageTopViewModel("Write notices") { ButtonText = "Write a notice", ButtonUrl = Url.Action("Edit", new { id = "" }) }
+        .Under("Administration", Url.Action("Index", "Home"));
 }
 
-<h1>Write notices</h1>
-<p>A notice appears on the notice page of its readers and is sent to them by email. One for the public website is published after another person approves it.</p>
-<p><a class="btn btn-primary" asp-action="Edit" asp-route-id="">Write a notice</a></p>
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">A notice appears on the notice page of its readers and is sent to them by email. One for the public website is published after another person approves it.</p>
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-4">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" asp-items="statuses" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
 
-<form method="get" class="row g-3 align-items-end mb-3">
-    <div class="col-12 col-sm-6 col-lg-4">
-        <label asp-for="Status" class="form-label"></label>
-        <select asp-for="Status" asp-items="statuses" class="form-select"><option value="">All</option></select>
-    </div>
-    <div class="col-12 col-sm-auto"><button type="submit" class="btn btn-outline-primary w-100">Show</button></div>
-</form>
-
-@if (result.Items.Count == 0)
-{
-    <p>There is no notice here yet.</p>
-}
-<div class="list-group">
-    @foreach (var notice in result.Items)
+    @if (result.Items.Count == 0)
     {
-        <a class="list-group-item list-group-item-action text-break" asp-action="Details" asp-route-id="@notice.Id">
-            <span class="fw-semibold">@notice.Title</span>
-            <span class="badge @(notice.Status == "Published" ? "text-bg-success" : "text-bg-secondary")">@DisplayText.Words(notice.Status)</span>
-            @if (notice.IsPublic)
-            {
-                <span class="badge text-bg-info">Public</span>
-            }
-            <br /><span class="small">
-                @(notice.DepartmentName ?? "The whole university"). @notice.Author, @DisplayText.Show(notice.CreatedAt).
-                @(notice.ExpiresOn is null ? "" : $"Shown until {DisplayText.Show(notice.ExpiresOn)}.")
-            </span>
-        </a>
+        <empty-list>No notice matches. Change the filter, or write a notice.</empty-list>
     }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">For</th>
+                        <th scope="col">Written by</th>
+                        <th scope="col">Shown until</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var notice in result.Items)
+                    {
+                        <tr>
+                            <td class="text-break"><a asp-action="Details" asp-route-id="@notice.Id">@notice.Title</a></td>
+                            <td>@(notice.DepartmentName ?? "The whole university")@(notice.IsPublic ? ", public website" : "")</td>
+                            <td class="text-break">@notice.Author, @DisplayText.Show(notice.CreatedAt)</td>
+                            <td class="text-nowrap">@(notice.ExpiresOn is null ? "No end" : DisplayText.Show(notice.ExpiresOn))</td>
+                            <td><status-label state="@StatusLabels.For(notice.Status)">@DisplayText.Words(notice.Status)</status-label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result)" />
 </div>
-<partial name="_Pager" model="PagerViewModel.For(result)" />

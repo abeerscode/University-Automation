@@ -3,20 +3,19 @@
     ViewData["Title"] = "Withdraw the notice";
 }
 
-<p><a asp-action="Details" asp-route-id="@Model.Id">Back to the notice</a></p>
-<h1>Withdraw the notice</h1>
-<p class="text-break">Readers no longer see "@Model.Title". It stays in this list. A withdrawn notice cannot be published again.</p>
-<form asp-action="Withdraw" method="post" class="col-lg-8">
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-    <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="Title" />
-    <div class="mb-3">
-        <label asp-for="Reason" class="form-label"></label>
-        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
-        <span asp-validation-for="Reason" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-primary">Withdraw the notice</button>
-    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+<partial name="_PageTop" model='new PageTopViewModel("Withdraw the notice").Under("Administration", Url.Action("Index", "Home")).Under("Write notices", Url.Action("Index")).Under(Model.Title, Url.Action("Details", new { id = Model.Id }))' />
+<form asp-action="Withdraw" method="post" class="uas-box">
+    <confirmation effect="@($"Readers no longer see \"{Model.Title}\". It stays in this list. A withdrawn notice cannot be published again.")" button="Withdraw the notice" cancel-url="@Url.Action("Details", new { id = Model.Id })">
+        <partial name="_RequiredNote" />
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="Title" />
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
 </form>
 
 @section Scripts {

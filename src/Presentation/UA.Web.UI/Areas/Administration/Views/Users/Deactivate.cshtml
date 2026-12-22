@@ -1,11 +1,16 @@
 @model ReasonViewModel
 @{
     ViewData["Title"] = "Deactivate the account";
+    var top = new PageTopViewModel("Deactivate the account").Under("Administration", Url.Action("Index", "Home"))
+        .Under("Users and roles", Url.Action("Index")).Under(Model.PersonName, Url.Action("Details", new { id = Model.Id }));
 }
 
-<h1>Deactivate the account</h1>
-<p class="text-break">@Model.PersonName can no longer sign in, and open sessions end at once. Nothing is deleted, and you can reactivate the account later.</p>
-<partial name="_ReasonForm" />
+<partial name="_PageTop" model="top" />
+<form method="post" class="uas-box">
+    <confirmation effect="@($"{Model.PersonName} can no longer sign in, and open sessions end at once. Nothing is deleted, and you can reactivate the account later.")" button="Deactivate the account" cancel-url="@Url.Action("Details", new { id = Model.Id })">
+        <partial name="_ReasonForm" />
+    </confirmation>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

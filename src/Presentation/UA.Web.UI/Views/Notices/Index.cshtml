@@ -1,20 +1,38 @@
 @model UA.Framework.Common.PagedResult<UA.Facade.DTO.Administration.PublishedNoticeDto>
 @{
     ViewData["Title"] = "Notices";
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<h1>Notices</h1>
-@if (Model.Items.Count == 0)
+@* The portal shows the page top; a visitor sees the page in the public website (UI-10). *@
+@if (signedIn)
 {
-    <p>There is no notice at the moment.</p>
+    <partial name="_PageTop" model='new PageTopViewModel("Notices")' />
 }
-<div class="list-group">
-    @foreach (var notice in Model.Items)
+else
+{
+    <h1 class="uas-public-title">Notices</h1>
+}
+<div class="uas-box">
+    @if (Model.Items.Count == 0)
     {
-        <a class="list-group-item list-group-item-action text-break" asp-action="Details" asp-route-id="@notice.Id">
-            <span class="fw-semibold">@notice.Title</span>
-            <br /><span class="small">@DisplayText.Show(notice.PublishedAt). @(notice.DepartmentName ?? "The whole university")</span>
-        </a>
+        <empty-list>@(signedIn ? "There is no notice for you at the moment. New notices also come by email." : "There is no public notice at the moment. Please look again later.")</empty-list>
     }
+    else
+    {
+        <table class="table uas-table-cards mb-2">
+            <thead><tr><th scope="col">Notice</th><th scope="col">For</th><th scope="col">Published</th></tr></thead>
+            <tbody>
+                @foreach (var notice in Model.Items)
+                {
+                    <tr>
+                        <td data-label="Notice" class="text-break"><a asp-action="Details" asp-route-id="@notice.Id">@notice.Title</a></td>
+                        <td data-label="For">@(notice.DepartmentName ?? "The whole university")</td>
+                        <td data-label="Published" class="text-nowrap">@DisplayText.Show(notice.PublishedAt)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(Model)" />
 </div>
-<partial name="_Pager" model="PagerViewModel.For(Model)" />

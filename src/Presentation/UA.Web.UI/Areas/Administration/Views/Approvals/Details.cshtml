@@ -3,15 +3,21 @@
 @{
     ViewData["Title"] = Model.Record.ReferenceNo;
     var record = Model.Record;
+    var mayCorrect = record.IsCurrent && (await AuthorizationService.AuthorizeAsync(User, Permissions.ApprovalRecord)).Succeeded;
+    var top = new PageTopViewModel(record.ReferenceNo)
+    {
+        ButtonText = mayCorrect ? "Correct this record" : null,
+        ButtonUrl = mayCorrect ? Url.Action("Correct", new { id = record.Id }) : null
+    }.Under("Administration", Url.Action("Index", "Home")).Under("Approval records", Url.Action("Index"));
 }
 
-<p><a asp-action="Index">Approval records</a></p>
-<h1 class="text-break">@record.ReferenceNo</h1>
+<partial name="_PageTop" model="top" />
 @if (Model.ReplacedBy is not null)
 {
-    <div class="alert alert-warning">This record was wrong. Use the newer one: <a class="alert-link" asp-action="Details" asp-route-id="@Model.ReplacedBy.Id">@Model.ReplacedBy.ReferenceNo</a>.</div>
+    <div class="uas-message" role="status">This record was wrong. Use the newer one: <a asp-action="Details" asp-route-id="@Model.ReplacedBy.Id">@Model.ReplacedBy.ReferenceNo</a>.</div>
 }
-<dl class="row text-break">
+<div class="uas-box mb-3">
+    <dl class="row text-break mb-0">
     <dt class="col-sm-4 col-lg-3">What was decided</dt><dd class="col-sm-8 col-lg-9">@record.Subject</dd>
     <dt class="col-sm-4 col-lg-3">Type</dt><dd class="col-sm-8 col-lg-9">@record.TypeName</dd>
     <dt class="col-sm-4 col-lg-3">Decided by</dt><dd class="col-sm-8 col-lg-9">@record.BodyName@(record.DepartmentName is null ? "" : $", {record.DepartmentName}")</dd>
@@ -25,28 +31,23 @@
         <dt class="col-sm-4 col-lg-3">What was wrong</dt><dd class="col-sm-8 col-lg-9">@Model.CorrectionReason</dd>
     }
 </dl>
-<div class="d-flex flex-wrap gap-2 mb-4">
-    @if (Model.HasScan)
-    {
-        <a class="btn btn-primary" asp-action="Scan" asp-route-id="@record.Id">Download the scanned copy</a>
-    }
-    @if (record.IsCurrent && (await AuthorizationService.AuthorizeAsync(User, Permissions.ApprovalRecord)).Succeeded)
-    {
-        <a class="btn btn-outline-primary" asp-action="Correct" asp-route-id="@record.Id">Correct this record</a>
-    }
 </div>
+@if (Model.HasScan)
+{
+    <div class="mb-4"><a class="btn btn-outline-secondary" asp-action="Scan" asp-route-id="@record.Id">Download the scanned copy</a></div>
+}
 
 @if (Model.Lines.Count > 0)
 {
-    <h2>Who the order names</h2>
-    <div class="table-responsive mb-4">
-        <table class="table">
+    <h2 class="h5">Who the order names</h2>
+    <div class="uas-box table-responsive mb-4">
+        <table class="table mb-0">
             <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Department</th><th scope="col">Use</th></tr></thead>
             <tbody>
                 @foreach (var line in Model.Lines)
                 {
                     <tr>
-                        <td class="text-break">@line.PersonName <span class="text-body-secondary">@line.UserName</span></td>
+                        <td class="text-break">@line.PersonName <span class="uas-muted">@line.UserName</span></td>
                         <td>@line.RoleName</td>
                         <td>@(line.DepartmentName ?? "–")</td>
                         <td>@line.Use</td>
@@ -57,14 +58,19 @@
     </div>
 }
 
-<h2>What it authorises</h2>
-@if (Model.Uses.Count == 0)
-{
-    <p>Nothing is linked to this decision yet.</p>
-}
-<ul>
-    @foreach (var use in Model.Uses)
+<h2 class="h5">What it authorises</h2>
+<div class="uas-box">
+    @if (Model.Uses.Count == 0)
     {
-        <li class="text-break">@use</li>
+        <empty-list>Nothing is linked to this decision yet. Its reference number is linked when an action uses it.</empty-list>
     }
-</ul>
+    else
+    {
+        <ul class="mb-0">
+            @foreach (var use in Model.Uses)
+            {
+                <li class="text-break">@use</li>
+            }
+        </ul>
+    }
+</div>

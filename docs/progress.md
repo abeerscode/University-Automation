@@ -50,7 +50,7 @@
 - [x] **UI-04 to UI-09, UI-65, UI-66, UI-69** Theme: CSS files with the colours as variables, the old site.css rules moved, and the development page with every part (`/Development/Parts`, development only)
 - [x] **UI-10 to UI-25** Shared layouts: portal with the side menu and submenus, sign-in box, public top menu and footer (the public pages About, Departments, Admission, Results and Contact are placeholders until FR-WEB-01, FR-WEB-04, FR-WEB-05)
 - [x] **UI-37 to UI-64, UI-67, UI-68** Shared parts: table, filter line, page numbers, labels, buttons, form fields, boxes, messages, confirmation, formats, error pages, printing, session warning (only the CSS exists for the sort links of UI-40 and the entry tables of UI-45, and nothing for the steps of UI-55: the first list, the marks or attendance pages and the admission form build them)
-- [ ] **UI-01 to UI-03** Move the existing pages (sign-in, notices, Administration) to the new layouts and parts
+- [x] **UI-01 to UI-03** Move the existing pages (sign-in, notices, Administration) to the new layouts and parts (the sign-in pages were already in the sign-in layout; status colours in `StatusLabels`)
 - [ ] **UI-26, UI-34** Dashboard frame, with the System Administrator's boxes (the other dashboards come with their modules and FR-SEC-11)
 
 ### Academic Management: core — `docs/requirements/03-academic-management.md`

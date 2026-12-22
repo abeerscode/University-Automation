@@ -5,28 +5,21 @@
     var mayManage = (await AuthorizationService.AuthorizeAsync(User, Permissions.UserManage)).Succeeded;
     var mayAppoint = (await AuthorizationService.AuthorizeAsync(User, Permissions.ActingAppointmentManage)).Succeeded;
     var mayReadLog = (await AuthorizationService.AuthorizeAsync(User, Permissions.AuditView)).Succeeded;
+    var top = new PageTopViewModel(Model.DisplayName)
+    {
+        ButtonText = mayManage ? "Give a role" : null,
+        ButtonUrl = mayManage ? Url.Action("AddRole", new { id = Model.Id }) : null
+    }.Under("Administration", Url.Action("Index", "Home")).Under("Users and roles", Url.Action("Index"));
 }
 
-<p><a asp-action="Index">Users and roles</a></p>
-<h1 class="text-break">@Model.DisplayName</h1>
-<dl class="row text-break">
-    <dt class="col-sm-4 col-lg-3">User name</dt><dd class="col-sm-8 col-lg-9">@Model.UserName</dd>
-    <dt class="col-sm-4 col-lg-3">Status</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Words(Model.Status)</dd>
-    <dt class="col-sm-4 col-lg-3">Email</dt><dd class="col-sm-8 col-lg-9">@(Model.Email ?? "None")</dd>
-    <dt class="col-sm-4 col-lg-3">Mobile number</dt><dd class="col-sm-8 col-lg-9">@(Model.MobileNumber ?? "None")</dd>
-    <dt class="col-sm-4 col-lg-3">Last day of the account</dt><dd class="col-sm-8 col-lg-9">@(Model.ExpiresOn is null ? "No end" : DisplayText.Show(Model.ExpiresOn))</dd>
-    <dt class="col-sm-4 col-lg-3">Password</dt><dd class="col-sm-8 col-lg-9">@(Model.HasPassword ? "Set" : "Not set yet")</dd>
-    <dt class="col-sm-4 col-lg-3">Last sign-in</dt><dd class="col-sm-8 col-lg-9">@(Model.LastSignInAt is null ? "Never" : DisplayText.Show(Model.LastSignInAt))</dd>
-    <dt class="col-sm-4 col-lg-3">Created</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(Model.CreatedAt)</dd>
-</dl>
-<div class="d-flex flex-wrap gap-2 mb-4">
+<partial name="_PageTop" model="top" />
+<div class="d-flex flex-wrap gap-2 mb-3">
     @if (mayManage)
     {
-        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Change the data</a>
-        <a class="btn btn-primary" asp-action="AddRole" asp-route-id="@Model.Id">Give a role</a>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
         @if (Model.Status == "Deactivated")
         {
-            <a class="btn btn-outline-primary" asp-action="Reactivate" asp-route-id="@Model.Id">Reactivate</a>
+            <a class="btn btn-outline-secondary" asp-action="Reactivate" asp-route-id="@Model.Id">Reactivate</a>
         }
         else if (Model.Status == "Active")
         {
@@ -35,36 +28,77 @@
     }
     @if (mayAppoint && Model.Status == "Active")
     {
-        <a class="btn btn-outline-primary" asp-controller="ActingAppointments" asp-action="Create" asp-route-userName="@Model.UserName">Record an acting appointment</a>
+        <a class="btn btn-outline-secondary" asp-controller="ActingAppointments" asp-action="Create" asp-route-userName="@Model.UserName">Record an acting appointment</a>
     }
     @if (mayReadLog)
     {
         <a class="btn btn-outline-secondary" asp-controller="AuditLog" asp-action="Index" asp-route-entity="sec.UserAccount" asp-route-key="@Model.Id">Audit log</a>
     }
 </div>
+<div class="uas-box mb-4">
+    <dl class="row text-break mb-0">
+        <dt class="col-sm-4 col-lg-3">User name</dt><dd class="col-sm-8 col-lg-9">@Model.UserName</dd>
+        <dt class="col-sm-4 col-lg-3">Status</dt><dd class="col-sm-8 col-lg-9"><status-label state="@StatusLabels.For(Model.Status)">@DisplayText.Words(Model.Status)</status-label></dd>
+        <dt class="col-sm-4 col-lg-3">Email</dt><dd class="col-sm-8 col-lg-9">@(Model.Email ?? "None")</dd>
+        <dt class="col-sm-4 col-lg-3">Mobile number</dt><dd class="col-sm-8 col-lg-9">@(Model.MobileNumber ?? "None")</dd>
+        <dt class="col-sm-4 col-lg-3">Last day of the account</dt><dd class="col-sm-8 col-lg-9">@(Model.ExpiresOn is null ? "No end" : DisplayText.Show(Model.ExpiresOn))</dd>
+        <dt class="col-sm-4 col-lg-3">Password</dt><dd class="col-sm-8 col-lg-9">@(Model.HasPassword ? "Set" : "Not set yet")</dd>
+        <dt class="col-sm-4 col-lg-3">Last sign-in</dt><dd class="col-sm-8 col-lg-9">@(Model.LastSignInAt is null ? "Never" : DisplayText.Show(Model.LastSignInAt))</dd>
+        <dt class="col-sm-4 col-lg-3">Created</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(Model.CreatedAt)</dd>
+    </dl>
+</div>
 
-<h2>Roles</h2>
-@if (Model.Roles.Count == 0)
-{
-    <p>This person has no role given by the System Administrator. Acting appointments and roles from assignments, such as Examiner, are not listed here.</p>
-}
-<ul class="list-group">
-    @foreach (var role in Model.Roles)
+<h2 class="h5">Roles</h2>
+<div class="uas-box">
+    @if (Model.Roles.Count == 0)
     {
-        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div class="text-break">
-                <span class="fw-semibold">@role.RoleName</span>@(role.DepartmentName is null ? "" : $", {role.DepartmentName}")
-                <span class="badge @(role.State == "In force" ? "text-bg-success" : "text-bg-secondary")">@role.State</span><br />
-                <span class="small">From @DisplayText.Show(role.StartDate)@(role.EndDate is null ? "" : $" to {DisplayText.Show(role.EndDate)}")</span>
-                @if (role.RevocationReason is not null)
-                {
-                    <br /><span class="small">Reason: @role.RevocationReason</span>
-                }
-            </div>
-            @if (mayManage && role.CanBeRevoked)
-            {
-                <a class="btn btn-sm btn-outline-danger" asp-action="RevokeRole" asp-route-id="@Model.Id" asp-route-roleId="@role.Id">Revoke<span class="visually-hidden"> @role.RoleName</span></a>
-            }
-        </li>
+        <empty-list>This person has no role given by the System Administrator. Acting appointments and roles from assignments, such as Examiner, are not listed here. Use Give a role to add one.</empty-list>
     }
-</ul>
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Role</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">From</th>
+                        <th scope="col">To</th>
+                        <th scope="col">Status</th>
+                        @if (mayManage)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var role in Model.Roles)
+                    {
+                        <tr>
+                            <td class="text-break fw-semibold">@role.RoleName</td>
+                            <td>@(role.DepartmentName ?? "")</td>
+                            <td>@DisplayText.Show(role.StartDate)</td>
+                            <td>@(role.EndDate is null ? "No end" : DisplayText.Show(role.EndDate))</td>
+                            <td>
+                                <status-label state="@StatusLabels.For(role.State)">@role.State</status-label>
+                                @if (role.RevocationReason is not null)
+                                {
+                                    <div class="small uas-muted text-break">Reason: @role.RevocationReason</div>
+                                }
+                            </td>
+                            @if (mayManage)
+                            {
+                                <td class="uas-actions">
+                                    @if (role.CanBeRevoked)
+                                    {
+                                        <a class="btn btn-sm btn-outline-danger" asp-action="RevokeRole" asp-route-id="@Model.Id" asp-route-roleId="@role.Id">Revoke<span class="visually-hidden"> @role.RoleName</span></a>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

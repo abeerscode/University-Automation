@@ -3,22 +3,30 @@
     var area = (string)ViewContext.RouteData.Values["area"]!;
     var pages = AreaNavigation.Links.Single(link => link.Area == area).Pages;
     ViewData["Title"] = area;
-}
-
-<h1>@area</h1>
-@if (pages.Count == 0)
-{
-    <p>This module has no pages yet.</p>
-}
-<div class="list-group">
-    @foreach (var link in pages)
+    var allowed = new List<AreaPage>();
+    foreach (var link in pages)
     {
         if ((await AuthorizationService.AuthorizeAsync(User, link.Permission)).Succeeded)
-        {
-            <a class="list-group-item list-group-item-action" asp-area="@area" asp-controller="@link.Controller" asp-action="Index">
-                <span class="fw-semibold">@link.Title</span><br />
-                <span class="text-body-secondary">@link.Description</span>
-            </a>
-        }
+            allowed.Add(link);
     }
-</div>
+}
+
+<partial name="_PageTop" model="new PageTopViewModel(area)" />
+@if (allowed.Count == 0)
+{
+    <div class="uas-box"><empty-list>This module has no page for your roles yet. Ask the System Administrator if you need access.</empty-list></div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var link in allowed)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <a class="uas-box h-100" asp-area="@area" asp-controller="@link.Controller" asp-action="Index">
+                    <h2 class="uas-box-title">@link.Title</h2>
+                    <p class="uas-muted small mb-0">@link.Description</p>
+                </a>
+            </div>
+        }
+    </div>
+}

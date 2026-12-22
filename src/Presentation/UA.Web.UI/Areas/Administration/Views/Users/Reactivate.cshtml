@@ -1,11 +1,19 @@
 @model ReasonViewModel
 @{
     ViewData["Title"] = "Reactivate the account";
+    var top = new PageTopViewModel("Reactivate the account").Under("Administration", Url.Action("Index", "Home"))
+        .Under("Users and roles", Url.Action("Index")).Under(Model.PersonName, Url.Action("Details", new { id = Model.Id }));
 }
 
-<h1>Reactivate the account</h1>
-<p class="text-break">@Model.PersonName can sign in again, with the roles that are still in force.</p>
-<partial name="_ReasonForm" />
+<partial name="_PageTop" model="top" />
+<form method="post" class="uas-box uas-form">
+    <p class="text-break">@Model.PersonName can sign in again, with the roles that are still in force.</p>
+    <partial name="_ReasonForm" />
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Reactivate the account</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

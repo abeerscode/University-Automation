@@ -3,17 +3,15 @@
     ViewData["Title"] = "Approve or reject a notice";
 }
 
-<p><a asp-action="Details" asp-route-id="@Model.NoticeId">Back to the notice</a></p>
-<h1>Approve or reject a notice</h1>
-<div class="card mb-3">
-    <div class="card-body text-break">
-        <h2 class="h5">@Model.Title</h2>
-        <p class="small">For: @Model.Audience. It will also appear on the public website.</p>
-        <div class="uas-notice-text">@Model.Body</div>
-    </div>
-</div>
-<form asp-action="Decide" asp-route-id="" method="post" class="col-lg-8">
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<partial name="_PageTop" model='new PageTopViewModel("Approve or reject a notice").Under("Administration", Url.Action("Index", "Home")).Under("Write notices", Url.Action("Index")).Under(Model.Title, Url.Action("Details", new { id = Model.NoticeId }))' />
+<section class="uas-box mb-3 text-break">
+    <h2 class="uas-box-title">@Model.Title</h2>
+    <p class="small uas-muted">For: @Model.Audience. It will also appear on the public website.</p>
+    <div class="uas-notice-text">@Model.Body</div>
+</section>
+<form asp-action="Decide" asp-route-id="" method="post" class="uas-box uas-form">
+    <div class="uas-message">Approve publishes this version at once, in the portals, by email and on the public website. Reject sends it back: the author can write a new version, and this one stays in the history as rejected. The note goes to the author.</div>
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
     <input type="hidden" asp-for="NoticeId" />
     <input type="hidden" asp-for="VersionId" />
     <input type="hidden" asp-for="Title" />
@@ -24,8 +22,11 @@
         <textarea asp-for="Note" class="form-control" rows="3"></textarea>
         <span asp-validation-for="Note" class="text-danger"></span>
     </div>
-    <button type="submit" name="Approve" value="true" class="btn btn-primary">Approve and publish</button>
-    <button type="submit" name="Approve" value="false" class="btn btn-outline-danger">Reject</button>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" name="Approve" value="true" class="btn btn-primary">Approve and publish</button>
+        <button type="submit" name="Approve" value="false" class="btn btn-danger">Reject the version</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.NoticeId">Cancel</a>
+    </div>
 </form>
 
 @section Scripts {

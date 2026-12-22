@@ -5,10 +5,12 @@
         .Select(r => new SelectListItem(r.NeedsDepartment ? $"{r.Name} (choose a department)" : r.Name, r.Code));
     var departments = (await Reference.GetDepartmentsAsync())
         .Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)));
+    // UI-53: on "Give a role" the role and its first day are required; on "Create an account" the role is optional.
+    var required = ViewData["RoleRequired"] is true ? "uas-required" : null;
 }
 
 <div class="mb-3">
-    <label asp-for="RoleCode" class="form-label"></label>
+    <label asp-for="RoleCode" class="form-label @required"></label>
     <select asp-for="RoleCode" asp-items="roles" class="form-select"><option value="">No role</option></select>
     <span asp-validation-for="RoleCode" class="text-danger"></span>
 </div>
@@ -19,7 +21,7 @@
 </div>
 <div class="row">
     <div class="col-12 col-sm-6 mb-3">
-        <label asp-for="StartDate" class="form-label"></label>
+        <label asp-for="StartDate" class="form-label @required"></label>
         <input asp-for="StartDate" class="form-control" />
         <span asp-validation-for="StartDate" class="text-danger"></span>
     </div>

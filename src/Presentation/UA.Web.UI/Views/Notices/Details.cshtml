@@ -3,9 +3,16 @@
     ViewData["Title"] = Model.Title;
 }
 
-<p><a asp-action="Index">Notices</a></p>
-<article class="text-break">
-    <h1>@Model.Title</h1>
-    <p class="small">@DisplayText.Show(Model.PublishedAt). @(Model.DepartmentName ?? "The whole university")</p>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <partial name="_PageTop" model='new PageTopViewModel(Model.Title).Under("Notices", Url.Action("Index"))' />
+}
+else
+{
+    <p class="small"><a asp-action="Index">Notices</a></p>
+    <h1 class="uas-public-title text-break">@Model.Title</h1>
+}
+<article class="uas-box text-break">
+    <p class="small uas-muted">@DisplayText.Show(Model.PublishedAt). @(Model.DepartmentName ?? "The whole university")</p>
     <div class="uas-notice-text">@Model.Body</div>
 </article>

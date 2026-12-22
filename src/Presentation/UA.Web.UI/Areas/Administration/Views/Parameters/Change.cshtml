@@ -3,11 +3,11 @@
     ViewData["Title"] = "Change a parameter";
 }
 
-<p><a asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></p>
-<h1 class="text-break">Change: @Model.Name</h1>
-<p>For: @Model.ScopeName. Present value: <span class="fw-semibold">@Model.PresentValue</span>. The present value stays in the history.</p>
-<form asp-action="Change" method="post" class="col-lg-8">
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<partial name="_PageTop" model='new PageTopViewModel($"Change: {Model.Name}").Under("Administration", Url.Action("Index", "Home")).Under("Configuration parameters", Url.Action("Index")).Under(Model.Name, Url.Action("Details", new { id = Model.Id }))' />
+<form asp-action="Change" method="post" class="uas-box uas-form">
+    <p>For: @Model.ScopeName. Present value: <span class="fw-semibold">@Model.PresentValue</span>. The present value stays in the history.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
     <input type="hidden" asp-for="Id" />
     <input type="hidden" asp-for="DepartmentId" />
     <input type="hidden" asp-for="LastVersionNo" />
@@ -41,8 +41,10 @@
         <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
         <span asp-validation-for="Reason" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Save the new value</button>
-    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the new value</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
 </form>
 
 @section Scripts {

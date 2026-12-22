@@ -1,35 +1,59 @@
 @model UA.Framework.Common.PagedResult<ActingAppointmentDto>
 @{
     ViewData["Title"] = "Acting appointments";
+    var top = new PageTopViewModel("Acting appointments") { ButtonText = "Record an appointment", ButtonUrl = Url.Action("Create") }
+        .Under("Administration", Url.Action("Index", "Home"));
 }
 
-<h1>Acting appointments</h1>
-<p>A person holds an office for some days, on a written order. They use their own account, and the audit log shows what they did as the acting officer.</p>
-<p><a class="btn btn-primary" asp-action="Create">Record an appointment</a></p>
-
-@if (Model.Items.Count == 0)
-{
-    <p>No appointment is recorded yet.</p>
-}
-<ul class="list-group">
-    @foreach (var appointment in Model.Items)
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">A person holds an office for some days, on a written order. They use their own account, and the audit log shows what they did as the acting officer.</p>
+<div class="uas-box">
+    @if (Model.Items.Count == 0)
     {
-        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div class="text-break">
-                <a class="fw-semibold" asp-controller="Users" asp-action="Details" asp-route-id="@appointment.UserId">@appointment.PersonName</a>
-                <span class="badge @(appointment.State == "In force" ? "text-bg-success" : "text-bg-secondary")">@appointment.State</span><br />
-                Acting @appointment.RoleName@(appointment.DepartmentName is null ? "" : $", {appointment.DepartmentName}")<br />
-                <span class="small">@DisplayText.Show(appointment.StartDate) to @DisplayText.Show(appointment.EndDate). Order <a asp-controller="Approvals" asp-action="Details" asp-route-id="@appointment.ApprovalRecordId">@appointment.ReferenceNo</a></span>
-                @if (appointment.RevocationReason is not null)
-                {
-                    <br /><span class="small">Reason: @appointment.RevocationReason</span>
-                }
-            </div>
-            @if (appointment.CanBeRevoked)
-            {
-                <a class="btn btn-sm btn-outline-danger" asp-action="Revoke" asp-route-id="@appointment.Id">Revoke<span class="visually-hidden"> @appointment.PersonName, acting @appointment.RoleName</span></a>
-            }
-        </li>
+        <empty-list>No appointment is recorded yet. Record the written order under Approval records, then record the appointment.</empty-list>
     }
-</ul>
-<partial name="_Pager" model="PagerViewModel.For(Model)" />
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Person</th>
+                        <th scope="col">Acting as</th>
+                        <th scope="col">From</th>
+                        <th scope="col">To</th>
+                        <th scope="col">Order</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var appointment in Model.Items)
+                    {
+                        <tr>
+                            <td class="text-break"><a asp-controller="Users" asp-action="Details" asp-route-id="@appointment.UserId">@appointment.PersonName</a></td>
+                            <td>@appointment.RoleName@(appointment.DepartmentName is null ? "" : $", {appointment.DepartmentName}")</td>
+                            <td>@DisplayText.Show(appointment.StartDate)</td>
+                            <td>@DisplayText.Show(appointment.EndDate)</td>
+                            <td><a asp-controller="Approvals" asp-action="Details" asp-route-id="@appointment.ApprovalRecordId">@appointment.ReferenceNo</a></td>
+                            <td>
+                                <status-label state="@StatusLabels.For(appointment.State)">@appointment.State</status-label>
+                                @if (appointment.RevocationReason is not null)
+                                {
+                                    <div class="small uas-muted text-break">Reason: @appointment.RevocationReason</div>
+                                }
+                            </td>
+                            <td class="uas-actions">
+                                @if (appointment.CanBeRevoked)
+                                {
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="Revoke" asp-route-id="@appointment.Id">Revoke<span class="visually-hidden"> @appointment.PersonName, acting @appointment.RoleName</span></a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(Model)" />
+</div>

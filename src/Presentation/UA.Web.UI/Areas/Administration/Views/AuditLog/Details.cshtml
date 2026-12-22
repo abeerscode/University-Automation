@@ -1,11 +1,13 @@
 @model AuditDetailsDto
 @{
     ViewData["Title"] = $"Audit entry {Model.Entry.Id}";
+    var top = new PageTopViewModel($"{Model.Entry.Action} {Model.Entry.EntityName} {Model.Entry.EntityKey}".TrimEnd())
+        .Under("Administration", Url.Action("Index", "Home")).Under("Audit log", Url.Action("Index"));
 }
 
-<p><a asp-action="Index">Audit log</a></p>
-<h1 class="text-break">@Model.Entry.Action @Model.Entry.EntityName @Model.Entry.EntityKey</h1>
-<dl class="row text-break">
+<partial name="_PageTop" model="top" />
+<div class="uas-box mb-3">
+<dl class="row text-break mb-0">
     <dt class="col-sm-3">When</dt><dd class="col-sm-9">@Model.Entry.OccurredAt.ToString("d MMM yyyy, HH:mm:ss", CultureInfo.InvariantCulture)</dd>
     <dt class="col-sm-3">Who</dt><dd class="col-sm-9">@Model.Entry.Who</dd>
     <dt class="col-sm-3">Acting for</dt><dd class="col-sm-9">@(Model.Entry.ActingFor ?? "Nobody")</dd>
@@ -13,11 +15,12 @@
     <dt class="col-sm-3">Reason or note</dt><dd class="col-sm-9">@(Model.Entry.Summary ?? "None")</dd>
     <dt class="col-sm-3">Network address</dt><dd class="col-sm-9">@(Model.SourceAddress ?? "None")</dd>
 </dl>
+</div>
 @if (Model.Changes.Count > 0)
 {
-    <h2>Changes</h2>
-    <div class="table-responsive">
-        <table class="table">
+    <h2 class="h5">Changes</h2>
+    <div class="uas-box table-responsive">
+        <table class="table mb-0">
             <thead><tr><th scope="col">Field</th><th scope="col">Old value</th><th scope="col">New value</th></tr></thead>
             <tbody>
                 @foreach (var change in Model.Changes)

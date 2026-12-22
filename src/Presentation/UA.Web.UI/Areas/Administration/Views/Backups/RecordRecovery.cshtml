@@ -4,11 +4,11 @@
     var choices = Model.Backups.Select(b => new SelectListItem($"{DisplayText.Show(b.StartedAt)}, {b.FileName}", b.Id.ToString(CultureInfo.InvariantCulture)));
 }
 
-<p><a asp-action="Index">Backups</a></p>
-<h1>Record a recovery</h1>
-<p>Fill in this form after the database was restored on the server. It only keeps the facts; it restores nothing.</p>
-<form asp-action="RecordRecovery" method="post" class="col-lg-8">
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<partial name="_PageTop" model='new PageTopViewModel("Record a recovery").Under("Administration", Url.Action("Index", "Home")).Under("Backups", Url.Action("Index"))' />
+<form asp-action="RecordRecovery" method="post" class="uas-box uas-form">
+    <p>Fill in this form after the database was restored on the server. It only keeps the facts; it restores nothing.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
     <div class="mb-3">
         <label asp-for="BackupRunId" class="form-label"></label>
         <select asp-for="BackupRunId" asp-items="choices" class="form-select"><option value="">Choose a backup</option></select>
@@ -34,8 +34,10 @@
         <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
         <span asp-validation-for="Notes" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Record the recovery</button>
-    <a class="btn btn-link" asp-action="Index">Cancel</a>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Record the recovery</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
 </form>
 
 @section Scripts {

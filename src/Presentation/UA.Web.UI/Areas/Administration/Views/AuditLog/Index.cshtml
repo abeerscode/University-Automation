@@ -18,56 +18,73 @@
     });
 }
 
-<h1>Audit log</h1>
-<form method="get" class="row g-3 align-items-end mb-3">
-    <div class="col-6 col-lg-2">
-        <label asp-for="From" class="form-label"></label>
-        <input asp-for="From" class="form-control" />
-        <span asp-validation-for="From" class="text-danger"></span>
-    </div>
-    <div class="col-6 col-lg-2">
-        <label asp-for="To" class="form-label"></label>
-        <input asp-for="To" class="form-control" />
-        <span asp-validation-for="To" class="text-danger"></span>
-    </div>
-    <div class="col-6 col-lg-2">
-        <label asp-for="Module" class="form-label"></label>
-        <select asp-for="Module" asp-items="modules" class="form-select"><option value="">All</option></select>
-    </div>
-    <div class="col-6 col-lg-2">
-        <label asp-for="Person" class="form-label"></label>
-        <input asp-for="Person" class="form-control" />
-    </div>
-    <div class="col-6 col-lg-2">
-        <label asp-for="Entity" class="form-label"></label>
-        <select asp-for="Entity" asp-items="entities" class="form-select"><option value="">All</option></select>
-    </div>
-    <div class="col-6 col-lg-1">
-        <label asp-for="Key" class="form-label"></label>
-        <input asp-for="Key" class="form-control" />
-    </div>
-    <div class="col-12 col-lg-1"><button type="submit" class="btn btn-outline-primary w-100">Search</button></div>
-</form>
-@if (mayExport && result.Items.Count > 0)
-{
-    <partial name="_ExportButtons" model="export" />
-}
-
-@if (result.Items.Count == 0)
-{
-    <p>No entry matches. Choose a longer period or fewer filters.</p>
-}
-<div class="list-group">
-    @foreach (var entry in result.Items)
+<partial name="_PageTop" model='new PageTopViewModel("Audit log").Under("Administration", Url.Action("Index", "Home"))' />
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-6 col-md-2">
+            <label asp-for="From" class="form-label"></label>
+            <input asp-for="From" class="form-control form-control-sm" />
+            <span asp-validation-for="From" class="text-danger"></span>
+        </div>
+        <div class="col-6 col-md-2">
+            <label asp-for="To" class="form-label"></label>
+            <input asp-for="To" class="form-control form-control-sm" />
+            <span asp-validation-for="To" class="text-danger"></span>
+        </div>
+        <div class="col-6 col-md-1">
+            <label asp-for="Module" class="form-label"></label>
+            <select asp-for="Module" asp-items="modules" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label asp-for="Person" class="form-label"></label>
+            <input asp-for="Person" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label asp-for="Entity" class="form-label"></label>
+            <select asp-for="Entity" asp-items="entities" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <div class="col-6 col-md-1">
+            <label asp-for="Key" class="form-label"></label>
+            <input asp-for="Key" class="form-control form-control-sm" />
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+    @if (mayExport && result.Items.Count > 0)
     {
-        <a class="list-group-item list-group-item-action text-break" asp-action="Details" asp-route-id="@entry.Id">
-            <span class="fw-semibold">@entry.Action @entry.EntityName @entry.EntityKey</span> <span class="badge text-bg-secondary">@entry.ModuleCode</span><br />
-            <span class="small">@DisplayText.Show(entry.OccurredAt), @entry.Who@(entry.ActingFor is null ? "" : $", acting for {entry.ActingFor}")</span>
-            @if (entry.Summary is not null)
-            {
-                <br /><span class="small text-body-secondary">@entry.Summary</span>
-            }
-        </a>
+        <partial name="_ExportButtons" model="export" />
     }
+
+    @if (result.Items.Count == 0)
+    {
+        <empty-list>No entry matches. Choose a longer period or fewer filters.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Time</th>
+                        <th scope="col">Who</th>
+                        <th scope="col">Module</th>
+                        <th scope="col">What</th>
+                        <th scope="col">Summary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in result.Items)
+                    {
+                        <tr>
+                            <td class="text-nowrap"><a asp-action="Details" asp-route-id="@entry.Id">@DisplayText.Show(entry.OccurredAt)</a></td>
+                            <td class="text-break">@entry.Who@(entry.ActingFor is null ? "" : $", acting for {entry.ActingFor}")</td>
+                            <td>@entry.ModuleCode</td>
+                            <td class="text-break">@entry.Action @entry.EntityName @entry.EntityKey</td>
+                            <td class="text-break small">@entry.Summary</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result)" />
 </div>
-<partial name="_Pager" model="PagerViewModel.For(result)" />

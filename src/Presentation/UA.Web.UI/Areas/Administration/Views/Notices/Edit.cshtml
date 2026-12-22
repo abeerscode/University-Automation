@@ -6,10 +6,10 @@
     var departments = audience.Departments.Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)));
 }
 
-<p><a asp-action="Index">Write notices</a></p>
-<h1>@ViewData["Title"]</h1>
-<form asp-action="Edit" asp-route-id="" method="post" class="col-lg-8">
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<partial name="_PageTop" model='new PageTopViewModel((string)ViewData["Title"]!).Under("Administration", Url.Action("Index", "Home")).Under("Write notices", Url.Action("Index", new { id = "" }))' />
+<form asp-action="Edit" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
     <input type="hidden" asp-for="NoticeId" />
     <input type="hidden" asp-for="LatestVersionId" />
     <input type="hidden" asp-for="RowVersion" />
@@ -45,9 +45,11 @@
         <label asp-for="IsPublic" class="form-check-label"></label>
         <div id="public-help" class="form-text">Another person must approve it first. Until then nobody sees it.</div>
     </div>
-    <button type="submit" name="Submit" value="true" class="btn btn-primary">Publish or send for approval</button>
-    <button type="submit" name="Submit" value="false" class="btn btn-outline-primary">Save as a draft</button>
-    <a class="btn btn-link" asp-action="Index" asp-route-id="">Cancel</a>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" name="Submit" value="true" class="btn btn-primary">Publish or send for approval</button>
+        <button type="submit" name="Submit" value="false" class="btn btn-outline-secondary">Save as a draft</button>
+        <a class="btn btn-link" asp-action="Index" asp-route-id="">Cancel</a>
+    </div>
 </form>
 
 @section Scripts {

@@ -1,16 +1,13 @@
 @model ReasonViewModel
-
-<form method="post" class="col-lg-8">
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-    <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="RoleId" />
-    <input type="hidden" asp-for="PersonName" />
-    <input type="hidden" asp-for="RoleName" />
-    <div class="mb-3">
-        <label asp-for="Reason" class="form-label"></label>
-        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
-        <span asp-validation-for="Reason" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-primary">@ViewData["Title"]</button>
-    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
-</form>
+@* The fields of the three reason pages: deactivate, reactivate and revoke a role. *@
+<partial name="_RequiredNote" />
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="RoleId" />
+<input type="hidden" asp-for="PersonName" />
+<input type="hidden" asp-for="RoleName" />
+<div class="mb-3">
+    <label asp-for="Reason" class="form-label"></label>
+    <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Reason" class="text-danger"></span>
+</div>

@@ -8,53 +8,40 @@
         "NextBatch" => $"from the next batch ({start})",
         _ => $"from the next semester ({start})"
     };
+    var top = new PageTopViewModel(Model.Name)
+        .Under("Administration", Url.Action("Index", "Home")).Under("Configuration parameters", Url.Action("Index"));
 }
 
-<p><a asp-action="Index">Configuration parameters</a></p>
-<h1 class="text-break">@Model.Name</h1>
-<dl class="row text-break">
-    <dt class="col-sm-4 col-lg-3">Changed by</dt><dd class="col-sm-8 col-lg-9">@Model.OwnerRole@(Model.AuthorityBody is null ? "" : $", with the approval of the {Model.AuthorityBody}")</dd>
-    <dt class="col-sm-4 col-lg-3">A change applies</dt><dd class="col-sm-8 col-lg-9">@applies</dd>
-    <dt class="col-sm-4 col-lg-3">Rule</dt><dd class="col-sm-8 col-lg-9">@Model.RequirementId</dd>
-</dl>
+<partial name="_PageTop" model="top" />
+<div class="uas-box mb-3">
+    <dl class="row text-break mb-0">
+        <dt class="col-sm-4 col-lg-3">Changed by</dt><dd class="col-sm-8 col-lg-9">@Model.OwnerRole@(Model.AuthorityBody is null ? "" : $", with the approval of the {Model.AuthorityBody}")</dd>
+        <dt class="col-sm-4 col-lg-3">A change applies</dt><dd class="col-sm-8 col-lg-9">@applies</dd>
+        <dt class="col-sm-4 col-lg-3">Rule</dt><dd class="col-sm-8 col-lg-9">@Model.RequirementId</dd>
+    </dl>
+</div>
 
 @foreach (var scope in Model.Scopes)
 {
-    <section class="card mb-3">
-        <div class="card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>
-                    <h2 class="h5 mb-1">@scope.Name</h2>
-                    <span class="fw-semibold">@scope.Value</span>@(scope.IsOwnValue ? "" : ", the value of the university")
-                </div>
-                @if (scope.MayChange)
-                {
-                    <a class="btn btn-outline-primary" asp-action="Change" asp-route-id="@Model.Id" asp-route-departmentId="@scope.DepartmentId">Change<span class="visually-hidden"> the value for @scope.Name</span></a>
-                }
+    // UI-60: the versions as a history, newest first; the old value is the one of the version before.
+    var history = scope.Versions.Select((version, index) => new HistoryRowViewModel(
+        version.ChangedAt, version.ChangedBy,
+        $"Version {version.VersionNo}, from {DisplayText.Show(version.EffectiveFrom)}, {version.State.ToLowerInvariant()}"
+            + (version.ReferenceNo is null ? "" : $". Decision {version.ReferenceNo}")
+            + (version.Reason is null ? "" : $". Reason: {version.Reason}"),
+        index + 1 < scope.Versions.Count ? scope.Versions[index + 1].Value : null,
+        version.Value)).ToList();
+    <section class="uas-box mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div class="text-break">
+                <h2 class="uas-box-title mb-1">@scope.Name</h2>
+                <span class="fw-semibold">@scope.Value</span>@(scope.IsOwnValue ? "" : ", the value of the university")
             </div>
-            @if (scope.Versions.Count > 0)
+            @if (scope.MayChange)
             {
-                <ul class="list-group mt-3">
-                    @foreach (var version in scope.Versions)
-                    {
-                        <li class="list-group-item text-break">
-                            <span class="fw-semibold">@version.Value</span> from @DisplayText.Show(version.EffectiveFrom)
-                            <span class="badge @(version.State == "In force" ? "text-bg-success" : "text-bg-secondary")">@version.State</span>
-                            <br /><span class="small">
-                                Version @version.VersionNo, entered by @version.ChangedBy on @DisplayText.Show(version.ChangedAt).
-                                @if (version.ReferenceNo is not null)
-                                {
-                                    <text>Decision @version.ReferenceNo.</text>
-                                }
-                                @if (version.Reason is not null)
-                                {
-                                    <text>Reason: @version.Reason</text>
-                                }
-                            </span>
-                        </li>
-                    }
-                </ul>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Change" asp-route-id="@Model.Id" asp-route-departmentId="@scope.DepartmentId">Change<span class="visually-hidden"> the value for @scope.Name</span></a>
             }
         </div>
+        <partial name="_History" model="history" />
     </section>
 }
