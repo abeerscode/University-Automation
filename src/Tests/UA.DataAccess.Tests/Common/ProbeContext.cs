@@ -15,8 +15,21 @@ public class Probe : AuditableEntity
 /// <summary>Maps only <see cref="Probe"/>. It lives in its own database, apart from the migrated one.</summary>
 public class ProbeContext(DbContextOptions<UniversityAutomationDbContext> options) : UniversityAutomationDbContext(options)
 {
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    /// <summary>
+    /// The inherited sets of the module tables have no configuration here, and some of them (two links between the same
+    /// tables) cannot be mapped by convention. The probe needs only the administration tables, so the others are left out.
+    /// </summary>
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
         modelBuilder.ApplyConfiguration(new ProbeConfiguration());
+
+        var moduleTables = typeof(UniversityAutomationDbContext).GetProperties()
+            .Where(p => p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(DbSet<>))
+            .Select(p => p.PropertyType.GetGenericArguments()[0])
+            .Where(t => t != typeof(Entities.Academics.Department) && t.Namespace != typeof(Entities.Administration.UserAccount).Namespace);
+        foreach (var table in moduleTables)
+            modelBuilder.Ignore(table);
+    }
 
     private sealed class ProbeConfiguration : AuditableEntityConfiguration<Probe>
     {

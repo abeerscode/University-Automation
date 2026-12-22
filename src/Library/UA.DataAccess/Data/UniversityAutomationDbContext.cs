@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Common;
+using UA.Entities.Examinations;
 
 namespace UA.DataAccess.Data;
 
@@ -42,6 +43,29 @@ public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomation
     public DbSet<DocumentCategory> DocumentCategories => Set<DocumentCategory>();
     public DbSet<DocumentCategoryFileType> DocumentCategoryFileTypes => Set<DocumentCategoryFileType>();
     public DbSet<UploadedDocument> UploadedDocuments => Set<UploadedDocument>();
+
+    // ACA1
+    public DbSet<Program> Programs => Set<Program>();
+    public DbSet<Course> Courses => Set<Course>();
+    public DbSet<CurriculumVersion> CurriculumVersions => Set<CurriculumVersion>();
+    public DbSet<CurriculumCourse> CurriculumCourses => Set<CurriculumCourse>();
+    public DbSet<CoursePrerequisite> CoursePrerequisites => Set<CoursePrerequisite>();
+    public DbSet<ProgramObjective> ProgramObjectives => Set<ProgramObjective>();
+    public DbSet<ProgramOutcome> ProgramOutcomes => Set<ProgramOutcome>();
+    public DbSet<CourseOutcome> CourseOutcomes => Set<CourseOutcome>();
+    public DbSet<CourseOutcomeMap> CourseOutcomeMaps => Set<CourseOutcomeMap>();
+    public DbSet<CurriculumEquivalence> CurriculumEquivalences => Set<CurriculumEquivalence>();
+    public DbSet<CourseEquivalence> CourseEquivalences => Set<CourseEquivalence>();
+    public DbSet<MarkScheme> MarkSchemes => Set<MarkScheme>();
+    public DbSet<MarkSchemeVersion> MarkSchemeVersions => Set<MarkSchemeVersion>();
+    public DbSet<MarkSchemeComponent> MarkSchemeComponents => Set<MarkSchemeComponent>();
+    public DbSet<AcademicTerm> AcademicTerms => Set<AcademicTerm>();
+    public DbSet<CalendarEvent> CalendarEvents => Set<CalendarEvent>();
+    public DbSet<WeeklyHoliday> WeeklyHolidays => Set<WeeklyHoliday>();
+    public DbSet<Batch> Batches => Set<Batch>();
+    public DbSet<Section> Sections => Set<Section>();
+    public DbSet<Room> Rooms => Set<Room>();
+    public DbSet<Offering> Offerings => Set<Offering>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

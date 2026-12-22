@@ -198,6 +198,8 @@ Infrastructure/Middleware/             request logging, security headers
 - A committed migration is never edited; a change is a new migration.
 - Protected history (BR-42): students, results, attendance, payments, ledger entries, approvals and audit
   entries are never deleted. Corrections are new versions or reversing entries.
+  `NoHardDeleteInterceptor` refuses every delete except of an `ITemporaryRecord`, and of an `IDraftLine` (a line of a
+  curriculum version or an equivalence table, ACA1) while its version or table is still a Draft.
 - Concurrency: `RowVersion` on every aggregate root; a conflict becomes `ConcurrencyException` with a
   "someone else changed this record" message (SR-12).
 - Time zone: `IClock` returns Asia/Dhaka time with its offset; every timestamp is stored as `datetimeoffset(0)`

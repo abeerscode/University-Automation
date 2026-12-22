@@ -22,5 +22,6 @@ internal sealed class RolePermissionConfiguration : AuditableEntityConfiguration
             .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasData(AdministrationSeed.RolePermissions);
+        builder.HasData(AcademicsSeed.RolePermissions);
     }
 }

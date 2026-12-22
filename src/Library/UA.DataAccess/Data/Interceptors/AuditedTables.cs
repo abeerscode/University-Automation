@@ -1,4 +1,6 @@
+using UA.Entities.Academics;
 using UA.Entities.Administration;
+using UA.Entities.Examinations;
 using UA.Framework.Constants;
 
 namespace UA.DataAccess.Data.Interceptors;
@@ -64,7 +66,32 @@ internal static class AuditedTables
             [
                 nameof(ConfigurationParameterValue.ConfigurationParameterId), nameof(ConfigurationParameterValue.DepartmentId)
             ]
-        }
+        },
+
+        // ACA1, "Audit log". Draft lines that are removed are not logged; the approval of their version is.
+        [typeof(Program)] = new(ModuleCodes.Academics),
+        [typeof(Course)] = new(ModuleCodes.Academics),
+        [typeof(CurriculumVersion)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(CurriculumVersion.ProgramId), nameof(CurriculumVersion.VersionNo)] },
+        [typeof(CurriculumCourse)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(CurriculumCourse.CurriculumVersionId), nameof(CurriculumCourse.CourseId)] },
+        [typeof(ProgramObjective)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(ProgramObjective.CurriculumVersionId)] },
+        [typeof(ProgramOutcome)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(ProgramOutcome.CurriculumVersionId)] },
+        [typeof(CourseOutcome)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(CourseOutcome.CurriculumCourseId)] },
+        [typeof(CourseOutcomeMap)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(CourseOutcomeMap.CourseOutcomeId), nameof(CourseOutcomeMap.ProgramOutcomeId)] },
+        [typeof(CurriculumEquivalence)] = new(ModuleCodes.Academics)
+        {
+            AlwaysLogged = [nameof(CurriculumEquivalence.OldCurriculumVersionId), nameof(CurriculumEquivalence.NewCurriculumVersionId)]
+        },
+        [typeof(CourseEquivalence)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(CourseEquivalence.CurriculumEquivalenceId)] },
+        [typeof(MarkScheme)] = new(ModuleCodes.Examinations),
+        [typeof(MarkSchemeVersion)] = new(ModuleCodes.Examinations) { AlwaysLogged = [nameof(MarkSchemeVersion.MarkSchemeId)] },
+        [typeof(MarkSchemeComponent)] = new(ModuleCodes.Examinations) { AlwaysLogged = [nameof(MarkSchemeComponent.MarkSchemeVersionId)] },
+        [typeof(AcademicTerm)] = new(ModuleCodes.Academics),
+        [typeof(CalendarEvent)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(CalendarEvent.AcademicTermId), nameof(CalendarEvent.EventType)] },
+        [typeof(WeeklyHoliday)] = new(ModuleCodes.Academics),
+        [typeof(Batch)] = new(ModuleCodes.Academics),
+        [typeof(Section)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(Section.BatchId)] },
+        [typeof(Room)] = new(ModuleCodes.Academics),
+        [typeof(Offering)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(Offering.AcademicTermId), nameof(Offering.SectionId)] }
     };
 
     public static AuditedTable? Find(Type entityType) => Tables.GetValueOrDefault(entityType);

@@ -22,6 +22,741 @@ namespace UA.DataAccess.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("UA.Entities.Academics.AcademicTerm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<short>("CalendarYear")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte>("SemesterNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CalendarYear", "SemesterNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AcademicTerm_CalendarYear_SemesterNo");
+
+                    b.ToTable("AcademicTerm", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_AcademicTerm_CalendarYear", "[CalendarYear] BETWEEN 2000 AND 2100");
+
+                            t.HasCheckConstraint("CK_AcademicTerm_SemesterNo", "[SemesterNo] IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Batch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<short>("AdmissionYear")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTimeOffset?>("ArchivedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurriculumVersionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ImportBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("IntakeNo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint")
+                        .HasDefaultValue((byte)1);
+
+                    b.Property<int>("ProgramId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<short>("Seats")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdmissionYear");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("CurriculumVersionId", "ProgramId");
+
+                    b.HasIndex("ProgramId", "AdmissionYear", "IntakeNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Batch_ProgramId_AdmissionYear_IntakeNo");
+
+                    b.ToTable("Batch", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_Batch_AdmissionYear", "[AdmissionYear] BETWEEN 2000 AND 2099");
+
+                            t.HasCheckConstraint("CK_Batch_IntakeNo", "[IntakeNo] BETWEEN 1 AND 9");
+
+                            t.HasCheckConstraint("CK_Batch_Seats", "[Seats] BETWEEN 1 AND 999");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CalendarEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartDate");
+
+                    b.HasIndex("AcademicTermId", "StartDate");
+
+                    b.HasIndex(new[] { "AcademicTermId", "EventType" }, "UX_CalendarEvent_AcademicTermId_EventType")
+                        .IsUnique()
+                        .HasFilter("[EventType] <> N'Holiday'");
+
+                    b.HasIndex(new[] { "AcademicTermId", "StartDate", "Title" }, "UX_CalendarEvent_Holiday")
+                        .IsUnique()
+                        .HasFilter("[EventType] = N'Holiday' AND [CancelledAt] IS NULL");
+
+                    b.ToTable("CalendarEvent", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_CalendarEvent_Cancelled", "[CancelledAt] IS NULL OR [EventType] = N'Holiday'");
+
+                            t.HasCheckConstraint("CK_CalendarEvent_EndDate", "[EndDate] >= [StartDate]");
+
+                            t.HasCheckConstraint("CK_CalendarEvent_EventType", "[EventType] IN (N'Teaching', N'Registration', N'LateRegistration', N'LastRegistrationDay', N'AttendanceLock', N'ExamEntryForm', N'LateExamEntryForm', N'PreparatoryLeave', N'ExaminationPeriod', N'MakeUpDays', N'ResultDue', N'SemesterFeeDue', N'ExaminationFeeDue', N'Holiday')");
+
+                            t.HasCheckConstraint("CK_CalendarEvent_SingleDay", "[EventType] NOT IN (N'LastRegistrationDay', N'AttendanceLock', N'ResultDue', N'SemesterFeeDue', N'ExaminationFeeDue') OR [EndDate] = [StartDate]");
+
+                            t.HasCheckConstraint("CK_CalendarEvent_Title", "([EventType] = N'Holiday' AND [Title] IS NOT NULL) OR ([EventType] <> N'Holiday' AND [Title] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Course", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Course_DepartmentId_Code");
+
+                    b.ToTable("Course", "aca");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CourseEquivalence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurriculumEquivalenceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NewCurriculumCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OldCurriculumCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NewCurriculumCourseId");
+
+                    b.HasIndex("OldCurriculumCourseId");
+
+                    b.HasIndex("CurriculumEquivalenceId", "OldCurriculumCourseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CourseEquivalence_CurriculumEquivalenceId_OldCurriculumCourseId");
+
+                    b.ToTable("CourseEquivalence", "aca");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CourseOutcome", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurriculumCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<byte>("OutcomeNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurriculumCourseId", "OutcomeNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CourseOutcome_CurriculumCourseId_OutcomeNo");
+
+                    b.ToTable("CourseOutcome", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseOutcome_OutcomeNo", "[OutcomeNo] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CourseOutcomeMap", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseOutcomeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("ProgramOutcomeId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte>("Strength")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProgramOutcomeId");
+
+                    b.HasIndex("CourseOutcomeId", "ProgramOutcomeId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CourseOutcomeMap_CourseOutcomeId_ProgramOutcomeId");
+
+                    b.ToTable("CourseOutcomeMap", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseOutcomeMap_Strength", "[Strength] BETWEEN 1 AND 3");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CoursePrerequisite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurriculumCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequiredCurriculumCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequiredCurriculumCourseId");
+
+                    b.HasIndex("CurriculumCourseId", "RequiredCurriculumCourseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CoursePrerequisite_CurriculumCourseId_RequiredCurriculumCourseId");
+
+                    b.ToTable("CoursePrerequisite", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_CoursePrerequisite_NotItself", "[CurriculumCourseId] <> [RequiredCurriculumCourseId]");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CurriculumCourse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CourseType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Credits")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("decimal(4,1)");
+
+                    b.Property<int>("CurriculumVersionId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("DurationSemesters")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint")
+                        .HasDefaultValue((byte)1);
+
+                    b.Property<int>("MarkSchemeId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte>("SemesterNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("YearNo")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("CurriculumVersionId", "CourseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CurriculumCourse_CurriculumVersionId_CourseId");
+
+                    b.HasIndex("MarkSchemeId", "CourseType");
+
+                    b.HasIndex("CurriculumVersionId", "YearNo", "SemesterNo");
+
+                    b.ToTable("CurriculumCourse", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_CurriculumCourse_CourseType", "[CourseType] IN (N'Theory', N'Sessional', N'ProjectThesis', N'Internship', N'VivaVoce')");
+
+                            t.HasCheckConstraint("CK_CurriculumCourse_Credits", "[Credits] > 0");
+
+                            t.HasCheckConstraint("CK_CurriculumCourse_Duration", "[DurationSemesters] = 1 OR ([DurationSemesters] = 2 AND [CourseType] = N'ProjectThesis' AND NOT ([YearNo] = 4 AND [SemesterNo] = 2))");
+
+                            t.HasCheckConstraint("CK_CurriculumCourse_SemesterNo", "[SemesterNo] IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_CurriculumCourse_YearNo", "[YearNo] BETWEEN 1 AND 4");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CurriculumEquivalence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("ApprovedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NewCurriculumVersionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OldCurriculumVersionId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("ApprovedBy");
+
+                    b.HasIndex("NewCurriculumVersionId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex(new[] { "SupersedesId" }, "IX_CurriculumEquivalence_SupersedesId");
+
+                    b.HasIndex(new[] { "OldCurriculumVersionId", "NewCurriculumVersionId" }, "UX_CurriculumEquivalence_Current")
+                        .IsUnique()
+                        .HasFilter("[Status] = N'Approved'");
+
+                    b.HasIndex(new[] { "SupersedesId" }, "UX_CurriculumEquivalence_SupersedesId")
+                        .IsUnique()
+                        .HasFilter("[SupersedesId] IS NOT NULL AND [Status] <> N'Withdrawn'");
+
+                    b.HasIndex(new[] { "OldCurriculumVersionId", "NewCurriculumVersionId", "VersionNo" }, "UX_CurriculumEquivalence_Version")
+                        .IsUnique();
+
+                    b.ToTable("CurriculumEquivalence", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_CurriculumEquivalence_Approved", "([Status] IN (N'Approved', N'Superseded') AND [ApprovalRecordId] IS NOT NULL AND [ApprovedBy] IS NOT NULL AND [ApprovedAt] IS NOT NULL) OR ([Status] NOT IN (N'Approved', N'Superseded') AND [ApprovalRecordId] IS NULL AND [ApprovedBy] IS NULL AND [ApprovedAt] IS NULL)");
+
+                            t.HasCheckConstraint("CK_CurriculumEquivalence_NotOwnApproval", "[ApprovedBy] <> [CreatedBy]");
+
+                            t.HasCheckConstraint("CK_CurriculumEquivalence_Pair", "[OldCurriculumVersionId] <> [NewCurriculumVersionId]");
+
+                            t.HasCheckConstraint("CK_CurriculumEquivalence_Status", "[Status] IN (N'Draft', N'Approved', N'Superseded', N'Withdrawn')");
+
+                            t.HasCheckConstraint("CK_CurriculumEquivalence_VersionNo", "[VersionNo] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CurriculumVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<short>("EffectiveFromYear")
+                        .HasColumnType("smallint");
+
+                    b.Property<int?>("ImportBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProgramId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("WithdrawalReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "ProgramId")
+                        .HasName("UX_CurriculumVersion_Id_ProgramId");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("ProgramId", "VersionNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CurriculumVersion_ProgramId_VersionNo");
+
+                    b.HasIndex(new[] { "SupersedesId" }, "IX_CurriculumVersion_SupersedesId");
+
+                    b.HasIndex(new[] { "ProgramId", "EffectiveFromYear" }, "UX_CurriculumVersion_ProgramId_EffectiveFromYear")
+                        .IsUnique()
+                        .HasFilter("[Status] = N'Approved'");
+
+                    b.HasIndex(new[] { "SupersedesId" }, "UX_CurriculumVersion_SupersedesId")
+                        .IsUnique()
+                        .HasFilter("[SupersedesId] IS NOT NULL AND [Status] = N'Approved'");
+
+                    b.ToTable("CurriculumVersion", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_CurriculumVersion_Approved", "[Status] <> N'Approved' OR [ApprovalRecordId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_CurriculumVersion_EffectiveFromYear", "[EffectiveFromYear] BETWEEN 2000 AND 2100");
+
+                            t.HasCheckConstraint("CK_CurriculumVersion_Status", "[Status] IN (N'Draft', N'Approved', N'Withdrawn')");
+
+                            t.HasCheckConstraint("CK_CurriculumVersion_Supersedes", "[SupersedesId] <> [Id]");
+
+                            t.HasCheckConstraint("CK_CurriculumVersion_VersionNo", "[VersionNo] >= 1");
+
+                            t.HasCheckConstraint("CK_CurriculumVersion_Withdrawn", "([Status] = N'Withdrawn' AND [WithdrawalReason] IS NOT NULL) OR ([Status] <> N'Withdrawn' AND [WithdrawalReason] IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Department", b =>
                 {
                     b.Property<int>("Id")
@@ -125,6 +860,512 @@ namespace UA.DataAccess.Migrations
                             IdCode = "04",
                             IsActive = true,
                             Name = "English"
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Offering", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurriculumCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MarkSchemeVersionId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SectionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurriculumCourseId");
+
+                    b.HasIndex("MarkSchemeVersionId");
+
+                    b.HasIndex("SectionId");
+
+                    b.HasIndex("AcademicTermId", "SectionId", "CurriculumCourseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Offering_AcademicTermId_SectionId_CurriculumCourseId");
+
+                    b.ToTable("Offering", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_Offering_Cancelled", "([Status] = N'Cancelled' AND [CancellationReason] IS NOT NULL) OR ([Status] <> N'Cancelled' AND [CancellationReason] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Offering_Status", "[Status] IN (N'Active', N'Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Program", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Program_Code");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Program_Name");
+
+                    b.HasIndex(new[] { "DepartmentId" }, "IX_Program_DepartmentId");
+
+                    b.HasIndex(new[] { "DepartmentId" }, "UX_Program_DepartmentId")
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1");
+
+                    b.ToTable("Program", "aca");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "BSC-CSE",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            IsActive = true,
+                            Name = "B.Sc. (Engg.) in CSE"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "BBA",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            IsActive = true,
+                            Name = "Bachelor of Business Administration (BBA)"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "BSC-CIVIL",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            IsActive = true,
+                            Name = "B.Sc. (Engg.) in Civil Engineering"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "BA-ENG",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            IsActive = true,
+                            Name = "B.A. (Honours) in English"
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ProgramObjective", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurriculumVersionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<byte>("ObjectiveNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurriculumVersionId", "ObjectiveNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ProgramObjective_CurriculumVersionId_ObjectiveNo");
+
+                    b.ToTable("ProgramObjective", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_ProgramObjective_ObjectiveNo", "[ObjectiveNo] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ProgramOutcome", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurriculumVersionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<byte>("OutcomeNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurriculumVersionId", "OutcomeNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ProgramOutcome_CurriculumVersionId_OutcomeNo");
+
+                    b.ToTable("ProgramOutcome", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_ProgramOutcome_OutcomeNo", "[OutcomeNo] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Room", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Building")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<short>("Capacity")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("RoomType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte?>("SeatColumns")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte?>("SeatRows")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Building", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Room_Building_Name");
+
+                    b.HasIndex("RoomType", "IsActive");
+
+                    b.ToTable("Room", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_Room_Capacity", "[Capacity] >= 1");
+
+                            t.HasCheckConstraint("CK_Room_Hall", "[RoomType] <> N'ExaminationHall' OR ([SeatRows] IS NOT NULL AND [SeatColumns] IS NOT NULL AND [Capacity] <= CAST([SeatRows] AS int) * CAST([SeatColumns] AS int))");
+
+                            t.HasCheckConstraint("CK_Room_RoomType", "[RoomType] IN (N'Classroom', N'Laboratory', N'ExaminationHall')");
+
+                            t.HasCheckConstraint("CK_Room_Seats", "([SeatRows] IS NULL AND [SeatColumns] IS NULL) OR ([SeatRows] IS NOT NULL AND [SeatColumns] IS NOT NULL AND [SeatRows] >= 1 AND [SeatColumns] >= 1)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Section", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BatchId")
+                        .HasColumnType("int");
+
+                    b.Property<short>("Capacity")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ImportBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<short>("RollFrom")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("RollTo")
+                        .HasColumnType("smallint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("BatchId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Section_BatchId_Name");
+
+                    b.HasIndex("BatchId", "RollFrom")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Section_BatchId_RollFrom");
+
+                    b.ToTable("Section", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_Section_Capacity", "[Capacity] >= 1");
+
+                            t.HasCheckConstraint("CK_Section_Roll", "[RollFrom] >= 1 AND [RollTo] >= [RollFrom] AND [RollTo] <= 999");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.WeeklyHoliday", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DayOfWeek")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DayOfWeek", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("UX_WeeklyHoliday_DayOfWeek_EffectiveFrom");
+
+                    b.HasIndex(new[] { "DayOfWeek" }, "UX_WeeklyHoliday_Current")
+                        .IsUnique()
+                        .HasFilter("[EffectiveTo] IS NULL");
+
+                    b.ToTable("WeeklyHoliday", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_WeeklyHoliday_DayOfWeek", "[DayOfWeek] IN (N'Sunday', N'Monday', N'Tuesday', N'Wednesday', N'Thursday', N'Friday', N'Saturday')");
+
+                            t.HasCheckConstraint("CK_WeeklyHoliday_EffectiveTo", "[EffectiveTo] IS NULL OR [EffectiveTo] >= [EffectiveFrom]");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DayOfWeek = "Friday",
+                            EffectiveFrom = new DateOnly(2000, 1, 1)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DayOfWeek = "Saturday",
+                            EffectiveFrom = new DateOnly(2000, 1, 1)
                         });
                 });
 
@@ -5068,6 +6309,110 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsExport = false,
                             Name = "Handle security incidents"
+                        },
+                        new
+                        {
+                            Id = 101,
+                            Code = "ACA.Program.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Maintain programs"
+                        },
+                        new
+                        {
+                            Id = 102,
+                            Code = "ACA.Curriculum.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See curricula"
+                        },
+                        new
+                        {
+                            Id = 103,
+                            Code = "ACA.Curriculum.Edit",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Write and change draft curricula"
+                        },
+                        new
+                        {
+                            Id = 104,
+                            Code = "ACA.Curriculum.Approve",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Record the Academic Council's approval of a curriculum"
+                        },
+                        new
+                        {
+                            Id = 105,
+                            Code = "ACA.Equivalence.Edit",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Write and change draft equivalence tables"
+                        },
+                        new
+                        {
+                            Id = 106,
+                            Code = "ACA.Equivalence.Approve",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Approve equivalence tables"
+                        },
+                        new
+                        {
+                            Id = 107,
+                            Code = "ACA.MarkScheme.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Change mark schemes"
+                        },
+                        new
+                        {
+                            Id = 108,
+                            Code = "ACA.Calendar.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Set the academic calendar"
+                        },
+                        new
+                        {
+                            Id = 109,
+                            Code = "ACA.Batch.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See batches and sections"
+                        },
+                        new
+                        {
+                            Id = 110,
+                            Code = "ACA.Batch.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Make batches and sections"
+                        },
+                        new
+                        {
+                            Id = 111,
+                            Code = "ACA.Room.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Maintain rooms"
+                        },
+                        new
+                        {
+                            Id = 112,
+                            Code = "ACA.Offering.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See offerings"
+                        },
+                        new
+                        {
+                            Id = 113,
+                            Code = "ACA.Offering.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Generate and change offerings"
                         });
                 });
 
@@ -5940,6 +7285,222 @@ namespace UA.DataAccess.Migrations
                             IsAllowed = true,
                             PermissionId = 19,
                             RoleId = 18
+                        },
+                        new
+                        {
+                            Id = 10113,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 101,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 10213,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 102,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 10211,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 102,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 10212,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 102,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 10205,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 102,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 10206,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 102,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 10305,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 103,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 10306,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 103,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 10413,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 104,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 10506,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 105,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 10605,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 106,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 10705,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 107,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 10813,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 108,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 10913,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 109,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 10911,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 109,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 10912,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 109,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 10905,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 109,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 10906,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 109,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 11013,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 110,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 11113,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 111,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 11213,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 112,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 11211,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 112,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 11212,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 112,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 11205,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 112,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 11206,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 112,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 11306,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 113,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 11305,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 113,
+                            RoleId = 5
                         });
                 });
 
@@ -6362,6 +7923,1383 @@ namespace UA.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("UA.Entities.Examinations.MarkScheme", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<string>("CourseType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "CourseType")
+                        .HasName("UX_MarkScheme_Id_CourseType");
+
+                    b.HasIndex("DepartmentId", "CourseType");
+
+                    b.HasIndex("DepartmentId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("UX_MarkScheme_DepartmentId_Name");
+
+                    b.ToTable("MarkScheme", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_MarkScheme_CourseType", "[CourseType] IN (N'Theory', N'Sessional', N'ProjectThesis', N'Internship', N'VivaVoce')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CourseType = "Theory",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            IsActive = true,
+                            Name = "Theory"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CourseType = "Sessional",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            IsActive = true,
+                            Name = "Sessional"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CourseType = "ProjectThesis",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            IsActive = true,
+                            Name = "Project or thesis"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CourseType = "Internship",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            IsActive = true,
+                            Name = "Internship"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CourseType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            IsActive = true,
+                            Name = "Viva voce"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CourseType = "Theory",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            IsActive = true,
+                            Name = "Theory"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CourseType = "Sessional",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            IsActive = true,
+                            Name = "Sessional"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CourseType = "ProjectThesis",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            IsActive = true,
+                            Name = "Project or thesis"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CourseType = "Internship",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            IsActive = true,
+                            Name = "Internship"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CourseType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            IsActive = true,
+                            Name = "Viva voce"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CourseType = "Theory",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            IsActive = true,
+                            Name = "Theory"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CourseType = "Sessional",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            IsActive = true,
+                            Name = "Sessional"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CourseType = "ProjectThesis",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            IsActive = true,
+                            Name = "Project or thesis"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CourseType = "Internship",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            IsActive = true,
+                            Name = "Internship"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CourseType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            IsActive = true,
+                            Name = "Viva voce"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CourseType = "Theory",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            IsActive = true,
+                            Name = "Theory"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CourseType = "Sessional",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            IsActive = true,
+                            Name = "Sessional"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CourseType = "ProjectThesis",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            IsActive = true,
+                            Name = "Project or thesis"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CourseType = "Internship",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            IsActive = true,
+                            Name = "Internship"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CourseType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            IsActive = true,
+                            Name = "Viva voce"
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.MarkSchemeComponent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<string>("ComponentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MarkSchemeVersionId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("MaxMarks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte>("SortOrder")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MarkSchemeVersionId", "ComponentType")
+                        .IsUnique()
+                        .HasDatabaseName("UX_MarkSchemeComponent_MarkSchemeVersionId_ComponentType");
+
+                    b.ToTable("MarkSchemeComponent", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_MarkSchemeComponent_ComponentType", "[ComponentType] IN (N'Attendance', N'ContinuousAssessment', N'SemesterFinal', N'LabPerformance', N'FinalLabTest', N'VivaVoce', N'Report', N'Presentation')");
+
+                            t.HasCheckConstraint("CK_MarkSchemeComponent_MaxMarks", "[MaxMarks] > 0 AND [MaxMarks] <= 100");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 11,
+                            ComponentType = "Attendance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 1,
+                            MaxMarks = 10m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 12,
+                            ComponentType = "ContinuousAssessment",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 1,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 13,
+                            ComponentType = "SemesterFinal",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 1,
+                            MaxMarks = 60m,
+                            SortOrder = (byte)3
+                        },
+                        new
+                        {
+                            Id = 21,
+                            ComponentType = "Attendance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 2,
+                            MaxMarks = 10m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 22,
+                            ComponentType = "LabPerformance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 2,
+                            MaxMarks = 40m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 23,
+                            ComponentType = "FinalLabTest",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 2,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)3
+                        },
+                        new
+                        {
+                            Id = 24,
+                            ComponentType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 2,
+                            MaxMarks = 20m,
+                            SortOrder = (byte)4
+                        },
+                        new
+                        {
+                            Id = 31,
+                            ComponentType = "Report",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 3,
+                            MaxMarks = 70m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 32,
+                            ComponentType = "Presentation",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 3,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 41,
+                            ComponentType = "Report",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 4,
+                            MaxMarks = 60m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 42,
+                            ComponentType = "Presentation",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 4,
+                            MaxMarks = 40m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 51,
+                            ComponentType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 5,
+                            MaxMarks = 100m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 61,
+                            ComponentType = "Attendance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 6,
+                            MaxMarks = 10m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 62,
+                            ComponentType = "ContinuousAssessment",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 6,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 63,
+                            ComponentType = "SemesterFinal",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 6,
+                            MaxMarks = 60m,
+                            SortOrder = (byte)3
+                        },
+                        new
+                        {
+                            Id = 71,
+                            ComponentType = "Attendance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 7,
+                            MaxMarks = 10m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 72,
+                            ComponentType = "LabPerformance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 7,
+                            MaxMarks = 40m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 73,
+                            ComponentType = "FinalLabTest",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 7,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)3
+                        },
+                        new
+                        {
+                            Id = 74,
+                            ComponentType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 7,
+                            MaxMarks = 20m,
+                            SortOrder = (byte)4
+                        },
+                        new
+                        {
+                            Id = 81,
+                            ComponentType = "Report",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 8,
+                            MaxMarks = 70m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 82,
+                            ComponentType = "Presentation",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 8,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 91,
+                            ComponentType = "Report",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 9,
+                            MaxMarks = 60m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 92,
+                            ComponentType = "Presentation",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 9,
+                            MaxMarks = 40m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 101,
+                            ComponentType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 10,
+                            MaxMarks = 100m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 111,
+                            ComponentType = "Attendance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 11,
+                            MaxMarks = 10m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 112,
+                            ComponentType = "ContinuousAssessment",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 11,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 113,
+                            ComponentType = "SemesterFinal",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 11,
+                            MaxMarks = 60m,
+                            SortOrder = (byte)3
+                        },
+                        new
+                        {
+                            Id = 121,
+                            ComponentType = "Attendance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 12,
+                            MaxMarks = 10m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 122,
+                            ComponentType = "LabPerformance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 12,
+                            MaxMarks = 40m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 123,
+                            ComponentType = "FinalLabTest",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 12,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)3
+                        },
+                        new
+                        {
+                            Id = 124,
+                            ComponentType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 12,
+                            MaxMarks = 20m,
+                            SortOrder = (byte)4
+                        },
+                        new
+                        {
+                            Id = 131,
+                            ComponentType = "Report",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 13,
+                            MaxMarks = 70m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 132,
+                            ComponentType = "Presentation",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 13,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 141,
+                            ComponentType = "Report",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 14,
+                            MaxMarks = 60m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 142,
+                            ComponentType = "Presentation",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 14,
+                            MaxMarks = 40m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 151,
+                            ComponentType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 15,
+                            MaxMarks = 100m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 161,
+                            ComponentType = "Attendance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 16,
+                            MaxMarks = 10m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 162,
+                            ComponentType = "ContinuousAssessment",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 16,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 163,
+                            ComponentType = "SemesterFinal",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 16,
+                            MaxMarks = 60m,
+                            SortOrder = (byte)3
+                        },
+                        new
+                        {
+                            Id = 171,
+                            ComponentType = "Attendance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 17,
+                            MaxMarks = 10m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 172,
+                            ComponentType = "LabPerformance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 17,
+                            MaxMarks = 40m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 173,
+                            ComponentType = "FinalLabTest",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 17,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)3
+                        },
+                        new
+                        {
+                            Id = 174,
+                            ComponentType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 17,
+                            MaxMarks = 20m,
+                            SortOrder = (byte)4
+                        },
+                        new
+                        {
+                            Id = 181,
+                            ComponentType = "Report",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 18,
+                            MaxMarks = 70m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 182,
+                            ComponentType = "Presentation",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 18,
+                            MaxMarks = 30m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 191,
+                            ComponentType = "Report",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 19,
+                            MaxMarks = 60m,
+                            SortOrder = (byte)1
+                        },
+                        new
+                        {
+                            Id = 192,
+                            ComponentType = "Presentation",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 19,
+                            MaxMarks = 40m,
+                            SortOrder = (byte)2
+                        },
+                        new
+                        {
+                            Id = 201,
+                            ComponentType = "VivaVoce",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            MarkSchemeVersionId = 20,
+                            MaxMarks = 100m,
+                            SortOrder = (byte)1
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.MarkSchemeVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("MarkSchemeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("SupersedesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_MarkSchemeVersion_SupersedesId")
+                        .HasFilter("[SupersedesId] IS NOT NULL");
+
+                    b.HasIndex("MarkSchemeId", "VersionNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_MarkSchemeVersion_MarkSchemeId_VersionNo");
+
+                    b.HasIndex(new[] { "MarkSchemeId", "EffectiveFrom" }, "UX_MarkSchemeVersion_MarkSchemeId_EffectiveFrom")
+                        .IsUnique()
+                        .HasFilter("[IsCurrent] = 1");
+
+                    b.ToTable("MarkSchemeVersion", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_MarkSchemeVersion_EffectiveFrom", "DAY([EffectiveFrom]) = 1 AND MONTH([EffectiveFrom]) IN (1, 7)");
+
+                            t.HasCheckConstraint("CK_MarkSchemeVersion_VersionNo", "[VersionNo] >= 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 1,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 2,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 3,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 4,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 5,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 6,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 7,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 8,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 9,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 10,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 11,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 12,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 13,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 14,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 15,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 16,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 17,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 18,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 19,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MarkSchemeId = 20,
+                            VersionNo = 1
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.AcademicTerm", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AcademicTerm_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AcademicTerm_UserAccount_UpdatedBy");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Batch", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Batch_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.ImportBatch", "ImportBatch")
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Batch_ImportBatch");
+
+                    b.HasOne("UA.Entities.Academics.Program", "Program")
+                        .WithMany()
+                        .HasForeignKey("ProgramId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Batch_Program");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Batch_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumVersion", "CurriculumVersion")
+                        .WithMany()
+                        .HasForeignKey("CurriculumVersionId", "ProgramId")
+                        .HasPrincipalKey("Id", "ProgramId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Batch_CurriculumVersion");
+
+                    b.Navigation("CurriculumVersion");
+
+                    b.Navigation("ImportBatch");
+
+                    b.Navigation("Program");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CalendarEvent", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
+                        .WithMany("Events")
+                        .HasForeignKey("AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CalendarEvent_AcademicTerm");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CalendarEvent_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CalendarEvent_UserAccount_UpdatedBy");
+
+                    b.Navigation("AcademicTerm");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Course", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Course_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Course_Department");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Course_UserAccount_UpdatedBy");
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CourseEquivalence", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseEquivalence_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumEquivalence", "CurriculumEquivalence")
+                        .WithMany("Lines")
+                        .HasForeignKey("CurriculumEquivalenceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseEquivalence_CurriculumEquivalence");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumCourse", "NewCurriculumCourse")
+                        .WithMany()
+                        .HasForeignKey("NewCurriculumCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseEquivalence_CurriculumCourse_NewCurriculumCourseId");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumCourse", "OldCurriculumCourse")
+                        .WithMany()
+                        .HasForeignKey("OldCurriculumCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseEquivalence_CurriculumCourse_OldCurriculumCourseId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseEquivalence_UserAccount_UpdatedBy");
+
+                    b.Navigation("CurriculumEquivalence");
+
+                    b.Navigation("NewCurriculumCourse");
+
+                    b.Navigation("OldCurriculumCourse");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CourseOutcome", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseOutcome_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumCourse", "CurriculumCourse")
+                        .WithMany()
+                        .HasForeignKey("CurriculumCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseOutcome_CurriculumCourse");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseOutcome_UserAccount_UpdatedBy");
+
+                    b.Navigation("CurriculumCourse");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CourseOutcomeMap", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.CourseOutcome", "CourseOutcome")
+                        .WithMany()
+                        .HasForeignKey("CourseOutcomeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseOutcomeMap_CourseOutcome");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseOutcomeMap_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.ProgramOutcome", "ProgramOutcome")
+                        .WithMany()
+                        .HasForeignKey("ProgramOutcomeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseOutcomeMap_ProgramOutcome");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseOutcomeMap_UserAccount_UpdatedBy");
+
+                    b.Navigation("CourseOutcome");
+
+                    b.Navigation("ProgramOutcome");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CoursePrerequisite", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CoursePrerequisite_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumCourse", "CurriculumCourse")
+                        .WithMany("Prerequisites")
+                        .HasForeignKey("CurriculumCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CoursePrerequisite_CurriculumCourse");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumCourse", "RequiredCurriculumCourse")
+                        .WithMany()
+                        .HasForeignKey("RequiredCurriculumCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CoursePrerequisite_CurriculumCourse_RequiredCurriculumCourseId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CoursePrerequisite_UserAccount_UpdatedBy");
+
+                    b.Navigation("CurriculumCourse");
+
+                    b.Navigation("RequiredCurriculumCourse");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CurriculumCourse", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CurriculumCourse_Course");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumCourse_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumVersion", "CurriculumVersion")
+                        .WithMany("Courses")
+                        .HasForeignKey("CurriculumVersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CurriculumCourse_CurriculumVersion");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumCourse_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.MarkScheme", "MarkScheme")
+                        .WithMany()
+                        .HasForeignKey("MarkSchemeId", "CourseType")
+                        .HasPrincipalKey("Id", "CourseType")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CurriculumCourse_MarkScheme");
+
+                    b.Navigation("Course");
+
+                    b.Navigation("CurriculumVersion");
+
+                    b.Navigation("MarkScheme");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CurriculumEquivalence", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumEquivalence_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumEquivalence_UserAccount_ApprovedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumEquivalence_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumVersion", "NewCurriculumVersion")
+                        .WithMany()
+                        .HasForeignKey("NewCurriculumVersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CurriculumEquivalence_CurriculumVersion_NewCurriculumVersionId");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumVersion", "OldCurriculumVersion")
+                        .WithMany()
+                        .HasForeignKey("OldCurriculumVersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CurriculumEquivalence_CurriculumVersion_OldCurriculumVersionId");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumEquivalence", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumEquivalence_CurriculumEquivalence_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumEquivalence_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("NewCurriculumVersion");
+
+                    b.Navigation("OldCurriculumVersion");
+
+                    b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CurriculumVersion", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumVersion_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumVersion_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.ImportBatch", "ImportBatch")
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumVersion_ImportBatch");
+
+                    b.HasOne("UA.Entities.Academics.Program", "Program")
+                        .WithMany()
+                        .HasForeignKey("ProgramId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CurriculumVersion_Program");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumVersion", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumVersion_CurriculumVersion_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CurriculumVersion_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("ImportBatch");
+
+                    b.Navigation("Program");
+
+                    b.Navigation("Supersedes");
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Department", b =>
                 {
                     b.HasOne("UA.Entities.Administration.UserAccount", null)
@@ -6375,6 +9313,191 @@ namespace UA.DataAccess.Migrations
                         .HasForeignKey("UpdatedBy")
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("FK_Department_UserAccount_UpdatedBy");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Offering", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
+                        .WithMany()
+                        .HasForeignKey("AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Offering_AcademicTerm");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Offering_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumCourse", "CurriculumCourse")
+                        .WithMany()
+                        .HasForeignKey("CurriculumCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Offering_CurriculumCourse");
+
+                    b.HasOne("UA.Entities.Examinations.MarkSchemeVersion", "MarkSchemeVersion")
+                        .WithMany()
+                        .HasForeignKey("MarkSchemeVersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Offering_MarkSchemeVersion");
+
+                    b.HasOne("UA.Entities.Academics.Section", "Section")
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Offering_Section");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Offering_UserAccount_UpdatedBy");
+
+                    b.Navigation("AcademicTerm");
+
+                    b.Navigation("CurriculumCourse");
+
+                    b.Navigation("MarkSchemeVersion");
+
+                    b.Navigation("Section");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Program", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Program_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Program_Department");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Program_UserAccount_UpdatedBy");
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ProgramObjective", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ProgramObjective_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumVersion", "CurriculumVersion")
+                        .WithMany()
+                        .HasForeignKey("CurriculumVersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ProgramObjective_CurriculumVersion");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ProgramObjective_UserAccount_UpdatedBy");
+
+                    b.Navigation("CurriculumVersion");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ProgramOutcome", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ProgramOutcome_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumVersion", "CurriculumVersion")
+                        .WithMany()
+                        .HasForeignKey("CurriculumVersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ProgramOutcome_CurriculumVersion");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ProgramOutcome_UserAccount_UpdatedBy");
+
+                    b.Navigation("CurriculumVersion");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Room", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Room_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Room_UserAccount_UpdatedBy");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Section", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.Batch", "Batch")
+                        .WithMany("Sections")
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Section_Batch");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Section_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.ImportBatch", "ImportBatch")
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Section_ImportBatch");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Section_UserAccount_UpdatedBy");
+
+                    b.Navigation("Batch");
+
+                    b.Navigation("ImportBatch");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.WeeklyHoliday", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_WeeklyHoliday_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_WeeklyHoliday_UserAccount_UpdatedBy");
                 });
 
             modelBuilder.Entity("UA.Entities.Administration.ActingAppointment", b =>
@@ -7219,6 +10342,119 @@ namespace UA.DataAccess.Migrations
                     b.Navigation("UserAccount");
                 });
 
+            modelBuilder.Entity("UA.Entities.Examinations.MarkScheme", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MarkScheme_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_MarkScheme_Department");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MarkScheme_UserAccount_UpdatedBy");
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.MarkSchemeComponent", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MarkSchemeComponent_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.MarkSchemeVersion", "MarkSchemeVersion")
+                        .WithMany("Components")
+                        .HasForeignKey("MarkSchemeVersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_MarkSchemeComponent_MarkSchemeVersion");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MarkSchemeComponent_UserAccount_UpdatedBy");
+
+                    b.Navigation("MarkSchemeVersion");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.MarkSchemeVersion", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MarkSchemeVersion_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MarkSchemeVersion_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.MarkScheme", "MarkScheme")
+                        .WithMany("Versions")
+                        .HasForeignKey("MarkSchemeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_MarkSchemeVersion_MarkScheme");
+
+                    b.HasOne("UA.Entities.Examinations.MarkSchemeVersion", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MarkSchemeVersion_MarkSchemeVersion_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MarkSchemeVersion_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("MarkScheme");
+
+                    b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.AcademicTerm", b =>
+                {
+                    b.Navigation("Events");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Batch", b =>
+                {
+                    b.Navigation("Sections");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CurriculumCourse", b =>
+                {
+                    b.Navigation("Prerequisites");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CurriculumEquivalence", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CurriculumVersion", b =>
+                {
+                    b.Navigation("Courses");
+                });
+
             modelBuilder.Entity("UA.Entities.Administration.ApprovalRecord", b =>
                 {
                     b.Navigation("Departments");
@@ -7269,6 +10505,16 @@ namespace UA.DataAccess.Migrations
             modelBuilder.Entity("UA.Entities.Administration.UserAccount", b =>
                 {
                     b.Navigation("Roles");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.MarkScheme", b =>
+                {
+                    b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.MarkSchemeVersion", b =>
+                {
+                    b.Navigation("Components");
                 });
 #pragma warning restore 612, 618
         }

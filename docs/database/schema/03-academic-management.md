@@ -1,6 +1,6 @@
 # Schema: Academic Management (ACA1)
 
-- Status: Draft, waiting for approval in `../approvals.md`
+- Status: Approved on 2026-12-21; built by the migration `ACA1_CurriculumCore`
 - Requirements covered: FR-ACA-01 to FR-ACA-07, FR-ACA-10; BR-01 to BR-08; the mark schemes of FR-EXM-11 (BR-13 to
   BR-15); the curricula, batches and sections of FR-SEC-14; FR-SEC-16; SR-02, SR-03, SR-05, SR-25
 - Depends on approved keys: SEC1. A curriculum is approved by the Academic Council for one department, which only the scope of

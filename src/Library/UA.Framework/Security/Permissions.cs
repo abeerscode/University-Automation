@@ -23,10 +23,27 @@ public static class Permissions
     public const string JobView = "SEC.Job.View";
     public const string IncidentManage = "SEC.Incident.Manage";
 
+    // ACA1
+    public const string ProgramManage = "ACA.Program.Manage";
+    public const string CurriculumView = "ACA.Curriculum.View";
+    public const string CurriculumEdit = "ACA.Curriculum.Edit";
+    public const string CurriculumApprove = "ACA.Curriculum.Approve";
+    public const string EquivalenceEdit = "ACA.Equivalence.Edit";
+    public const string EquivalenceApprove = "ACA.Equivalence.Approve";
+    public const string MarkSchemeManage = "ACA.MarkScheme.Manage";
+    public const string CalendarManage = "ACA.Calendar.Manage";
+    public const string BatchView = "ACA.Batch.View";
+    public const string BatchManage = "ACA.Batch.Manage";
+    public const string RoomManage = "ACA.Room.Manage";
+    public const string OfferingView = "ACA.Offering.View";
+    public const string OfferingManage = "ACA.Offering.Manage";
+
     public static IReadOnlyList<string> All { get; } =
     [
         UserView, UserManage, PermissionManage, ActingAppointmentManage, AuditView, AuditExport, ParameterView,
         ParameterManage, ApprovalView, ApprovalRecord, NoticeEdit, NoticeApprove, DashboardView, TemplateManage,
-        ImportRun, BackupView, BackupRun, JobView, IncidentManage
+        ImportRun, BackupView, BackupRun, JobView, IncidentManage,
+        ProgramManage, CurriculumView, CurriculumEdit, CurriculumApprove, EquivalenceEdit, EquivalenceApprove,
+        MarkSchemeManage, CalendarManage, BatchView, BatchManage, RoomManage, OfferingView, OfferingManage
     ];
 }

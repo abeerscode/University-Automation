@@ -56,7 +56,7 @@
 
 ### Academic Management: core — `docs/requirements/03-academic-management.md`
 
-- [ ] **SCHEMA ACA1** Design the tables for departments, programs, curricula, outcomes, equivalence, calendar, batches, sections, rooms, offerings in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA1` in `docs/database/approvals.md` (design ready, waiting for approval)
+- [x] **SCHEMA ACA1** Design the tables for departments, programs, curricula, outcomes, equivalence, calendar, batches, sections, rooms, offerings in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA1` in `docs/database/approvals.md`
 - [ ] **FR-ACA-01** (M) Store each department and program
 - [ ] **FR-ACA-02** (M) Hold curriculum versions per program, each with its Academic Council approval reference
 - [ ] **FR-ACA-04** (M) For each pair of curriculum versions of a program, the Chairman shall approve an equivalence…
