@@ -1128,3 +1128,196 @@ Approving SEC1a accepts the proposed answers below, unless you write otherwise i
 
 SEC1a does not settle Q-15 (an administrator who widens their own role in the permission matrix). If the answer is a
 second administrator who confirms the change, that needs a further table change.
+
+
+## SEC1b: authenticator app for the second sign-in step (Draft)
+
+- Status: Draft, waiting for approval in `../approvals.md`
+- Requirements covered: FR-SEC-02, FR-SEC-01, FR-SEC-03, FR-SEC-07, BR-42, BR-43, NFR-SEC-04, with the product owner's
+  answer to Q-18 of 2026-12-22 and the proposed answers to Q-28 and Q-29 in `../../questions.md`
+- Depends on approved keys: SEC1, SEC1a
+- Size: 1 new table, 1 new column in `sec.Role` and 1 in `sec.Permission`, new seed rows (1 permission, 2 notification
+  events and their templates) and changed seed values. No column of SEC1 or SEC1a changes or disappears.
+
+Why: Q-18 says a code sent to the same mailbox or phone as the reset link is not enough for privileged accounts. It asks
+for time-based codes from an authenticator app (TOTP), configurable by role and by effective privileges. Enrolling,
+replacing and recovering an authenticator must be separate, authorised and audited procedures, and a password reset must
+never remove or bypass it. SEC1 holds codes only as messages (`sec.VerificationToken`), so nothing can hold the secret of
+an app.
+
+How it works:
+
+1. The System Administrator sees the person and their university ID card and gives a **permit** of a stated kind, with a
+   reason. The site shows a one-time **enrollment code** once, which the administrator hands over in person. Nobody gets
+   a permit for their own account.
+2. The person signs in with the password, types the enrollment code and adds the shown key to a free authenticator app.
+   The first right code from the app makes the authenticator **Active**; that code cannot be used again.
+3. From then on the person gives the app's code after the password, instead of a message code, whenever they need the
+   authenticator (below). Wrong codes count as failed sign-ins (FR-SEC-01) and also on a counter that a lock does not
+   reset.
+4. A lost or replaced phone: the administrator gives a new permit (Recovery or Replacement). In the same transaction this
+   ends the old authenticator first and then adds the new row, which refers to the old one. A password reset changes
+   nothing here.
+
+**Who needs the authenticator.** A person needs it when any role they hold today, whether given (`sec.UserRole`), acting
+(`sec.ActingAppointment`) or following from an assignment (for example the committee chairman of EXM1), has
+`SecondStepMethod = Authenticator`, or allows a permission with `RequiresAuthenticator = 1`. Otherwise a role with
+`RequiresMfa = 1` uses the message code of SEC1, and all other people have no second step.
+
+### Tables of SEC1b
+
+#### sec.UserAuthenticator (new)
+
+Purpose: one authenticator app of one person, from the permit to its end. Requirements: FR-SEC-02, FR-SEC-07, BR-42,
+BR-43, NFR-SEC-04, Q-18, Q-28. Audited: yes; `SecretCiphertext` and `EnrollmentCodeHash` are logged as "(not shown)",
+and `LastUsedTimeStep` is not logged, because it changes at every sign-in.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| UserAccountId | int | No | FK | sec.UserAccount.Id | whose authenticator |
+| Status | nvarchar(30) | No | IX | | Permitted, Active, Ended. Denormalized: it follows from `ActivatedAt` and `EndedAt`, but the filtered unique index and the list filter need it; the check constraints keep them consistent |
+| PermitKind | nvarchar(30) | No | | | FirstEnrollment, Replacement (the old phone still works), Recovery (it is lost or broken), Bootstrap (open point 3) |
+| ReplacesId | int | Yes | FK | sec.UserAuthenticator.Id | the authenticator or permit this one replaces |
+| PermittedBy | int | Yes | FK | sec.UserAccount.Id | the System Administrator who gave the permit; never the person themselves. Null only for a Bootstrap permit, which the server operator gives at start-up |
+| PermittedAt | datetimeoffset(0) | No | | | |
+| PermitReason | nvarchar(500) | No | | | for example "phone lost on 20 Dec 2026" |
+| IdentityCheck | nvarchar(200) | Yes | | | what the administrator saw, for example "university ID card E-0412". Required with `PermittedBy` |
+| EnrollmentCodeHash | nvarchar(200) | Yes | | | bcrypt hash of the one-time code (12 letters and digits) handed over in person, or set by the operator for Bootstrap; cleared when the authenticator becomes Active or ends |
+| PermitExpiresAt | datetimeoffset(0) | No | IX | | end of the permit (open point 4) |
+| SecretCiphertext | varbinary(64) | Yes | | | the 20-byte TOTP secret: key version (1 byte), nonce (12), encrypted secret (20), tag (16) = 49 bytes, AES-256-GCM with the associated data `sec.UserAuthenticator:{Id}:{UserAccountId}`, so a copied value does not work in another row (NFR-SEC-04). Set when enrollment starts, cleared when the authenticator ends |
+| ActivatedAt | datetimeoffset(0) | Yes | | | the first right code |
+| LastUsedTimeStep | bigint | Yes | | | the 30-second step of the last accepted code, set by the activating code too. A code of that step or an earlier one is refused (no replay) |
+| FailedCodeCount | int | No | | | default 0: wrong app codes in a row, also across locks; set to 0 by a right code. At the limit of open point 7 the authenticator ends |
+| EndedAt | datetimeoffset(0) | Yes | | | |
+| EndedBy | int | Yes | FK | sec.UserAccount.Id | the administrator who ended it, also by giving a new permit; null when a permit expired or the code limit ended it |
+| EndReason | nvarchar(500) | Yes | | | |
+| CreatedAt | datetimeoffset(0) | No | | | audit |
+| CreatedBy | int | Yes | FK | sec.UserAccount.Id | audit; null only for a Bootstrap permit made at start-up (SEC1 open point 6) |
+| UpdatedAt | datetimeoffset(0) | Yes | | | audit |
+| UpdatedBy | int | Yes | FK | sec.UserAccount.Id | audit |
+| RowVersion | rowversion | No | | | concurrency |
+
+Indexes: `UX_UserAuthenticator_UserAccountId_Open` (unique, where `Status IN ('Permitted','Active')`): at most one open
+authenticator or permit per person; `UX_UserAuthenticator_ReplacesId` (unique, where not null); `IX_UserAuthenticator_UserAccountId`;
+`IX_UserAuthenticator_Status`; `IX_UserAuthenticator_PermitExpiresAt` (where `Status = 'Permitted'`, for the clean-up);
+`IX_UserAuthenticator_PermittedBy` (where not null); `IX_UserAuthenticator_EndedBy` (where not null).
+Check constraints:
+
+- `CK_UserAuthenticator_Status`: the three values above. `CK_UserAuthenticator_PermitKind`: the four values above.
+- `CK_UserAuthenticator_PermittedBy`: `(PermitKind = 'Bootstrap' AND PermittedBy IS NULL) OR (PermitKind <> 'Bootstrap'
+  AND PermittedBy IS NOT NULL AND IdentityCheck IS NOT NULL)`.
+- `CK_UserAuthenticator_NotSelf`: `PermittedBy IS NULL OR PermittedBy <> UserAccountId` (BR-43, Q-28).
+- `CK_UserAuthenticator_Permitted`: `Status <> 'Permitted' OR (EnrollmentCodeHash IS NOT NULL AND ActivatedAt IS NULL
+  AND EndedAt IS NULL)`.
+- `CK_UserAuthenticator_Active`: `Status <> 'Active' OR (SecretCiphertext IS NOT NULL AND ActivatedAt IS NOT NULL AND
+  LastUsedTimeStep IS NOT NULL AND EnrollmentCodeHash IS NULL AND EndedAt IS NULL)`.
+- `CK_UserAuthenticator_Ended`: `Status <> 'Ended' OR (EndedAt IS NOT NULL AND EndReason IS NOT NULL AND
+  SecretCiphertext IS NULL AND EnrollmentCodeHash IS NULL)`.
+- `CK_UserAuthenticator_NotEnded`: `Status = 'Ended' OR (EndedAt IS NULL AND EndedBy IS NULL AND EndReason IS NULL)`.
+- `CK_UserAuthenticator_Dates`: `PermitExpiresAt > PermittedAt AND (ActivatedAt IS NULL OR ActivatedAt >= PermittedAt)
+  AND (EndedAt IS NULL OR EndedAt >= PermittedAt)`.
+- `CK_UserAuthenticator_FailedCodeCount`: `>= 0`.
+
+Seed data: none.
+
+- Rows are never deleted (BR-42): an ended authenticator stays as history without its secret or code.
+- A code is accepted by one conditional update, and only when it changes one row, so two sign-ins at the same moment
+  cannot both use it: `UPDATE ... SET LastUsedTimeStep = @step, FailedCodeCount = 0 WHERE Id = @id AND Status = 'Active'
+  AND (LastUsedTimeStep IS NULL OR LastUsedTimeStep < @step)`.
+- An expired permit is ended (EndReason "permit expired", code and secret cleared) by the hourly job of SEC1 and at any
+  sign-in or enrollment attempt of that person, so its code and secret do not stay.
+- A new permit for someone with an open row ends that row first (with `EndedBy`) and then adds the new one with
+  `ReplacesId`, both in one transaction (SR-12). The ending is saved before the insert, because EF Core does not know the
+  filter of the unique index.
+- Activating or ending an authenticator changes `sec.UserAccount.SecurityStamp`, so open sessions end. The person gets
+  the events below by email, so a change made by someone else is noticed.
+- Reaching the limit of wrong codes ends the authenticator, records a `sec.SecurityIncident` and sends
+  `SEC.SecurityAlert` to the System Administrators. The person then needs a Recovery permit.
+
+#### sec.Role (one new column)
+
+Purpose: the method of the second step per role. Requirements: FR-SEC-02, Q-18.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| SecondStepMethod | nvarchar(30) | No | | | MessageCode (the code by email or SMS of SEC1) or Authenticator; default MessageCode. Used only when `RequiresMfa = 1` |
+
+Check constraints: `CK_Role_SecondStepMethod`: the two values above.
+Seed data: Authenticator for the five roles with `RequiresMfa = 1` (ExaminationCommitteeChairman,
+ControllerOfExaminations, Registrar, Accountant, SystemAdministrator); MessageCode for all others.
+
+#### sec.Permission (one new column)
+
+Purpose: the effective privileges that need the authenticator, whatever role gives them. Requirements: FR-SEC-02,
+FR-SEC-03, Q-18.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| RequiresAuthenticator | bit | No | | | default 0. 1: whoever holds a role that allows this permission needs the authenticator |
+
+Seed data: 1 for the permissions that can take over accounts or access: `SEC.User.Manage`, `SEC.Permission.Manage`,
+`SEC.ActingAppointment.Manage` and `SEC.Authenticator.Manage`. 0 for all others; each later key says which of its
+permissions need it (for example marks, results and payments). Whether the Department Chairman and the holders of
+`SEC.Parameter.Manage` or `SEC.Notice.Approve` need it too is Q-29.
+
+#### sec.Permission and sec.RolePermission (new seed rows)
+
+Seed data: `SEC.Authenticator.Manage` ("Give authenticator permits and end authenticators"), allowed for
+SystemAdministrator only, with `RequiresAuthenticator = 1`. Like `SEC.User.Manage` it cannot be given to another role
+(Q-10), because a permit lets its holder take over an account.
+
+#### sec.NotificationEvent and sec.NotificationTemplate (new seed rows)
+
+Seed data: `SEC.AuthenticatorActivated` and `SEC.AuthenticatorEnded`, each with an in-app and an email template
+(enabled) and an SMS template (disabled until a provider is chosen, Q-02). The text says what changed, when, and to call
+the System Administrator if the person did not ask for it. It holds no code and no key.
+
+### Relationships of SEC1b
+
+```mermaid
+erDiagram
+    UserAccount ||--o{ UserAuthenticator : "signs in with"
+    UserAccount |o--o{ UserAuthenticator : "permits (PermittedBy)"
+    UserAccount |o--o{ UserAuthenticator : "ends (EndedBy)"
+    UserAuthenticator |o--o| UserAuthenticator : "replaces"
+```
+
+### Open points of SEC1b for the product owner
+
+Approving SEC1b accepts the proposed answers below, unless you write otherwise in the Notes column.
+
+1. **Who gives a permit, and how is the person identified?** This is Q-28. Proposed: the System Administrator, after
+   seeing the person and their university ID card, with a reason; never for their own account. Another System
+   Administrator gives the permit of a System Administrator.
+2. **Every enrollment needs a permit**, also the first one, because Q-18 asks that enrolling is authorised. Otherwise
+   whoever controls the mailbox could enroll their own phone at the first sign-in.
+3. **When no other System Administrator exists**, nobody can give a System Administrator a permit, neither on a new
+   installation nor after the only administrator lost their phone. Proposed: the server operator sets an enrollment code
+   in the environment variable `FirstAdministrator__AuthenticatorCode` and restarts the site, as for the first
+   administrator. The site then records a Bootstrap permit for that administrator, valid for the time of point 4, and the
+   operator removes the variable. This works only while no other active System Administrator exists; otherwise the site
+   ignores the variable and says so in its log. The mailbox alone is never enough.
+4. **How long a permit lasts.** Section 13 has no value. Proposed: 24 hours. Wrong enrollment codes count as failed
+   sign-ins, so the account locks after 5 (FR-SEC-01).
+5. **Until everyone has enrolled.** Proposed: a person who needs the authenticator but has never had an Active one still
+   signs in with the message code while the deployment setting `SignIn:AllowCodeUntilEnrolled` is on. Someone whose
+   authenticator ended never falls back to the message code. The setting is on in development; in production the site
+   does not start with it on (Q-18: required before production). When it is off, such a person signs in only through a
+   permit.
+6. **Who may change the method of a role or the flag of a permission?** Q-18 asks for configurable methods, but choosing
+   the message code again also weakens the sign-in of the System Administrator, which is the question of Q-15. Proposed:
+   until Q-15 is answered, both change only through a new migration, not on a page.
+7. **The limit of wrong app codes.** Section 13 has none. The lock of FR-SEC-01 alone allows about 480 guesses a day.
+   Proposed: after 20 wrong codes in a row, across locks, the authenticator ends and the administrators are alerted.
+8. **The codes follow the common standard** (RFC 6238: HMAC-SHA1, 6 digits, a new code every 30 seconds, one step of
+   clock difference allowed), so every free authenticator app works. These are not Section 13 parameters. .NET computes
+   them without a package. A QR code to scan needs a library and its own ADR; until then the site shows the key as text
+   to type into the app.
+9. **No recovery codes.** Q-18 asks for a separate, authorised recovery, so a lost phone always goes through a Recovery
+   permit (point 1, or point 3 for the only administrator), never through codes the person keeps.
+10. **The key `Authenticator__Key`** (32 random bytes in Base64) is set like `FileStore__Key`; `Authenticator__KeyVersion`
+    names it. Outside development the site does not start without it while anyone needs the authenticator. To change
+    the key, the operator adds the new key with the next version; each secret is decrypted with the key of its version
+    and saved again with the new one at its next use. If a key is lost, every authenticator encrypted with it needs a
+    Recovery permit. Keep the keys apart from the backups.

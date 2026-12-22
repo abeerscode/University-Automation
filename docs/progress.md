@@ -40,7 +40,7 @@
 *Should / Could items, after the Musts above:*
 
 - [x] **FR-SEC-02** (S) Require multi-factor authentication for the Registrar, Controller, Accountant, System… (a code by email or SMS, questions.md Q-18; the committee chairmen get their role with FR-EXM-02; the automated web tests wait for ADR-0011, Q-09)
-- [ ] **SCHEMA SEC1b** Add authenticator codes (TOTP) for the roles that require a second step, a per-role choice of method, and the audited reset of a lost authenticator (Q-18, Q-28) to `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1b` in `docs/database/approvals.md`; needed before production for privileged accounts
+- [ ] **SCHEMA SEC1b** Add authenticator codes (TOTP) for the roles that require a second step, a per-role choice of method, and the audited reset of a lost authenticator (Q-18, Q-28) to `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1b` in `docs/database/approvals.md`; needed before production for privileged accounts (design ready, waiting for approval)
 - [ ] **FR-SEC-11** (S) Show dashboards of counts and trends for the Registrar, Controller, Chairmen and Accountant BLOCKED: there is nothing to count before the tables of STU1, ACA2, FIN1 and EXM1
 - [x] **FR-SEC-15** (S) The System Administrator shall maintain the notification templates of Section 12 per channel
 - [ ] **FR-SEC-16** (C) Archive the records of graduated batches without deleting any history BLOCKED: needs the batches of ACA1 and the graduates of STU2
