@@ -163,7 +163,7 @@ public sealed class Fac1Tests(SqlServerFixture fixture) : IAsyncLifetime
         return new UserAccount { UserName = name, DisplayName = name, Status = UserAccountStatus.Active, SecurityStamp = Guid.NewGuid() };
     }
 
-    private Task<Employee> NewEmployeeAsync(string reference) =>
+    private static Task<Employee> NewEmployeeAsync(string reference) =>
         Task.FromResult(new Employee { EmployeeReference = reference, UserAccount = NewAccount(), NameEnglish = "Mushfiqur Rahman" });
 
     private async Task SaveAsync(object entity)

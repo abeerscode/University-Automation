@@ -1,0 +1,127 @@
+@model CurriculumVersionDto
+@{
+    var title = $"{Model.ProgramCode}, version {Model.VersionNo}";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title)
+    {
+        ButtonText = Model.CanEdit ? "Add a course" : null,
+        ButtonUrl = Model.CanEdit ? Url.Action("Course", new { id = Model.Id }) : null
+    }.Under("Academics", Url.Action("Index", "Home")).Under("Curricula", Url.Action("Index"));
+    static string Credits(decimal value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+}
+
+<partial name="_PageTop" model="top" />
+<div class="uas-box mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <status-label state="@StatusLabels.For(Model.Status)">@Model.Status</status-label>
+        <span>@Model.ProgramName, @Model.DepartmentCode</span>
+    </div>
+    <dl class="row mb-0">
+        <dt class="col-sm-4">First admission year</dt>
+        <dd class="col-sm-8">@Model.EffectiveFromYear</dd>
+        <dt class="col-sm-4">Credits in all</dt>
+        <dd class="col-sm-8">@Credits(Model.TotalCredits)</dd>
+        @if (Model.ReferenceNo is not null)
+        {
+            <dt class="col-sm-4">Academic Council decision</dt>
+            <dd class="col-sm-8">
+                @Model.ReferenceNo of @DisplayText.Show(Model.DecisionDate)
+            </dd>
+        }
+        @if (Model.SupersedesVersionNo is not null)
+        {
+            <dt class="col-sm-4">Replaces</dt>
+            <dd class="col-sm-8">Version @Model.SupersedesVersionNo</dd>
+        }
+        @if (Model.WithdrawalReason is not null)
+        {
+            <dt class="col-sm-4">Reason for withdrawal</dt>
+            <dd class="col-sm-8 text-break">@Model.WithdrawalReason</dd>
+        }
+    </dl>
+</div>
+
+@if (Model.CanEdit || Model.CanApprove || Model.CanWithdraw)
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @if (Model.CanApprove)
+        {
+            <a class="btn btn-primary" asp-action="Approve" asp-route-id="@Model.Id">Record the approval</a>
+        }
+        @if (Model.CanEdit)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Year" asp-route-id="@Model.Id">Change the year</a>
+        }
+        @if (Model.CanWithdraw)
+        {
+            <a class="btn btn-outline-danger" asp-action="Withdraw" asp-route-id="@Model.Id">Withdraw</a>
+        }
+    </div>
+}
+
+@if (Model.CreditProblems.Count > 0 || Model.OtherProblems.Count > 0)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">Before the approval</h2>
+        <ul class="uas-todo mb-0">
+            @foreach (var problem in Model.CreditProblems.Concat(Model.OtherProblems))
+            {
+                <li>@problem</li>
+            }
+        </ul>
+    </div>
+}
+
+@foreach (var semester in Model.Semesters)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">Year @semester.YearNo, Semester @semester.SemesterNo: @Credits(semester.Credits) credits</h2>
+        @if (semester.Courses.Count == 0)
+        {
+            <empty-list>No course in this semester yet.@(Model.CanEdit ? " Add one with \"Add a course\"." : "")</empty-list>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Code</th>
+                            <th scope="col">Title</th>
+                            <th scope="col">Type</th>
+                            <th scope="col" class="text-end">Credits</th>
+                            <th scope="col">Prerequisites</th>
+                            @if (Model.CanEdit)
+                            {
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var course in semester.Courses)
+                        {
+                            <tr>
+                                <td class="text-nowrap fw-semibold">@course.CourseCode</td>
+                                <td class="text-break">@course.Title</td>
+                                <td>
+                                    @DisplayText.Words(course.CourseType)
+                                    <br /><span class="small uas-muted">@course.MarkSchemeName@(course.DurationSemesters == 2 ? ", over two semesters" : "")</span>
+                                </td>
+                                <td class="text-end">@Credits(course.Credits)</td>
+                                <td class="small">@(course.Prerequisites.Count == 0 ? "None" : string.Join(", ", course.Prerequisites.Select(p => p.CourseCode)))</td>
+                                @if (Model.CanEdit)
+                                {
+                                    <td class="uas-actions">
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Course" asp-route-id="@Model.Id" asp-route-lineId="@course.Id" aria-label="Change @course.CourseCode">Change</a>
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Prerequisites" asp-route-id="@Model.Id" asp-route-lineId="@course.Id" aria-label="Prerequisites of @course.CourseCode">Prerequisites</a>
+                                        <a class="btn btn-sm btn-outline-danger" asp-action="Remove" asp-route-id="@Model.Id" asp-route-lineId="@course.Id" aria-label="Remove @course.CourseCode">Remove</a>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,45 @@
+@model ApproveCurriculumViewModel
+@{
+    var version = Model.Version!;
+    var title = $"Approve {version.ProgramCode}, version {version.VersionNo}";
+    ViewData["Title"] = title;
+    var problems = version.CreditProblems.Concat(version.OtherProblems).ToList();
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id }))' />
+<p class="uas-muted">
+    Record the Academic Council's decision first under Administration, Approval records, with the type "Curriculum version".
+    Once approved, the curriculum never changes, and the batches admitted from @version.EffectiveFromYear follow it.
+</p>
+@if (problems.Count > 0)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">The draft cannot be approved yet</h2>
+        <ul class="uas-todo mb-0">
+            @foreach (var problem in problems)
+            {
+                <li>@problem</li>
+            }
+        </ul>
+    </div>
+}
+<form asp-action="Approve" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="VersionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="ReferenceNo" class="form-label"></label>
+        <input asp-for="ReferenceNo" class="form-control" aria-describedby="reference-help" />
+        <div id="reference-help" class="form-text">As on the paper, for example AC-CUR-2026-0001 (BR-41).</div>
+        <span asp-validation-for="ReferenceNo" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Approve the curriculum</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@version.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

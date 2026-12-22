@@ -1,0 +1,44 @@
+@model CreateCurriculumViewModel
+@{
+    ViewData["Title"] = "Start a new version";
+    var options = Model.Options!;
+    var programs = options.Programs.Select(p => new SelectListItem(p.Name, p.Id.ToString(CultureInfo.InvariantCulture)));
+    var sources = options.CopySources.Select(s => new SelectListItem(s.Name, s.Id.ToString(CultureInfo.InvariantCulture)));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Start a new version").Under("Academics", Url.Action("Index", "Home")).Under("Curricula", Url.Action("Index"))' />
+<form asp-action="Create" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    @if (options.Programs.Count == 0)
+    {
+        <empty-list>No active program is open to your roles. Ask the Registrar to add the program of your department.</empty-list>
+    }
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="ProgramId" class="form-label"></label>
+            <select asp-for="ProgramId" asp-items="programs" class="form-select"><option value="">Choose a program</option></select>
+            <span asp-validation-for="ProgramId" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="EffectiveFromYear" class="form-label"></label>
+            <input asp-for="EffectiveFromYear" class="form-control" inputmode="numeric" aria-describedby="year-help" />
+            <div id="year-help" class="form-text">The year of the first batch that follows this curriculum.</div>
+            <span asp-validation-for="EffectiveFromYear" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CopyFromVersionId" class="form-label"></label>
+        <select asp-for="CopyFromVersionId" asp-items="sources" class="form-select" aria-describedby="copy-help"><option value="">An empty curriculum</option></select>
+        <div id="copy-help" class="form-text">A copy takes over every course and prerequisite of a version of the same program. You can change them before the approval.</div>
+        <span asp-validation-for="CopyFromVersionId" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Start the draft</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

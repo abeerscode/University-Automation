@@ -18,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<IConfigurationParameterService, ConfigurationParameterService>();
         services.AddScoped<IReferenceDataService, ReferenceDataService>();
         services.AddScoped<IProgramService, ProgramService>();
+        services.AddScoped<ICurriculumService, CurriculumService>();
         services.AddScoped<IAuditLogWriter, AuditLogWriter>();
         services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<Exporter>();

@@ -1,3 +1,4 @@
+using UA.DataAccess.Implementation.Common;
 using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Data;
 using UA.DataAccess.Tests.Common;
@@ -260,6 +261,32 @@ public sealed class Aca1Tests(SqlServerFixture fixture) : IAsyncLifetime
     public async Task SR03_A_mark_scheme_version_starts_on_1_January_or_1_July() =>
         await AssertRefusedAsync("CK_MarkSchemeVersion_EffectiveFrom",
             new MarkSchemeVersion { MarkSchemeId = CseTheoryScheme, VersionNo = 2, EffectiveFrom = new DateOnly(2027, 3, 1) });
+
+    [Fact]
+    public async Task FRACA02_A_draft_line_is_removed_through_its_repository_and_only_the_touched_version_changes()
+    {
+        var version = await NewDraftVersionAsync();
+        var removed = NewCurriculumCourse(version, await NewCourseAsync("CSE 1105"), 1);
+        var kept = NewCurriculumCourse(version, await NewCourseAsync("CSE 1106"), 1);
+        version.Courses.Add(removed);
+        version.Courses.Add(kept);
+        await SaveAsync(version);
+
+        var loaded = await _context.CurriculumVersions.SingleAsync(v => v.Id == version.Id, Token);
+        var before = loaded.RowVersion;
+        await _context.CurriculumCourses.Where(c => c.CurriculumVersionId == version.Id).ToListAsync(Token);
+        new DraftLineRepository<CurriculumCourse>(_context).Remove(_context.CurriculumCourses.Local.Single(c => c.Id == removed.Id));
+        new Repository<CurriculumVersion>(_context).Update(loaded);
+        await _context.SaveChangesAsync(Token);
+        _context.ChangeTracker.Clear();
+
+        var lines = await _context.CurriculumCourses.AsNoTracking().Where(c => c.CurriculumVersionId == version.Id).ToListAsync(Token);
+        Assert.Equal(kept.Id, Assert.Single(lines).Id);
+        Assert.Null(lines[0].UpdatedAt);
+        var after = await _context.CurriculumVersions.AsNoTracking().SingleAsync(v => v.Id == version.Id, Token);
+        Assert.NotEqual(before, after.RowVersion);
+        Assert.NotNull(after.UpdatedAt);
+    }
 
     private Task<List<string>> AllowedRolesAsync(string permission) => _context.RolePermissions
         .Where(p => p.Permission.Code == permission && p.IsAllowed).Select(p => p.Role.Code).OrderBy(c => c).ToListAsync(Token);

@@ -26,6 +26,7 @@ public static class DependencyInjection
                 provider.GetRequiredService<AuditInterceptor>()));
 
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+        services.AddScoped(typeof(IDraftLineRepository<>), typeof(DraftLineRepository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<IDatabaseBackup>(_ => new SqlServerBackup(connectionString));
         return services;

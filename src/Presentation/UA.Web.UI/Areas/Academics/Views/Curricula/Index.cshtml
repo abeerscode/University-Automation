@@ -1,0 +1,67 @@
+@model CurriculumListViewModel
+@inject IReferenceDataService Reference
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewData["Title"] = "Curricula";
+    var result = Model.Result!;
+    var departments = (await Reference.GetDepartmentsAsync()).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
+    var statuses = new[] { "Draft", "Approved", "Withdrawn" }.Select(s => new SelectListItem(s, s));
+    var mayWrite = (await AuthorizationService.AuthorizeAsync(User, Permissions.CurriculumEdit)).Succeeded;
+    var top = new PageTopViewModel("Curricula")
+    {
+        ButtonText = mayWrite ? "Start a new version" : null,
+        ButtonUrl = mayWrite ? Url.Action("Create") : null
+    }.Under("Academics", Url.Action("Index", "Home"));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">Each batch follows the approved version that was in force when it was admitted. A draft becomes binding once the Registrar records the Academic Council's decision.</p>
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-5">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All departments</option></select>
+        </div>
+        <div class="col-12 col-md-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" asp-items="statuses" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+
+    @if (result.Items.Count == 0)
+    {
+        <empty-list>No curriculum version matches. Change the filters@(mayWrite ? ", or start a new version" : "").</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Program</th>
+                        <th scope="col">Version</th>
+                        <th scope="col">From batch</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Approval</th>
+                        <th scope="col" class="text-end">Credits</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var version in result.Items)
+                    {
+                        <tr>
+                            <td class="text-nowrap"><a asp-action="Details" asp-route-id="@version.Id">@version.ProgramCode</a> <span class="small uas-muted">@version.DepartmentCode</span></td>
+                            <td>@version.VersionNo</td>
+                            <td>@version.EffectiveFromYear</td>
+                            <td><status-label state="@StatusLabels.For(version.Status)">@version.Status</status-label></td>
+                            <td class="text-break">@version.ReferenceNo</td>
+                            <td class="text-end">@version.TotalCredits.ToString("0.#", CultureInfo.InvariantCulture)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result)" />
+</div>

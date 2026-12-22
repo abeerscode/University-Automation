@@ -25,6 +25,23 @@ public static class FakeRepository
         return repository;
     }
 
+    /// <summary>Like <see cref="AsRepository{T}"/>; <c>Remove</c> takes the line out of the list.</summary>
+    public static IDraftLineRepository<T> AsDraftLineRepository<T>(this List<T> rows)
+        where T : EntityBase, IDraftLine
+    {
+        var repository = Substitute.For<IDraftLineRepository<T>>();
+        repository.Query().Returns(_ => new AsyncQuery<T>(rows.AsQueryable().Expression));
+        repository.AddAsync(Arg.Any<T>(), Arg.Any<CancellationToken>()).Returns(call =>
+        {
+            var entity = call.Arg<T>();
+            entity.Id = rows.Select(row => row.Id).DefaultIfEmpty().Max() + 1;
+            rows.Add(entity);
+            return Task.CompletedTask;
+        });
+        repository.When(r => r.Remove(Arg.Any<T>())).Do(call => rows.Remove(call.Arg<T>()));
+        return repository;
+    }
+
     private sealed class AsyncQuery<TRow>(Expression expression)
         : EnumerableQuery<TRow>(expression), IAsyncEnumerable<TRow>, IQueryable<TRow>
     {

@@ -1,0 +1,45 @@
+@model CurriculumPrerequisitesViewModel
+@{
+    var version = Model.Version!;
+    var courses = version.Semesters.SelectMany(s => s.Courses).ToList();
+    var course = courses.Single(c => c.Id == Model.LineId);
+    var title = $"Prerequisites of {course.CourseCode}";
+    ViewData["Title"] = title;
+    // BR-08: the Facade names the courses finished before this one starts; only they can be required.
+    var earlier = course.PossiblePrerequisiteIds.Select(id => courses.Single(c => c.Id == id)).ToList();
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id }))' />
+<p class="uas-muted">@course.CourseCode @course.Title, Year @course.YearNo, Semester @course.SemesterNo. A student who has not passed a prerequisite is flagged to them and to the Chairman; registration is not blocked (BR-08).</p>
+<form asp-action="Prerequisites" method="post" class="uas-box uas-form">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="VersionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="LineId" />
+    @if (earlier.Count == 0)
+    {
+        <empty-list>No course of this curriculum ends before Year @course.YearNo, Semester @course.SemesterNo, so this course can have no prerequisite.</empty-list>
+    }
+    else
+    {
+        <fieldset>
+            <legend class="form-label">Courses to pass first</legend>
+            @foreach (var group in earlier.GroupBy(c => (c.YearNo, c.SemesterNo)))
+            {
+                <p class="small fw-semibold mt-2 mb-1">Year @group.Key.YearNo, Semester @group.Key.SemesterNo</p>
+                @foreach (var option in group)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="RequiredLineIds" value="@option.Id" id="required-@option.Id"
+                               checked="@Model.RequiredLineIds.Contains(option.Id)" />
+                        <label class="form-check-label text-break" for="required-@option.Id">@option.CourseCode @option.Title</label>
+                    </div>
+                }
+            }
+        </fieldset>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the prerequisites</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@version.Id">Cancel</a>
+    </div>
+</form>

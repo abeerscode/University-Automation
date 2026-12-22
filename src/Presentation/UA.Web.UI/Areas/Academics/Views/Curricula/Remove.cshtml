@@ -1,0 +1,18 @@
+@model RemoveCurriculumCourseViewModel
+@{
+    var version = Model.Version!;
+    var course = version.Semesters.SelectMany(s => s.Courses).Single(c => c.Id == Model.LineId);
+    var title = $"Remove {course.CourseCode}";
+    ViewData["Title"] = title;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id }))' />
+<form asp-action="Remove" method="post" class="uas-box">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="VersionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="LineId" />
+    <confirmation effect="@($"{course.CourseCode} {course.Title} leaves this draft, together with every prerequisite link to it. A draft is not history yet, so nothing of it is kept.")"
+                  button="Remove the course" cancel-url="@Url.Action("Details", new { id = version.Id })">
+    </confirmation>
+</form>

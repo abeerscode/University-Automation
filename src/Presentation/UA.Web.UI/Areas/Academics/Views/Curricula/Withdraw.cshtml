@@ -1,0 +1,27 @@
+@model WithdrawCurriculumViewModel
+@{
+    var version = Model.Version!;
+    var title = $"Withdraw {version.ProgramCode}, version {version.VersionNo}";
+    ViewData["Title"] = title;
+    var effect = version.Status == "Approved"
+        ? "No batch follows this version yet. After the withdrawal no new batch will follow it, and the version before it applies again. It stays readable."
+        : "The draft can no longer be changed or approved. It stays readable.";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id }))' />
+<form asp-action="Withdraw" method="post" class="uas-box">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="VersionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="@effect" button="Withdraw the version" cancel-url="@Url.Action("Details", new { id = version.Id })">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

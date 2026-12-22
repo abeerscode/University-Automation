@@ -21,7 +21,7 @@ internal sealed class ApprovalRecordService(
     IRepository<ApprovalRecord> records, IRepository<ApprovalType> types, IRepository<ApprovingBody> bodies,
     IRepository<Department> departments, IRepository<UserAccount> accounts, IRepository<ActingAppointment> appointments,
     IRepository<ConfigurationParameterValue> parameterValues, IRepository<Role> roles, IRepository<UserRole> userRoles,
-    IReferenceDataService reference, IDocumentService documents, IUnitOfWork unitOfWork, IAccessService access,
+    IRepository<CurriculumVersion> curricula, IReferenceDataService reference, IDocumentService documents, IUnitOfWork unitOfWork, IAccessService access,
     ICurrentUser currentUser, IClock clock)
     : IApprovalRecordService, IApprovalReferenceService
 {
@@ -70,6 +70,9 @@ internal sealed class ApprovalRecordService(
         var parameters = await parameterValues.Query().AsNoTracking()
             .Where(v => v.ApprovalRecordId != null && ids.Contains(v.ApprovalRecordId.Value))
             .Select(v => new { v.ConfigurationParameter.Name, v.Value, v.EffectiveFrom }).ToListAsync(cancellationToken);
+        var curriculumUses = await curricula.Query().AsNoTracking()
+            .Where(v => v.ApprovalRecordId != null && ids.Contains(v.ApprovalRecordId.Value))
+            .Select(v => new { v.Program.Code, v.VersionNo, v.EffectiveFromYear }).ToListAsync(cancellationToken);
         var given = await userRoles.Query().AsNoTracking()
             .Where(r => r.ApprovalRecordRoleId != null && ids.Contains(r.ApprovalRecordRole!.ApprovalRecordId))
             .Select(r => new { r.ApprovalRecordRole!.UserAccountId, r.RoleId, r.DepartmentId, r.StartDate, r.RevokedAt })
@@ -79,7 +82,8 @@ internal sealed class ApprovalRecordService(
             record.ApproverName, record.CorrectionReason, record.ScannedDocumentId is not null, recordedBy ?? "System", record.CreatedAt,
             replaces, replacedBy,
             [.. uses.Select(a => $"Acting {a.Name}: {a.DisplayName}, {Show(a.StartDate)} to {Show(a.EndDate)}"),
-                .. parameters.Select(v => $"{v.Name}: {v.Value}, from {Show(v.EffectiveFrom)}")],
+                .. parameters.Select(v => $"{v.Name}: {v.Value}, from {Show(v.EffectiveFrom)}"),
+                .. curriculumUses.Select(v => $"Curriculum {v.Code}, version {v.VersionNo}, from the batch of {v.EffectiveFromYear}")],
             record.Scope?.ToString(), ScopeText(record), [.. record.Departments.Select(d => d.DepartmentId)],
             [.. record.Roles.OrderBy(l => l.UserAccount.DisplayName).Select(l => new ApprovalLineDto(
                 l.UserAccount.UserName, l.UserAccount.DisplayName, l.Role.Code, l.Role.Name, l.DepartmentId, l.Department?.Name,

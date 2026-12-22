@@ -1,0 +1,76 @@
+@model CurriculumCourseViewModel
+@{
+    var version = Model.Version!;
+    var title = Model.LineId is null ? $"Add a course to {version.ProgramCode}, version {version.VersionNo}" : $"Change {Model.CourseCode}";
+    ViewData["Title"] = title;
+    var current = Model.LineId is { } lineId ? version.Semesters.SelectMany(s => s.Courses).FirstOrDefault(c => c.Id == lineId) : null;
+    var schemes = Model.MarkSchemes.Select(m => new SelectListItem($"{DisplayText.Words(m.CourseType)}: {m.Name}", m.Id.ToString(CultureInfo.InvariantCulture))).ToList();
+    if (current is not null && Model.MarkSchemes.All(m => m.Id != current.MarkSchemeId))
+    {
+        schemes.Add(new SelectListItem($"{DisplayText.Words(current.CourseType)}: {current.MarkSchemeName} (switched off)", current.MarkSchemeId.ToString(CultureInfo.InvariantCulture)));
+    }
+    var years = Enumerable.Range(1, 4).Select(y => new SelectListItem($"Year {y}", y.ToString(CultureInfo.InvariantCulture)));
+    var semesters = Enumerable.Range(1, 2).Select(s => new SelectListItem($"Semester {s}", s.ToString(CultureInfo.InvariantCulture)));
+    var durations = new[] { new SelectListItem("One semester", "1"), new SelectListItem("Two semesters (project or thesis)", "2") };
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id }))' />
+<form asp-action="Course" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="VersionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="LineId" />
+    <div class="row">
+        <div class="col-12 col-md-4 mb-3">
+            <label asp-for="CourseCode" class="form-label"></label>
+            <input asp-for="CourseCode" class="form-control" aria-describedby="code-help" />
+            <div id="code-help" class="form-text">As the curriculum prints it, for example CSE 1101.</div>
+            <span asp-validation-for="CourseCode" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-8 mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12 col-md-4 mb-3">
+            <label asp-for="Credits" class="form-label"></label>
+            <input asp-for="Credits" class="form-control" inputmode="decimal" aria-describedby="credits-help" />
+            <div id="credits-help" class="form-text">One credit is one hour of theory, or 90 minutes of sessional, each week (BR-06).</div>
+            <span asp-validation-for="Credits" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-8 mb-3">
+            <label asp-for="MarkSchemeId" class="form-label"></label>
+            <select asp-for="MarkSchemeId" asp-items="schemes" class="form-select"><option value="">Choose a mark scheme</option></select>
+            <span asp-validation-for="MarkSchemeId" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12 col-md-4 mb-3">
+            <label asp-for="YearNo" class="form-label"></label>
+            <select asp-for="YearNo" asp-items="years" class="form-select"></select>
+            <span asp-validation-for="YearNo" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+            <label asp-for="SemesterNo" class="form-label"></label>
+            <select asp-for="SemesterNo" asp-items="semesters" class="form-select"></select>
+            <span asp-validation-for="SemesterNo" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+            <label asp-for="DurationSemesters" class="form-label"></label>
+            <select asp-for="DurationSemesters" asp-items="durations" class="form-select" aria-describedby="duration-help"></select>
+            <div id="duration-help" class="form-text">A project or thesis over two semesters is graded, and counts its credits, in the second one.</div>
+            <span asp-validation-for="DurationSemesters" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">@(Model.LineId is null ? "Add the course" : "Save the course")</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@version.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

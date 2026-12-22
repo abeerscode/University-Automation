@@ -47,6 +47,8 @@ public class ApprovalRecordServiceTests
     private readonly List<ConfigurationParameterValue> _parameterValues = [];
     private readonly ApprovalRecordService _service;
 
+    private readonly List<CurriculumVersion> _curricula = [];
+
     public ApprovalRecordServiceTests()
     {
         UseScope(isUniversityWide: true);
@@ -62,7 +64,7 @@ public class ApprovalRecordServiceTests
             new List<UserAccount> { new() { Id = 9, UserName = "officer", DisplayName = "Officer" }, _rahim, _karim }.AsRepository(),
             _appointments.AsRepository(), _parameterValues.AsRepository(),
             new List<Role> { _chairman, _registrarRole, _teacher }.AsRepository(), _userRoles.AsRepository(),
-            _reference, _documents, _unitOfWork, _access, _user, _clock);
+            _curricula.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -211,9 +213,16 @@ public class ApprovalRecordServiceTests
             EffectiveFrom = new DateOnly(2028, 1, 1)
         });
 
+        _curricula.Add(new CurriculumVersion
+        {
+            ApprovalRecordId = right.Id, Program = new UA.Entities.Academics.Program { Code = "BSC-CSE" }, VersionNo = 2, EffectiveFromYear = 2027
+        });
+
         var details = await _service.GetAsync(right.Id, Token);
 
-        Assert.Equal(["Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", "Maximum duration: 8, from 1 Jan 2028"], details.Uses);
+        Assert.Equal(
+            ["Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", "Maximum duration: 8, from 1 Jan 2028", "Curriculum BSC-CSE, version 2, from the batch of 2027"],
+            details.Uses);
         Assert.Equal((wrong.Id, "Officer"), (details.Replaces!.Id, details.RecordedBy));
         Assert.Equal(right.Id, (await _service.GetAsync(wrong.Id, Token)).ReplacedBy!.Id);
     }
