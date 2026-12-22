@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
+using UA.Entities.Administration.Enums;
 using UA.Entities.Common;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
@@ -81,6 +82,9 @@ internal sealed class AuditLogService(
 
         if (!string.IsNullOrWhiteSpace(request.ModuleCode))
             query = query.Where(e => e.ModuleCode == request.ModuleCode);
+
+        if (request.ChangesOnly)
+            query = query.Where(e => e.Action != AuditAction.Viewed);
         if (!string.IsNullOrWhiteSpace(request.EntityName))
             query = query.Where(e => e.EntityName == request.EntityName);
         if (!string.IsNullOrWhiteSpace(request.EntityKey))

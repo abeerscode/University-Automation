@@ -65,6 +65,18 @@ public class AuditLogServiceTests
     }
 
     [Fact]
+    public async Task UI34_Changes_only_leaves_out_what_was_read_before_the_page_is_cut()
+    {
+        Add(1, _clock.Now.AddHours(-1));
+        foreach (var id in Enumerable.Range(2, 25))
+            Add(id, _clock.Now.AddMinutes(-id)).Action = AuditAction.Viewed;
+
+        var result = await _service.SearchAsync(Everything with { ChangesOnly = true }, Token);
+
+        Assert.Equal([1], result.Items.Select(e => e.Id));
+    }
+
+    [Fact]
     public async Task FRSEC07_Entry_shows_acting_for_and_the_names_behind_the_IDs()
     {
         var entry = Add(1, _clock.Now);

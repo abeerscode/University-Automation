@@ -1,8 +1,35 @@
+@using UA.Facade.DTO.Common
+@model DashboardDto
 @{
     ViewData["Title"] = "Dashboard";
 }
 
 <partial name="_PageTop" model='new PageTopViewModel("Dashboard")' />
 
-@* TODO UI-26, UI-34: the number boxes, "To do" and the latest notices of the dashboard frame. *@
-<p class="uas-muted">Choose a page in the menu.</p>
+@if (Model.Administrator is { } administrator)
+{
+    <partial name="_AdministratorDashboard" model="administrator" />
+}
+
+@* The parts of the other roles come with their modules (UI-27 to UI-35, FR-SEC-11). *@
+
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Latest notices</h2>
+    @if (Model.LatestNotices.Count == 0)
+    {
+        <empty-list>No notice has been published for you yet.</empty-list>
+    }
+    else
+    {
+        <ul class="uas-todo">
+            @foreach (var notice in Model.LatestNotices)
+            {
+                <li>
+                    <a asp-area="" asp-controller="Notices" asp-action="Details" asp-route-id="@notice.Id">@notice.Title</a>
+                    <span class="uas-muted small">@(notice.DepartmentName ?? "University") · @DisplayText.Show(notice.PublishedAt)</span>
+                </li>
+            }
+        </ul>
+        <a asp-area="" asp-controller="Notices" asp-action="Index" class="small">All notices</a>
+    }
+</div>

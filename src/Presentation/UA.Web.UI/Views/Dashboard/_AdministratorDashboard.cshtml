@@ -1,0 +1,87 @@
+@using UA.Facade.DTO.Common
+@model AdministratorDashboardDto
+@{
+    // UI-34. A box is left out when no role of the user allows the page it comes from.
+    var usersUrl = Url.Action("Index", "Users", new { area = "Administration" });
+    var backupsUrl = Url.Action("Index", "Backups", new { area = "Administration" });
+    var backupValue = Model.Backup switch
+    {
+        null => null,
+        { IsSetUp: false } => "Not set up",
+        { LastFull: null } => "Never",
+        { LastFull: var last } => DisplayText.Show(last)
+    };
+}
+
+<h2 class="h5 mb-3">System administration</h2>
+<div class="row g-3 mb-3">
+    @if (Model.ActiveUsers is { } active)
+    {
+        <div class="col-6 col-xl-3"><number-box label="Active users" value="@DisplayText.Count(active)" href="@usersUrl" /></div>
+    }
+    @if (Model.LockedAccounts is { } locked)
+    {
+        <div class="col-6 col-xl-3"><number-box label="Locked accounts" value="@DisplayText.Count(locked)" href="@usersUrl" /></div>
+    }
+    @if (Model.FailedMessages is { } failed)
+    {
+        <div class="col-6 col-xl-3"><number-box label="Failed messages, last @DashboardDefaults.FailedMessageDays days" value="@DisplayText.Count(failed)" /></div>
+    }
+    @if (backupValue is not null)
+    {
+        <div class="col-6 col-xl-3"><number-box label="Last full backup" value="@backupValue" href="@backupsUrl" /></div>
+    }
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-5">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">To do</h2>
+            @* A lock ends by itself (FR-SEC-01), so it is a number and not a task. *@
+            @if (Model.Backup is not { IsSetUp: false })
+            {
+                <empty-list>Nothing waits for you.</empty-list>
+            }
+            else
+            {
+                <ul class="uas-todo">
+                    <li>
+                        <a href="@backupsUrl">Backups are not set up yet: nothing is backed up</a>
+                        <status-label state="Wait">Pending deployment</status-label>
+                    </li>
+                </ul>
+            }
+        </div>
+    </div>
+    @if (Model.LatestAudit is { } entries)
+    {
+        <div class="col-lg-7">
+            <div class="uas-box h-100">
+                <h2 class="uas-box-title">Latest changes in the administration</h2>
+                @if (entries.Count == 0)
+                {
+                    <empty-list>Nothing has been changed yet.</empty-list>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead>
+                            <tbody>
+                                @foreach (var entry in entries)
+                                {
+                                    <tr>
+                                        <td><a asp-area="Administration" asp-controller="AuditLog" asp-action="Details" asp-route-id="@entry.Id">@DisplayText.Show(entry.OccurredAt)</a></td>
+                                        <td>@entry.Who</td>
+                                        <td>@entry.Action @entry.EntityName</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <a asp-area="Administration" asp-controller="AuditLog" asp-action="Index" class="small">The whole audit log</a>
+                }
+            </div>
+        </div>
+    }
+</div>

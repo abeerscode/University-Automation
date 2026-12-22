@@ -7,8 +7,10 @@ namespace UA.Facade.DTO.Administration;
 /// <param name="EntityName">The record type, for example "sec.UserRole".</param>
 /// <param name="EntityKey">The ID of the record.</param>
 /// <param name="PageNumber">1 for the first page.</param>
+/// <param name="ChangesOnly">Leaves out what was only read (UI-34).</param>
 public sealed record AuditSearchRequest(
-    DateOnly? From, DateOnly? To, string? ModuleCode, string? Person, string? EntityName, string? EntityKey, int PageNumber);
+    DateOnly? From, DateOnly? To, string? ModuleCode, string? Person, string? EntityName, string? EntityKey, int PageNumber,
+    bool ChangesOnly = false);
 
 /// <param name="Who">The person, or "System" for a scheduled job.</param>
 /// <param name="ActingFor">The role held through an acting appointment, when the action needed it (FR-SEC-05).</param>
