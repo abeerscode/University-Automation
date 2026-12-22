@@ -2,6 +2,10 @@
 
 For the System Administrator and whoever runs the server. It covers FR-SEC-13, NFR-AVL-02, NFR-AVL-03 and NFR-SEC-04.
 
+> **Deferred to the deployment phase** (product owner, questions.md Q-17, 2026-12-22). In development the database runs in
+> Docker and no backup is set up. The tools below are built but stay idle until the hosting, storage and the people
+> responsible are known. Set them up then, before go-live.
+
 ## What the system does
 
 - Every day from 02:00 (Dhaka) it makes a full backup, and every hour a log backup. At most one hour of work can be lost.
