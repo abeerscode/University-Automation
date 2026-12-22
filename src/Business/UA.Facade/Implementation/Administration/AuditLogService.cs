@@ -6,8 +6,11 @@ using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Common;
 using UA.Facade.DTO.Administration;
+using UA.Facade.DTO.Common;
+using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Administration;
 using UA.Framework.Common;
+using UA.Framework.Constants;
 using UA.Framework.Exceptions;
 using UA.Framework.Security;
 using UA.Framework.Time;
@@ -17,7 +20,7 @@ namespace UA.Facade.Implementation.Administration;
 internal sealed class AuditLogService(
     IRepository<AuditEntry> entries, IRepository<UserAccount> accounts, IRepository<Role> roles,
     IRepository<Permission> permissions, IRepository<Department> departments, IAccessService access,
-    IClock clock) : IAuditLogService
+    Exporter exporter, IClock clock) : IAuditLogService
 {
     private const int PageSize = ListPaging.PageSize;
 
@@ -30,6 +33,39 @@ internal sealed class AuditLogService(
     {
         await access.RequireForAsync(Permissions.AuditView, departmentId: null, cancellationToken);
 
+        var query = Filter(request);
+        var total = await query.CountAsync(cancellationToken);
+        var pageNumber = ListPaging.PageFor(request.PageNumber, total);
+        var page = await Newest(query).Skip((pageNumber - 1) * PageSize).Take(PageSize).Select(ToListItem).ToListAsync(cancellationToken);
+        return new PagedResult<AuditListItemDto>(page, pageNumber, PageSize, total);
+    }
+
+    public async Task<FileDownload> ExportAsync(AuditSearchRequest request, ExportFormat format, CancellationToken cancellationToken = default)
+    {
+        await access.RequireForAsync(Permissions.AuditView, departmentId: null, cancellationToken);
+        var query = Filter(request);
+        await exporter.CheckAsync(Permissions.AuditExport, departmentId: null, format,
+            await query.CountAsync(cancellationToken), cancellationToken);
+
+        // The list as the page shows it. The changed values stay out: marks in them must be masked first (Q-05).
+        var items = await Newest(query).Select(ToListItem).ToListAsync(cancellationToken);
+        var filters = FiltersInWords(request);
+        var table = new ExportTable("Audit log", "audit-log", [filters, exporter.ExportedOn()],
+            [
+                new ExportColumn("Time", ExportColumnKind.DateTime), new ExportColumn("Who"), new ExportColumn("Acting for"),
+                new ExportColumn("Module"), new ExportColumn("Action"), new ExportColumn("Record type"),
+                new ExportColumn("Record"), new ExportColumn("Summary")
+            ],
+            [.. items.Select(e => (IReadOnlyList<object?>)
+                [e.OccurredAt, e.Who, e.ActingFor, e.ModuleCode, e.Action, e.EntityName, e.EntityKey, e.Summary])]);
+
+        // The entries name the people who acted, so the export itself is logged (FR-SEC-07).
+        return await exporter.WriteAsync(table, format, ModuleCodes.Administration, ReportCodes.AuditLog, filters,
+            hasPersonalData: true, cancellationToken);
+    }
+
+    private IQueryable<AuditEntry> Filter(AuditSearchRequest request)
+    {
         var query = entries.Query().AsNoTracking();
         if (request.From is { } from)
         {
@@ -55,11 +91,28 @@ internal sealed class AuditLogService(
             query = query.Where(e => e.UserAccount!.UserName.Contains(person) || e.UserAccount.DisplayName.Contains(person));
         }
 
-        var total = await query.CountAsync(cancellationToken);
-        var pageNumber = ListPaging.PageFor(request.PageNumber, total);
-        var page = await query.OrderByDescending(e => e.OccurredAt).ThenByDescending(e => e.Id)
-            .Skip((pageNumber - 1) * PageSize).Take(PageSize).Select(ToListItem).ToListAsync(cancellationToken);
-        return new PagedResult<AuditListItemDto>(page, pageNumber, PageSize, total);
+        return query;
+    }
+
+    private static IQueryable<AuditEntry> Newest(IQueryable<AuditEntry> query) =>
+        query.OrderByDescending(e => e.OccurredAt).ThenByDescending(e => e.Id);
+
+    private static string FiltersInWords(AuditSearchRequest request)
+    {
+        var parts = new List<string>
+        {
+            "From " + (request.From?.ToString("d MMM yyyy", CultureInfo.InvariantCulture) ?? "the first entry"),
+            "to " + (request.To?.ToString("d MMM yyyy", CultureInfo.InvariantCulture) ?? "today")
+        };
+        if (!string.IsNullOrWhiteSpace(request.ModuleCode))
+            parts.Add("module " + request.ModuleCode);
+        if (!string.IsNullOrWhiteSpace(request.Person))
+            parts.Add($"person \"{request.Person.Trim()}\"");
+        if (!string.IsNullOrWhiteSpace(request.EntityName))
+            parts.Add("record type " + request.EntityName);
+        if (!string.IsNullOrWhiteSpace(request.EntityKey))
+            parts.Add("record " + request.EntityKey.Trim());
+        return string.Join(", ", parts) + ".";
     }
 
     public async Task<AuditDetailsDto> GetAsync(int id, CancellationToken cancellationToken = default)

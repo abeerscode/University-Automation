@@ -30,7 +30,7 @@
 - [x] **FR-SEC-08** (M) Provide a configuration area for the parameters of Section 13 (the single values; the scales, schemes and fees come with ACA1, ACA2, EXM1, ADM1, FIN1 and STU2; limits of the values: Q-13 applied, the rest waits for Q-24 to Q-26; the automated test of the session timeout waits for ADR-0011, Q-09)
 - [x] **FR-SEC-09** (M) Record approval records under BR-41, with an optional scanned copy, and link each to the record…
 - [x] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and… (the students and teachers of a department are added with FR-STU-01 and FR-FAC-01; SMS is off until a provider is chosen, Q-02)
-- [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data… (Excel with ClosedXML, ADR-0013; PDF export waits for ADR-0016, questions.md Q-27)
+- [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data… (Excel and CSV export are built, with the audit log as first list: `Exporter`, `_ExportButtons`) BLOCKED: PDF export waits for ADR-0016 (questions.md Q-27); each later list adds its own export with its module
 - [x] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator (deferred to the deployment phase, questions.md Q-17: nothing is backed up until the server is set up, `docs/operations/backup-and-restore.md`)
 - [ ] **FR-SEC-14** (M) Import the data of every batch running at go-live through the import service (SR-18) BLOCKED: the target tables come with ACA1, STU1, FIN1 and EXM1 (built as IMPORT-1 and the later parts); Excel files with ClosedXML (ADR-0013)
 

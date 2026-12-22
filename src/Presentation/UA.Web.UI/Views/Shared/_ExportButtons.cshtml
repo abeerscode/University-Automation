@@ -1,0 +1,14 @@
+@model ExportButtonsViewModel
+@* FR-SEC-12, UI-46, UI-67: the export buttons of a list, built once. A POST, because each export of personal data is logged.
+   TODO FR-SEC-12: a PDF button once ADR-0016 is accepted (questions.md Q-27). *@
+<form method="post" asp-action="@Model.Action" data-uas-download class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+    @foreach (var (name, value) in Model.Filters)
+    {
+        if (!string.IsNullOrEmpty(value))
+        {
+            <input type="hidden" name="@name" value="@value" />
+        }
+    }
+    <button type="submit" name="format" value="Excel" class="btn btn-sm btn-outline-secondary">Excel</button>
+    <button type="submit" name="format" value="Csv" class="btn btn-sm btn-outline-secondary">CSV</button>
+</form>

@@ -1,10 +1,16 @@
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using UA.Entities.Academics;
+using UA.DataAccess.Interface.Common;
 using UA.Entities.Administration;
+using UA.Entities.Administration.Enums;
 using UA.Facade.DTO.Administration;
+using UA.Facade.DTO.Common;
 using UA.Facade.Implementation.Administration;
+using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Administration;
+using UA.Facade.Interface.Common;
+using UA.Facade.Interface.Integration;
 using UA.Facade.Tests.Fakes;
 using UA.Framework.Exceptions;
 using UA.Framework.Security;
@@ -16,12 +22,20 @@ public class AuditLogServiceTests
     private readonly FixedClock _clock = new();
     private readonly IAccessService _access = Substitute.For<IAccessService>();
     private readonly List<AuditEntry> _entries = [];
+    private readonly IExportFileWriter _writer = Substitute.For<IExportFileWriter>();
+    private readonly IAuditLogWriter _auditLog = Substitute.For<IAuditLogWriter>();
+    private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly AuditLogService _service;
 
-    public AuditLogServiceTests() => _service = new AuditLogService(
-        _entries.AsRepository(), new List<UserAccount> { new() { Id = 4, UserName = "registrar" } }.AsRepository(),
-        new List<Role> { new() { Id = 13, Name = "Registrar" } }.AsRepository(), new List<Permission>().AsRepository(),
-        new List<Department>().AsRepository(), _access, _clock);
+    public AuditLogServiceTests()
+    {
+        _writer.Supports(Arg.Is<ExportFormat>(f => f != ExportFormat.Pdf)).Returns(true);
+        _writer.Write(Arg.Any<ExportTable>(), Arg.Any<ExportFormat>()).Returns(new FileDownload("audit-log.xlsx", "x", [1]));
+        _service = new AuditLogService(
+            _entries.AsRepository(), new List<UserAccount> { new() { Id = 4, UserName = "registrar" } }.AsRepository(),
+            new List<Role> { new() { Id = 13, Name = "Registrar" } }.AsRepository(), new List<Permission>().AsRepository(),
+            new List<Department>().AsRepository(), _access, new Exporter(_access, _writer, _auditLog, _unitOfWork, _clock), _clock);
+    }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -74,5 +88,55 @@ public class AuditLogServiceTests
         await Assert.ThrowsAsync<AccessDeniedException>(() => _service.SearchAsync(Everything, Token));
         await Assert.ThrowsAsync<AccessDeniedException>(() => _service.GetAsync(1, Token));
         await Assert.ThrowsAsync<AccessDeniedException>(() => _service.GetEntityNamesAsync(Token));
+    }
+
+    [Fact]
+    public async Task FRSEC12_Export_holds_the_filtered_entries_and_is_logged_before_the_file_leaves()
+    {
+        Add(1, _clock.Now.AddDays(-40));
+        Add(2, _clock.Now.AddDays(-1));
+        Add(3, _clock.Now).ModuleCode = "ACA";
+        ExportTable? written = null;
+        _writer.Write(Arg.Do<ExportTable>(t => written = t), ExportFormat.Excel).Returns(new FileDownload("f.xlsx", "x", [1]));
+
+        var file = await _service.ExportAsync(
+            Everything with { From = _clock.Today.AddDays(-30), ModuleCode = "SEC" }, ExportFormat.Excel, Token);
+
+        Assert.Equal("f.xlsx", file.FileName);
+        Assert.Equal([2], written!.Rows.Select(r => _entries.Single(e => e.OccurredAt == (DateTimeOffset)r[0]!).Id));
+        Received.InOrder(() =>
+        {
+            _auditLog.AddAsync(AuditAction.Exported, "SEC", "SEC.AuditLog", Arg.Is<string?>(k => k == null),
+                Arg.Is<string>(s => s.StartsWith("Excel, 1 row.") && s.Contains("module SEC")), Token);
+            _unitOfWork.SaveChangesAsync(Token);
+        });
+    }
+
+    [Fact]
+    public async Task FRSEC12_Export_needs_the_export_permission_and_logs_nothing_when_refused()
+    {
+        _access.RequireForAsync(Permissions.AuditExport, null, Token).ThrowsAsync(new AccessDeniedException("no"));
+
+        await Assert.ThrowsAsync<AccessDeniedException>(() => _service.ExportAsync(Everything, ExportFormat.Excel, Token));
+
+        _writer.DidNotReceiveWithAnyArgs().Write(default!, default);
+        await _auditLog.DidNotReceiveWithAnyArgs().AddAsync(default, default!, default!, default, default!, Token);
+    }
+
+    [Fact]
+    public async Task FRSEC12_Export_also_needs_the_permission_to_read_the_log()
+    {
+        _access.RequireForAsync(Permissions.AuditView, null, Token).ThrowsAsync(new AccessDeniedException("no"));
+
+        await Assert.ThrowsAsync<AccessDeniedException>(() => _service.ExportAsync(Everything, ExportFormat.Csv, Token));
+    }
+
+    [Fact]
+    public async Task FRSEC12_Pdf_is_refused_with_the_fix_until_its_library_is_accepted()
+    {
+        var refused = await Assert.ThrowsAsync<BusinessRuleException>(() => _service.ExportAsync(Everything, ExportFormat.Pdf, Token));
+
+        Assert.Contains("Choose Excel or CSV", refused.Message);
+        _writer.DidNotReceiveWithAnyArgs().Write(default!, default);
     }
 }

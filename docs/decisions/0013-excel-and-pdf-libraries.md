@@ -25,8 +25,8 @@ conditions can be met, otherwise propose another library before using it. No pai
 ## Decision
 
 - ClosedXML 0.105.1 for Excel. SixLabors.Fonts is pinned at 1.0.0 (Apache-2.0) in `Directory.Packages.props`.
-- ClosedXML is used only in UA.Integration, behind the Facade port `IExcelWriter` (and later `IExcelReader` for imports),
-  so that it can be replaced without a change of the business layer.
+- ClosedXML is used only in UA.Integration, behind the Facade port `IExportFileWriter`, which turns a list into an Excel
+  or CSV file (and later behind a reader port for imports), so that it can be replaced without a change of the business layer.
 - CSV needs no library.
 - QuestPDF is not used: its free licence depends on what the university is and who runs the system, which fails the
   product owner's condition of free commercial deployment. The PDF library is proposed in ADR-0016.

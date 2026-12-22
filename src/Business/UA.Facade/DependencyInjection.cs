@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<IReferenceDataService, ReferenceDataService>();
         services.AddScoped<IAuditLogWriter, AuditLogWriter>();
         services.AddScoped<IDocumentService, DocumentService>();
+        services.AddScoped<Exporter>();
         services.AddScoped<ApprovalRecordService>();
         services.AddScoped<IApprovalRecordService>(provider => provider.GetRequiredService<ApprovalRecordService>());
         services.AddScoped<IApprovalReferenceService>(provider => provider.GetRequiredService<ApprovalRecordService>());

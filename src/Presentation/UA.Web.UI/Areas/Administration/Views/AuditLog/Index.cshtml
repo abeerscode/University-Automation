@@ -1,10 +1,21 @@
 @using UA.Framework.Constants
+@inject IAuthorizationService AuthorizationService
 @model AuditLogViewModel
 @{
     ViewData["Title"] = "Audit log";
     var modules = ModuleCodes.All.Select(code => new SelectListItem(code, code));
     var entities = Model.EntityNames.Select(name => new SelectListItem(name, name));
     var result = Model.Result!;
+    var mayExport = (await AuthorizationService.AuthorizeAsync(User, Permissions.AuditExport)).Succeeded;
+    var export = new ExportButtonsViewModel("Export", new Dictionary<string, string?>
+    {
+        ["from"] = Model.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        ["to"] = Model.To?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        ["module"] = Model.Module,
+        ["person"] = Model.Person,
+        ["entity"] = Model.Entity,
+        ["key"] = Model.Key
+    });
 }
 
 <h1>Audit log</h1>
@@ -37,6 +48,10 @@
     </div>
     <div class="col-12 col-lg-1"><button type="submit" class="btn btn-outline-primary w-100">Search</button></div>
 </form>
+@if (mayExport && result.Items.Count > 0)
+{
+    <partial name="_ExportButtons" model="export" />
+}
 
 @if (result.Items.Count == 0)
 {

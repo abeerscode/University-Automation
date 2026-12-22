@@ -3,6 +3,7 @@ using UA.Facade.Interface.Integration;
 using UA.Integration.BackgroundJobs;
 using UA.Integration.Backups;
 using UA.Integration.Messaging;
+using UA.Integration.Reporting;
 using UA.Integration.Security;
 using UA.Integration.Storage;
 
@@ -17,6 +18,7 @@ public static class DependencyInjection
     {
         services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
         services.AddSingleton<IVerificationTokenGenerator, VerificationTokenGenerator>();
+        services.AddSingleton<IExportFileWriter, ExportFileWriter>();
 
         if (useFakeAdapters)
         {

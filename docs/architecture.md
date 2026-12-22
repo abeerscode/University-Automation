@@ -172,6 +172,11 @@ Infrastructure/Middleware/             request logging, security headers
   the change. A service adds only what the row does not show, through `AuditContext` (for example the reason). Personal data
   and secrets are logged as "(not shown)".
 - An action that changes nothing but must be logged, such as opening a personal document, uses `IAuditLogWriter`.
+- Every Excel, CSV or PDF export goes through `Exporter` (FR-SEC-12): `CheckAsync` with the list's export permission (a
+  permission with `IsExport`, seeded by its module) before the rows are loaded, then `WriteAsync`, which logs an export of
+  personal data with its filters and row count and saves before the file leaves. The file is made by the port
+  `IExportFileWriter` (ClosedXML, ADR-0013; PDF waits for ADR-0016). The page shows the shared part `_ExportButtons` only to a
+  role with that permission; the action is a POST.
 - A service that needs a paper decision (BR-41) calls `IApprovalReferenceService.RequireAsync`, which
   checks the number, the type, the department of the action (Q-11) and, where the rule names one, the approving body. It stores
   the ID it returns, and adds its records to the uses that `ApprovalRecordService.GetAsync` lists.

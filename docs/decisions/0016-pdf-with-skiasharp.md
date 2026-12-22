@@ -24,7 +24,8 @@ Checked on nuget.org on 2026-12-22:
 ## Decision
 
 - PDF documents are drawn with SkiaSharp 4.159.0 and shaped with SkiaSharp.HarfBuzz 4.159.0, only in UA.Integration
-  (`Reporting/`), behind the Facade port `IPdfRenderer`.
+  (`Reporting/`). A PDF export of a list (FR-SEC-12) goes through the same port as Excel and CSV, `IExportFileWriter`;
+  an official document (admit card, receipt, transcript) goes through the Facade port `IPdfRenderer`.
 - Skia has no page layout. UA.Integration gets a small layout helper of its own: text blocks with line breaks, tables that
   continue on the next page, images (photo, signature, QR code), page header, footer and page numbers. The Facade describes a
   document as a plain model (title, blocks, tables); it never sees Skia.
