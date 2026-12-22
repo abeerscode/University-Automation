@@ -11,4 +11,7 @@ public interface IConfigurationParameterService
     /// <param name="departmentId">Null for a parameter of the whole university.</param>
     /// <param name="date">Null means today.</param>
     Task<int> GetIntAsync(string code, int? departmentId = null, DateOnly? date = null, CancellationToken cancellationToken = default);
+
+    /// <summary>The decimal value in force on a date, chosen as <see cref="GetIntAsync"/> chooses it.</summary>
+    Task<decimal> GetDecimalAsync(string code, int? departmentId = null, DateOnly? date = null, CancellationToken cancellationToken = default);
 }

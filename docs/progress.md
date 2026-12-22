@@ -57,7 +57,7 @@
 ### Academic Management: core — `docs/requirements/03-academic-management.md`
 
 - [x] **SCHEMA ACA1** Design the tables for departments, programs, curricula, outcomes, equivalence, calendar, batches, sections, rooms, offerings in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA1` in `docs/database/approvals.md`
-- [ ] **FR-ACA-01** (M) Store each department and program
+- [x] **FR-ACA-01** (M) Store each department and program (page Academics → Departments and programs; sections for seats that are not a multiple of the section size: Q-31)
 - [ ] **FR-ACA-02** (M) Hold curriculum versions per program, each with its Academic Council approval reference
 - [ ] **FR-ACA-04** (M) For each pair of curriculum versions of a program, the Chairman shall approve an equivalence…
 - [ ] **FR-ACA-05** (M) The Registrar shall set the academic calendar per semester

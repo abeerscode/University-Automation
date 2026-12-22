@@ -3,9 +3,11 @@ namespace UA.Framework.Constants;
 /// <summary>Codes of the configuration parameters of Section 13 that the code uses (FR-SEC-08).</summary>
 public static class ParameterCodes
 {
+    public const string SeatsPerIntake = "ADM.SeatsPerIntake";
     public const string SectionSize = "ACA.SectionSize";
     public const string SemesterCreditsMin = "ACA.SemesterCreditsMin";
     public const string SemesterCreditsMax = "ACA.SemesterCreditsMax";
+    public const string ProgramCreditsMin = "ACA.ProgramCreditsMin";
     public const string CollegiateThreshold = "ACA.CollegiateThreshold";
     public const string DisCollegiateThreshold = "ACA.DisCollegiateThreshold";
     public const string ClassTestsHeld = "EXM.ClassTestsHeld";

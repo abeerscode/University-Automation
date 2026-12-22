@@ -1,0 +1,36 @@
+@model EditProgramViewModel
+@{
+    var department = Model.Department!;
+    var title = Model.ProgramId is null ? $"Add the program of {department.Code}" : $"Program of {department.Code}";
+    ViewData["Title"] = title;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Academics", Url.Action("Index", "Home")).Under("Departments and programs", Url.Action("Index"))' />
+<p class="uas-muted">@department.Name, ID code @department.IdCode. The code and the name are printed on transcripts and certificates; the audit log keeps the old values.</p>
+<form asp-action="Edit" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="DepartmentId" />
+    <input type="hidden" asp-for="ProgramId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="Code" class="form-label"></label>
+        <input asp-for="Code" class="form-control" aria-describedby="code-help" />
+        <div id="code-help" class="form-text">A short code for lists and file names, for example BSC-CSE. No two programs share one.</div>
+        <span asp-validation-for="Code" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" aria-describedby="name-help" />
+        <div id="name-help" class="form-text">As printed on documents, for example B.Sc. (Engg.) in CSE.</div>
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">@(Model.ProgramId is null ? "Add the program" : "Save the program")</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

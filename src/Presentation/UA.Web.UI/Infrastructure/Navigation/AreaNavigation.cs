@@ -23,7 +23,8 @@ public static class AreaNavigation
     [
         new("Admission", ModuleCodes.Admission, Policies.Admission),
         new("Students", ModuleCodes.Students, Policies.Students),
-        new("Academics", ModuleCodes.Academics, Policies.Academics),
+        new("Academics", ModuleCodes.Academics, Policies.Academics,
+            new AreaPage("Programs", "Departments and programs", "See each department's program, seats, sections, credits and attendance thresholds.", Permissions.CurriculumView)),
         new("Examinations", ModuleCodes.Examinations, Policies.Examinations),
         new("Finance", ModuleCodes.Finance, Policies.Finance),
         new("Faculty", ModuleCodes.Faculty, Policies.Faculty),

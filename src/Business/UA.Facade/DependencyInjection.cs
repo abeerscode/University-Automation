@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using UA.DataAccess;
+using UA.Facade.Implementation.Academics;
 using UA.Facade.Implementation.Administration;
 using UA.Facade.Implementation.Common;
+using UA.Facade.Interface.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 
@@ -15,6 +17,7 @@ public static class DependencyInjection
 
         services.AddScoped<IConfigurationParameterService, ConfigurationParameterService>();
         services.AddScoped<IReferenceDataService, ReferenceDataService>();
+        services.AddScoped<IProgramService, ProgramService>();
         services.AddScoped<IAuditLogWriter, AuditLogWriter>();
         services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<Exporter>();

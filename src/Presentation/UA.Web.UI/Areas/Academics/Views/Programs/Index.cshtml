@@ -1,0 +1,72 @@
+@model IReadOnlyList<DepartmentProgramDto>
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewData["Title"] = "Departments and programs";
+    var mayChangeValues = (await AuthorizationService.AuthorizeAsync(User, Permissions.ParameterView)).Succeeded;
+    static string Number(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Departments and programs").Under("Academics", Url.Action("Index", "Home"))' />
+<p class="uas-muted">
+    Each department runs one program. The ID code is part of every student ID, so departments are not changed here.
+    Seats, sections, credits and attendance thresholds are the values in force today.
+    @if (mayChangeValues)
+    {
+        <text>To change one, open <a asp-area="Administration" asp-controller="Parameters" asp-action="Index">Configuration parameters</a>.</text>
+    }
+</p>
+<div class="uas-box table-responsive">
+    @if (Model.Count == 0)
+    {
+        <empty-list>No department is open to your roles. Ask the System Administrator if you need one.</empty-list>
+    }
+    else
+    {
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Department</th>
+                    <th scope="col">ID code</th>
+                    <th scope="col">Program</th>
+                    <th scope="col" class="text-end">Seats</th>
+                    <th scope="col" class="text-end">Sections</th>
+                    <th scope="col">Credits per semester</th>
+                    <th scope="col" class="text-end">Program credits</th>
+                    <th scope="col">Attendance</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var department in Model)
+                {
+                    <tr>
+                        <td class="text-break"><span class="fw-semibold">@department.Code</span><br /><span class="small">@department.Name</span></td>
+                        <td>@department.IdCode</td>
+                        <td class="text-break">
+                            @if (department.Program is { } program)
+                            {
+                                <span class="fw-semibold">@program.Code</span><br /><span class="small">@program.Name</span>
+                            }
+                            else
+                            {
+                                <status-label state="Wait">No program yet</status-label>
+                            }
+                        </td>
+                        <td class="text-end">@DisplayText.Count(department.Seats)</td>
+                        <td class="text-end">@department.Sections <span class="small uas-muted">of @department.SectionSize</span></td>
+                        <td>@Number(department.SemesterCreditsMin) to @Number(department.SemesterCreditsMax)</td>
+                        <td class="text-end">at least @Number(department.ProgramCreditsMin)</td>
+                        <td class="small">Collegiate from @Number(department.CollegiateThreshold)%<br />dis-collegiate below @Number(department.DisCollegiateThreshold)%</td>
+                        <td class="uas-actions">
+                            @if (department.CanManage)
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@department.DepartmentId"
+                                   aria-label="@(department.Program is null ? "Add the program" : "Change the program") of @department.Code">@(department.Program is null ? "Add program" : "Change")</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

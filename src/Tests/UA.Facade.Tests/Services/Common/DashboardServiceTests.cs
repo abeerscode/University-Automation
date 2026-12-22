@@ -78,8 +78,8 @@ public class DashboardServiceTests
         Assert.Null(administrator.LatestAudit);
         Assert.Null(administrator.Backup);
         Assert.NotNull(administrator.ActiveUsers);
-        await _auditLog.DidNotReceiveWithAnyArgs().SearchAsync(default!, default);
-        await _backups.DidNotReceiveWithAnyArgs().GetStatusAsync(default);
+        await _auditLog.DidNotReceiveWithAnyArgs().SearchAsync(default!, Token);
+        await _backups.DidNotReceiveWithAnyArgs().GetStatusAsync(Token);
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class DashboardServiceTests
 
         Assert.Equal((null, null, null, null, null), (administrator.ActiveUsers, administrator.LockedAccounts,
             administrator.FailedMessages, administrator.Backup, administrator.LatestAudit));
-        await _auditLog.DidNotReceiveWithAnyArgs().SearchAsync(default!, default);
+        await _auditLog.DidNotReceiveWithAnyArgs().SearchAsync(default!, Token);
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class DashboardServiceTests
         var dashboard = await _service.GetAsync(Token);
 
         Assert.Null(dashboard.Administrator);
-        await _access.DidNotReceiveWithAnyArgs().FindScopeAsync(default!, default!, default);
+        await _access.DidNotReceiveWithAnyArgs().FindScopeAsync(default!, default!, Token);
     }
 
     [Fact]
