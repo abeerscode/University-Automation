@@ -5,6 +5,8 @@ using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Common;
 using UA.Entities.Examinations;
+using UA.Entities.Faculty;
+using FacultyMember = UA.Entities.Faculty.Faculty;
 
 namespace UA.DataAccess.Data;
 
@@ -66,6 +68,15 @@ public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomation
     public DbSet<Section> Sections => Set<Section>();
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<Offering> Offerings => Set<Offering>();
+
+    // FAC1
+    public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<EmployeeStatusHistory> EmployeeStatusHistories => Set<EmployeeStatusHistory>();
+    public DbSet<FacultyMember> Faculties => Set<FacultyMember>();
+    public DbSet<FacultyQualification> FacultyQualifications => Set<FacultyQualification>();
+    public DbSet<Office> Offices => Set<Office>();
+    public DbSet<Staff> Staff => Set<Staff>();
+    public DbSet<ExternalExaminer> ExternalExaminers => Set<ExternalExaminer>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

@@ -1,6 +1,6 @@
 # Schema: Faculty and Staff (FAC1)
 
-- Status: Draft, waiting for approval in `../approvals.md`
+- Status: Approved on 2026-12-21; built by the migration `FAC1_FacultyStaff`
 - Requirements covered: FR-FAC-01 to FR-FAC-04; the status of FR-FAC-09; the external persons of FR-FAC-06; the rank used by
   BR-30; the data behind FR-WEB-08; SR-02, SR-25
 - Depends on approved keys: SEC1

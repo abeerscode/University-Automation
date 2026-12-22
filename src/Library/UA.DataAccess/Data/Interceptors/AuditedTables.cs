@@ -1,6 +1,8 @@
 using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Examinations;
+using UA.Entities.Faculty;
+using FacultyMember = UA.Entities.Faculty.Faculty;
 using UA.Framework.Constants;
 
 namespace UA.DataAccess.Data.Interceptors;
@@ -91,7 +93,16 @@ internal static class AuditedTables
         [typeof(Batch)] = new(ModuleCodes.Academics),
         [typeof(Section)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(Section.BatchId)] },
         [typeof(Room)] = new(ModuleCodes.Academics),
-        [typeof(Offering)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(Offering.AcademicTermId), nameof(Offering.SectionId)] }
+        [typeof(Offering)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(Offering.AcademicTermId), nameof(Offering.SectionId)] },
+
+        // FAC1, "Audit log": the old and new values are logged.
+        [typeof(Employee)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(Employee.EmployeeReference)] },
+        [typeof(EmployeeStatusHistory)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(EmployeeStatusHistory.EmployeeId)] },
+        [typeof(FacultyMember)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(FacultyMember.EmployeeId)] },
+        [typeof(FacultyQualification)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(FacultyQualification.FacultyId)] },
+        [typeof(Office)] = new(ModuleCodes.Faculty),
+        [typeof(Staff)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(Staff.EmployeeId)] },
+        [typeof(ExternalExaminer)] = new(ModuleCodes.Faculty)
     };
 
     public static AuditedTable? Find(Type entityType) => Tables.GetValueOrDefault(entityType);
