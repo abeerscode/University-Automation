@@ -1,0 +1,60 @@
+@model EditRoomViewModel
+@{
+    var isNew = Model.Id is null;
+    var title = isNew ? "Add a room" : "Change a room";
+    ViewData["Title"] = title;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Academics", Url.Action("Index", "Home")).Under("Rooms", Url.Action("Index"))' />
+<form asp-action="Edit" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="Building" class="form-label"></label>
+            <input asp-for="Building" class="form-control" />
+            <span asp-validation-for="Building" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="RoomType" class="form-label"></label>
+            <select asp-for="RoomType" asp-items="RoomListViewModel.Types" class="form-select"><option value="">Choose a type</option></select>
+            <span asp-validation-for="RoomType" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="Capacity" class="form-label"></label>
+            <input asp-for="Capacity" class="form-control" inputmode="numeric" />
+            <span asp-validation-for="Capacity" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="SeatRows" class="form-label"></label>
+            <input asp-for="SeatRows" class="form-control" inputmode="numeric" aria-describedby="seats-help" />
+            <span asp-validation-for="SeatRows" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="SeatColumns" class="form-label"></label>
+            <input asp-for="SeatColumns" class="form-control" inputmode="numeric" aria-describedby="seats-help" />
+            <span asp-validation-for="SeatColumns" class="text-danger"></span>
+        </div>
+    </div>
+    <p id="seats-help" class="form-text">An examination hall needs rows and columns, with at least as many seats as its capacity. For another room, fill them in only when examinations are held there.</p>
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" aria-describedby="active-help" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+        <div id="active-help" class="form-text">A room is never deleted. Switch it off when it can no longer be planned.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">@(isNew ? "Add the room" : "Save the room")</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

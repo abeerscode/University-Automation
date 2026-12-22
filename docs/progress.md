@@ -63,7 +63,7 @@
 - [ ] **FR-ACA-05** (M) The Registrar shall set the academic calendar per semester
 - [ ] **FR-ACA-06** (M) Each year the system shall create the new batch of every department, with the configured seats…
 - [ ] **FR-ACA-07** (M) For each semester the system shall generate offerings for every section from the batch’s curriculum
-- [ ] **FR-ACA-10** (M) Keep a room master
+- [x] **FR-ACA-10** (M) Keep a room master (page Academics → Rooms)
 
 *Should / Could items, after the Musts above:*
 
