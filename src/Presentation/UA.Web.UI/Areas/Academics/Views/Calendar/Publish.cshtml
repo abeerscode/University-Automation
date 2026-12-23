@@ -1,0 +1,19 @@
+@model PublishCalendarViewModel
+@{
+    var calendar = Model.Calendar!;
+    var semester = CalendarText.Semester(calendar.CalendarYear, calendar.SemesterNo);
+    var title = $"Publish the calendar of {semester}";
+    ViewData["Title"] = title;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Academic calendar", Url.Action("Index")).Under(semester, Url.Action("Details", new { id = calendar.Id }))' />
+<form asp-action="Publish" asp-route-id="" method="post" class="uas-box uas-form">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="CalendarId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <p>From now on every module uses these dates. A published calendar cannot become a draft again. You can still change a date until it has passed; the audit log keeps the old and the new date.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Publish the calendar</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@calendar.Id">Cancel</a>
+    </div>
+</form>

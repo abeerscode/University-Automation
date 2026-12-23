@@ -1,0 +1,53 @@
+@model CalendarDatesViewModel
+@{
+    var calendar = Model.Calendar!;
+    var semester = CalendarText.Semester(calendar.CalendarYear, calendar.SemesterNo);
+    ViewData["Title"] = $"Dates of {semester}";
+    var singleDays = calendar.Dates.Where(d => d.IsSingleDay).Select(d => d.Type).ToHashSet();
+}
+
+<partial name="_PageTop" model='new PageTopViewModel($"Dates of {semester}").Under("Academic calendar", Url.Action("Index")).Under(semester, Url.Action("Details", new { id = calendar.Id }))' />
+<p class="uas-muted">
+    @(calendar.PublishedAt is null
+        ? "A draft may stay incomplete. What is missing or out of order is listed on the calendar until you publish it."
+        : "This calendar is published, so all dates must be complete and in order. A date that has passed can no longer be changed.")
+    The registration dates are worked out for you.
+</p>
+<form asp-action="Dates" asp-route-id="" method="post" class="uas-box uas-form">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="CalendarId" />
+    <input type="hidden" asp-for="RowVersion" />
+    @for (var i = 0; i < Model.Dates.Count; i++)
+    {
+        var type = Model.Dates[i].Type;
+        var isSingleDay = singleDays.Contains(type);
+        <fieldset class="mb-3">
+            <legend class="form-label fw-semibold mb-1">@CalendarText.Label(type)</legend>
+            <input type="hidden" asp-for="Dates[i].Type" />
+            <div class="row">
+                <div class="col-12 col-md-6 mb-1">
+                    <label asp-for="Dates[i].Start" class="form-label small">@(isSingleDay ? "Day" : "From")</label>
+                    <input asp-for="Dates[i].Start" class="form-control" aria-describedby="help-@i" />
+                    <span asp-validation-for="Dates[i].Start" class="text-danger"></span>
+                </div>
+                @if (!isSingleDay)
+                {
+                    <div class="col-12 col-md-6 mb-1">
+                        <label asp-for="Dates[i].End" class="form-label small">To</label>
+                        <input asp-for="Dates[i].End" class="form-control" aria-describedby="help-@i" />
+                        <span asp-validation-for="Dates[i].End" class="text-danger"></span>
+                    </div>
+                }
+            </div>
+            <div id="help-@i" class="form-text">@CalendarText.Help(type)</div>
+        </fieldset>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the dates</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@calendar.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

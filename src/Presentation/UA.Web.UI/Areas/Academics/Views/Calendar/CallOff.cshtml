@@ -1,0 +1,28 @@
+@model CallOffHolidayViewModel
+@{
+    var calendar = Model.Calendar!;
+    var holiday = calendar.Holidays.Single(h => h.Id == Model.HolidayId);
+    var semester = CalendarText.Semester(calendar.CalendarYear, calendar.SemesterNo);
+    var title = $"Call off {holiday.Title}";
+    ViewData["Title"] = title;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Academic calendar", Url.Action("Index")).Under(semester, Url.Action("Details", new { id = calendar.Id }))' />
+<form asp-action="CallOff" asp-route-id="" method="post" class="uas-box">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="CalendarId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="HolidayId" />
+    <confirmation effect="@($"{DisplayText.Show(holiday.Start)} to {DisplayText.Show(holiday.End)} become normal days again, and the registration dates follow. The holiday stays in the calendar as called off.")"
+                  button="Call off the holiday" cancel-url="@Url.Action("Details", new { id = calendar.Id })">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

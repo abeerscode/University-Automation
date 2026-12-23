@@ -1,0 +1,41 @@
+@model IReadOnlyList<CalendarListItemDto>
+@{
+    ViewData["Title"] = "Academic calendar";
+    var top = new PageTopViewModel("Academic calendar") { ButtonText = "Start a calendar", ButtonUrl = Url.Action("Create") }
+        .Under("Academics", Url.Action("Index", "Home"));
+    static string Span(DateOnly? start, DateOnly? end) => start is null ? "Not set" : $"{DisplayText.Show(start)} to {DisplayText.Show(end)}";
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">One calendar per semester gives every module its dates. Only a published calendar is used.</p>
+<div class="uas-box table-responsive">
+    @if (Model.Count == 0)
+    {
+        <empty-list>No semester has a calendar yet. Start one.</empty-list>
+    }
+    else
+    {
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Semester</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Teaching</th>
+                    <th scope="col">Examination period</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var calendar in Model)
+                {
+                    var status = calendar.IsPublished ? "Published" : "Draft";
+                    <tr>
+                        <td class="text-nowrap"><a asp-action="Details" asp-route-id="@calendar.Id">@CalendarText.Semester(calendar.CalendarYear, calendar.SemesterNo)</a></td>
+                        <td><status-label state="@StatusLabels.For(status)">@status</status-label></td>
+                        <td>@Span(calendar.TeachingStart, calendar.TeachingEnd)</td>
+                        <td>@Span(calendar.ExaminationStart, calendar.ExaminationEnd)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

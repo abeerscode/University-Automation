@@ -8,6 +8,9 @@ public static class ParameterCodes
     public const string SemesterCreditsMin = "ACA.SemesterCreditsMin";
     public const string SemesterCreditsMax = "ACA.SemesterCreditsMax";
     public const string ProgramCreditsMin = "ACA.ProgramCreditsMin";
+    public const string RegistrationDays = "ACA.RegistrationDays";
+    public const string LateRegistrationDays = "ACA.LateRegistrationDays";
+    public const string LastRegistrationDay = "ACA.LastRegistrationDay";
     public const string CollegiateThreshold = "ACA.CollegiateThreshold";
     public const string DisCollegiateThreshold = "ACA.DisCollegiateThreshold";
     public const string ClassTestsHeld = "EXM.ClassTestsHeld";
@@ -16,6 +19,7 @@ public static class ParameterCodes
     public const string ClassTestsCountedSmallCourse = "EXM.ClassTestsCountedSmallCourse";
     public const string MakeUpDaysMin = "EXM.MakeUpDaysMin";
     public const string MakeUpDaysMax = "EXM.MakeUpDaysMax";
+    public const string ResultSubmissionDays = "EXM.ResultSubmissionDays";
     public const string SessionTimeoutMinutes = "SEC.SessionTimeoutMinutes";
     public const string SessionLimitHours = "SEC.SessionLimitHours";
     public const string LockoutFailedAttempts = "SEC.LockoutFailedAttempts";

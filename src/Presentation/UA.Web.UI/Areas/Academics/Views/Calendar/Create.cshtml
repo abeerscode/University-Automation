@@ -1,0 +1,34 @@
+@model CreateCalendarViewModel
+@{
+    ViewData["Title"] = "Start a calendar";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Start a calendar").Under("Academics", Url.Action("Index", "Home")).Under("Academic calendar", Url.Action("Index"))' />
+<form asp-action="Create" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="CalendarYear" class="form-label"></label>
+            <input asp-for="CalendarYear" class="form-control" inputmode="numeric" />
+            <span asp-validation-for="CalendarYear" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="SemesterNo" class="form-label"></label>
+            <select asp-for="SemesterNo" class="form-select">
+                <option value="">Choose a semester</option>
+                <option value="1">1 (January to June)</option>
+                <option value="2">2 (July to December)</option>
+            </select>
+            <span asp-validation-for="SemesterNo" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Start the calendar</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

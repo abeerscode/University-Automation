@@ -1,0 +1,124 @@
+@model AcademicCalendarDto
+@{
+    var title = CalendarText.Semester(Model.CalendarYear, Model.SemesterNo);
+    ViewData["Title"] = title;
+    var status = Model.PublishedAt is null ? "Draft" : "Published";
+    var top = new PageTopViewModel(title) { ButtonText = Model.PublishedAt is null ? "Set the dates" : "Change the dates", ButtonUrl = Url.Action("Dates", new { id = Model.Id }) }
+        .Under("Academics", Url.Action("Index", "Home")).Under("Academic calendar", Url.Action("Index"));
+}
+
+<partial name="_PageTop" model="top" />
+<div class="uas-box mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <status-label state="@StatusLabels.For(status)">@status</status-label>
+        <span>@DisplayText.Show(Model.SemesterStart) to @DisplayText.Show(Model.SemesterEnd)</span>
+    </div>
+    <dl class="row mb-0">
+        @if (Model.PublishedAt is not null)
+        {
+            <dt class="col-sm-4">Published</dt>
+            <dd class="col-sm-8">@DisplayText.Show(Model.PublishedAt)</dd>
+        }
+        <dt class="col-sm-4">Weekly holidays</dt>
+        <dd class="col-sm-8">@(Model.WeeklyHolidays.Count == 0 ? "None" : string.Join(", ", Model.WeeklyHolidays))</dd>
+        @if (Model.TeachingWorkingDays is { } teachingDays)
+        {
+            <dt class="col-sm-4">Working days of teaching</dt>
+            <dd class="col-sm-8">@teachingDays</dd>
+        }
+    </dl>
+</div>
+
+@if (Model.PublishedAt is null && Model.Problems.Count == 0)
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-primary" asp-action="Publish" asp-route-id="@Model.Id">Publish the calendar</a>
+    </div>
+}
+
+@if (Model.Problems.Count > 0)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">@(Model.PublishedAt is null ? "Before the calendar can be published" : "To correct")</h2>
+        <ul class="uas-todo mb-0">
+            @foreach (var problem in Model.Problems)
+            {
+                <li>@problem</li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Dates</h2>
+    <p class="small uas-muted">The registration dates follow from the working days of the semester and the configuration parameters (BR-09), so they move when a holiday is added or called off.</p>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">From</th>
+                    <th scope="col">To</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var date in Model.RegistrationDates.Concat(Model.Dates))
+                {
+                    <tr>
+                        <td class="fw-semibold">@CalendarText.Label(date.Type)</td>
+                        <td>@(date.Start is null ? "Not set" : DisplayText.Show(date.Start))</td>
+                        <td>@(date.IsSingleDay ? "" : DisplayText.Show(date.End))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="uas-box mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="uas-box-title mb-0">Holidays</h2>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Holiday" asp-route-id="@Model.Id">Add a holiday</a>
+    </div>
+    @if (Model.Holidays.Count == 0)
+    {
+        <empty-list>No holiday in this semester yet. Add the public holidays and vacations.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Holiday</th>
+                        <th scope="col">From</th>
+                        <th scope="col">To</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var holiday in Model.Holidays)
+                    {
+                        <tr>
+                            <td class="text-break fw-semibold">@holiday.Title</td>
+                            <td>@DisplayText.Show(holiday.Start)</td>
+                            <td>@DisplayText.Show(holiday.End)</td>
+                            <td><status-label state="@(holiday.CalledOffAt is null ? LabelState.On : LabelState.Off)">@(holiday.CalledOffAt is null ? "Holiday" : "Called off")</status-label></td>
+                            <td class="uas-actions">
+                                @if (holiday.CanChange)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Holiday" asp-route-id="@Model.Id" asp-route-holidayId="@holiday.Id" aria-label="Change @holiday.Title">Change</a>
+                                }
+                                @if (holiday.CanCallOff)
+                                {
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="CallOff" asp-route-id="@Model.Id" asp-route-holidayId="@holiday.Id" aria-label="Call off @holiday.Title">Call off</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

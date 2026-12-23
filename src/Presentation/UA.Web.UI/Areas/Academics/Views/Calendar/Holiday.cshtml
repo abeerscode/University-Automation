@@ -1,0 +1,43 @@
+@model HolidayViewModel
+@{
+    var calendar = Model.Calendar!;
+    var semester = CalendarText.Semester(calendar.CalendarYear, calendar.SemesterNo);
+    var title = Model.HolidayId is null ? "Add a holiday" : "Change a holiday";
+    ViewData["Title"] = title;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Academic calendar", Url.Action("Index")).Under(semester, Url.Action("Details", new { id = calendar.Id }))' />
+<p class="uas-muted">Holidays are not working days, so the registration dates move when a holiday falls in them. The weekly holidays (@string.Join(", ", calendar.WeeklyHolidays)) need no entry. In a published calendar a day that has passed no longer changes.</p>
+<form asp-action="Holiday" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="CalendarId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="HolidayId" />
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="Start" class="form-label"></label>
+            <input asp-for="Start" class="form-control" />
+            <span asp-validation-for="Start" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="End" class="form-label"></label>
+            <input asp-for="End" class="form-control" aria-describedby="end-help" />
+            <div id="end-help" class="form-text">Leave it empty for a holiday of one day.</div>
+            <span asp-validation-for="End" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">@(Model.HolidayId is null ? "Add the holiday" : "Save the holiday")</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@calendar.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

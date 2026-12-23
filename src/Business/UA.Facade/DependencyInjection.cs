@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<IProgramService, ProgramService>();
         services.AddScoped<ICurriculumService, CurriculumService>();
         services.AddScoped<IRoomService, RoomService>();
+        services.AddScoped<IAcademicCalendarService, AcademicCalendarService>();
         services.AddScoped<IAuditLogWriter, AuditLogWriter>();
         services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<Exporter>();

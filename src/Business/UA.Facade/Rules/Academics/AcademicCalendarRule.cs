@@ -1,0 +1,172 @@
+using System.Globalization;
+using UA.Entities.Academics.Enums;
+
+namespace UA.Facade.Rules.Academics;
+
+/// <summary>The parameters of Section 13 that the calendar uses, as they are in force on the first day of the semester.</summary>
+/// <param name="RegistrationDays">Working days of the registration period (BR-09).</param>
+/// <param name="LateRegistrationDays">Working days of the late registration that follows it (BR-09).</param>
+/// <param name="LastRegistrationDay">The working day of the semester after which nobody registers (BR-09).</param>
+/// <param name="MakeUpDaysMin">Fewest make-up days after the examination period (BR-34).</param>
+/// <param name="ResultDays">Days to submit the result after the last examination (BR-32).</param>
+public sealed record CalendarParameters(
+    int RegistrationDays, int LateRegistrationDays, int LastRegistrationDay, int MakeUpDaysMin, int MakeUpDaysMax, int ResultDays);
+
+/// <summary>
+/// FR-ACA-05: the dates of a semester. The registration dates follow from BR-09, the holidays and the parameters; the
+/// Registrar sets the others, and they must follow each other.
+/// </summary>
+public static class AcademicCalendarRule
+{
+    public const string RuleId = "FR-ACA-05";
+    public const string RegistrationRuleId = "BR-09";
+
+    /// <summary>The dates that the Registrar sets, in the order of the semester.</summary>
+    public static IReadOnlyList<CalendarEventType> SetByRegistrar { get; } =
+    [
+        CalendarEventType.Teaching, CalendarEventType.SemesterFeeDue, CalendarEventType.AttendanceLock, CalendarEventType.ExamEntryForm,
+        CalendarEventType.LateExamEntryForm, CalendarEventType.ExaminationFeeDue, CalendarEventType.PreparatoryLeave,
+        CalendarEventType.ExaminationPeriod, CalendarEventType.MakeUpDays, CalendarEventType.ResultDue
+    ];
+
+    /// <summary>The dates that BR-09 gives.</summary>
+    public static IReadOnlyList<CalendarEventType> Calculated { get; } =
+        [CalendarEventType.Registration, CalendarEventType.LateRegistration, CalendarEventType.LastRegistrationDay];
+
+    public static bool IsSingleDay(CalendarEventType type) => type is CalendarEventType.LastRegistrationDay or CalendarEventType.AttendanceLock
+        or CalendarEventType.ResultDue or CalendarEventType.SemesterFeeDue or CalendarEventType.ExaminationFeeDue;
+
+    /// <summary>BR-02: 1 January to 30 June, or 1 July to 31 December.</summary>
+    public static DayRange Semester(int year, int semesterNo) => semesterNo == 1
+        ? new DayRange(new DateOnly(year, 1, 1), new DateOnly(year, 6, 30))
+        : new DayRange(new DateOnly(year, 7, 1), new DateOnly(year, 12, 31));
+
+    /// <summary>
+    /// BR-09: registration in the first working days of the semester, late registration in the next ones, and none after the
+    /// last registration day. Null when the parameters or the holidays leave no such days in the semester.
+    /// </summary>
+    public static IReadOnlyDictionary<CalendarEventType, DayRange>? Registration(DayRange semester, WorkingDays days, CalendarParameters values)
+    {
+        if (values.RegistrationDays < 1 || values.LateRegistrationDays < 1
+            || values.LastRegistrationDay < values.RegistrationDays + values.LateRegistrationDays)
+            return null;
+        if (days.Find(semester.Start, 1) is not { } first
+            || days.Find(semester.Start, values.RegistrationDays) is not { } end
+            || days.Find(semester.Start, values.RegistrationDays + 1) is not { } lateStart
+            || days.Find(semester.Start, values.RegistrationDays + values.LateRegistrationDays) is not { } lateEnd
+            || days.Find(semester.Start, values.LastRegistrationDay) is not { } last
+            || last > semester.End)
+            return null;
+        return new Dictionary<CalendarEventType, DayRange>
+        {
+            [CalendarEventType.Registration] = new(first, end),
+            [CalendarEventType.LateRegistration] = new(lateStart, lateEnd),
+            [CalendarEventType.LastRegistrationDay] = new(last, last)
+        };
+    }
+
+    /// <summary>Everything that is missing or out of order. A calendar is published, and stays published, only without problems.</summary>
+    public static IReadOnlyList<string> FindProblems(
+        DayRange semester, IReadOnlyDictionary<CalendarEventType, DayRange> dates, WorkingDays days, CalendarParameters values)
+    {
+        var problems = new List<string>();
+        var missing = Calculated.Concat(SetByRegistrar).Where(type => !dates.ContainsKey(type)).Select(Name).ToList();
+        if (missing.Count > 0)
+            problems.Add($"Not set yet: {string.Join(", ", missing)}. Enter these dates.");
+
+        foreach (var (type, range) in dates.OrderBy(d => d.Value.Start))
+            if (range.Start < semester.Start || (range.End > semester.End && type != CalendarEventType.ResultDue))
+                problems.Add($"{Capital(Name(type))} must lie in the semester, {Show(semester.Start)} to {Show(semester.End)}. Change the date.");
+
+        MustFollow(CalendarEventType.Teaching, CalendarEventType.PreparatoryLeave);
+        MustFollow(CalendarEventType.PreparatoryLeave, CalendarEventType.ExaminationPeriod);
+        MustFollow(CalendarEventType.Teaching, CalendarEventType.ExaminationPeriod);
+        MustFollow(CalendarEventType.ExamEntryForm, CalendarEventType.LateExamEntryForm);
+        MustFollow(CalendarEventType.ExamEntryForm, CalendarEventType.ExaminationPeriod);
+        MustFollow(CalendarEventType.LateExamEntryForm, CalendarEventType.ExaminationPeriod);
+        MustFollow(CalendarEventType.AttendanceLock, CalendarEventType.ExaminationPeriod);
+        MustFollow(CalendarEventType.ExaminationPeriod, CalendarEventType.MakeUpDays);
+        MustFollow(CalendarEventType.MakeUpDays, CalendarEventType.ResultDue);
+
+        if (Find(CalendarEventType.Teaching) is { } teaching)
+        {
+            if (Find(CalendarEventType.AttendanceLock) is { } attendance && attendance.Start < teaching.End)
+                problems.Add($"The attendance lock must not come before teaching ends on {Show(teaching.End)}, because classes are still held until then. Choose that day or a later one.");
+            if (Find(CalendarEventType.LastRegistrationDay) is { } lastDay && lastDay.Start > teaching.End)
+                problems.Add($"Teaching must not end before the last registration day, {Show(lastDay.Start)}. Choose a later end.");
+        }
+        if (Find(CalendarEventType.ExaminationFeeDue) is { } feeDue && Find(CalendarEventType.ExamEntryForm) is { } form && feeDue.Start < form.Start)
+            problems.Add($"The examination fee cannot be due before the exam entry form opens on {Show(form.Start)}, because the form charges it. Choose a later due date.");
+        if (Find(CalendarEventType.SemesterFeeDue) is { } semesterFee && Find(CalendarEventType.Registration) is { } registration
+            && semesterFee.Start < registration.Start)
+            problems.Add($"The semester fee cannot be due before the registration opens on {Show(registration.Start)}, because the registration charges it. Choose a later due date.");
+        if (Find(CalendarEventType.MakeUpDays) is { } makeUp)
+        {
+            var count = days.Count(makeUp);
+            if (count < values.MakeUpDaysMin || count > values.MakeUpDaysMax)
+                problems.Add($"The make-up days hold {count} working days, but BR-34 asks for {values.MakeUpDaysMin} to {values.MakeUpDaysMax}. Change their start or end.");
+            var latest = makeUp.End.AddDays(values.ResultDays);
+            if (Find(CalendarEventType.ResultDue) is { } result && result.Start > latest)
+                problems.Add($"The results are due within {values.ResultDays} days of the last examination, so by {Show(latest)} (BR-32). Choose an earlier due date.");
+        }
+        return problems;
+
+        DayRange? Find(CalendarEventType type) => dates.GetValueOrDefault(type);
+
+        void MustFollow(CalendarEventType earlier, CalendarEventType later)
+        {
+            if (Find(earlier) is { } first && Find(later) is { } second && second.Start <= first.End)
+                problems.Add($"{Capital(Name(later))} must start after {Name(earlier)} ends on {Show(first.End)}. Change one of the two.");
+        }
+    }
+
+    /// <summary>
+    /// The dates of a published calendar can be changed until they have passed, and never to a day that has passed (ACA1).
+    /// Returns the reason to refuse, or null.
+    /// </summary>
+    public static string? FindPastProblem(CalendarEventType type, DayRange old, DayRange changed, DateOnly today)
+    {
+        if (IsRewritten(old.Start, changed.Start))
+            return Problem(IsSingleDay(type) ? "" : "The start of ", old.Start);
+        return IsRewritten(old.End, changed.End) ? Problem("The end of ", old.End) : null;
+
+        bool IsRewritten(DateOnly before, DateOnly after) => before != after && (before < today || after < today);
+
+        string Problem(string which, DateOnly before)
+        {
+            var subject = Capital(which + Name(type));
+            return before < today
+                ? $"{subject}, {Show(before)}, has passed and can no longer be changed. Leave it as it is."
+                : $"{subject} cannot move to a day that has passed. Choose today or a later day.";
+        }
+    }
+
+    /// <summary>The same for the holidays of a published calendar. Returns the reason to refuse, or null.</summary>
+    public static string? FindPastHolidayProblem(DateOnly start, DateOnly today) =>
+        start < today
+            ? $"{Show(start)} has passed, and the published calendar of a past day does not change. Only a holiday that starts today or later can be added or called off; one that has started can still end earlier or later."
+            : null;
+
+    /// <summary>The name of a date in a sentence, for example "the examination period".</summary>
+    public static string Name(CalendarEventType type) => type switch
+    {
+        CalendarEventType.Teaching => "teaching",
+        CalendarEventType.Registration => "registration",
+        CalendarEventType.LateRegistration => "late registration",
+        CalendarEventType.LastRegistrationDay => "the last registration day",
+        CalendarEventType.AttendanceLock => "the attendance lock",
+        CalendarEventType.ExamEntryForm => "the exam entry form window",
+        CalendarEventType.LateExamEntryForm => "the late exam entry form window",
+        CalendarEventType.PreparatoryLeave => "the preparatory leave",
+        CalendarEventType.ExaminationPeriod => "the examination period",
+        CalendarEventType.MakeUpDays => "the make-up days",
+        CalendarEventType.ResultDue => "the result due date",
+        CalendarEventType.SemesterFeeDue => "the semester fee due date",
+        CalendarEventType.ExaminationFeeDue => "the examination fee due date",
+        _ => "the holiday"
+    };
+
+    private static string Capital(string text) => char.ToUpperInvariant(text[0]) + text[1..];
+
+    private static string Show(DateOnly date) => date.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
+}
