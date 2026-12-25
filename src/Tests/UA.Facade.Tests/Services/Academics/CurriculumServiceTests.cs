@@ -383,6 +383,17 @@ public class CurriculumServiceTests
     }
 
     [Fact]
+    public async Task FRACA06_A_version_names_the_batches_that_follow_it()
+    {
+        var version = Version(1, 1, CurriculumStatus.Approved);
+        _batches.AddRange([new Batch { Id = 1, CurriculumVersionId = 1, AdmissionYear = 2027 }, new Batch { Id = 2, CurriculumVersionId = 1, AdmissionYear = 2026 }]);
+
+        var dto = await _service.GetAsync(version.Id, Token);
+        Assert.Equal([2026, 2027], dto.BatchYears);
+        Assert.False(dto.CanWithdraw);
+    }
+
+    [Fact]
     public async Task BR05_An_approved_version_that_a_batch_follows_cannot_be_withdrawn()
     {
         var version = Version(1, 1, CurriculumStatus.Approved);

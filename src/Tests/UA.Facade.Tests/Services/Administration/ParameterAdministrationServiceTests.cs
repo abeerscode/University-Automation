@@ -31,6 +31,9 @@ public class ParameterAdministrationServiceTests
     private readonly AuditContext _auditContext = new();
     private readonly List<ConfigurationParameter> _parameters = [];
     private readonly List<ConfigurationParameterValue> _values = [];
+    private readonly List<Batch> _batches = [];
+    private readonly List<Program> _programs = [new() { Id = 1, DepartmentId = 1 }, new() { Id = 2, DepartmentId = 2 }];
+    private readonly IRepository<Program> _programRepository;
     private readonly IRepository<ConfigurationParameter> _parameterRepository;
     private readonly ParameterAdministrationService _service;
 
@@ -53,8 +56,9 @@ public class ParameterAdministrationServiceTests
         _access.FindScopeAsync(Permissions.ParameterManage, Roles.SystemAdministrator, Arg.Any<CancellationToken>())
             .Returns(new AccessScopeDto(false, [], []));
         _parameterRepository = _parameters.AsRepository();
+        _programRepository = _programs.AsRepository();
         _service = new ParameterAdministrationService(_parameterRepository, _values.AsRepository(),
-            new List<UserAccount> { new() { Id = 9, DisplayName = "Prof. Rahman" } }.AsRepository(), reference, _approvals, _unitOfWork,
+            new List<UserAccount> { new() { Id = 9, DisplayName = "Prof. Rahman" } }.AsRepository(), _batches.AsRepository(), _programRepository, reference, _approvals, _unitOfWork,
             _access, _auditContext, _clock);
     }
 
@@ -173,6 +177,36 @@ public class ParameterAdministrationServiceTests
         Assert.Null(await _service.FindWarningAsync(change with { ConfirmedValue = " 14 " }, Token));
         await _service.ChangeAsync(change with { ConfirmedValue = "14" }, Token);
         Assert.Equal("14", _values.Last().Value);
+    }
+
+    [Fact]
+    public async Task FRACA06_The_seats_of_a_batch_that_is_made_no_longer_change()
+    {
+        Add(4, ParameterCodes.SeatsPerIntake, "Seats", "120", "seats", new Role { Code = Roles.AdmissionCommittee, Name = "Admission Committee" },
+            ParameterAppliesFrom.NextBatch, null, true);
+        _batches.Add(new Batch { AdmissionYear = 2028, Program = new Program { DepartmentId = 1 } });
+
+        Assert.Contains("batch of 2028", await RefusalAsync(new ParameterChange(4, 1, 0, "130", null, null)), StringComparison.Ordinal);
+        Assert.Contains("batch of 2028", await RefusalAsync(new ParameterChange(4, null, 1, "130", null, null)), StringComparison.Ordinal);
+
+        await _service.ChangeAsync(new ParameterChange(4, 2, 0, "130", null, null), Token); // the other department has no batch yet
+        AddValue(_parameters.Single(p => p.Id == 4), 1, 1, "110", new DateOnly(2026, 1, 1)); // department 1 no longer follows the university
+        await _service.ChangeAsync(new ParameterChange(4, null, 1, "140", null, null), Token);
+        Assert.Equal("140", _values.Last().Value);
+    }
+
+    [Fact]
+    public async Task SR12_A_change_of_the_seats_writes_the_programs_so_that_a_batch_made_at_the_same_moment_conflicts()
+    {
+        Add(4, ParameterCodes.SeatsPerIntake, "Seats", "120", "seats", new Role { Code = Roles.AdmissionCommittee, Name = "Admission Committee" },
+            ParameterAppliesFrom.NextBatch, null, true);
+
+        await _service.ChangeAsync(new ParameterChange(4, 2, 0, "130", null, null), Token);
+        _programRepository.Received(1).Update(_programs[1]);
+        _programRepository.DidNotReceive().Update(_programs[0]);
+
+        await _service.ChangeAsync(new ParameterChange(4, null, 1, "110", null, null), Token);
+        _programRepository.Received(1).Update(_programs[0]);
     }
 
     [Fact]

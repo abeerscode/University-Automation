@@ -26,6 +26,10 @@ public static class CurriculumVersioning
             : $"The batch of {lastBatch} has been made already and keeps the version it was admitted under. Change the first admission year to {lastBatch + 1} or later.";
     }
 
+    /// <summary>The version that a batch admitted in this year follows; null when none is approved for it.</summary>
+    public static ApprovedCurriculum? InForce(IEnumerable<ApprovedCurriculum> approved, int admissionYear) =>
+        approved.Where(v => v.EffectiveFromYear <= admissionYear).MaxBy(v => v.EffectiveFromYear);
+
     /// <summary>The version an approved draft replaces: the approved one with the latest first admission year.</summary>
     public static int? Supersedes(IEnumerable<ApprovedCurriculum> approved) => approved.MaxBy(v => v.EffectiveFromYear)?.Id;
 

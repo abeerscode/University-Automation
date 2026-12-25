@@ -1,0 +1,62 @@
+@model CreateBatchesViewModel
+@inject UA.Framework.Time.IClock Clock
+@{
+    ViewData["Title"] = "Make the new batches";
+    var thisYear = Clock.Today.Year;
+    var years = new[] { thisYear, thisYear + 1 }.Select(y => y.ToString(CultureInfo.InvariantCulture)).Select(y => new SelectListItem(y, y));
+    var ready = Model.Plan.Count(p => !p.IsMade && p.Problem is null);
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Make the new batches").Under("Academics", Url.Action("Index", "Home")).Under("Batches and sections", Url.Action("Index"))' />
+<p class="uas-muted">Check the values first: once a batch is made, its seats, sections and curriculum version never change. What you do not make here, the system makes in January.</p>
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+<div class="uas-box">
+    <form method="get" asp-action="Create" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-4">
+            <label asp-for="AdmissionYear" class="form-label"></label>
+            <select asp-for="AdmissionYear" asp-items="years" class="form-select form-select-sm"></select>
+        </div>
+        <div class="col-12 col-md-auto">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Show this year</button>
+        </div>
+    </form>
+    <div class="table-responsive">
+        <table class="table mb-3">
+            <thead>
+                <tr>
+                    <th scope="col">Program</th>
+                    <th scope="col">Curriculum</th>
+                    <th scope="col" class="text-end">Seats</th>
+                    <th scope="col" class="text-end">Sections</th>
+                    <th scope="col">Batch of @Model.AdmissionYear</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var plan in Model.Plan)
+                {
+                    <tr>
+                        <td class="fw-semibold">@plan.ProgramCode <span class="small uas-muted">@plan.DepartmentCode</span></td>
+                        <td>@(plan.CurriculumVersionNo is null ? "None" : $"Version {plan.CurriculumVersionNo}")</td>
+                        <td class="text-end">@plan.Seats</td>
+                        <td class="text-end">@(plan.Problem is null ? plan.SectionCount : "")</td>
+                        <td>@(plan.IsMade ? "Made already" : plan.Problem ?? "Ready to be made")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <form method="post" asp-action="Create">
+        <input type="hidden" name="AdmissionYear" value="@Model.AdmissionYear" />
+        @foreach (var stamp in Model.Plan.Select(p => p.Stamp).OfType<string>())
+        {
+            <input type="hidden" name="Stamps" value="@stamp" />
+        }
+        <div class="d-flex flex-wrap gap-2 uas-form-buttons">
+            @if (ready > 0)
+            {
+                <button type="submit" class="btn btn-primary">@(ready == 1 ? "Make 1 batch" : $"Make {ready} batches")</button>
+            }
+            <a class="btn btn-link" asp-action="Index">@(ready > 0 ? "Cancel" : "Back to the batches")</a>
+        </div>
+    </form>
+</div>

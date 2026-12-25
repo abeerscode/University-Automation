@@ -28,6 +28,11 @@
                 @Model.ReferenceNo of @DisplayText.Show(Model.DecisionDate)
             </dd>
         }
+        @if (Model.BatchYears.Count > 0)
+        {
+            <dt class="col-sm-4">Batches that follow it</dt>
+            <dd class="col-sm-8">@string.Join(", ", Model.BatchYears)</dd>
+        }
         @if (Model.SupersedesVersionNo is not null)
         {
             <dt class="col-sm-4">Replaces</dt>

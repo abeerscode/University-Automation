@@ -1,0 +1,56 @@
+@model BatchDto
+@inject IAuthorizationService AuthorizationService
+@inject UA.Framework.Time.IClock Clock
+@{
+    var title = BatchText.Name(Model.ProgramCode, Model.AdmissionYear);
+    ViewData["Title"] = title;
+    var maySeeCurricula = (await AuthorizationService.AuthorizeAsync(User, Permissions.CurriculumView)).Succeeded;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Academics", Url.Action("Index", "Home")).Under("Batches and sections", Url.Action("Index"))' />
+<div class="uas-box mb-3">
+    <p>@Model.ProgramName, @Model.DepartmentCode</p>
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Now</dt>
+        <dd class="col-sm-8">@BatchText.Now(Model.YearNo, Model.SemesterNo, Model.AdmissionYear, Clock.Today.Year)</dd>
+        <dt class="col-sm-4">Curriculum</dt>
+        <dd class="col-sm-8">
+            @if (maySeeCurricula)
+            {
+                <a asp-controller="Curricula" asp-action="Details" asp-route-id="@Model.CurriculumVersionId">Version @Model.CurriculumVersionNo</a>
+            }
+            else
+            {
+                <text>Version @Model.CurriculumVersionNo</text>
+            }
+        </dd>
+        <dt class="col-sm-4">Seats</dt>
+        <dd class="col-sm-8">@Model.Seats</dd>
+    </dl>
+</div>
+
+<div class="uas-box">
+    <h2 class="uas-box-title">Sections</h2>
+    <p class="small uas-muted">The rolls decide the section at admission. A later move is kept with the student.</p>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Section</th>
+                    <th scope="col">Rolls at admission</th>
+                    <th scope="col" class="text-end">Capacity</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var home in Model.Sections)
+                {
+                    <tr>
+                        <td class="fw-semibold">@home.Name</td>
+                        <td>@home.RollFrom–@home.RollTo</td>
+                        <td class="text-end">@home.Capacity</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -16,7 +16,7 @@ public sealed record CurriculumVersionDto(
     short EffectiveFromYear, string Status, int? ApprovalRecordId, string? ReferenceNo, DateOnly? DecisionDate,
     int? SupersedesVersionNo, string? WithdrawalReason, IReadOnlyList<CurriculumSemesterDto> Semesters, decimal TotalCredits,
     IReadOnlyList<string> CreditProblems, IReadOnlyList<string> OtherProblems, bool CanEdit, bool CanApprove, bool CanWithdraw,
-    string RowVersion);
+    IReadOnlyList<int> BatchYears, string RowVersion);
 
 /// <param name="Credits">The credits that count in this semester (BR-06): a two-semester course counts in its second one.</param>
 public sealed record CurriculumSemesterDto(int YearNo, int SemesterNo, decimal Credits, IReadOnlyList<CurriculumCourseDto> Courses);

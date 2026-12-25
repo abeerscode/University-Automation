@@ -1,10 +1,12 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Interface.Common;
+using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
+using UA.Facade.Rules.Academics;
 using UA.Facade.Rules.Administration;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
@@ -15,6 +17,7 @@ namespace UA.Facade.Implementation.Administration;
 
 internal sealed class ParameterAdministrationService(
     IRepository<ConfigurationParameter> parameters, IRepository<ConfigurationParameterValue> values, IRepository<UserAccount> accounts,
+    IRepository<Batch> batches, IRepository<Program> programs,
     IReferenceDataService reference, IApprovalReferenceService approvals, IUnitOfWork unitOfWork, IAccessService access, AuditContext auditContext, IClock clock)
     : IParameterAdministrationService
 {
@@ -103,6 +106,8 @@ internal sealed class ParameterAdministrationService(
                 if (ParameterRule.FindProblem(parameter, value, partner) is { } problem)
                     throw new BusinessRuleException(RuleId, department is null ? problem : $"{department} has a value of its own. {problem}");
             }
+            if (parameter.Code is ParameterCodes.SeatsPerIntake or ParameterCodes.SectionSize)
+                await CheckBatchesAsync(parameter.Id, change.DepartmentId, effectiveFrom, cancellationToken);
             if (ParameterRule.RegistrationCodes.Contains(parameter.Code))
                 await CheckRegistrationAsync(parameter.Code, value, effectiveFrom, cancellationToken);
 
@@ -142,6 +147,30 @@ internal sealed class ParameterAdministrationService(
             }, cancellationToken);
         }, cancellationToken);
         return effectiveFrom;
+    }
+
+    /// <summary>
+    /// FR-ACA-06, SR-03. The programs are written too, and read here before the batches: a batch made at the same moment conflicts (SR-12).
+    /// </summary>
+    private async Task CheckBatchesAsync(int parameterId, int? departmentId, DateOnly date, CancellationToken cancellationToken)
+    {
+        foreach (var program in await programs.Query().Where(p => p.IsActive && (departmentId == null || p.DepartmentId == departmentId)).ToListAsync(cancellationToken))
+            programs.Update(program);
+        if (BatchRule.FindParameterProblem(date.Year, await FindLastBatchYearAsync(parameterId, departmentId, date, cancellationToken)) is { } problem)
+            throw new BusinessRuleException(BatchRule.RuleId, departmentId is null
+                ? $"{problem} A department that has no such batch yet can get a value of its own."
+                : problem);
+    }
+
+    /// <summary>The newest batch that this value would have decided. A department with a value of its own does not follow the university's.</summary>
+    private async Task<int?> FindLastBatchYearAsync(int parameterId, int? departmentId, DateOnly date, CancellationToken cancellationToken)
+    {
+        if (departmentId is not null)
+            return await batches.Query().Where(b => b.Program.DepartmentId == departmentId).MaxAsync(b => (int?)b.AdmissionYear, cancellationToken);
+        var withOwnValue = await values.Query()
+            .Where(v => v.ConfigurationParameterId == parameterId && v.DepartmentId != null && v.IsCurrent && v.EffectiveFrom <= date)
+            .Select(v => v.DepartmentId!.Value).Distinct().ToListAsync(cancellationToken);
+        return await batches.Query().Where(b => !withOwnValue.Contains(b.Program.DepartmentId)).MaxAsync(b => (int?)b.AdmissionYear, cancellationToken);
     }
 
     private static string? FindWarning(ConfigurationParameter parameter, ParameterChange change, string value, string present) =>

@@ -1,0 +1,77 @@
+@model BatchListViewModel
+@inject IReferenceDataService Reference
+@inject IAuthorizationService AuthorizationService
+@inject UA.Framework.Time.IClock Clock
+@{
+    ViewData["Title"] = "Batches and sections";
+    var result = Model.Result!;
+    var departments = (await Reference.GetDepartmentsAsync()).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
+    var mayManage = (await AuthorizationService.AuthorizeAsync(User, Permissions.BatchManage)).Succeeded;
+    var top = new PageTopViewModel("Batches and sections")
+    {
+        ButtonText = mayManage ? "Make the new batches" : null,
+        ButtonUrl = mayManage ? Url.Action("Create") : null
+    }.Under("Academics", Url.Action("Index", "Home"));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">Each program has one batch per year, admitted in January. A batch keeps the seats, the sections and the curriculum version it was made with.</p>
+@if (Model.Missing.Count > 0)
+{
+    <div class="uas-message uas-message-error" role="alert">
+        No batch of @Clock.Today.Year yet:
+        <ul class="mb-0">
+            @foreach (var plan in Model.Missing)
+            {
+                <li>@plan.ProgramCode: @(plan.Problem ?? "Ready to be made.")</li>
+            }
+        </ul>
+    </div>
+}
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-5">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All departments</option></select>
+        </div>
+        <div class="col-12 col-md-3">
+            <label asp-for="AdmissionYear" class="form-label"></label>
+            <input asp-for="AdmissionYear" class="form-control form-control-sm" inputmode="numeric" />
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+
+    @if (result.Items.Count == 0)
+    {
+        <empty-list>No batch matches. Change the filters@(mayManage ? ", or make the new batches once a curriculum version is approved" : "").</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Now</th>
+                        <th scope="col">Curriculum</th>
+                        <th scope="col" class="text-end">Seats</th>
+                        <th scope="col" class="text-end">Sections</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var batch in result.Items)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@batch.Id">@BatchText.Name(batch.ProgramCode, batch.AdmissionYear)</a> <span class="small uas-muted">@batch.DepartmentCode</span></td>
+                            <td>@BatchText.Now(batch.YearNo, batch.SemesterNo, batch.AdmissionYear, Clock.Today.Year)</td>
+                            <td>Version @batch.CurriculumVersionNo</td>
+                            <td class="text-end">@batch.Seats</td>
+                            <td class="text-end">@batch.SectionCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result)" />
+</div>

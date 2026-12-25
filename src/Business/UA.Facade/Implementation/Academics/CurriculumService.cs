@@ -109,11 +109,13 @@ internal sealed partial class CurriculumService(
         IReadOnlyList<string> otherProblems = isDraft ? FindOtherProblems(courseLines) : [];
         var mayEdit = await access.MayAsync(Permissions.CurriculumEdit, header.DepartmentId, cancellationToken);
         var mayApprove = await access.MayAsync(Permissions.CurriculumApprove, header.DepartmentId, cancellationToken);
+        var batchYears = await batches.Query().Where(b => b.CurriculumVersionId == id).OrderBy(b => b.AdmissionYear)
+            .Select(b => (int)b.AdmissionYear).ToListAsync(cancellationToken);
         var canWithdraw = header.Status switch
         {
             CurriculumStatus.Draft => mayApprove || mayEdit,
             CurriculumStatus.Approved => mayApprove
-                && CurriculumVersioning.FindWithdrawalProblem(await batches.Query().AnyAsync(b => b.CurriculumVersionId == id, cancellationToken)) is null,
+                && CurriculumVersioning.FindWithdrawalProblem(batchYears.Count > 0) is null,
             _ => false
         };
 
@@ -121,7 +123,7 @@ internal sealed partial class CurriculumService(
             header.Id, header.ProgramId, header.ProgramCode, header.ProgramName, header.DepartmentId, header.DepartmentCode,
             header.VersionNo, header.EffectiveFromYear, header.Status.ToString(), header.ApprovalRecordId, header.ReferenceNo,
             header.DecisionDate, header.SupersedesVersionNo, header.WithdrawalReason, semesters, perSemester.Sum(s => s.Credits),
-            creditProblems, otherProblems, isDraft && mayEdit, isDraft && mayApprove, canWithdraw,
+            creditProblems, otherProblems, isDraft && mayEdit, isDraft && mayApprove, canWithdraw, batchYears,
             Convert.ToBase64String(header.RowVersion));
     }
 
@@ -297,6 +299,7 @@ internal sealed partial class CurriculumService(
             request.ReferenceNo, ApprovalTypeCodes.Curriculum, departmentId, ApprovingBodyCodes.AcademicCouncil, cancellationToken);
         version.SupersedesId = CurriculumVersioning.Supersedes(approved);
         version.Status = CurriculumStatus.Approved;
+        programs.Update(version.Program); // so that a batch made at the same moment conflicts (SR-12, FR-ACA-06)
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
@@ -324,6 +327,7 @@ internal sealed partial class CurriculumService(
             throw new BusinessRuleException(RuleId, "The reason must have 1 to 500 characters. Write why the version is withdrawn.");
         version.Status = CurriculumStatus.Withdrawn;
         version.WithdrawalReason = reason;
+        programs.Update(version.Program); // as for the approval
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 

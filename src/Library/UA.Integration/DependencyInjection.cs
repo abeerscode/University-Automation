@@ -35,6 +35,7 @@ public static class DependencyInjection
         services.AddHostedService<NotificationQueueJob>();
         services.AddHostedService<ActingAppointmentJob>();
         services.AddHostedService<NoticeDeliveryJob>();
+        services.AddHostedService<YearlyBatchJob>();
         services.AddBackupFiles();
         services.AddHostedService<BackupJob>();
         return services;
