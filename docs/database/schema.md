@@ -7,7 +7,7 @@ SQL Server 2022, one database (`UniversityAutomationDb`), EF Core 10 code-first.
 
 | Module                    | Design file                            | Schema keys      |
 | ------------------------- | -------------------------------------- | ---------------- |
-| Administration & Security | `schema/07-administration-security.md` | SEC1             |
+| Administration & Security | `schema/07-administration-security.md` | SEC1, SEC1a to SEC1c |
 | Academic Management       | `schema/03-academic-management.md`     | ACA1, ACA2, ACA3 |
 | Faculty & Staff           | `schema/06-faculty-staff.md`           | FAC1, FAC2       |
 | Student Management        | `schema/02-student-management.md`      | STU1, STU2       |
