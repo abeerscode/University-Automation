@@ -12,6 +12,14 @@
     <input type="hidden" asp-for="CalendarId" />
     <input type="hidden" asp-for="RowVersion" />
     <p>From now on every module uses these dates. A published calendar cannot become a draft again. You can still change a date until it has passed; the audit log keeps the old and the new date.</p>
+    <p class="mb-1">Check the registration dates, which the system worked out from the start of teaching (BR-09):</p>
+    <dl class="row">
+        @foreach (var date in calendar.RegistrationDates)
+        {
+            <dt class="col-sm-5">@CalendarText.Label(date.Type)</dt>
+            <dd class="col-sm-7">@(date.Start is null ? "Not set" : date.IsSingleDay ? DisplayText.Show(date.Start) : $"{DisplayText.Show(date.Start)} to {DisplayText.Show(date.End)}")</dd>
+        }
+    </dl>
     <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
         <button type="submit" class="btn btn-primary">Publish the calendar</button>
         <a class="btn btn-link" asp-action="Details" asp-route-id="@calendar.Id">Cancel</a>

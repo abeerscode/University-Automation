@@ -13,7 +13,11 @@ public interface IParameterAdministrationService
 
     Task<ParameterDetailsDto> GetAsync(int id, CancellationToken cancellationToken = default);
 
+    /// <summary>The warning to confirm before an unusually large change (Q-26); null when there is none or it is confirmed.</summary>
+    Task<string?> FindWarningAsync(ParameterChange change, CancellationToken cancellationToken = default);
+
     /// <summary>Plans a new value. A change that has not started yet is replaced by it.</summary>
     /// <returns>The first day of the new value.</returns>
+    /// <exception cref="Framework.Exceptions.BusinessRuleException">The value is refused, or it is a large change that nobody confirmed.</exception>
     Task<DateOnly> ChangeAsync(ParameterChange change, CancellationToken cancellationToken = default);
 }

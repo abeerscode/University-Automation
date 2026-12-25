@@ -13,7 +13,7 @@
     <input type="hidden" asp-for="CalendarId" />
     <input type="hidden" asp-for="RowVersion" />
     <input type="hidden" asp-for="HolidayId" />
-    <confirmation effect="@($"{DisplayText.Show(holiday.Start)} to {DisplayText.Show(holiday.End)} become normal days again, and the registration dates follow. The holiday stays in the calendar as called off.")"
+    <confirmation effect="@($"{DisplayText.Show(holiday.Start)} to {DisplayText.Show(holiday.End)} become normal days again, and the registration dates and make-up days follow. The holiday stays in the calendar as called off.")"
                   button="Call off the holiday" cancel-url="@Url.Action("Details", new { id = calendar.Id })">
         <div class="mb-3">
             <label asp-for="Reason" class="form-label"></label>

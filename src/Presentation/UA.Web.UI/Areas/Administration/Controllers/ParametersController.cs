@@ -52,8 +52,17 @@ public class ParametersController(IParameterAdministrationService parameters) : 
         if (!ModelState.IsValid)
             return View(model);
 
-        var effectiveFrom = await parameters.ChangeAsync(new ParameterChange(
-            model.Id, model.DepartmentId, model.LastVersionNo, model.Value, model.ReferenceNo, model.Reason), cancellationToken);
+        var change = new ParameterChange(
+            model.Id, model.DepartmentId, model.LastVersionNo, model.Value, model.ReferenceNo, model.Reason, model.ConfirmedValue);
+        if (await parameters.FindWarningAsync(change, cancellationToken) is { } warning)
+        {
+            model.Warning = warning;
+            model.ConfirmedValue = model.Value; // sent back with the next click, and good for this value only
+            ModelState.Remove(nameof(model.ConfirmedValue));
+            return View(model);
+        }
+
+        var effectiveFrom = await parameters.ChangeAsync(change, cancellationToken);
         TempData.SetMessage($"The new value is saved. It applies from {DisplayText.Show(effectiveFrom)}.");
         return RedirectToAction(nameof(Details), new { id = model.Id });
     }

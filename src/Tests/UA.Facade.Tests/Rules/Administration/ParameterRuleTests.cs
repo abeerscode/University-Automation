@@ -82,6 +82,27 @@ public class ParameterRuleTests
     public void BR20_The_improvement_limit_is_a_grade_of_a_passed_course(string grade, bool isAllowed) =>
         Assert.Equal(isAllowed, ParameterRule.FindProblem(Parameter("EXM.ImprovementGradeLimit", "grade", ParameterDataType.Text), grade, null) is null);
 
+    [Theory]
+    [InlineData("40", "80", false)]
+    [InlineData("40", "81", true)] // more than double
+    [InlineData("40", "20", false)]
+    [InlineData("40", "19", true)] // less than half
+    [InlineData("0", "2", false)]
+    [InlineData("0", "3", true)]
+    public void FRSEC08_A_change_to_more_than_double_or_less_than_half_is_large(string present, string value, bool isLarge) =>
+        Assert.Equal(isLarge, ParameterRule.IsLargeChange(ParameterDataType.Integer, present, value));
+
+    [Fact]
+    public void FRSEC08_A_text_is_never_a_large_change() => Assert.False(ParameterRule.IsLargeChange(ParameterDataType.Text, "C+", "D"));
+
+    [Theory]
+    [InlineData(5, 5, 10, true)]
+    [InlineData(5, 5, 9, false)]
+    [InlineData(0, 5, 15, false)]
+    [InlineData(5, 0, 15, false)]
+    public void BR09_The_registration_and_the_late_registration_end_by_the_last_day(int registration, int late, int last, bool isAllowed) =>
+        Assert.Equal(isAllowed, ParameterRule.FindRegistrationProblem(registration, late, last) is null);
+
     [Fact]
     public void FRSEC08_The_lower_value_of_a_pair_never_passes_the_upper_one()
     {

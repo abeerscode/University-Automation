@@ -65,16 +65,20 @@ public class AcademicCalendarServiceTests
     private CalendarEvent Event(CalendarEventType type) => _events.Single(e => e.EventType == type);
 
     [Fact]
-    public async Task FRACA05_A_new_calendar_is_a_draft_with_the_registration_dates_of_BR09()
+    public async Task FRACA05_A_new_calendar_is_a_draft_without_registration_dates_until_teaching_is_set()
     {
         var id = await _service.CreateAsync(new CreateCalendarRequest(2027, 2), Token);
 
         var term = _terms.Single(t => t.Id == id);
         Assert.Null(term.PublishedAt);
-        Assert.Equal(3, term.Events.Count);
-        // 1 July 2027 is a Thursday.
-        Assert.Equal((Date("2027-07-01"), Date("2027-07-07")),
-            term.Events.Where(e => e.EventType == CalendarEventType.Registration).Select(e => (e.StartDate, e.EndDate)).Single());
+        Assert.Empty(term.Events);
+        term.RowVersion = [1];
+        await _service.AddHolidayAsync(new AddHolidayRequest(id, Stamp, "Bank holiday", Date("2027-07-01"), Date("2027-07-01")), Token);
+        Assert.All((await _service.GetAsync(id, Token)).RegistrationDates, d => Assert.Null(d.Start));
+
+        await _service.SaveDatesAsync(new SaveCalendarDatesRequest(id, Stamp, [new("Teaching", Date("2027-07-11"), Date("2027-10-20"))]), Token);
+        var registration = (await _service.GetAsync(id, Token)).RegistrationDates.Single(d => d.Type == "Registration");
+        Assert.Equal((Date("2027-07-11"), Date("2027-07-15")), (registration.Start, registration.End)); // Sunday to Thursday
         await _parameters.Received().GetIntAsync(ParameterCodes.RegistrationDays, null, Date("2027-07-01"), Arg.Any<CancellationToken>());
     }
 
@@ -150,6 +154,77 @@ public class AcademicCalendarServiceTests
         Assert.Equal(Date("2027-01-07"), Event(CalendarEventType.Registration).EndDate);
         Assert.False((await _service.GetAsync(1, Token)).Holidays.Single().CanCallOff);
         await Assert.ThrowsAsync<BusinessRuleException>(() => _service.CallOffHolidayAsync(new CallOffHolidayRequest(1, Stamp, holiday.Id, " It did not come "), Token));
+    }
+
+    [Fact]
+    public async Task BR09_Registration_dates_saved_before_teaching_was_set_do_not_count()
+    {
+        _events.Add(new CalendarEvent
+        {
+            Id = 50, AcademicTermId = 1, EventType = CalendarEventType.Registration, StartDate = Date("2027-01-03"), EndDate = Date("2027-01-07")
+        });
+
+        Assert.All((await _service.GetAsync(1, Token)).RegistrationDates, d => Assert.Null(d.Start));
+        await _service.SaveDatesAsync(new SaveCalendarDatesRequest(1, Stamp, [new("Teaching", Date("2027-01-24"), Date("2027-04-15"))]), Token);
+        Assert.Equal((Date("2027-01-24"), Date("2027-01-28")),
+            (Event(CalendarEventType.Registration).StartDate, Event(CalendarEventType.Registration).EndDate));
+    }
+
+    [Fact]
+    public async Task BR09_Teaching_outside_the_semester_is_refused()
+    {
+        var refused = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            _service.SaveDatesAsync(new SaveCalendarDatesRequest(1, Stamp, [new("Teaching", Date("2026-12-30"), Date("2027-04-15"))]), Token));
+        Assert.Contains("Set a start of teaching", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task BR34_A_holiday_on_a_make_up_day_moves_the_make_up_days()
+    {
+        await PublishCompleteAsync();
+
+        await _service.AddHolidayAsync(new AddHolidayRequest(1, Stamp, "Eid", Date("2027-05-31"), Date("2027-05-31")), Token);
+        Assert.Equal((Date("2027-05-30"), Date("2027-06-01")), (Event(CalendarEventType.MakeUpDays).StartDate, Event(CalendarEventType.MakeUpDays).EndDate));
+
+        var holiday = Event(CalendarEventType.Holiday);
+        await _service.ChangeHolidayAsync(new ChangeHolidayRequest(1, Stamp, holiday.Id, "Eid", Date("2027-05-31"), Date("2027-06-01")), Token);
+        Assert.Equal(Date("2027-06-02"), Event(CalendarEventType.MakeUpDays).EndDate);
+        Assert.Empty((await _service.GetAsync(1, Token)).Problems);
+
+        await _service.CallOffHolidayAsync(new CallOffHolidayRequest(1, Stamp, holiday.Id, "Moon not seen"), Token);
+        Assert.Equal((Date("2027-05-30"), Date("2027-05-31")), (Event(CalendarEventType.MakeUpDays).StartDate, Event(CalendarEventType.MakeUpDays).EndDate));
+    }
+
+    [Fact]
+    public async Task BR34_A_holiday_is_called_off_also_when_the_number_of_make_up_days_is_fixed()
+    {
+        _parameters.GetIntAsync(ParameterCodes.MakeUpDaysMax, null, Arg.Any<DateOnly?>(), Arg.Any<CancellationToken>()).Returns(2);
+        await PublishCompleteAsync();
+        await _service.AddHolidayAsync(new AddHolidayRequest(1, Stamp, "Eid", Date("2027-05-31"), Date("2027-05-31")), Token);
+
+        await _service.CallOffHolidayAsync(new CallOffHolidayRequest(1, Stamp, Event(CalendarEventType.Holiday).Id, "Moon not seen"), Token);
+        Assert.Equal(Date("2027-05-31"), Event(CalendarEventType.MakeUpDays).EndDate);
+    }
+
+    [Fact]
+    public async Task BR34_A_holiday_can_be_declared_after_make_up_days_began_on_a_weekend()
+    {
+        await PublishCompleteAsync();
+        Event(CalendarEventType.MakeUpDays).StartDate = Date("2027-05-28");
+        _clock.Now = new(2027, 5, 30, 9, 0, 0, TimeSpan.FromHours(6));
+
+        await _service.AddHolidayAsync(new AddHolidayRequest(1, Stamp, "Mourning day", Date("2027-05-31"), Date("2027-05-31")), Token);
+        Assert.Equal((Date("2027-05-28"), Date("2027-06-01")), (Event(CalendarEventType.MakeUpDays).StartDate, Event(CalendarEventType.MakeUpDays).EndDate));
+    }
+
+    [Fact]
+    public async Task BR09_Registration_dates_that_nobody_has_seen_are_not_published()
+    {
+        await _service.SaveDatesAsync(new SaveCalendarDatesRequest(1, Stamp, CompleteDates()), Token);
+        _parameters.GetIntAsync(ParameterCodes.RegistrationDays, null, Arg.Any<DateOnly?>(), Arg.Any<CancellationToken>()).Returns(7);
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() => _service.PublishAsync(new PublishCalendarRequest(1, Stamp), Token));
+        Assert.Null(_terms[0].PublishedAt);
     }
 
     [Fact]

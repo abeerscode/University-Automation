@@ -7,7 +7,7 @@
 }
 
 <partial name="_PageTop" model='new PageTopViewModel(title).Under("Academic calendar", Url.Action("Index")).Under(semester, Url.Action("Details", new { id = calendar.Id }))' />
-<p class="uas-muted">Holidays are not working days, so the registration dates move when a holiday falls in them. The weekly holidays (@string.Join(", ", calendar.WeeklyHolidays)) need no entry. In a published calendar a day that has passed no longer changes.</p>
+<p class="uas-muted">Holidays are not working days, so the registration dates and the make-up days move when a holiday falls in them. The weekly holidays (@string.Join(", ", calendar.WeeklyHolidays)) need no entry. In a published calendar a day that has passed no longer changes.</p>
 <form asp-action="Holiday" asp-route-id="" method="post" class="uas-box uas-form">
     <partial name="_RequiredNote" />
     <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>

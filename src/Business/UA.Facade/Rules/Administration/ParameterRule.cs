@@ -18,7 +18,8 @@ public static class ParameterRule
         (ParameterCodes.DisCollegiateThreshold, ParameterCodes.CollegiateThreshold),
         (ParameterCodes.ClassTestsCounted, ParameterCodes.ClassTestsHeld),
         (ParameterCodes.ClassTestsCountedSmallCourse, ParameterCodes.ClassTestsHeldSmallCourse),
-        (ParameterCodes.MakeUpDaysMin, ParameterCodes.MakeUpDaysMax)
+        (ParameterCodes.MakeUpDaysMin, ParameterCodes.MakeUpDaysMax),
+        (ParameterCodes.GraduationCgpa, ParameterCodes.DistinctionCgpa)
     ];
 
     /// <summary>
@@ -74,6 +75,32 @@ public static class ParameterRule
                 $"The value is lower than {Show(partner.Value)}, the lower value that it belongs to. Change the lower value first, or use a higher one.",
             _ => null
         };
+    }
+
+    /// <summary>
+    /// Whether a change is unusually large, so that the user confirms it first (Q-26): to more than double the present value,
+    /// or to less than half of it. A present value below 1 counts as 1.
+    /// </summary>
+    public static bool IsLargeChange(ParameterDataType dataType, string present, string value)
+    {
+        if (dataType == ParameterDataType.Text)
+            return false;
+        var (before, after) = (decimal.Parse(present, CultureInfo.InvariantCulture), decimal.Parse(value, CultureInfo.InvariantCulture));
+        return after > Math.Max(before, 1) * 2 || after < before / 2;
+    }
+
+    /// <summary>The three parameters of BR-09, which must fit each other.</summary>
+    public static IReadOnlyList<string> RegistrationCodes { get; } =
+        [ParameterCodes.RegistrationDays, ParameterCodes.LateRegistrationDays, ParameterCodes.LastRegistrationDay];
+
+    /// <summary>BR-09: the late registration ends by the last registration day. Returns the reason to refuse, or null.</summary>
+    public static string? FindRegistrationProblem(int registrationDays, int lateRegistrationDays, int lastRegistrationDay)
+    {
+        if (registrationDays < 1 || lateRegistrationDays < 1)
+            return "The registration and the late registration need at least 1 working day each. Use 1 or more.";
+        return registrationDays + lateRegistrationDays <= lastRegistrationDay
+            ? null
+            : $"The registration ({registrationDays}) and the late registration ({lateRegistrationDays}) together take longer than the last registration day ({lastRegistrationDay}) allows. Use a value that fits, or change the others first.";
     }
 
     /// <summary>The other parameter of a pair, for example the maximum for a minimum; null when there is none.</summary>

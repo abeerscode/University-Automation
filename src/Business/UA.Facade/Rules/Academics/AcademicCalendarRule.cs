@@ -6,15 +6,15 @@ namespace UA.Facade.Rules.Academics;
 /// <summary>The parameters of Section 13 that the calendar uses, as they are in force on the first day of the semester.</summary>
 /// <param name="RegistrationDays">Working days of the registration period (BR-09).</param>
 /// <param name="LateRegistrationDays">Working days of the late registration that follows it (BR-09).</param>
-/// <param name="LastRegistrationDay">The working day of the semester after which nobody registers (BR-09).</param>
-/// <param name="MakeUpDaysMin">Fewest make-up days after the examination period (BR-34).</param>
+/// <param name="LastRegistrationDay">The working day of teaching after which nobody registers (BR-09).</param>
+/// <param name="MakeUpDaysMin">Fewest working days for make-up examinations after the examination period (BR-34, Q-35).</param>
 /// <param name="ResultDays">Days to submit the result after the last examination (BR-32).</param>
 public sealed record CalendarParameters(
     int RegistrationDays, int LateRegistrationDays, int LastRegistrationDay, int MakeUpDaysMin, int MakeUpDaysMax, int ResultDays);
 
 /// <summary>
-/// FR-ACA-05: the dates of a semester. The registration dates follow from BR-09, the holidays and the parameters; the
-/// Registrar sets the others, and they must follow each other.
+/// FR-ACA-05: the dates of a semester. The registration dates follow from BR-09, the start of teaching, the holidays and the
+/// parameters; the Registrar sets the others, and they must follow each other.
 /// </summary>
 public static class AcademicCalendarRule
 {
@@ -42,19 +42,21 @@ public static class AcademicCalendarRule
         : new DayRange(new DateOnly(year, 7, 1), new DateOnly(year, 12, 31));
 
     /// <summary>
-    /// BR-09: registration in the first working days of the semester, late registration in the next ones, and none after the
-    /// last registration day. Null when the parameters or the holidays leave no such days in the semester.
+    /// BR-09: registration in the first working days, late registration in the next ones, and none after the last registration
+    /// day. They are counted from the day teaching starts, which counts itself when it is a working day (Q-34). Null when the
+    /// start of teaching, the parameters or the holidays leave no such days in the semester.
     /// </summary>
-    public static IReadOnlyDictionary<CalendarEventType, DayRange>? Registration(DayRange semester, WorkingDays days, CalendarParameters values)
+    public static IReadOnlyDictionary<CalendarEventType, DayRange>? Registration(
+        DayRange semester, DateOnly teachingStart, WorkingDays days, CalendarParameters values)
     {
-        if (values.RegistrationDays < 1 || values.LateRegistrationDays < 1
+        if (!semester.Contains(teachingStart) || values.RegistrationDays < 1 || values.LateRegistrationDays < 1
             || values.LastRegistrationDay < values.RegistrationDays + values.LateRegistrationDays)
             return null;
-        if (days.Find(semester.Start, 1) is not { } first
-            || days.Find(semester.Start, values.RegistrationDays) is not { } end
-            || days.Find(semester.Start, values.RegistrationDays + 1) is not { } lateStart
-            || days.Find(semester.Start, values.RegistrationDays + values.LateRegistrationDays) is not { } lateEnd
-            || days.Find(semester.Start, values.LastRegistrationDay) is not { } last
+        if (days.Find(teachingStart, 1) is not { } first
+            || days.Find(teachingStart, values.RegistrationDays) is not { } end
+            || days.Find(teachingStart, values.RegistrationDays + 1) is not { } lateStart
+            || days.Find(teachingStart, values.RegistrationDays + values.LateRegistrationDays) is not { } lateEnd
+            || days.Find(teachingStart, values.LastRegistrationDay) is not { } last
             || last > semester.End)
             return null;
         return new Dictionary<CalendarEventType, DayRange>
@@ -65,12 +67,30 @@ public static class AcademicCalendarRule
         };
     }
 
-    /// <summary>Everything that is missing or out of order. A calendar is published, and stays published, only without problems.</summary>
+    /// <summary>
+    /// Q-35: an examination on a make-up day that becomes a holiday moves to the next working day, so the make-up days keep
+    /// their number. Their end moves, also back when the holiday is called off; their start moves only when it becomes a holiday.
+    /// </summary>
+    /// <param name="before">The working days before the change of a holiday.</param>
+    /// <param name="after">The working days after it.</param>
+    public static DayRange KeepMakeUpDays(DayRange makeUp, WorkingDays before, WorkingDays after)
+    {
+        var count = before.Count(makeUp);
+        if (after.Count(makeUp) == count || after.Find(makeUp.Start, count) is not { } end)
+            return makeUp;
+        var isHolidayNow = before.IsWorkingDay(makeUp.Start) && !after.IsWorkingDay(makeUp.Start);
+        return new DayRange(isHolidayNow ? after.Find(makeUp.Start, 1)!.Value : makeUp.Start, end);
+    }
+
+    /// <summary>
+    /// Everything that is missing or out of order. The registration dates are not named as missing, because they follow from
+    /// the start of teaching. A calendar is published, and stays published, only without problems.
+    /// </summary>
     public static IReadOnlyList<string> FindProblems(
         DayRange semester, IReadOnlyDictionary<CalendarEventType, DayRange> dates, WorkingDays days, CalendarParameters values)
     {
         var problems = new List<string>();
-        var missing = Calculated.Concat(SetByRegistrar).Where(type => !dates.ContainsKey(type)).Select(Name).ToList();
+        var missing = SetByRegistrar.Where(type => !dates.ContainsKey(type)).Select(Name).ToList();
         if (missing.Count > 0)
             problems.Add($"Not set yet: {string.Join(", ", missing)}. Enter these dates.");
 

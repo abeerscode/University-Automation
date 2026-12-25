@@ -63,6 +63,16 @@ internal sealed class ParameterAdministrationService(
         }
     }
 
+    public async Task<string?> FindWarningAsync(ParameterChange change, CancellationToken cancellationToken = default)
+    {
+        var parameter = await Detailed().SingleOrDefaultAsync(p => p.Id == change.ParameterId, cancellationToken) ?? throw NotFound();
+        await access.RequireRoleForAsync(Permissions.ParameterManage, parameter.OwnerRole.Code, change.DepartmentId, cancellationToken);
+        if (ParameterRule.Normalize(parameter.DataType, change.Value) is not { } value
+            || ParameterRule.FindProblem(parameter, value, partner: null) is not null)
+            return null; // the change itself says what is wrong
+        return FindWarning(parameter, change, value, await FindPresentAsync(parameter, change.DepartmentId, cancellationToken));
+    }
+
     public async Task<DateOnly> ChangeAsync(ParameterChange change, CancellationToken cancellationToken = default)
     {
         var parameter = await Detailed().SingleOrDefaultAsync(p => p.Id == change.ParameterId, cancellationToken) ?? throw NotFound();
@@ -93,6 +103,8 @@ internal sealed class ParameterAdministrationService(
                 if (ParameterRule.FindProblem(parameter, value, partner) is { } problem)
                     throw new BusinessRuleException(RuleId, department is null ? problem : $"{department} has a value of its own. {problem}");
             }
+            if (ParameterRule.RegistrationCodes.Contains(parameter.Code))
+                await CheckRegistrationAsync(parameter.Code, value, effectiveFrom, cancellationToken);
 
             var last = await values.Query()
                 .Where(v => v.ConfigurationParameterId == parameter.Id && v.DepartmentId == change.DepartmentId)
@@ -105,9 +117,10 @@ internal sealed class ParameterAdministrationService(
                     : "This is the present value. Enter another one.");
 
             // A new version is a new row, so the log would show only the new value (Q-06).
-            var present = InForce(await values.Query().AsNoTracking().Where(v => v.ConfigurationParameterId == parameter.Id)
-                .ToListAsync(cancellationToken), change.DepartmentId);
-            auditContext.Summary = $"{parameter.Name}: {Show(present!.Value, parameter.Unit)} changed to {Show(value, parameter.Unit)}, from {Show(effectiveFrom)}";
+            var present = await FindPresentAsync(parameter, change.DepartmentId, cancellationToken);
+            if (FindWarning(parameter, change, value, present) is { } warning)
+                throw new BusinessRuleException(RuleId, warning);
+            auditContext.Summary = $"{parameter.Name}: {Show(present, parameter.Unit)} changed to {Show(value, parameter.Unit)}, from {Show(effectiveFrom)}";
 
             var replaced = last?.EffectiveFrom == effectiveFrom ? last : null;
             if (replaced is not null)
@@ -129,6 +142,30 @@ internal sealed class ParameterAdministrationService(
             }, cancellationToken);
         }, cancellationToken);
         return effectiveFrom;
+    }
+
+    private static string? FindWarning(ConfigurationParameter parameter, ParameterChange change, string value, string present) =>
+        ParameterRule.IsLargeChange(parameter.DataType, present, value)
+        && ParameterRule.Normalize(parameter.DataType, change.ConfirmedValue ?? "") != value
+            ? $"This is an unusually large change, from {Show(present, parameter.Unit)} to {Show(value, parameter.Unit)}. Check the value, then confirm it or enter another one."
+            : null;
+
+    private async Task<string> FindPresentAsync(ConfigurationParameter parameter, int? departmentId, CancellationToken cancellationToken) =>
+        InForce(await values.Query().AsNoTracking().Where(v => v.ConfigurationParameterId == parameter.Id)
+            .ToListAsync(cancellationToken), departmentId)!.Value;
+
+    /// <summary>BR-09, Q-26. As for a pair, every change writes one and the same row, so that two at the same moment conflict (SR-12).</summary>
+    private async Task CheckRegistrationAsync(string code, string value, DateOnly date, CancellationToken cancellationToken)
+    {
+        parameters.Update(await parameters.Query().SingleAsync(p => p.Code == ParameterCodes.LastRegistrationDay, cancellationToken));
+        var rows = await values.Query().AsNoTracking().Include(v => v.ConfigurationParameter)
+            .Where(v => ParameterRule.RegistrationCodes.Contains(v.ConfigurationParameter.Code) && v.IsCurrent).ToListAsync(cancellationToken);
+        if (ParameterRule.FindRegistrationProblem(ValueOf(ParameterCodes.RegistrationDays), ValueOf(ParameterCodes.LateRegistrationDays),
+                ValueOf(ParameterCodes.LastRegistrationDay)) is { } problem)
+            throw new BusinessRuleException("BR-09", problem);
+
+        int ValueOf(string other) => int.Parse(
+            other == code ? value : InForce(rows.Where(v => v.ConfigurationParameter.Code == other), null, date)!.Value, CultureInfo.InvariantCulture);
     }
 
     private IQueryable<ConfigurationParameter> Detailed() =>

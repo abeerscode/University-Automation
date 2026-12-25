@@ -11,7 +11,7 @@
     @(calendar.PublishedAt is null
         ? "A draft may stay incomplete. What is missing or out of order is listed on the calendar until you publish it."
         : "This calendar is published, so all dates must be complete and in order. A date that has passed can no longer be changed.")
-    The registration dates are worked out for you.
+    The registration dates are worked out for you from the start of teaching.
 </p>
 <form asp-action="Dates" asp-route-id="" method="post" class="uas-box uas-form">
     <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace UA.Web.UI.Areas.Administration.Models;
 
@@ -36,4 +37,10 @@ public sealed class ChangeParameterViewModel
     [StringLength(500, ErrorMessage = "The reason is too long. Use at most {1} characters.")]
     [Display(Name = "Reason (optional)")]
     public string? Reason { get; set; }
+
+    /// <summary>The value for which the page showed the warning about an unusually large change.</summary>
+    public string? ConfirmedValue { get; set; }
+
+    [BindNever]
+    public string? Warning { get; set; }
 }

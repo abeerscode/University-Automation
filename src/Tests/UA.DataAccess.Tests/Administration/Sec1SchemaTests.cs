@@ -124,6 +124,9 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
     [InlineData("ACA.CollegiateThreshold", 75, 100)]
     [InlineData("ACA.SectionSize", 1, null)]
     [InlineData("ACA.MaximumDurationYears", 1, null)]
+    [InlineData("ADM.SeatsPerIntake", 1, null)]
+    [InlineData("EXM.MakeUpDaysMin", 2, 3)]
+    [InlineData("EXM.MakeUpDaysMax", 2, 3)]
     public async Task FRSEC08_Seed_has_the_limits_that_the_product_owner_set(string code, int minimum, int? maximum)
     {
         await using var context = fixture.CreateContext();

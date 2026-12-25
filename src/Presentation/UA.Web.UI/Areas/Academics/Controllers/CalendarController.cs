@@ -88,7 +88,7 @@ public class CalendarController(IAcademicCalendarService calendars) : Controller
             await calendars.ChangeHolidayAsync(new ChangeHolidayRequest(model.CalendarId, model.RowVersion, holidayId, model.Title, start, end), cancellationToken);
         else
             await calendars.AddHolidayAsync(new AddHolidayRequest(model.CalendarId, model.RowVersion, model.Title, start, end), cancellationToken);
-        TempData.SetMessage($"{model.Title.Trim()} is {(model.HolidayId is null ? "added" : "saved")}. The registration dates follow the working days.");
+        TempData.SetMessage($"{model.Title.Trim()} is {(model.HolidayId is null ? "added" : "saved")}. The registration dates and the make-up days follow the working days: check them below.");
         return RedirectToAction(nameof(Details), new { id = model.CalendarId });
     }
 
@@ -110,7 +110,7 @@ public class CalendarController(IAcademicCalendarService calendars) : Controller
             return View(model);
 
         await calendars.CallOffHolidayAsync(new CallOffHolidayRequest(model.CalendarId, model.RowVersion, model.HolidayId, model.Reason), cancellationToken);
-        TempData.SetMessage($"{title} is called off. The registration dates follow the working days.");
+        TempData.SetMessage($"{title} is called off. The registration dates and the make-up days follow the working days: check them below.");
         return RedirectToAction(nameof(Details), new { id = model.CalendarId });
     }
 

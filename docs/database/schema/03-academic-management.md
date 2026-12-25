@@ -389,8 +389,9 @@ Holiday has `CancelledAt`; `CK_CalendarEvent_Title`: `Title` is set only when, a
 Holiday.
 Seed data: none.
 
-- The Facade checks the order of the dates, and the registration windows against the parameters of BR-09. Before the
-  calendar is published, every type except Holiday must be there.
+- The Facade checks the order of the dates, and works out the registration windows from the start of teaching
+  and the parameters of BR-09 (Q-34); without a start of teaching there are none. Before the calendar is published, every type
+  except Holiday must be there.
 - `ResultDue` may lie in the next semester, because results are due 30 days after the last examination (BR-32).
 - Dates are changed in place until they have passed, and a holiday can be called off. The audit log keeps the old and the new
   dates.

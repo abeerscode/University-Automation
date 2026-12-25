@@ -16,8 +16,8 @@ namespace UA.Facade.Implementation.Academics;
 
 /// <summary>
 /// FR-ACA-05. A change of a date also updates its semester, so that two changes at the same moment are detected through the
-/// semester's RowVersion (SR-12). The registration dates are never typed: they follow from BR-09, the parameters and the
-/// holidays, and are worked out again with every change.
+/// semester's RowVersion (SR-12). The registration dates are never typed: they follow from BR-09, the start of teaching,
+/// the parameters and the holidays (Q-34), and are worked out again with every change.
 /// </summary>
 internal sealed class AcademicCalendarService(
     IRepository<AcademicTerm> terms, IRepository<CalendarEvent> events, IRepository<WeeklyHoliday> weeklyHolidays,
@@ -50,13 +50,19 @@ internal sealed class AcademicCalendarService(
         var days = DaysOf(weekly, rows);
         var values = await LoadParametersAsync(semester.Start, cancellationToken);
         var dates = DatesOf(rows);
+        if (!dates.ContainsKey(CalendarEventType.Teaching)) // then there is nothing to count from
+            foreach (var type in AcademicCalendarRule.Calculated)
+                dates.Remove(type);
 
         var problems = AcademicCalendarRule.FindProblems(semester, dates, days, values).ToList();
-        var expected = AcademicCalendarRule.Registration(semester, days, values);
-        if (expected is null)
-            problems.Insert(0, RegistrationProblem);
-        else if (expected.Any(e => dates.GetValueOrDefault(e.Key) != e.Value))
-            problems.Insert(0, "The registration dates no longer match the configuration parameters. Open the dates and save them again.");
+        if (dates.TryGetValue(CalendarEventType.Teaching, out var teaching))
+        {
+            var expected = AcademicCalendarRule.Registration(semester, teaching.Start, days, values);
+            if (expected is null)
+                problems.Insert(0, RegistrationProblem);
+            else if (expected.Any(e => dates.GetValueOrDefault(e.Key) != e.Value))
+                problems.Insert(0, "The registration dates no longer match the start of teaching and the configuration parameters. Open the dates and save them again.");
+        }
 
         return new AcademicCalendarDto(
             term.Id, term.CalendarYear, term.SemesterNo, semester.Start, semester.End, term.PublishedAt,
@@ -67,7 +73,7 @@ internal sealed class AcademicCalendarService(
                     e.CancelledAt is null
                     && (term.PublishedAt is null || AcademicCalendarRule.FindPastHolidayProblem(e.StartDate, clock.Today) is null)))],
             [.. weekly.Where(w => w.From <= semester.End && (w.To is null || w.To >= semester.Start)).Select(w => w.Day).Distinct().Order()],
-            dates.GetValueOrDefault(CalendarEventType.Teaching) is { } teaching ? days.Count(teaching) : null,
+            teaching is null ? null : days.Count(teaching),
             problems, Convert.ToBase64String(term.RowVersion));
 
         CalendarDateDto ToDto(CalendarEventType type)
@@ -89,10 +95,6 @@ internal sealed class AcademicCalendarService(
                 $"Semester {request.SemesterNo} of {request.CalendarYear} has a calendar already. Open it from the list.");
 
         var term = new AcademicTerm { CalendarYear = (short)request.CalendarYear, SemesterNo = (byte)request.SemesterNo };
-        var semester = AcademicCalendarRule.Semester(request.CalendarYear, request.SemesterNo);
-        var days = DaysOf(await LoadWeeklyAsync(cancellationToken), []);
-        foreach (var (type, range) in RequireRegistration(semester, days, await LoadParametersAsync(semester.Start, cancellationToken)))
-            term.Events.Add(new CalendarEvent { AcademicTerm = term, EventType = type, StartDate = range.Start, EndDate = range.End });
         await terms.AddAsync(term, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return term.Id;
@@ -126,12 +128,14 @@ internal sealed class AcademicCalendarService(
         var title = CheckHoliday(term, rows, null, request.Title, request.Start, request.End);
         CheckHolidayIsNotPast(term, request.Start);
 
+        var before = DaysOf(await LoadWeeklyAsync(cancellationToken), rows);
         var holiday = new CalendarEvent
         {
             AcademicTermId = term.Id, EventType = CalendarEventType.Holiday, Title = title, StartDate = request.Start, EndDate = request.End
         };
         await events.AddAsync(holiday, cancellationToken);
         rows.Add(holiday);
+        await KeepMakeUpDaysAsync(term, rows, before, cancellationToken);
         await FinishAsync(term, rows, cancellationToken);
     }
 
@@ -145,9 +149,11 @@ internal sealed class AcademicCalendarService(
         if (term.PublishedAt is not null && AcademicCalendarRule.FindPastProblem(CalendarEventType.Holiday,
                 new DayRange(holiday.StartDate, holiday.EndDate), new DayRange(request.Start, request.End), clock.Today) is { } past)
             throw Refuse(past);
+        var before = DaysOf(await LoadWeeklyAsync(cancellationToken), rows);
         holiday.Title = title;
         holiday.StartDate = request.Start;
         holiday.EndDate = request.End;
+        await KeepMakeUpDaysAsync(term, rows, before, cancellationToken);
         await FinishAsync(term, rows, cancellationToken);
     }
 
@@ -159,8 +165,10 @@ internal sealed class AcademicCalendarService(
         var reason = request.Reason.Trim();
         if (reason.Length is 0 or > 500)
             throw Refuse("The reason must have 1 to 500 characters. Write why the holiday is called off.");
+        var before = DaysOf(await LoadWeeklyAsync(cancellationToken), rows);
         holiday.CancelledAt = clock.Now;
         auditContext.Summary = reason;
+        await KeepMakeUpDaysAsync(term, rows, before, cancellationToken);
         await FinishAsync(term, rows, cancellationToken);
     }
 
@@ -169,8 +177,11 @@ internal sealed class AcademicCalendarService(
         var (term, rows) = await LoadForChangeAsync(request.CalendarId, request.RowVersion, cancellationToken);
         if (term.PublishedAt is not null)
             throw Refuse("This calendar is published already. Change its dates instead.");
+        var shown = DatesOf(rows);
         await UpdateRegistrationAsync(term, rows, cancellationToken);
         await CheckAsync(term, rows, cancellationToken);
+        if (AcademicCalendarRule.Calculated.Any(type => shown.GetValueOrDefault(type) != DatesOf(rows)[type]))
+            throw Refuse("The registration dates changed with the configuration parameters since they were last saved. Open the dates, save them again and check them before you publish (Q-34).");
         term.PublishedAt = clock.Now;
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
@@ -184,11 +195,27 @@ internal sealed class AcademicCalendarService(
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>Q-35: a holiday on a make-up day moves the make-up days, and calling it off moves them back. The papers of that day move with FR-EXM-07.</summary>
+    private async Task KeepMakeUpDaysAsync(AcademicTerm term, List<CalendarEvent> rows, WorkingDays before, CancellationToken cancellationToken)
+    {
+        if (rows.SingleOrDefault(e => e.EventType == CalendarEventType.MakeUpDays) is not { } row)
+            return;
+        var after = DaysOf(await LoadWeeklyAsync(cancellationToken), rows);
+        var makeUp = AcademicCalendarRule.KeepMakeUpDays(new DayRange(row.StartDate, row.EndDate), before, after);
+        await SetAsync(term, rows, CalendarEventType.MakeUpDays, makeUp, cancellationToken);
+    }
+
+    /// <summary>Nothing to work out before the Registrar has set the start of teaching (Q-34).</summary>
     private async Task UpdateRegistrationAsync(AcademicTerm term, List<CalendarEvent> rows, CancellationToken cancellationToken)
     {
+        if (rows.SingleOrDefault(e => e.EventType == CalendarEventType.Teaching) is not { } teaching)
+            return;
         var semester = AcademicCalendarRule.Semester(term.CalendarYear, term.SemesterNo);
         var days = DaysOf(await LoadWeeklyAsync(cancellationToken), rows);
-        foreach (var (type, range) in RequireRegistration(semester, days, await LoadParametersAsync(semester.Start, cancellationToken)))
+        var registration = AcademicCalendarRule.Registration(
+                semester, teaching.StartDate, days, await LoadParametersAsync(semester.Start, cancellationToken))
+            ?? throw new BusinessRuleException(AcademicCalendarRule.RegistrationRuleId, RegistrationProblem);
+        foreach (var (type, range) in registration)
             await SetAsync(term, rows, type, range, cancellationToken);
     }
 
@@ -274,11 +301,7 @@ internal sealed class AcademicCalendarService(
     }
 
     private const string RegistrationProblem =
-        "The registration dates cannot be worked out: the parameters leave no such working days in the semester. The registration and the late registration need at least 1 day each, and the last registration day must not come before the late registration ends. Correct the configuration parameters of BR-09.";
-
-    private static IReadOnlyDictionary<CalendarEventType, DayRange> RequireRegistration(DayRange semester, WorkingDays days, CalendarParameters values) =>
-        AcademicCalendarRule.Registration(semester, days, values)
-        ?? throw new BusinessRuleException(AcademicCalendarRule.RegistrationRuleId, RegistrationProblem);
+        "The registration dates cannot be worked out: they do not fit between the start of teaching and the end of the semester. Set a start of teaching in this semester that leaves enough working days. If it is right, correct the configuration parameters of BR-09: the registration and the late registration need at least 1 day each, and the last registration day must not come before the late registration ends.";
 
     private static WorkingDays DaysOf(List<WeeklyHolidayRange> weekly, List<CalendarEvent> rows) => new(
         weekly, [.. rows.Where(e => e.EventType == CalendarEventType.Holiday && e.CancelledAt is null).Select(e => new DayRange(e.StartDate, e.EndDate))]);

@@ -5,7 +5,7 @@ namespace UA.DataAccess.Data.Seed;
 
 /// <summary>
 /// The single-value parameters of Section 13 with their defaults. IDs follow the position in the list: add new rows
-/// at the end and never reorder. The limits are those of Q-13; ParameterRule adds the ones that follow from the unit.
+/// at the end and never reorder. The limits are those of Q-13, Q-26 and Q-35; ParameterRule adds the ones that follow from the unit.
 /// </summary>
 internal static class ConfigurationSeed
 {
@@ -14,7 +14,7 @@ internal static class ConfigurationSeed
 
     private static readonly Row[] Rows =
     [
-        new("ADM.SeatsPerIntake", "Seats per department per intake", "120", ParameterDataType.Integer, "seats", RoleCodes.AdmissionCommittee, null, ParameterAppliesFrom.NextBatch, true, "BR-03"),
+        new("ADM.SeatsPerIntake", "Seats per department per intake", "120", ParameterDataType.Integer, "seats", RoleCodes.AdmissionCommittee, null, ParameterAppliesFrom.NextBatch, true, "BR-03", MinValue: 1m),
         new("ADM.ApplicantRetentionYears", "Years to keep the data of applicants not admitted", "2", ParameterDataType.Integer, "years", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, false, "NFR-PRV-03"),
         new("ACA.SectionSize", "Section size", "40", ParameterDataType.Integer, "students", RoleCodes.Registrar, null, ParameterAppliesFrom.NextBatch, true, "BR-03", MinValue: 1m),
         new("ACA.SectionOverflowTolerance", "Students allowed above the section size", "5", ParameterDataType.Integer, "students", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, true, "BR-03"),
@@ -24,7 +24,7 @@ internal static class ConfigurationSeed
         new("ACA.ProgramCreditsMin", "Minimum credits of a program", "140", ParameterDataType.Decimal, "credits", RoleCodes.DepartmentChairman, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, true, "BR-06"),
         new("ACA.RegistrationDays", "Length of the registration period", "5", ParameterDataType.Integer, "working days", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, false, "BR-09"),
         new("ACA.LateRegistrationDays", "Length of the late registration period", "5", ParameterDataType.Integer, "working days", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, false, "BR-09"),
-        new("ACA.LastRegistrationDay", "Last registration day, counted from the start of the semester", "15", ParameterDataType.Integer, "working days", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, false, "BR-09"),
+        new("ACA.LastRegistrationDay", "Last registration day, counted from the start of teaching", "15", ParameterDataType.Integer, "working days", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, false, "BR-09"),
         new("ACA.ExcusedAbsenceWeeks", "Excused absence limit per semester", "3", ParameterDataType.Integer, "weeks", RoleCodes.Registrar, null, ParameterAppliesFrom.NextSemester, false, "BR-10"),
         new("ACA.CollegiateThreshold", "Collegiate attendance threshold", "75", ParameterDataType.Decimal, "%", RoleCodes.DepartmentChairman, null, ParameterAppliesFrom.NextSemester, true, "BR-11", MinValue: 75m, MaxValue: 100m),
         new("ACA.DisCollegiateThreshold", "Attendance below which a student is dis-collegiate", "60", ParameterDataType.Decimal, "%", RoleCodes.DepartmentChairman, null, ParameterAppliesFrom.NextSemester, true, "BR-11"),
@@ -40,8 +40,8 @@ internal static class ConfigurationSeed
         new("EXM.ThirdExaminerTrigger", "Mark difference that calls a third examiner, of the semester-final maximum", "20", ParameterDataType.Decimal, "%", RoleCodes.ControllerOfExaminations, null, ParameterAppliesFrom.NextSemester, false, "BR-31"),
         new("EXM.TabulatorsPerCommittee", "Tabulators per Examination Committee", "2", ParameterDataType.Integer, "persons", RoleCodes.ControllerOfExaminations, null, ParameterAppliesFrom.NextSemester, false, "BR-32"),
         new("EXM.ResultSubmissionDays", "Time to submit the result after the last examination", "30", ParameterDataType.Integer, "days", RoleCodes.ControllerOfExaminations, null, ParameterAppliesFrom.NextSemester, false, "BR-32"),
-        new("EXM.MakeUpDaysMin", "Fewest make-up days after the examination period", "2", ParameterDataType.Integer, "days", RoleCodes.ControllerOfExaminations, null, ParameterAppliesFrom.NextSemester, false, "BR-34"),
-        new("EXM.MakeUpDaysMax", "Most make-up days after the examination period", "3", ParameterDataType.Integer, "days", RoleCodes.ControllerOfExaminations, null, ParameterAppliesFrom.NextSemester, false, "BR-34"),
+        new("EXM.MakeUpDaysMin", "Fewest make-up days after the examination period", "2", ParameterDataType.Integer, "working days", RoleCodes.ControllerOfExaminations, null, ParameterAppliesFrom.NextSemester, false, "BR-34", MinValue: 2m, MaxValue: 3m),
+        new("EXM.MakeUpDaysMax", "Most make-up days after the examination period", "3", ParameterDataType.Integer, "working days", RoleCodes.ControllerOfExaminations, null, ParameterAppliesFrom.NextSemester, false, "BR-34", MinValue: 2m, MaxValue: 3m),
         new("EXM.RescrutinyWindowDays", "Time to apply for re-scrutiny after publication", "15", ParameterDataType.Integer, "working days", RoleCodes.ControllerOfExaminations, null, ParameterAppliesFrom.NextSemester, false, "BR-36"),
         new("EXM.CoAttainmentTarget", "Course outcome attainment target", "60", ParameterDataType.Decimal, "%", RoleCodes.DepartmentChairman, null, ParameterAppliesFrom.NextSemester, true, "FR-EXM-28"),
         new("STU.PromotionYear1Gpa", "Lowest GPA for promotion after Year 1", "2.00", ParameterDataType.Decimal, "GPA", RoleCodes.Registrar, AdministrationSeed.AcademicCouncil, ParameterAppliesFrom.NextBatch, false, "BR-23"),

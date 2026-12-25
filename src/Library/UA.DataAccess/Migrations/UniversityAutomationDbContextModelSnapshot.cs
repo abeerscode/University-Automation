@@ -2421,6 +2421,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             DataType = "Integer",
                             IsPerDepartment = true,
+                            MinValue = 1m,
                             Name = "Seats per department per intake",
                             OwnerRoleId = 14,
                             RequirementId = "BR-03",
@@ -2557,7 +2558,7 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             DataType = "Integer",
                             IsPerDepartment = false,
-                            Name = "Last registration day, counted from the start of the semester",
+                            Name = "Last registration day, counted from the start of teaching",
                             OwnerRoleId = 13,
                             RequirementId = "BR-09",
                             Unit = "working days"
@@ -2767,10 +2768,12 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             DataType = "Integer",
                             IsPerDepartment = false,
+                            MaxValue = 3m,
+                            MinValue = 2m,
                             Name = "Fewest make-up days after the examination period",
                             OwnerRoleId = 11,
                             RequirementId = "BR-34",
-                            Unit = "days"
+                            Unit = "working days"
                         },
                         new
                         {
@@ -2780,10 +2783,12 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             DataType = "Integer",
                             IsPerDepartment = false,
+                            MaxValue = 3m,
+                            MinValue = 2m,
                             Name = "Most make-up days after the examination period",
                             OwnerRoleId = 11,
                             RequirementId = "BR-34",
-                            Unit = "days"
+                            Unit = "working days"
                         },
                         new
                         {

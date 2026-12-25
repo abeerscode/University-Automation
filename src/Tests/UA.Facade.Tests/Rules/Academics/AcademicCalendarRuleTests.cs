@@ -7,6 +7,7 @@ public class AcademicCalendarRuleTests
 {
     private static readonly CalendarParameters Defaults = new(5, 5, 15, 2, 3, 30);
     private static readonly DayRange Semester = AcademicCalendarRule.Semester(2027, 1);
+    private static readonly DateOnly TeachingStart = new(2027, 1, 3);
     private static readonly DateOnly Always = new(2000, 1, 1);
 
     private static WorkingDays Days(params DayRange[] holidays) =>
@@ -18,7 +19,7 @@ public class AcademicCalendarRuleTests
 
     private static Dictionary<CalendarEventType, DayRange> Complete()
     {
-        var dates = AcademicCalendarRule.Registration(Semester, Days(), Defaults)!.ToDictionary();
+        var dates = AcademicCalendarRule.Registration(Semester, TeachingStart, Days(), Defaults)!.ToDictionary();
         dates[CalendarEventType.Teaching] = Range("2027-01-03", "2027-04-15");
         dates[CalendarEventType.SemesterFeeDue] = Day("2027-01-14");
         dates[CalendarEventType.AttendanceLock] = Day("2027-04-15");
@@ -42,7 +43,7 @@ public class AcademicCalendarRuleTests
     [Fact]
     public void BR09_Registration_takes_5_working_days_late_registration_the_next_5_and_ends_by_day_15()
     {
-        var dates = AcademicCalendarRule.Registration(Semester, Days(), Defaults)!;
+        var dates = AcademicCalendarRule.Registration(Semester, TeachingStart, Days(), Defaults)!;
 
         Assert.Equal(Range("2027-01-03", "2027-01-07"), dates[CalendarEventType.Registration]);
         Assert.Equal(Range("2027-01-10", "2027-01-14"), dates[CalendarEventType.LateRegistration]);
@@ -52,7 +53,7 @@ public class AcademicCalendarRuleTests
     [Fact]
     public void BR09_A_holiday_moves_the_registration_dates()
     {
-        var dates = AcademicCalendarRule.Registration(Semester, Days(Day("2027-01-05")), Defaults)!;
+        var dates = AcademicCalendarRule.Registration(Semester, TeachingStart, Days(Day("2027-01-05")), Defaults)!;
 
         Assert.Equal(Range("2027-01-03", "2027-01-10"), dates[CalendarEventType.Registration]);
         Assert.Equal(Range("2027-01-11", "2027-01-17"), dates[CalendarEventType.LateRegistration]);
@@ -65,8 +66,44 @@ public class AcademicCalendarRuleTests
     [InlineData(5, 5, 9)]
     [InlineData(5, 5, 400)]
     public void BR09_Impossible_parameters_give_no_dates(int registration, int late, int last) =>
-        Assert.Null(AcademicCalendarRule.Registration(Semester, Days(),
+        Assert.Null(AcademicCalendarRule.Registration(Semester, TeachingStart, Days(),
             Defaults with { RegistrationDays = registration, LateRegistrationDays = late, LastRegistrationDay = last }));
+
+    [Theory]
+    [InlineData("2027-01-24", "2027-01-24", "2027-01-28", "2027-02-11")] // a working day counts itself (Q-34)
+    [InlineData("2027-01-22", "2027-01-24", "2027-01-28", "2027-02-11")] // a Friday does not
+    public void BR09_The_registration_is_counted_from_the_start_of_teaching(string teaching, string start, string end, string last)
+    {
+        var dates = AcademicCalendarRule.Registration(Semester, DateOnly.Parse(teaching, null), Days(), Defaults)!;
+
+        Assert.Equal(Range(start, end), dates[CalendarEventType.Registration]);
+        Assert.Equal(Day(last), dates[CalendarEventType.LastRegistrationDay]);
+    }
+
+    [Theory]
+    [InlineData("2026-12-31")]
+    [InlineData("2027-06-20")] // the 15th working day is in July
+    [InlineData("2027-07-01")]
+    public void BR09_A_start_of_teaching_without_room_in_the_semester_gives_no_dates(string teaching) =>
+        Assert.Null(AcademicCalendarRule.Registration(Semester, DateOnly.Parse(teaching, null), Days(), Defaults));
+
+    [Theory]
+    [InlineData("2027-05-31", "2027-05-30", "2027-06-01")] // the last day moves on
+    [InlineData("2027-05-30", "2027-05-31", "2027-06-01")] // the first one too
+    [InlineData("2027-06-01", "2027-05-30", "2027-05-31")] // not a make-up day
+    [InlineData("2027-05-28", "2027-05-30", "2027-05-31")] // a Friday before
+    public void BR34_A_holiday_on_a_make_up_day_moves_it_to_the_next_working_day(string holiday, string start, string end) =>
+        Assert.Equal(Range(start, end), AcademicCalendarRule.KeepMakeUpDays(Range("2027-05-30", "2027-05-31"), Days(), Days(Day(holiday))));
+
+    [Fact]
+    public void BR34_Make_up_days_that_start_on_a_weekend_keep_that_start() => // it may have passed already
+        Assert.Equal(Range("2027-05-28", "2027-06-01"),
+            AcademicCalendarRule.KeepMakeUpDays(Range("2027-05-28", "2027-05-31"), Days(), Days(Day("2027-05-31"))));
+
+    [Fact]
+    public void BR34_Calling_the_holiday_off_moves_the_make_up_days_back() =>
+        Assert.Equal(Range("2027-05-30", "2027-05-31"),
+            AcademicCalendarRule.KeepMakeUpDays(Range("2027-05-30", "2027-06-01"), Days(Day("2027-05-31")), Days()));
 
     [Fact]
     public void FRACA05_A_complete_calendar_in_order_has_no_problem() =>

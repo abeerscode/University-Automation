@@ -159,6 +159,37 @@ public class ParameterAdministrationServiceTests
     }
 
     [Fact]
+    public async Task FRSEC08_A_large_change_waits_for_the_confirmation_of_that_value()
+    {
+        var change = TimeoutChange("14");
+
+        Assert.Contains("from 30 minutes to 14 minutes", await _service.FindWarningAsync(change, Token), StringComparison.Ordinal);
+        Assert.Contains("unusually large", await RefusalAsync(change), StringComparison.Ordinal);
+        Assert.Contains("unusually large", await RefusalAsync(change with { ConfirmedValue = "15" }), StringComparison.Ordinal);
+        Assert.Null(await _service.FindWarningAsync(TimeoutChange("soon"), Token));
+        Assert.Null(await _service.FindWarningAsync(TimeoutChange("90"), Token)); // refused anyway
+        Assert.Null(await _service.FindWarningAsync(TimeoutChange(), Token)); // half is not less than half
+
+        Assert.Null(await _service.FindWarningAsync(change with { ConfirmedValue = " 14 " }, Token));
+        await _service.ChangeAsync(change with { ConfirmedValue = "14" }, Token);
+        Assert.Equal("14", _values.Last().Value);
+    }
+
+    [Fact]
+    public async Task BR09_The_registration_days_fit_the_last_registration_day()
+    {
+        var registrar = new Role { Code = Roles.Registrar, Name = "Registrar" };
+        Add(4, ParameterCodes.RegistrationDays, "Registration", "5", "working days", registrar, ParameterAppliesFrom.NextSemester, null, false);
+        Add(5, ParameterCodes.LateRegistrationDays, "Late registration", "5", "working days", registrar, ParameterAppliesFrom.NextSemester, null, false);
+        Add(6, ParameterCodes.LastRegistrationDay, "Last registration day", "15", "working days", registrar, ParameterAppliesFrom.NextSemester, null, false);
+
+        Assert.Contains("together take longer", await RefusalAsync(new ParameterChange(6, null, 1, "9", null, null)), StringComparison.Ordinal);
+        await _service.ChangeAsync(new ParameterChange(4, null, 1, "10", null, null), Token);
+        Assert.Equal("10", _values.Last().Value);
+        _parameterRepository.Received().Update(_parameters.Single(p => p.Id == 6));
+    }
+
+    [Fact]
     public async Task FRSEC08_A_university_value_also_fits_the_own_values_of_the_departments()
     {
         _approvals.RequireAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(31);

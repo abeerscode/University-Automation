@@ -29,7 +29,7 @@ public static class CalendarText
 
     public static string Help(string type) => type switch
     {
-        "Teaching" => "The first and the last day with classes. BR-06 counts 14 teaching weeks.",
+        "Teaching" => "The first and the last day with classes. The registration days are counted from the first one (BR-09). BR-06 counts 14 teaching weeks.",
         "SemesterFeeDue" => "The last day to pay the semester fee.",
         "AttendanceLock" => "The day the attendance is fixed: from the end of teaching, before the examinations.",
         "ExamEntryForm" => "When students submit the exam entry form, before the examinations.",
@@ -37,7 +37,7 @@ public static class CalendarText
         "ExaminationFeeDue" => "Not before the exam entry form opens.",
         "PreparatoryLeave" => "Between the end of teaching and the examinations.",
         "ExaminationPeriod" => "The semester-final examinations.",
-        "MakeUpDays" => "After the examinations, for papers that clash (BR-34).",
+        "MakeUpDays" => "After the examinations, for papers that clash (BR-34). Weekends and holidays do not count.",
         "ResultDue" => "The last day to submit the results. It may lie in the next semester (BR-32).",
         _ => ""
     };

@@ -29,5 +29,6 @@ public sealed record ParameterVersionDto(
 /// <param name="DepartmentId">Null changes the value of the university.</param>
 /// <param name="LastVersionNo">From <see cref="ParameterScopeDto"/>, as the user saw it.</param>
 /// <param name="ReferenceNo">The approval of the authority body, when the parameter has one.</param>
+/// <param name="ConfirmedValue">The value that the user confirmed after the warning about an unusually large change (Q-26).</param>
 public sealed record ParameterChange(
-    int ParameterId, int? DepartmentId, int LastVersionNo, string Value, string? ReferenceNo, string? Reason);
+    int ParameterId, int? DepartmentId, int LastVersionNo, string Value, string? ReferenceNo, string? Reason, string? ConfirmedValue = null);

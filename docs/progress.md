@@ -27,7 +27,7 @@
 - [x] **FR-SEC-05** (M) On a written order with a reference, the System Administrator shall record an acting appointment
 - [x] **FR-SEC-06** (M) Enforce the separation of duties of BR-43 (nobody decides on their own entry or extends their own access; the examiner rules come with FR-EXM)
 - [x] **FR-SEC-07** (M) Keep an append-only audit log of who, what, when, old value and new value for (each module adds its tables to `AuditedTables`; attendance only after the edit window, FR-ACA; exports with FR-SEC-12)
-- [x] **FR-SEC-08** (M) Provide a configuration area for the parameters of Section 13 (the single values; the scales, schemes and fees come with ACA1, ACA2, EXM1, ADM1, FIN1 and STU2; limits of the values: Q-13, Q-24 and Q-25 applied, the rest waits for Q-26; the automated test of the session timeout waits for ADR-0011, Q-09)
+- [x] **FR-SEC-08** (M) Provide a configuration area for the parameters of Section 13 (the single values; the scales, schemes and fees come with ACA1, ACA2, EXM1, ADM1, FIN1 and STU2; limits of the values: Q-13, Q-24, Q-25 and Q-26 applied, what counts as a large change: Q-37; the automated test of the session timeout waits for ADR-0011, Q-09)
 - [x] **FR-SEC-09** (M) Record approval records under BR-41, with an optional scanned copy, and link each to the record…
 - [x] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and… (the students and teachers of a department are added with FR-STU-01 and FR-FAC-01; SMS is off until a provider is chosen, Q-02)
 - [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data… (Excel and CSV export are built, with the audit log as first list: `Exporter`, `_ExportButtons`) BLOCKED: PDF export waits for ADR-0016 (questions.md Q-27); each later list adds its own export with its module
@@ -60,7 +60,7 @@
 - [x] **FR-ACA-01** (M) Store each department and program (page Academics → Departments and programs; sections for seats that are not a multiple of the section size: Q-31)
 - [x] **FR-ACA-02** (M) Hold curriculum versions per program, each with its Academic Council approval reference (page Academics → Curricula; the link of each batch comes with FR-ACA-06; withdrawing an approved version: Q-32)
 - [x] **FR-ACA-04** (M) For each pair of curriculum versions of a program, the Chairman shall approve an equivalence… (page Academics → Course equivalences; readmission, retake and improvement use it with STU2 and FR-EXM-21)
-- [x] **FR-ACA-05** (M) The Registrar shall set the academic calendar per semester (page Academics → Academic calendar; the registration dates are worked out from BR-09: Q-34; make-up days: Q-35)
+- [x] **FR-ACA-05** (M) The Registrar shall set the academic calendar per semester (page Academics → Academic calendar; the registration dates are counted from the start of teaching: Q-34 applied, adjusting them by hand waits for Q-36; a holiday moves the make-up days: Q-35 applied)
 - [ ] **FR-ACA-06** (M) Each year the system shall create the new batch of every department, with the configured seats…
 - [ ] **FR-ACA-07** (M) For each semester the system shall generate offerings for every section from the batch’s curriculum
 - [x] **FR-ACA-10** (M) Keep a room master (page Academics → Rooms)
@@ -169,7 +169,7 @@
 - [ ] **FR-EXM-04** (M) In the window of the calendar, each registered student shall submit the exam entry form (BR-33)
 - [ ] **FR-EXM-05** (M) Check eligibility for each student under BR-33 and issue the admit card (PDF) with photo,…
 - [ ] **FR-EXM-06** (M) Generate the semester-final routine from the registered courses and the examination period, with…
-- [ ] **FR-EXM-07** (M) Detect each clash between a student’s regular and retake, improvement or special examinations
+- [ ] **FR-EXM-07** (M) Detect each clash between a student’s regular and retake, improvement or special examinations (Q-35: when a holiday is declared on a make-up day, its papers move to the next working day and the students are told)
 - [ ] **FR-EXM-08** (M) Generate seat plans from hall rows, columns and capacity, so that side-by-side seats hold…
 - [ ] **FR-EXM-09** (M) Print an attendance sheet per sitting and hall
 - [ ] **FR-EXM-11** (M) Store mark schemes per department and course type (BR-13 to BR-15), versioned, with components…
