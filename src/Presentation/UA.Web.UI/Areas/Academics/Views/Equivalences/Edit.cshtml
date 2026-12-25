@@ -1,0 +1,41 @@
+@model EditEquivalenceViewModel
+@{
+    var table = Model.Table!;
+    var name = $"{table.ProgramCode}, version {table.OldVersionNo} to {table.NewVersionNo}";
+    ViewData["Title"] = "Change the table";
+    var lines = table.Lines.ToDictionary(l => l.OldLineId);
+    var newCourses = table.NewCourses.Select(c => new SelectListItem(c.Name, c.Id.ToString(CultureInfo.InvariantCulture))).ToList();
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Change the table").Under("Course equivalences", Url.Action("Index")).Under(name, Url.Action("Details", new { id = table.Id }))' />
+<p class="uas-muted">Choose for each course of version @table.OldVersionNo the course of version @table.NewVersionNo that replaces it, or "No equivalent": then it is examined in its old form. Two old courses may have the same new one.</p>
+<form asp-action="Edit" asp-route-id="" method="post" class="uas-box uas-form">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="TableId" />
+    <input type="hidden" asp-for="RowVersion" />
+    @for (var i = 0; i < Model.Rows.Count; i++)
+    {
+        if (!lines.TryGetValue(Model.Rows[i].OldLineId, out var line))
+        {
+            continue;
+        }
+        <div class="mb-3">
+            <input type="hidden" name="Rows.Index" value="@i" />
+            <input type="hidden" asp-for="Rows[i].OldLineId" />
+            <label asp-for="Rows[i].Choice" class="form-label text-break">@line.OldCode @line.OldTitle <span class="small uas-muted">(@line.OldCredits.ToString("0.#", CultureInfo.InvariantCulture) credits, Year @line.YearNo, Semester @line.SemesterNo)</span></label>
+            <select asp-for="Rows[i].Choice" asp-items="newCourses" class="form-select">
+                <option value="">Not decided yet</option>
+                <option value="@EditEquivalenceViewModel.None">No equivalent</option>
+            </select>
+            <span asp-validation-for="Rows[i].Choice" class="text-danger"></span>
+        </div>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the table</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@table.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

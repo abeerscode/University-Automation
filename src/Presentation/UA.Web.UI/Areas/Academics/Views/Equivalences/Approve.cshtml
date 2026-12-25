@@ -1,0 +1,39 @@
+@model ApproveEquivalenceViewModel
+@{
+    var table = Model.Table!;
+    var name = $"{table.ProgramCode}, version {table.OldVersionNo} to {table.NewVersionNo}";
+    ViewData["Title"] = "Approve the table";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Approve the table").Under("Course equivalences", Url.Action("Index")).Under(name, Url.Action("Details", new { id = table.Id }))' />
+<p class="uas-muted">
+    Record your decision first under Administration, Approval records, with the type "Course equivalence".
+    Once approved, the table never changes@(table.ReplacesTableNo is null ? "" : $", and it replaces table {table.ReplacesTableNo}").
+</p>
+@if (table.OpenProblem is not null)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">The table cannot be approved yet</h2>
+        <p class="mb-0">@table.OpenProblem</p>
+    </div>
+}
+<form asp-action="Approve" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="TableId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="ReferenceNo" class="form-label"></label>
+        <input asp-for="ReferenceNo" class="form-control" aria-describedby="reference-help" />
+        <div id="reference-help" class="form-text">As on the paper, for example @(table.DepartmentCode)-EQV-2027-0001 (BR-41).</div>
+        <span asp-validation-for="ReferenceNo" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Approve the table</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@table.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

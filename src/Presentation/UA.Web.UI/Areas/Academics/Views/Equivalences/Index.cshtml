@@ -1,0 +1,63 @@
+@model EquivalenceListViewModel
+@inject IReferenceDataService Reference
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewData["Title"] = "Course equivalences";
+    var result = Model.Result!;
+    var departments = (await Reference.GetDepartmentsAsync()).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
+    var statuses = new[] { "Draft", "Approved", "Superseded", "Withdrawn" }.Select(s => new SelectListItem(s, s));
+    var mayWrite = (await AuthorizationService.AuthorizeAsync(User, Permissions.EquivalenceEdit)).Succeeded;
+    var top = new PageTopViewModel("Course equivalences")
+    {
+        ButtonText = mayWrite ? "Start a table" : null,
+        ButtonUrl = mayWrite ? Url.Action("Create") : null
+    }.Under("Academics", Url.Action("Index", "Home"));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">A table says which course of a newer curriculum version replaces each course of an older one. Readmission, retake and improvement use the approved table.</p>
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-5">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All departments</option></select>
+        </div>
+        <div class="col-12 col-md-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" asp-items="statuses" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+
+    @if (result.Items.Count == 0)
+    {
+        <empty-list>No table matches. Change the filters@(mayWrite ? ", or start a table once a program has two approved curriculum versions" : "").</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Program and versions</th>
+                        <th scope="col">Table</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Approval</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var table in result.Items)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@table.Id">@table.ProgramCode, version @table.OldVersionNo to @table.NewVersionNo</a> <span class="small uas-muted">@table.DepartmentCode</span></td>
+                            <td>@table.TableNo</td>
+                            <td><status-label state="@StatusLabels.For(table.Status)">@table.Status</status-label></td>
+                            <td class="text-break">@table.ReferenceNo</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result)" />
+</div>

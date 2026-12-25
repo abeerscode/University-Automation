@@ -22,9 +22,19 @@ public interface IAccessService
     /// <exception cref="AccessDeniedException">The action is not allowed, or not there.</exception>
     Task RequireForAsync(string permission, int? departmentId, CancellationToken cancellationToken = default);
 
+    /// <summary>For an action that any of several permissions allows. A role of the user's own counts before an acting one.</summary>
+    /// <exception cref="AccessDeniedException">None of them is allowed there.</exception>
+    Task RequireAnyForAsync(IReadOnlyCollection<string> permissions, int departmentId, CancellationToken cancellationToken = default);
+
     /// <summary>For something that belongs to one role: that role itself must allow the action and cover the department.</summary>
     /// <exception cref="AccessDeniedException">The user does not hold the role there, or it does not allow the action.</exception>
     Task RequireRoleForAsync(string permission, string role, int? departmentId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Whether the user may do this in the department, to show only the buttons that work. Unlike the methods above it does not
+    /// mark the request as done in an acting appointment (FR-SEC-05).
+    /// </summary>
+    Task<bool> MayAsync(string permission, int departmentId, CancellationToken cancellationToken = default);
 
     /// <summary>How far one role of the user reaches for the action, to show only the buttons that work. Nothing is refused.</summary>
     Task<AccessScopeDto> FindScopeAsync(string permission, string role, CancellationToken cancellationToken = default);

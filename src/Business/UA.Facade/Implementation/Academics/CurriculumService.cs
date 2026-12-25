@@ -107,12 +107,11 @@ internal sealed partial class CurriculumService(
             ? await FindCreditProblemsAsync(courseLines, header.DepartmentId, header.EffectiveFromYear, cancellationToken)
             : [];
         IReadOnlyList<string> otherProblems = isDraft ? FindOtherProblems(courseLines) : [];
-        var editScope = await FindScopeAsync(Permissions.CurriculumEdit, cancellationToken);
-        var approveScope = await FindScopeAsync(Permissions.CurriculumApprove, cancellationToken);
-        var mayApprove = Covers(approveScope, header.DepartmentId);
+        var mayEdit = await access.MayAsync(Permissions.CurriculumEdit, header.DepartmentId, cancellationToken);
+        var mayApprove = await access.MayAsync(Permissions.CurriculumApprove, header.DepartmentId, cancellationToken);
         var canWithdraw = header.Status switch
         {
-            CurriculumStatus.Draft => mayApprove || Covers(editScope, header.DepartmentId),
+            CurriculumStatus.Draft => mayApprove || mayEdit,
             CurriculumStatus.Approved => mayApprove
                 && CurriculumVersioning.FindWithdrawalProblem(await batches.Query().AnyAsync(b => b.CurriculumVersionId == id, cancellationToken)) is null,
             _ => false
@@ -122,7 +121,7 @@ internal sealed partial class CurriculumService(
             header.Id, header.ProgramId, header.ProgramCode, header.ProgramName, header.DepartmentId, header.DepartmentCode,
             header.VersionNo, header.EffectiveFromYear, header.Status.ToString(), header.ApprovalRecordId, header.ReferenceNo,
             header.DecisionDate, header.SupersedesVersionNo, header.WithdrawalReason, semesters, perSemester.Sum(s => s.Credits),
-            creditProblems, otherProblems, isDraft && Covers(editScope, header.DepartmentId), isDraft && mayApprove, canWithdraw,
+            creditProblems, otherProblems, isDraft && mayEdit, isDraft && mayApprove, canWithdraw,
             Convert.ToBase64String(header.RowVersion));
     }
 
@@ -308,9 +307,7 @@ internal sealed partial class CurriculumService(
         switch (version.Status)
         {
             case CurriculumStatus.Draft:
-                if (!Covers(await FindScopeAsync(Permissions.CurriculumEdit, cancellationToken), departmentId)
-                    && !Covers(await FindScopeAsync(Permissions.CurriculumApprove, cancellationToken), departmentId))
-                    throw new AccessDeniedException("Only those who write or approve this department's curricula may withdraw a draft.");
+                await access.RequireAnyForAsync([Permissions.CurriculumEdit, Permissions.CurriculumApprove], departmentId, cancellationToken);
                 break;
             case CurriculumStatus.Approved:
                 await access.RequireForAsync(Permissions.CurriculumApprove, departmentId, cancellationToken);
@@ -451,11 +448,7 @@ internal sealed partial class CurriculumService(
                 c.MarkScheme.IsActive, c.YearNo, c.SemesterNo, c.CreatedBy, c.UpdatedBy))
             .ToListAsync(cancellationToken);
 
-    private async Task<AccessScopeDto?> FindScopeAsync(string permission, CancellationToken cancellationToken) =>
-        await access.IsAllowedAsync([permission], cancellationToken) ? await access.RequireAsync(permission, cancellationToken) : null;
-
-    private static bool Covers(AccessScopeDto? scope, int departmentId) =>
-        scope is not null && (scope.IsUniversityWide || scope.DepartmentIds.Contains(departmentId));
+    private static bool Covers(AccessScopeDto scope, int departmentId) => scope.IsUniversityWide || scope.DepartmentIds.Contains(departmentId);
 
     /// <summary>Course codes are compared with single spaces, as "CSE 1101".</summary>
     private static string NormalizeCode(string code) => Spaces().Replace(code.Trim(), " ");

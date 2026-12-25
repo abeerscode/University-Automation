@@ -1,0 +1,97 @@
+@model EquivalenceDto
+@{
+    var title = $"{Model.ProgramCode}, version {Model.OldVersionNo} to {Model.NewVersionNo}";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title)
+    {
+        ButtonText = Model.CanEdit ? "Change the table" : null,
+        ButtonUrl = Model.CanEdit ? Url.Action("Edit", new { id = Model.Id }) : null
+    }.Under("Academics", Url.Action("Index", "Home")).Under("Course equivalences", Url.Action("Index"));
+    static string Credits(decimal? value) => value?.ToString("0.#", CultureInfo.InvariantCulture) ?? "";
+}
+
+<partial name="_PageTop" model="top" />
+<div class="uas-box mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <status-label state="@StatusLabels.For(Model.Status)">@Model.Status</status-label>
+        <span>@Model.ProgramName, @Model.DepartmentCode</span>
+    </div>
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Table</dt>
+        <dd class="col-sm-8">@Model.TableNo@(Model.ReplacesTableNo is null ? "" : $", corrects table {Model.ReplacesTableNo}")</dd>
+        @if (Model.ReferenceNo is not null)
+        {
+            <dt class="col-sm-4">Chairman's decision</dt>
+            <dd class="col-sm-8">@Model.ReferenceNo of @DisplayText.Show(Model.DecisionDate)</dd>
+            <dt class="col-sm-4">Approved here</dt>
+            <dd class="col-sm-8">@DisplayText.Show(Model.ApprovedAt)</dd>
+        }
+    </dl>
+</div>
+
+@if (Model.CanApprove || Model.CanWithdraw || Model.CanCorrect)
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @if (Model.CanApprove)
+        {
+            <a class="btn btn-primary" asp-action="Approve" asp-route-id="@Model.Id">Approve</a>
+        }
+        @if (Model.CanCorrect)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Create">Correct with a new table</a>
+        }
+        @if (Model.CanWithdraw)
+        {
+            <a class="btn btn-outline-danger" asp-action="Withdraw" asp-route-id="@Model.Id">Give up the draft</a>
+        }
+    </div>
+}
+
+@if (Model.OpenProblem is not null)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">Before the approval</h2>
+        <p class="mb-0">@Model.OpenProblem</p>
+    </div>
+}
+
+<div class="uas-box">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Course of version @Model.OldVersionNo</th>
+                    <th scope="col">Semester</th>
+                    <th scope="col" class="text-end">Credits</th>
+                    <th scope="col">Equivalent in version @Model.NewVersionNo</th>
+                    <th scope="col" class="text-end">Credits</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td class="text-break"><span class="fw-semibold">@line.OldCode</span> @line.OldTitle</td>
+                        <td class="text-nowrap">Year @line.YearNo, Semester @line.SemesterNo</td>
+                        <td class="text-end">@Credits(line.OldCredits)</td>
+                        <td class="text-break">
+                            @if (!line.IsDecided)
+                            {
+                                <status-label state="Wait">Not decided</status-label>
+                            }
+                            else if (line.NewCode is null)
+                            {
+                                <text>No equivalent: examined in its old form</text>
+                            }
+                            else
+                            {
+                                <span class="fw-semibold">@line.NewCode</span> @line.NewTitle
+                            }
+                        </td>
+                        <td class="text-end">@Credits(line.NewCredits)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

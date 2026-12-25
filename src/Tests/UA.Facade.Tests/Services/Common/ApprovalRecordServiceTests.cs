@@ -48,6 +48,7 @@ public class ApprovalRecordServiceTests
     private readonly ApprovalRecordService _service;
 
     private readonly List<CurriculumVersion> _curricula = [];
+    private readonly List<CurriculumEquivalence> _equivalences = [];
 
     public ApprovalRecordServiceTests()
     {
@@ -64,7 +65,7 @@ public class ApprovalRecordServiceTests
             new List<UserAccount> { new() { Id = 9, UserName = "officer", DisplayName = "Officer" }, _rahim, _karim }.AsRepository(),
             _appointments.AsRepository(), _parameterValues.AsRepository(),
             new List<Role> { _chairman, _registrarRole, _teacher }.AsRepository(), _userRoles.AsRepository(),
-            _curricula.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
+            _curricula.AsRepository(), _equivalences.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -218,10 +219,17 @@ public class ApprovalRecordServiceTests
             ApprovalRecordId = right.Id, Program = new UA.Entities.Academics.Program { Code = "BSC-CSE" }, VersionNo = 2, EffectiveFromYear = 2027
         });
 
+        _equivalences.Add(new CurriculumEquivalence
+        {
+            ApprovalRecordId = right.Id, OldCurriculumVersion = new CurriculumVersion { Program = _curricula[0].Program, VersionNo = 1 },
+            NewCurriculumVersion = _curricula[0], VersionNo = 1
+        });
+
         var details = await _service.GetAsync(right.Id, Token);
 
         Assert.Equal(
-            ["Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", "Maximum duration: 8, from 1 Jan 2028", "Curriculum BSC-CSE, version 2, from the batch of 2027"],
+            ["Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", "Maximum duration: 8, from 1 Jan 2028", "Curriculum BSC-CSE, version 2, from the batch of 2027",
+                "Course equivalences BSC-CSE, version 1 to version 2, table 1"],
             details.Uses);
         Assert.Equal((wrong.Id, "Officer"), (details.Replaces!.Id, details.RecordedBy));
         Assert.Equal(right.Id, (await _service.GetAsync(wrong.Id, Token)).ReplacedBy!.Id);

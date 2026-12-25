@@ -39,6 +39,18 @@ internal sealed class AccessService(
         Use([.. access.Where(a => Reaches(a, departmentId))], permission);
     }
 
+    public async Task RequireAnyForAsync(
+        IReadOnlyCollection<string> permissions, int departmentId, CancellationToken cancellationToken = default)
+    {
+        var access = new List<RoleAccess>();
+        foreach (var permission in permissions)
+            access.AddRange((await FindAccessAsync(permission, cancellationToken)).Where(a => Reaches(a, departmentId)));
+        Use(access, string.Join(" or ", permissions));
+    }
+
+    public async Task<bool> MayAsync(string permission, int departmentId, CancellationToken cancellationToken = default) =>
+        (await FindAccessAsync(permission, cancellationToken)).Any(a => Reaches(a, departmentId));
+
     public async Task RequireRoleForAsync(
         string permission, string role, int? departmentId, CancellationToken cancellationToken = default)
     {

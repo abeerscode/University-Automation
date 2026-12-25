@@ -59,8 +59,8 @@ public class CurriculumServiceTests
         _parameters.GetDecimalAsync(ParameterCodes.SemesterCreditsMin, Arg.Any<int?>(), Arg.Any<DateOnly?>(), Arg.Any<CancellationToken>()).Returns(15m);
         _parameters.GetDecimalAsync(ParameterCodes.SemesterCreditsMax, Arg.Any<int?>(), Arg.Any<DateOnly?>(), Arg.Any<CancellationToken>()).Returns(25m);
         _parameters.GetDecimalAsync(ParameterCodes.ProgramCreditsMin, Arg.Any<int?>(), Arg.Any<DateOnly?>(), Arg.Any<CancellationToken>()).Returns(140m);
-        _access.IsAllowedAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>())
-            .Returns(call => call.ArgAt<IReadOnlyCollection<string>>(0).Any(_universityWide.Contains));
+        _access.MayAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(call => _universityWide.Contains(call.ArgAt<string>(0)));
         _access.RequireAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(call => _universityWide.Contains(call.ArgAt<string>(0))
                 ? new AccessScopeDto(true, [], [Roles.Registrar])

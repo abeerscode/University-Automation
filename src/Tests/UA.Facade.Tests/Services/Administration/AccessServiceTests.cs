@@ -71,6 +71,31 @@ public class AccessServiceTests
     }
 
     [Fact]
+    public async Task FRSEC05_Asking_which_buttons_work_does_not_count_as_using_the_appointment()
+    {
+        _user.HeldRoles = [new HeldRole(Roles.DepartmentChairman, 2), new HeldRole(Roles.DepartmentChairman, 3, 9)];
+
+        Assert.True(await _service.MayAsync(Permissions.NoticeEdit, 3, Token));
+        Assert.False(await _service.MayAsync(Permissions.NoticeEdit, 4, Token));
+        Assert.False(await _service.MayAsync(Permissions.NoticeApprove, 2, Token));
+        Assert.Null(_auditContext.ActingAppointmentId);
+    }
+
+    [Fact]
+    public async Task FRSEC05_Of_several_permissions_one_is_enough_and_an_own_role_counts_first()
+    {
+        _user.HeldRoles = [new HeldRole(Roles.DepartmentChairman, 2), new HeldRole(Roles.DepartmentChairman, 3, 9), new HeldRole(Roles.Registrar, null, 8)];
+        await _service.RequireAnyForAsync([Permissions.NoticeApprove, Permissions.NoticeEdit], 2, Token);
+        Assert.Null(_auditContext.ActingAppointmentId);
+
+        _user.HeldRoles = [new HeldRole(Roles.DepartmentChairman, 3, 9)];
+        await _service.RequireAnyForAsync([Permissions.NoticeApprove, Permissions.NoticeEdit], 3, Token);
+        Assert.Equal(9, _auditContext.ActingAppointmentId);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => _service.RequireAnyForAsync([Permissions.NoticeEdit], 2, Token));
+        await Assert.ThrowsAsync<AccessDeniedException>(() => _service.RequireAnyForAsync([Permissions.NoticeApprove], 3, Token));
+    }
+
+    [Fact]
     public async Task FRSEC05_Audit_names_the_appointment_that_allowed_the_action()
     {
         _user.HeldRoles = [new HeldRole(Roles.DepartmentChairman, 2), new HeldRole(Roles.DepartmentChairman, 3, 9)];

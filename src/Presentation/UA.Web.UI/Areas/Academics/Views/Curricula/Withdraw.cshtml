@@ -10,6 +10,7 @@
 
 <partial name="_PageTop" model='new PageTopViewModel(title).Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id }))' />
 <form asp-action="Withdraw" method="post" class="uas-box">
+    <partial name="_RequiredNote" />
     <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
     <input type="hidden" asp-for="VersionId" />
     <input type="hidden" asp-for="RowVersion" />

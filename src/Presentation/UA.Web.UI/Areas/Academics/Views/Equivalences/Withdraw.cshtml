@@ -1,0 +1,27 @@
+@model WithdrawEquivalenceViewModel
+@{
+    var table = Model.Table!;
+    var name = $"{table.ProgramCode}, version {table.OldVersionNo} to {table.NewVersionNo}";
+    ViewData["Title"] = "Give up the draft";
+    var effect = "The draft can no longer be changed or approved. It stays readable."
+        + (table.ReplacesTableNo is null ? "" : $" Table {table.ReplacesTableNo} stays in force.");
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Give up the draft").Under("Course equivalences", Url.Action("Index")).Under(name, Url.Action("Details", new { id = table.Id }))' />
+<form asp-action="Withdraw" asp-route-id="" method="post" class="uas-box">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="TableId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="@effect" button="Give up the draft" cancel-url="@Url.Action("Details", new { id = table.Id })">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
