@@ -1,0 +1,56 @@
+@model GenerateOfferingsViewModel
+@{
+    ViewData["Title"] = "Generate offerings";
+    var semester = CalendarText.Semester(Model.Term!.CalendarYear, Model.Term.SemesterNo);
+    var toAdd = Model.Plan.Sum(p => p.ToAdd);
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Generate offerings").Under("Academics", Url.Action("Index", "Home")).Under("Offerings", Url.Action("Index", new { termId = Model.TermId }))' />
+<p class="uas-muted">@semester. Every section gets the courses that its curriculum gives for this semester. Offerings that exist stay as they are, also the cancelled ones.</p>
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+<div class="uas-box">
+    @if (Model.Plan.Count == 0)
+    {
+        <empty-list>No batch of your department studies in this semester. The Registrar makes the batches under Batches and sections.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-3">
+                <thead>
+                    <tr>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Studies</th>
+                        <th scope="col" class="text-end">Sections</th>
+                        <th scope="col" class="text-end">Courses</th>
+                        <th scope="col" class="text-end">Exist</th>
+                        <th scope="col">To add</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var plan in Model.Plan)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@BatchText.Name(plan.ProgramCode, plan.AdmissionYear) <span class="small uas-muted">@plan.DepartmentCode</span></td>
+                            <td>Year @plan.YearNo, Semester @plan.SemesterNo</td>
+                            <td class="text-end">@plan.Sections</td>
+                            <td class="text-end">@plan.Courses</td>
+                            <td class="text-end">@plan.Existing</td>
+                            <td>@(plan.Problem ?? (plan.ToAdd == 0 ? "Nothing" : $"{plan.ToAdd} offerings"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <form method="post" asp-action="Generate">
+        <input type="hidden" asp-for="TermId" />
+        <div class="d-flex flex-wrap gap-2 uas-form-buttons">
+            @if (toAdd > 0)
+            {
+                <button type="submit" class="btn btn-primary">@(toAdd == 1 ? "Add 1 offering" : $"Add {toAdd} offerings")</button>
+            }
+            <a class="btn btn-link" asp-action="Index" asp-route-termId="@Model.TermId">@(toAdd > 0 ? "Cancel" : "Back to the offerings")</a>
+        </div>
+    </form>
+</div>

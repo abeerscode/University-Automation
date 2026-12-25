@@ -1,0 +1,95 @@
+@model OfferingListViewModel
+@inject IReferenceDataService Reference
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewData["Title"] = "Offerings";
+    var result = Model.Result;
+    var terms = Model.Terms.Select(t => new SelectListItem(CalendarText.Semester(t.CalendarYear, t.SemesterNo), t.Id.ToString(CultureInfo.InvariantCulture)));
+    var departments = (await Reference.GetDepartmentsAsync()).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
+    var states = new[] { new SelectListItem("Active", "Active"), new SelectListItem("Cancelled", "Cancelled") };
+    var mayChange = Model.Term is { IsOpen: true } && (await AuthorizationService.AuthorizeAsync(User, Permissions.OfferingManage)).Succeeded;
+    var top = new PageTopViewModel("Offerings")
+    {
+        ButtonText = mayChange ? "Generate offerings" : null,
+        ButtonUrl = mayChange ? Url.Action("Generate", new { termId = Model.Term!.Id }) : null
+    }.Under("Academics", Url.Action("Index", "Home"));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">An offering is a course taught to one section in one semester. It follows from the curriculum of the batch, and the department can adjust it.</p>
+@if (result is null)
+{
+    <div class="uas-box">
+        <empty-list>No semester is published yet. The Registrar publishes it under Academic calendar.</empty-list>
+    </div>
+}
+else
+{
+    <div class="uas-box">
+        <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+            <div class="col-12 col-md-3">
+                <label asp-for="TermId" class="form-label"></label>
+                <select asp-for="TermId" asp-items="terms" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label asp-for="DepartmentId" class="form-label"></label>
+                <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All departments</option></select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="AdmissionYear" class="form-label"></label>
+                <input asp-for="AdmissionYear" class="form-control form-control-sm" inputmode="numeric" />
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" asp-items="states" class="form-select form-select-sm"><option value="">All</option></select>
+            </div>
+            <div class="col-12 col-md-4">
+                <label asp-for="Text" class="form-label"></label>
+                <input asp-for="Text" class="form-control form-control-sm" />
+            </div>
+            <partial name="_FilterButtons" />
+        </form>
+
+        @if (mayChange)
+        {
+            <p><a asp-action="Add" asp-route-termId="@Model.Term!.Id">Add one offering by hand</a></p>
+        }
+        @if (result.Items.Count == 0)
+        {
+            <empty-list>No offering matches. Change the filters@(mayChange ? ", or generate the offerings of this semester" : "").</empty-list>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-2">
+                    <thead>
+                        <tr>
+                            <th scope="col">Course</th>
+                            <th scope="col">Title</th>
+                            <th scope="col">Batch</th>
+                            <th scope="col">Section</th>
+                            <th scope="col">Type</th>
+                            <th scope="col" class="text-end">Credits</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var offering in result.Items)
+                        {
+                            <tr>
+                                <td><a asp-action="Details" asp-route-id="@offering.Id">@offering.CourseCode</a></td>
+                                <td class="text-break">@offering.Title</td>
+                                <td>@offering.ProgramCode @offering.AdmissionYear</td>
+                                <td>@offering.SectionName</td>
+                                <td>@DisplayText.Words(offering.CourseType)</td>
+                                <td class="text-end">@offering.Credits.ToString("0.0", CultureInfo.InvariantCulture)</td>
+                                <td><status-label state="@StatusLabels.For(offering.Status)">@offering.Status</status-label></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pager" model="PagerViewModel.For(result)" />
+    </div>
+}

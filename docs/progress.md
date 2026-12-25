@@ -62,7 +62,7 @@
 - [x] **FR-ACA-04** (M) For each pair of curriculum versions of a program, the Chairman shall approve an equivalence… (page Academics → Course equivalences; readmission, retake and improvement use it with STU2 and FR-EXM-21)
 - [x] **FR-ACA-05** (M) The Registrar shall set the academic calendar per semester (page Academics → Academic calendar; the registration dates are counted from the start of teaching: Q-34 applied, adjusting them by hand waits for Q-36; a holiday moves the make-up days: Q-35 applied)
 - [x] **FR-ACA-06** (M) Each year the system shall create the new batch of every department, with the configured seats… (page Academics → Batches and sections, and a job in January; the students of a batch come with STU1)
-- [ ] **FR-ACA-07** (M) For each semester the system shall generate offerings for every section from the batch’s curriculum
+- [x] **FR-ACA-07** (M) For each semester the system shall generate offerings for every section from the batch’s curriculum (page Academics → Offerings, for semesters with a published calendar; the limits of a manual adjustment: Q-39; teachers come with FR-FAC-05)
 - [x] **FR-ACA-10** (M) Keep a room master (page Academics → Rooms)
 
 *Should / Could items, after the Musts above:*

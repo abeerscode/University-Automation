@@ -29,6 +29,7 @@ public static class AreaNavigation
             new AreaPage("Equivalences", "Course equivalences", "Match the courses of an old curriculum version with those of a newer one, and approve the table.", Permissions.CurriculumView),
             new AreaPage("Batches", "Batches and sections", "See the batches with their curriculum and sections, and make those of the new year.", Permissions.BatchView),
             new AreaPage("Calendar", "Academic calendar", "Set the dates and holidays of each semester, and publish them.", Permissions.CalendarManage),
+            new AreaPage("Offerings", "Offerings", "Generate the courses that each section takes in a semester, and adjust them.", Permissions.OfferingView),
             new AreaPage("Rooms", "Rooms", "Keep the classrooms, laboratories and examination halls, with their capacity and seats.", Permissions.RoomManage)),
         new("Examinations", ModuleCodes.Examinations, Policies.Examinations),
         new("Finance", ModuleCodes.Finance, Policies.Finance),

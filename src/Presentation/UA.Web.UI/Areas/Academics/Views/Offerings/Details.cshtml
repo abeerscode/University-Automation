@@ -1,0 +1,44 @@
+@model OfferingDto
+@{
+    var title = $"{Model.CourseCode}, {Model.ProgramCode} {Model.AdmissionYear}, section {Model.SectionName}";
+    ViewData["Title"] = title;
+    static string Marks(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Academics", Url.Action("Index", "Home")).Under("Offerings", Url.Action("Index", new { termId = Model.TermId }))' />
+<div class="uas-box mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <status-label state="@StatusLabels.For(Model.Status)">@Model.Status</status-label>
+        <span class="text-break">@Model.Title</span>
+    </div>
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Semester</dt>
+        <dd class="col-sm-8">@CalendarText.Semester(Model.CalendarYear, Model.TermSemesterNo)</dd>
+        <dt class="col-sm-4">Place in the curriculum</dt>
+        <dd class="col-sm-8">Year @Model.YearNo, Semester @Model.SemesterNo</dd>
+        <dt class="col-sm-4">Type and credits</dt>
+        <dd class="col-sm-8">@DisplayText.Words(Model.CourseType), @Model.Credits.ToString("0.0", CultureInfo.InvariantCulture)</dd>
+        <dt class="col-sm-4">Mark scheme</dt>
+        <dd class="col-sm-8">@Model.MarkSchemeName, version @Model.MarkSchemeVersionNo: @string.Join(", ", Model.Components.Select(c => $"{DisplayText.Words(c.Type)} {Marks(c.MaxMarks)}"))</dd>
+        @if (Model.CancellationReason is not null)
+        {
+            <dt class="col-sm-4">Cancelled because</dt>
+            <dd class="col-sm-8 text-break">@Model.CancellationReason</dd>
+        }
+    </dl>
+</div>
+
+@if (Model.CanChange)
+{
+    @if (Model.Status == "Active")
+    {
+        <a class="btn btn-outline-danger" asp-action="Cancel" asp-route-id="@Model.Id">Cancel the offering</a>
+    }
+    else
+    {
+        <form method="post" asp-action="Restore" asp-route-id="@Model.Id">
+            <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+            <button type="submit" class="btn btn-primary">Set active again</button>
+        </form>
+    }
+}

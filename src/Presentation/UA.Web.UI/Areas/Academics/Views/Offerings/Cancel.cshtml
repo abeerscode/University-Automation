@@ -1,0 +1,26 @@
+@model CancelOfferingViewModel
+@{
+    var offering = Model.Offering!;
+    var name = $"{offering.CourseCode}, {offering.ProgramCode} {offering.AdmissionYear}, section {offering.SectionName}";
+    ViewData["Title"] = "Cancel the offering";
+    var effect = $"Section {offering.SectionName} does not take {offering.CourseCode} in {CalendarText.Semester(offering.CalendarYear, offering.TermSemesterNo)}. The offering stays in the list as cancelled, and you can set it active again until the semester ends.";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Cancel the offering").Under("Offerings", Url.Action("Index", new { termId = offering.TermId })).Under(name, Url.Action("Details", new { id = offering.Id }))' />
+<form asp-action="Cancel" asp-route-id="" method="post" class="uas-box">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="OfferingId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="@effect" button="Cancel the offering" cancel-url="@Url.Action("Details", new { id = offering.Id })">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

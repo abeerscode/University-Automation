@@ -23,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<BatchService>();
         services.AddScoped<IBatchService>(provider => provider.GetRequiredService<BatchService>());
         services.AddScoped<IYearlyBatchService>(provider => provider.GetRequiredService<BatchService>());
+        services.AddScoped<IOfferingService, OfferingService>();
         services.AddScoped<IRoomService, RoomService>();
         services.AddScoped<IAcademicCalendarService, AcademicCalendarService>();
         services.AddScoped<IAuditLogWriter, AuditLogWriter>();

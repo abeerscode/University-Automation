@@ -1,0 +1,52 @@
+@model AddOfferingViewModel
+@{
+    ViewData["Title"] = "Add an offering";
+    var semester = CalendarText.Semester(Model.Term!.CalendarYear, Model.Term.SemesterNo);
+    static SelectListItem Item(OptionDto option) => new(option.Name, option.Id.ToString(CultureInfo.InvariantCulture));
+    var chosen = Model.Options.Sections.FirstOrDefault(s => s.Id == Model.SectionId);
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Add an offering").Under("Academics", Url.Action("Index", "Home")).Under("Offerings", Url.Action("Index", new { termId = Model.TermId }))' />
+<p class="uas-muted">@semester. Use this for a course that the curriculum places in another semester. That semester still gets it when its offerings are generated; cancel it there if the section does not need it again.</p>
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+@if (chosen is null)
+{
+    <form method="get" asp-action="Add" class="uas-box uas-form">
+        <partial name="_RequiredNote" />
+        <input type="hidden" name="termId" value="@Model.TermId" />
+        <div class="mb-3">
+            <label asp-for="SectionId" class="form-label"></label>
+            <select asp-for="SectionId" asp-items="Model.Options.Sections.Select(Item)" class="form-select"><option value="">Choose a section</option></select>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+            <button type="submit" class="btn btn-primary">Show its courses</button>
+            <a class="btn btn-link" asp-action="Index" asp-route-termId="@Model.TermId">Cancel</a>
+        </div>
+    </form>
+}
+else
+{
+    <form method="post" asp-action="Add" class="uas-box uas-form">
+        <partial name="_RequiredNote" />
+        <input type="hidden" asp-for="TermId" />
+        <input type="hidden" asp-for="SectionId" />
+        <p>@chosen.Name <a asp-action="Add" asp-route-termId="@Model.TermId">Choose another section</a></p>
+        @if (Model.Options.Courses.Count == 0)
+        {
+            <empty-list>This section has every course of its curriculum in this semester already. Choose another section.</empty-list>
+        }
+        <div class="mb-3">
+            <label asp-for="CurriculumCourseId" class="form-label"></label>
+            <select asp-for="CurriculumCourseId" asp-items="Model.Options.Courses.Select(Item)" class="form-select"><option value="">Choose a course</option></select>
+            <span asp-validation-for="CurriculumCourseId" class="text-danger"></span>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+            <button type="submit" class="btn btn-primary">Add the offering</button>
+            <a class="btn btn-link" asp-action="Index" asp-route-termId="@Model.TermId">Cancel</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
