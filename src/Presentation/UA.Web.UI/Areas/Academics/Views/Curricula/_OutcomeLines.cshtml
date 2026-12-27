@@ -1,0 +1,77 @@
+@model OutcomeLinesViewModel
+@{
+    // One table for the objectives, the program outcomes and the course outcomes of a version (UI-67).
+}
+
+@if (Model.Lines.Count == 0)
+{
+    <empty-list>@Model.EmptyText</empty-list>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">No.</th>
+                    <th scope="col">@Model.TextHeading</th>
+                    @foreach (var outcome in Model.MappedTo)
+                    {
+                        <th scope="col" class="text-end" title="@outcome.Title">PO@(outcome.Number)</th>
+                    }
+                    <th scope="col">Status</th>
+                    @if (Model.Version.CanEdit)
+                    {
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    var name = $"{Model.Prefix}{line.Number}";
+                    <tr>
+                        <td class="text-nowrap fw-semibold">@name</td>
+                        <td>
+                            @if (line.Title is not null)
+                            {
+                                <span class="fw-semibold">@line.Title</span>
+                                @if (line.Description is not null)
+                                {
+                                    <br />
+                                }
+                            }
+                            @line.Description
+                        </td>
+                        @foreach (var outcome in Model.MappedTo)
+                        {
+                            <td class="text-end">@(Model.StrengthOf(line.Id, outcome.Id)?.ToString(CultureInfo.InvariantCulture) ?? "–")</td>
+                        }
+                        <td><status-label state="@(line.IsActive ? LabelState.On : LabelState.Off)">@(line.IsActive ? "Active" : "Switched off")</status-label></td>
+                        @if (Model.Version.CanEdit)
+                        {
+                            <td class="uas-actions">
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="@Model.Kind.ToString()" asp-route-id="@Model.Version.Id" asp-route-lineId="@Model.LineId" asp-route-outcomeId="@line.Id" aria-label="Change @name">Change</a>
+                                @if (line.IsActive)
+                                {
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="RemoveOutcome" asp-route-id="@Model.Version.Id" asp-route-kind="@Model.Kind" asp-route-lineId="@Model.LineId" asp-route-outcomeId="@line.Id"
+                                       aria-label="@(Model.Version.RemovesForGood ? "Remove" : "Switch off") @name">@(Model.Version.RemovesForGood ? "Remove" : "Switch off")</a>
+                                }
+                                else
+                                {
+                                    <form asp-action="RestoreOutcome" asp-route-id="@Model.Version.Id" method="post" class="d-inline">
+                                        <input type="hidden" name="rowVersion" value="@Model.Version.RowVersion" />
+                                        <input type="hidden" name="kind" value="@Model.Kind" />
+                                        <input type="hidden" name="outcomeId" value="@line.Id" />
+                                        <input type="hidden" name="lineId" value="@Model.LineId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Switch on @name">Switch on</button>
+                                    </form>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

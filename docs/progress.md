@@ -67,7 +67,7 @@
 
 *Should / Could items, after the Musts above:*
 
-- [ ] **FR-ACA-03** (S) Each curriculum version shall store the program educational objectives and program outcomes (POs)
+- [x] **FR-ACA-03** (S) Each curriculum version shall store the program educational objectives and program outcomes (POs) (page Academics → Curricula → Objectives and outcomes; also written after the approval, then switched off with a reason instead of removed; the lock once an attainment is computed comes with FR-EXM-28)
 
 ### Faculty and Staff: profiles — `docs/requirements/06-faculty-staff.md`
 

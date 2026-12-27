@@ -18,7 +18,9 @@ public static class DependencyInjection
         services.AddScoped<IConfigurationParameterService, ConfigurationParameterService>();
         services.AddScoped<IReferenceDataService, ReferenceDataService>();
         services.AddScoped<IProgramService, ProgramService>();
+        services.AddScoped<OutcomeLines>();
         services.AddScoped<ICurriculumService, CurriculumService>();
+        services.AddScoped<IOutcomeService, OutcomeService>();
         services.AddScoped<IEquivalenceService, EquivalenceService>();
         services.AddScoped<BatchService>();
         services.AddScoped<IBatchService>(provider => provider.GetRequiredService<BatchService>());

@@ -12,7 +12,7 @@
     <input type="hidden" asp-for="VersionId" />
     <input type="hidden" asp-for="RowVersion" />
     <input type="hidden" asp-for="LineId" />
-    <confirmation effect="@($"{course.CourseCode} {course.Title} leaves this draft, together with every prerequisite link to it. A draft is not history yet, so nothing of it is kept.")"
+    <confirmation effect="@($"{course.CourseCode} {course.Title} leaves this draft, together with its course outcomes and every prerequisite link to it. A draft is not history yet, so nothing of it is kept.")"
                   button="Remove the course" cancel-url="@Url.Action("Details", new { id = version.Id })">
     </confirmation>
 </form>

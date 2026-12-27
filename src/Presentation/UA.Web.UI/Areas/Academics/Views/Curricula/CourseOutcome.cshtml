@@ -1,0 +1,65 @@
+@model CourseOutcomeViewModel
+@{
+    var course = Model.Course!;
+    var version = course.Version;
+    var title = Model.OutcomeId is null ? $"Add an outcome to {course.CourseCode}" : $"Change an outcome of {course.CourseCode}";
+    ViewData["Title"] = title;
+    var programOutcomes = course.ProgramOutcomes.ToDictionary(o => o.Id);
+    var strengths = Enumerable.Range(1, 3).Select(s => s.ToString(CultureInfo.InvariantCulture)).Select(s => new SelectListItem(s, s)).ToList();
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id })).Under("Objectives and outcomes", Url.Action("Outcomes", new { id = version.Id })).Under($"Outcomes of {course.CourseCode}", Url.Action("CourseOutcomes", new { id = version.Id, lineId = course.LineId }))' />
+<form asp-action="CourseOutcome" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="VersionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="LineId" />
+    <input type="hidden" asp-for="OutcomeId" />
+    <div class="mb-3">
+        <label asp-for="Number" class="form-label"></label>
+        <input asp-for="Number" type="text" class="form-control" inputmode="numeric" aria-describedby="number-help" />
+        <div id="number-help" class="form-text">1 is shown as CO1.</div>
+        <span asp-validation-for="Number" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <fieldset>
+        <legend class="form-label">Program outcomes that it supports</legend>
+        @if (course.ProgramOutcomes.Count == 0)
+        {
+            <empty-list>This version has no active program outcome yet. Save this outcome now, and map it after the program outcomes are written.</empty-list>
+        }
+        else
+        {
+            <p class="form-text">The strength is from 1 to 3; 3 is the strongest.</p>
+        }
+        @for (var i = 0; i < Model.Mappings.Count; i++)
+        {
+            if (!programOutcomes.TryGetValue(Model.Mappings[i].ProgramOutcomeId, out var outcome))
+            {
+                continue;
+            }
+            <div class="mb-3">
+                <input type="hidden" name="Mappings.Index" value="@i" />
+                <input type="hidden" asp-for="Mappings[i].ProgramOutcomeId" />
+                <label asp-for="Mappings[i].Strength" class="form-label text-break">PO@(outcome.Number) @outcome.Title</label>
+                <select asp-for="Mappings[i].Strength" asp-items="strengths" class="form-select">
+                    <option value="">Not mapped</option>
+                </select>
+                <span asp-validation-for="Mappings[i].Strength" class="text-danger"></span>
+            </div>
+        }
+    </fieldset>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the course outcome</button>
+        <a class="btn btn-link" asp-action="CourseOutcomes" asp-route-id="@version.Id" asp-route-lineId="@course.LineId">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

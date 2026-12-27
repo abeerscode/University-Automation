@@ -1,0 +1,39 @@
+@model OutcomeLineViewModel
+@{
+    var version = Model.Version!;
+    var title = $"{(version.RemovesForGood ? "Remove" : "Switch off")} {Model.Name}";
+    ViewData["Title"] = title;
+    var isCourseOutcome = Model.Kind == OutcomeKind.CourseOutcome;
+    var back = isCourseOutcome
+        ? Url.Action("CourseOutcomes", new { id = version.Id, lineId = Model.LineId })
+        : Url.Action("Outcomes", new { id = version.Id });
+    var mappings = Model.Kind == OutcomeKind.Objective ? "" : version.RemovesForGood ? ", together with its mappings" : ", and its mappings no longer count";
+    var effect = version.RemovesForGood
+        ? $"{Model.Name} leaves this draft{mappings}. A draft is not history yet, so nothing of it is kept."
+        : $"{Model.Name} is switched off{mappings}. It stays readable and can be switched on again.";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id })).Under("Objectives and outcomes", Url.Action("Outcomes", new { id = version.Id }))' />
+<form asp-action="RemoveOutcome" asp-route-id="" method="post" class="uas-box">
+    @if (!version.RemovesForGood)
+    {
+        <partial name="_RequiredNote" />
+    }
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="VersionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="Kind" />
+    <input type="hidden" asp-for="OutcomeId" />
+    <input type="hidden" asp-for="LineId" />
+    <confirmation effect="@effect" button="@(version.RemovesForGood ? "Remove it" : "Switch it off")" cancel-url="@back">
+        <p class="text-break">@Model.Text</p>
+        @if (!version.RemovesForGood)
+        {
+            <div class="mb-3">
+                <label asp-for="Reason" class="form-label uas-required"></label>
+                <textarea asp-for="Reason" class="form-control" rows="3" required></textarea>
+                <span asp-validation-for="Reason" class="text-danger"></span>
+            </div>
+        }
+    </confirmation>
+</form>

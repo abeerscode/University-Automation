@@ -31,7 +31,7 @@ public interface ICurriculumService
     /// <summary>Adds a course to a Draft, or changes one.</summary>
     Task SaveCourseAsync(SaveCurriculumCourseRequest request, CancellationToken cancellationToken = default);
 
-    /// <summary>Removes a course from a Draft, with the prerequisites that name it.</summary>
+    /// <summary>Removes a course from a Draft, with its course outcomes and the prerequisites that name it.</summary>
     Task RemoveCourseAsync(RemoveCurriculumCourseRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Replaces the prerequisites of a course of a Draft (BR-08).</summary>

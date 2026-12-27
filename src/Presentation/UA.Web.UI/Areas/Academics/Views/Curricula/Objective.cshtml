@@ -1,0 +1,34 @@
+@model ObjectiveViewModel
+@{
+    var version = Model.Version!;
+    var title = Model.OutcomeId is null ? "Add an objective" : "Change an objective";
+    ViewData["Title"] = title;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id })).Under("Objectives and outcomes", Url.Action("Outcomes", new { id = version.Id }))' />
+<form asp-action="Objective" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="VersionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="OutcomeId" />
+    <div class="mb-3">
+        <label asp-for="Number" class="form-label"></label>
+        <input asp-for="Number" type="text" class="form-control" inputmode="numeric" aria-describedby="number-help" />
+        <div id="number-help" class="form-text">1 is shown as PEO1.</div>
+        <span asp-validation-for="Number" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the objective</button>
+        <a class="btn btn-link" asp-action="Outcomes" asp-route-id="@version.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

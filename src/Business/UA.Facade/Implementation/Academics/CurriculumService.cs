@@ -28,7 +28,7 @@ internal sealed partial class CurriculumService(
     IRepository<CurriculumVersion> versions, IDraftLineRepository<CurriculumCourse> lines,
     IDraftLineRepository<CoursePrerequisite> prerequisites, IRepository<Course> courses, IRepository<Program> programs,
     IRepository<MarkScheme> markSchemes, IRepository<Batch> batches, IRepository<AuditEntry> auditEntries,
-    IConfigurationParameterService parameters,
+    OutcomeLines outcomeLines, IConfigurationParameterService parameters,
     IApprovalReferenceService approvalReferences, IAccessService access, ICurrentUser currentUser, IUnitOfWork unitOfWork)
     : ICurriculumService
 {
@@ -242,6 +242,7 @@ internal sealed partial class CurriculumService(
             .Where(p => p.CurriculumCourseId == line.Id || p.RequiredCurriculumCourseId == line.Id).ToListAsync(cancellationToken);
         foreach (var link in related)
             prerequisites.Remove(link);
+        await outcomeLines.RemoveOfCourseAsync(line.Id, cancellationToken);
         lines.Remove(line);
         versions.Update(version);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -382,6 +383,7 @@ internal sealed partial class CurriculumService(
             {
                 CurriculumCourse = copies[link.CurriculumCourseId], RequiredCurriculumCourse = copies[link.RequiredCurriculumCourseId]
             });
+        await outcomeLines.CopyAsync(sourceId, version, copies, cancellationToken);
     }
 
     /// <summary>A line keeps a prerequisite only while the required course is finished before it starts (BR-08).</summary>
@@ -408,7 +410,7 @@ internal sealed partial class CurriculumService(
         }
     }
 
-    /// <summary>BR-43: nobody approves a curriculum they wrote, or a line of it.</summary>
+    /// <summary>BR-43: nobody approves a curriculum they wrote, or a line, an objective or an outcome of it.</summary>
     private async Task CheckAuthorsAsync(CurriculumVersion version, List<LineRow> courseLines, CancellationToken cancellationToken)
     {
         var lineIds = courseLines.Select(l => l.Id).ToList();
@@ -422,7 +424,7 @@ internal sealed partial class CurriculumService(
                 || (e.EntityName == LineTable && e.Changes.Any(c => c.FieldName == nameof(CurriculumCourse.CurriculumVersionId) && c.NewValue == key)))
             .Select(e => e.UserAccountId).Distinct().ToListAsync(cancellationToken);
         var authors = courseLines.SelectMany(l => new[] { l.CreatedBy, l.UpdatedBy })
-            .Concat(linkAuthors).Concat(audited).Append(version.CreatedBy).Append(version.UpdatedBy).Distinct();
+            .Concat(linkAuthors).Concat(audited).Concat(await outcomeLines.FindAuthorsAsync(version.Id, lineIds, cancellationToken)).Append(version.CreatedBy).Append(version.UpdatedBy).Distinct();
         foreach (var author in authors)
             if (SeparationOfDuties.FindApprovalProblem(currentUser.UserId, author) is { } problem)
                 throw new BusinessRuleException(SeparationOfDuties.RuleId, problem);

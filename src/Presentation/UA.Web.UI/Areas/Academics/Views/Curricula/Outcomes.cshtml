@@ -1,0 +1,84 @@
+@model VersionOutcomesDto
+@{
+    var version = Model.Version;
+    var title = "Objectives and outcomes";
+    ViewData["Title"] = title;
+    var add = version.CanEdit ? " Add the first one with the button above." : "";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id }))' />
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <status-label state="@StatusLabels.For(version.Status)">@version.Status</status-label>
+    <span>@version.ProgramName, @version.DepartmentCode</span>
+</div>
+@if (version.CanEdit && !version.RemovesForGood)
+{
+    <p class="uas-muted">The courses of an approved version are fixed, but its objectives and outcomes can still be written. A line is switched off instead of removed, and every change is in the audit log.</p>
+}
+
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Program educational objectives (PEO)</h2>
+    @if (version.CanEdit)
+    {
+        <p><a class="btn btn-sm btn-outline-secondary" asp-action="Objective" asp-route-id="@version.Id">Add an objective</a></p>
+    }
+    <partial name="_OutcomeLines" model='new OutcomeLinesViewModel(version, OutcomeKind.Objective, "PEO", "Objective", Model.Objectives, "No objective is written yet." + add)' />
+</div>
+
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Program outcomes (PO)</h2>
+    @if (version.CanEdit)
+    {
+        <p><a class="btn btn-sm btn-outline-secondary" asp-action="ProgramOutcome" asp-route-id="@version.Id">Add a program outcome</a></p>
+    }
+    <partial name="_OutcomeLines" model='new OutcomeLinesViewModel(version, OutcomeKind.ProgramOutcome, "PO", "Outcome", Model.ProgramOutcomes, "No program outcome is written yet." + add)' />
+</div>
+
+<div class="uas-box">
+    <h2 class="uas-box-title">Course outcomes (CO)</h2>
+    @if (Model.Courses.Count == 0)
+    {
+        <empty-list>This version has no course yet. Add its courses first; then each course gets its outcomes here.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Course</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Semester</th>
+                        <th scope="col" class="text-end">Outcomes</th>
+                        <th scope="col">Mapping</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var course in Model.Courses)
+                    {
+                        <tr>
+                            <td class="text-nowrap"><a asp-action="CourseOutcomes" asp-route-id="@version.Id" asp-route-lineId="@course.LineId">@course.CourseCode</a></td>
+                            <td>@course.Title</td>
+                            <td class="text-nowrap">Year @course.YearNo, Semester @course.SemesterNo</td>
+                            <td class="text-end">@course.OutcomeCount</td>
+                            <td>
+                                @if (course.OutcomeCount == 0)
+                                {
+                                    <status-label state="Wait">Not written</status-label>
+                                }
+                                else if (course.UnmappedCount > 0)
+                                {
+                                    <status-label state="Wait">@course.UnmappedCount not mapped</status-label>
+                                }
+                                else
+                                {
+                                    <status-label state="On">Mapped</status-label>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

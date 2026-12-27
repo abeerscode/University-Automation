@@ -15,7 +15,7 @@ namespace UA.Web.UI.Areas.Academics.Controllers;
 /// </summary>
 [Area("Academics")]
 [Authorize(Policy = Permissions.CurriculumView)]
-public class CurriculaController(ICurriculumService curricula) : Controller
+public partial class CurriculaController(ICurriculumService curricula, IOutcomeService outcomes) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CurriculumListViewModel model, CancellationToken cancellationToken)

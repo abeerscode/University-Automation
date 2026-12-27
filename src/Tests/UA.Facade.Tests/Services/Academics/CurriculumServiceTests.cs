@@ -3,6 +3,7 @@ using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Academics.Enums;
 using UA.Entities.Administration;
+using UA.Entities.Common;
 using UA.Entities.Examinations;
 using UA.Facade.DTO.Academics;
 using UA.Facade.DTO.Administration;
@@ -35,6 +36,10 @@ public class CurriculumServiceTests
     private readonly List<MarkScheme> _schemes = [];
     private readonly List<Batch> _batches = [];
     private readonly List<AuditEntry> _audit = [];
+    private readonly List<ProgramObjective> _objectives = [];
+    private readonly List<ProgramOutcome> _programOutcomes = [];
+    private readonly List<CourseOutcome> _courseOutcomes = [];
+    private readonly List<CourseOutcomeMap> _maps = [];
     private readonly IConfigurationParameterService _parameters = Substitute.For<IConfigurationParameterService>();
     private readonly IApprovalReferenceService _references = Substitute.For<IApprovalReferenceService>();
     private readonly IAccessService _access = Substitute.For<IAccessService>();
@@ -69,7 +74,9 @@ public class CurriculumServiceTests
             .Returns(55);
         _service = new CurriculumService(
             _versions.AsRepository(), _lines.AsDraftLineRepository(), _links.AsDraftLineRepository(), _courses.AsRepository(),
-            _programs.AsRepository(), _schemes.AsRepository(), _batches.AsRepository(), _audit.AsRepository(), _parameters, _references, _access, _user, _unitOfWork);
+            _programs.AsRepository(), _schemes.AsRepository(), _batches.AsRepository(), _audit.AsRepository(),
+            new OutcomeLines(_objectives.AsDraftLineRepository(), _programOutcomes.AsDraftLineRepository(), _courseOutcomes.AsDraftLineRepository(),
+                _maps.AsDraftLineRepository(), _audit.AsRepository()), _parameters, _references, _access, _user, _unitOfWork);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -269,6 +276,82 @@ public class CurriculumServiceTests
     }
 
     [Fact]
+    public async Task FRACA03_A_copied_draft_starts_with_the_active_objectives_outcomes_and_mappings()
+    {
+        var old = Version(1, 1, CurriculumStatus.Approved);
+        Outcomes(old, Line(old, "CSE 1101", 1, 1, 3m, 1));
+        _programOutcomes.Add(new ProgramOutcome { Id = 2, CurriculumVersionId = old.Id, OutcomeNo = 2, Title = "Off", IsActive = false });
+        _maps.Add(new CourseOutcomeMap { Id = 2, CourseOutcomeId = 1, ProgramOutcomeId = 2, Strength = 1 });
+
+        var id = await _service.CreateAsync(new CreateCurriculumRequest(1, 2027, old.Id), Token);
+
+        var draft = _versions.Single(v => v.Id == id);
+        Assert.Equal("Lead", _objectives.Single(o => o.CurriculumVersion == draft).Description);
+        var programOutcome = _programOutcomes.Single(o => o.CurriculumVersion == draft);
+        var courseOutcome = _courseOutcomes.Single(o => o.CurriculumCourse == draft.Courses.Single());
+        var map = _maps.Single(m => m.CourseOutcome == courseOutcome);
+        Assert.Equal((programOutcome, (byte)3), (map.ProgramOutcome, map.Strength));
+        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task FRACA03_Removing_a_course_of_a_draft_also_removes_its_outcomes()
+    {
+        var version = Version(1, 1, CurriculumStatus.Draft);
+        var line = Line(version, "CSE 1101", 1, 1, 3m, 1);
+        Outcomes(version, line);
+
+        await _service.RemoveCourseAsync(new RemoveCurriculumCourseRequest(version.Id, StampText, line.Id), Token);
+
+        Assert.Empty(_courseOutcomes);
+        Assert.Empty(_maps);
+        Assert.Single(_programOutcomes);
+    }
+
+    [Theory]
+    [InlineData("objective")]
+    [InlineData("program outcome")]
+    [InlineData("course outcome")]
+    [InlineData("mapping")]
+    public async Task BR43_The_writer_of_an_objective_an_outcome_or_a_mapping_cannot_approve_the_version(string what)
+    {
+        var draft = FullDraft(year: 2027);
+        Outcomes(draft, _lines[0]);
+        AuditableEntity written = what switch
+        {
+            "objective" => _objectives[0],
+            "program outcome" => _programOutcomes[0],
+            "course outcome" => _courseOutcomes[0],
+            _ => _maps[0]
+        };
+        written.UpdatedBy = RegistrarUser;
+
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            _service.ApproveAsync(new ApproveCurriculumRequest(draft.Id, StampText, "AC-CUR-2026-0001"), Token));
+
+        Assert.Equal("BR-43", error.RuleId);
+    }
+
+    [Theory]
+    [InlineData("aca.ProgramOutcome", "CurriculumVersionId")]
+    [InlineData("aca.CourseOutcome", "CurriculumCourseId")]
+    [InlineData("aca.CourseOutcomeMap", "CourseOutcomeId")]
+    public async Task BR43_An_earlier_writer_of_an_outcome_found_in_the_audit_log_cannot_approve(string table, string field)
+    {
+        var draft = FullDraft(year: 2027);
+        Outcomes(draft, _lines[0]);
+        var entry = new AuditEntry { Id = 1, EntityName = table, EntityKey = "999", UserAccountId = RegistrarUser };
+        // The version, its first course and its course outcome all have the ID 1.
+        entry.Changes.Add(new AuditEntryChange { FieldName = field, NewValue = "1" });
+        _audit.Add(entry);
+
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            _service.ApproveAsync(new ApproveCurriculumRequest(draft.Id, StampText, "AC-CUR-2026-0001"), Token));
+
+        Assert.Equal("BR-43", error.RuleId);
+    }
+
+    [Fact]
     public async Task BR41_Approval_stores_the_Academic_Council_reference_and_the_version_it_replaces()
     {
         var old = Version(1, 1, CurriculumStatus.Approved, year: 2020);
@@ -454,6 +537,15 @@ public class CurriculumServiceTests
         _lines.Add(line);
         version.Courses.Add(line);
         return line;
+    }
+
+    /// <summary>One objective, one program outcome and one course outcome mapped to it with strength 3.</summary>
+    private void Outcomes(CurriculumVersion version, CurriculumCourse line)
+    {
+        _objectives.Add(new ProgramObjective { Id = 1, CurriculumVersionId = version.Id, ObjectiveNo = 1, Description = "Lead", CreatedBy = Writer });
+        _programOutcomes.Add(new ProgramOutcome { Id = 1, CurriculumVersionId = version.Id, OutcomeNo = 1, Title = "Knowledge", CreatedBy = Writer });
+        _courseOutcomes.Add(new CourseOutcome { Id = 1, CurriculumCourseId = line.Id, OutcomeNo = 1, Description = "Explain", CreatedBy = Writer });
+        _maps.Add(new CourseOutcomeMap { Id = 1, CourseOutcomeId = 1, ProgramOutcomeId = 1, Strength = 3, CreatedBy = Writer });
     }
 
     private void Link(CurriculumCourse course, CurriculumCourse required) =>

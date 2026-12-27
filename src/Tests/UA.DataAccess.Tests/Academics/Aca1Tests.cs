@@ -288,6 +288,53 @@ public sealed class Aca1Tests(SqlServerFixture fixture) : IAsyncLifetime
         Assert.NotNull(after.UpdatedAt);
     }
 
+    [Fact]
+    public async Task FRACA03_Outcomes_round_trip_are_audited_and_leave_only_a_draft()
+    {
+        var version = await NewDraftVersionAsync();
+        var course = NewCurriculumCourse(version, await NewCourseAsync("CSE 1107"), 1);
+        version.Courses.Add(course);
+        var programOutcome = new ProgramOutcome { CurriculumVersion = version, OutcomeNo = 1, Title = "প্রকৌশল জ্ঞান" };
+        var courseOutcome = new CourseOutcome { CurriculumCourse = course, OutcomeNo = 1, Description = "Explain pointers" };
+        var map = new CourseOutcomeMap { CourseOutcome = courseOutcome, ProgramOutcome = programOutcome, Strength = 3 };
+        _context.AddRange(new ProgramObjective { CurriculumVersion = version, ObjectiveNo = 1, Description = "Lead" }, programOutcome, map);
+        await SaveAsync(version);
+
+        var saved = await _context.Set<CourseOutcomeMap>().Include(m => m.CourseOutcome).Include(m => m.ProgramOutcome).SingleAsync(m => m.Id == map.Id, Token);
+        Assert.Equal(((byte)3, "প্রকৌশল জ্ঞান", true), (saved.Strength, saved.ProgramOutcome.Title, saved.IsActive));
+        var courseOutcomeKey = courseOutcome.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(await _context.Set<AuditEntry>().AnyAsync(e => e.EntityName == "aca.CourseOutcomeMap"
+            && e.Changes.Any(c => c.FieldName == nameof(CourseOutcomeMap.CourseOutcomeId) && c.NewValue == courseOutcomeKey), Token));
+
+        _context.RemoveRange(saved, saved.CourseOutcome);
+        await _context.SaveChangesAsync(Token);
+        _context.ChangeTracker.Clear();
+
+        var approved = await _context.CurriculumVersions.SingleAsync(v => v.Id == version.Id, Token);
+        approved.Status = CurriculumStatus.Approved;
+        approved.ApprovalRecord = NewApproval("AC-CUR-2027-0003");
+        await _context.SaveChangesAsync(Token);
+        _context.Remove(await _context.Set<ProgramOutcome>().SingleAsync(o => o.Id == programOutcome.Id, Token));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _context.SaveChangesAsync(Token));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    public async Task FRACA03_The_strength_of_a_mapping_is_1_to_3(byte strength)
+    {
+        var version = await NewDraftVersionAsync();
+        var course = NewCurriculumCourse(version, await NewCourseAsync("CSE 1108"), 1);
+        var programOutcome = new ProgramOutcome { CurriculumVersion = version, OutcomeNo = 1, Title = "Knowledge" };
+        var courseOutcome = new CourseOutcome { CurriculumCourse = course, OutcomeNo = 1, Description = "Explain" };
+        _context.AddRange(programOutcome, courseOutcome);
+        await _context.SaveChangesAsync(Token);
+        _context.ChangeTracker.Clear();
+
+        await AssertRefusedAsync("CK_CourseOutcomeMap_Strength",
+            new CourseOutcomeMap { CourseOutcomeId = courseOutcome.Id, ProgramOutcomeId = programOutcome.Id, Strength = strength });
+    }
+
     private Task<List<string>> AllowedRolesAsync(string permission) => _context.RolePermissions
         .Where(p => p.Permission.Code == permission && p.IsAllowed).Select(p => p.Role.Code).OrderBy(c => c).ToListAsync(Token);
 

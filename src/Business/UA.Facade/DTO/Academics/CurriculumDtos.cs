@@ -38,7 +38,7 @@ public sealed record CopySourceDto(int Id, int ProgramId, string Name);
 
 public sealed record MarkSchemeOptionDto(int Id, string Name, string CourseType);
 
-/// <param name="CopyFromVersionId">A version of the same program whose courses and prerequisites the draft starts with.</param>
+/// <param name="CopyFromVersionId">A version of the same program whose courses, prerequisites, objectives and outcomes the draft starts with.</param>
 public sealed record CreateCurriculumRequest(int ProgramId, short EffectiveFromYear, int? CopyFromVersionId);
 
 public sealed record ChangeCurriculumYearRequest(int VersionId, string RowVersion, short EffectiveFromYear);

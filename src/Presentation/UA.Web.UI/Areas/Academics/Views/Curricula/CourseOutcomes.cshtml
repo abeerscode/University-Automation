@@ -1,0 +1,41 @@
+@model CourseOutcomesDto
+@{
+    var version = Model.Version;
+    var title = $"Outcomes of {Model.CourseCode}";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title)
+    {
+        ButtonText = version.CanEdit ? "Add a course outcome" : null,
+        ButtonUrl = version.CanEdit ? Url.Action("CourseOutcome", new { id = version.Id, lineId = Model.LineId }) : null
+    }.Under("Curricula", Url.Action("Index")).Under($"{version.ProgramCode}, version {version.VersionNo}", Url.Action("Details", new { id = version.Id }))
+        .Under("Objectives and outcomes", Url.Action("Outcomes", new { id = version.Id }));
+    var table = new OutcomeLinesViewModel(version, OutcomeKind.CourseOutcome, "CO", "Course outcome",
+        [.. Model.Outcomes.Select(o => new OutcomeLineDto(o.Id, o.Number, null, o.Description, o.IsActive))],
+        "No outcome is written for this course yet." + (version.CanEdit ? " Add the first one with \"Add a course outcome\"." : ""), Model.LineId)
+    {
+        MappedTo = Model.ProgramOutcomes, CourseOutcomes = Model.Outcomes
+    };
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">@Model.CourseCode @Model.Title, Year @Model.YearNo, Semester @Model.SemesterNo. The columns PO1, PO2 and so on show how strongly each course outcome supports a program outcome, from 1 to 3.</p>
+@if (Model.ProgramOutcomes.Count == 0)
+{
+    <div class="uas-message">This version has no active program outcome yet, so the course outcomes cannot be mapped. Write the program outcomes first.</div>
+}
+<div class="uas-box">
+    <partial name="_OutcomeLines" model="table" />
+</div>
+@if (Model.ProgramOutcomes.Count > 0)
+{
+    <div class="uas-box mt-3">
+        <h2 class="uas-box-title">Program outcomes</h2>
+        <dl class="row mb-0">
+            @foreach (var outcome in Model.ProgramOutcomes)
+            {
+                <dt class="col-3 col-sm-2">PO@(outcome.Number)</dt>
+                <dd class="col-9 col-sm-10 text-break">@outcome.Title</dd>
+            }
+        </dl>
+    </div>
+}

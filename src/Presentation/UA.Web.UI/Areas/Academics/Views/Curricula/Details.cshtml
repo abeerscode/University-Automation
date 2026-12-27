@@ -46,23 +46,21 @@
     </dl>
 </div>
 
-@if (Model.CanEdit || Model.CanApprove || Model.CanWithdraw)
-{
-    <div class="d-flex flex-wrap gap-2 mb-3">
-        @if (Model.CanApprove)
-        {
-            <a class="btn btn-primary" asp-action="Approve" asp-route-id="@Model.Id">Record the approval</a>
-        }
-        @if (Model.CanEdit)
-        {
-            <a class="btn btn-outline-secondary" asp-action="Year" asp-route-id="@Model.Id">Change the year</a>
-        }
-        @if (Model.CanWithdraw)
-        {
-            <a class="btn btn-outline-danger" asp-action="Withdraw" asp-route-id="@Model.Id">Withdraw</a>
-        }
-    </div>
-}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    @if (Model.CanApprove)
+    {
+        <a class="btn btn-primary" asp-action="Approve" asp-route-id="@Model.Id">Record the approval</a>
+    }
+    <a class="btn btn-outline-secondary" asp-action="Outcomes" asp-route-id="@Model.Id">Objectives and outcomes</a>
+    @if (Model.CanEdit)
+    {
+        <a class="btn btn-outline-secondary" asp-action="Year" asp-route-id="@Model.Id">Change the year</a>
+    }
+    @if (Model.CanWithdraw)
+    {
+        <a class="btn btn-outline-danger" asp-action="Withdraw" asp-route-id="@Model.Id">Withdraw</a>
+    }
+</div>
 
 @if (Model.CreditProblems.Count > 0 || Model.OtherProblems.Count > 0)
 {

@@ -25,7 +25,7 @@ public static class AreaNavigation
         new("Students", ModuleCodes.Students, Policies.Students),
         new("Academics", ModuleCodes.Academics, Policies.Academics,
             new AreaPage("Programs", "Departments and programs", "See each department's program, seats, sections, credits and attendance thresholds.", Permissions.CurriculumView),
-            new AreaPage("Curricula", "Curricula", "Write curriculum versions, their courses and prerequisites, and record their approval.", Permissions.CurriculumView),
+            new AreaPage("Curricula", "Curricula", "Write curriculum versions, their courses, prerequisites, objectives and outcomes, and record their approval.", Permissions.CurriculumView),
             new AreaPage("Equivalences", "Course equivalences", "Match the courses of an old curriculum version with those of a newer one, and approve the table.", Permissions.CurriculumView),
             new AreaPage("Batches", "Batches and sections", "See the batches with their curriculum and sections, and make those of the new year.", Permissions.BatchView),
             new AreaPage("Calendar", "Academic calendar", "Set the dates and holidays of each semester, and publish them.", Permissions.CalendarManage),
