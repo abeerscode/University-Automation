@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Write notices";
     var result = Model.Result!;
+    var hasActions = result.Items.Any(n => n.MayEdit);
     var statuses = new[] { "Draft", "PendingApproval", "Published", "Rejected", "Withdrawn" }.Select(s => new SelectListItem(DisplayText.Words(s), s));
     var top = new PageTopViewModel("Write notices") { ButtonText = "Write a notice", ButtonUrl = Url.Action("Edit", new { id = "" }) }
         .Under("Administration", Url.Action("Index", "Home"));
@@ -33,6 +34,10 @@
                         <th scope="col">Written by</th>
                         <th scope="col">Shown until</th>
                         <th scope="col">Status</th>
+                        @if (hasActions)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -44,6 +49,15 @@
                             <td class="text-break">@notice.Author, @DisplayText.Show(notice.CreatedAt)</td>
                             <td class="text-nowrap">@(notice.ExpiresOn is null ? "No end" : DisplayText.Show(notice.ExpiresOn))</td>
                             <td><status-label state="@StatusLabels.For(notice.Status)">@DisplayText.Words(notice.Status)</status-label></td>
+                            @if (hasActions)
+                            {
+                                <td class="uas-actions">
+                                    @if (notice.MayEdit)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@notice.Id">Edit<span class="visually-hidden"> @notice.Title</span></a>
+                                    }
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>

@@ -6,6 +6,7 @@
     var types = (await Reference.GetApprovalTypesAsync()).Select(t => new SelectListItem(t.Name, t.Code));
     var result = Model.Result!;
     var mayRecord = (await AuthorizationService.AuthorizeAsync(User, Permissions.ApprovalRecord)).Succeeded;
+    var hasActions = mayRecord;
     var top = new PageTopViewModel("Approval records")
     {
         ButtonText = mayRecord ? "Record a decision" : null,
@@ -43,6 +44,10 @@
                         <th scope="col">Type</th>
                         <th scope="col">Decided by</th>
                         <th scope="col">Date</th>
+                        @if (hasActions)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -60,6 +65,15 @@
                             <td>@record.TypeName</td>
                             <td>@record.BodyName@(record.DepartmentName is null ? "" : $", {record.DepartmentName}")</td>
                             <td class="text-nowrap">@DisplayText.Show(record.DecisionDate)</td>
+                            @if (hasActions)
+                            {
+                                <td class="uas-actions">
+                                    @if (record.IsCurrent)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Correct" asp-route-id="@record.Id">Correct<span class="visually-hidden"> @record.ReferenceNo</span></a>
+                                    }
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>

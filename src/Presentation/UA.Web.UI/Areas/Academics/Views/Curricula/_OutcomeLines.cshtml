@@ -22,7 +22,7 @@ else
                     <th scope="col">Status</th>
                     @if (Model.Version.CanEdit)
                     {
-                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        <th scope="col" class="text-end">Actions</th>
                     }
                 </tr>
             </thead>
@@ -51,7 +51,7 @@ else
                         @if (Model.Version.CanEdit)
                         {
                             <td class="uas-actions">
-                                <a class="btn btn-sm btn-outline-secondary" asp-action="@Model.Kind.ToString()" asp-route-id="@Model.Version.Id" asp-route-lineId="@Model.LineId" asp-route-outcomeId="@line.Id" aria-label="Change @name">Change</a>
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="@Model.Kind.ToString()" asp-route-id="@Model.Version.Id" asp-route-lineId="@Model.LineId" asp-route-outcomeId="@line.Id" aria-label="Edit @name">Edit</a>
                                 @if (line.IsActive)
                                 {
                                     <a class="btn btn-sm btn-outline-danger" asp-action="RemoveOutcome" asp-route-id="@Model.Version.Id" asp-route-kind="@Model.Kind" asp-route-lineId="@Model.LineId" asp-route-outcomeId="@line.Id"

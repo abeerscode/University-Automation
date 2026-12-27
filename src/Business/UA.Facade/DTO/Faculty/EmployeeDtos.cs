@@ -13,9 +13,10 @@ public sealed record EmployeeSearchRequest(
 /// <param name="Teaching">The designation as a teacher; null for a person who does not teach.</param>
 /// <param name="StaffPost">The designation in an office or department; null without such a post.</param>
 /// <param name="Places">The codes of the departments and the office.</param>
+/// <param name="MayEdit">The user may change the names and the reference.</param>
 public sealed record EmployeeListItemDto(
     int Id, string EmployeeReference, string Name, string? Teaching, string? FacultyType, string? StaffPost, IReadOnlyList<string> Places,
-    string Status);
+    string Status, bool MayEdit);
 
 /// <summary>The profile of a faculty or staff member (FR-FAC-01 to FR-FAC-04).</summary>
 /// <param name="RowVersion">A change names it, so that two people do not overwrite each other (SR-12).</param>

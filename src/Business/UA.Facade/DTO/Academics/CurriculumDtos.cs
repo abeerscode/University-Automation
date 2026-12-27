@@ -3,9 +3,10 @@ namespace UA.Facade.DTO.Academics;
 /// <param name="Status">Draft, Approved or Withdrawn; null for all.</param>
 public sealed record CurriculumSearchRequest(int? DepartmentId, string? Status, int PageNumber);
 
+/// <param name="MayEdit">It is a draft, and the user writes the curricula of the department.</param>
 public sealed record CurriculumListItemDto(
     int Id, string DepartmentCode, string ProgramCode, int VersionNo, short EffectiveFromYear, string Status, string? ReferenceNo,
-    decimal TotalCredits);
+    decimal TotalCredits, bool MayEdit);
 
 /// <summary>One curriculum version with its courses by year and semester (FR-ACA-02).</summary>
 /// <param name="CreditProblems">Why the credits do not meet BR-06 yet; an approval is refused while there are any.</param>

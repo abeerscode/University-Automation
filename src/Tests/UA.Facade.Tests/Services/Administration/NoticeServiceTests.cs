@@ -184,6 +184,26 @@ public class NoticeServiceTests
     }
 
     [Fact]
+    public async Task UI39_The_list_offers_Edit_only_for_a_notice_that_can_be_changed_now()
+    {
+        Existing(NoticeStatus.Published);
+        Existing(NoticeStatus.PendingApproval, isPublic: true);
+        Existing(NoticeStatus.Draft);
+        Existing(NoticeStatus.Published).Notice.WithdrawnAt = _clock.Now;
+        Assert.Equal([1, 3], await EditableAsync());
+
+        _user.UserId = Approver; // the draft belongs to the author
+        Assert.Equal([1], await EditableAsync());
+
+        async Task<IEnumerable<int>> EditableAsync()
+        {
+            var items = (await _service.ListAsync(null, 1, Token)).Items;
+            Assert.Equal(4, items.Count);
+            return items.Where(n => n.MayEdit).Select(n => n.Id).Order();
+        }
+    }
+
+    [Fact]
     public async Task SR04_Writers_and_approvers_reach_only_their_department()
     {
         var version = Existing(NoticeStatus.PendingApproval, isPublic: true, departmentId: 2);

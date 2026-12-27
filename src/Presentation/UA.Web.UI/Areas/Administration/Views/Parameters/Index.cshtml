@@ -1,6 +1,7 @@
 @model IReadOnlyList<ParameterListItemDto>
 @{
     ViewData["Title"] = "Configuration parameters";
+    var hasActions = Model.Any(p => p.MayEdit);
     var modules = new Dictionary<string, string>
     {
         ["ADM"] = "Admission", ["STU"] = "Students", ["ACA"] = "Academics", ["EXM"] = "Examinations", ["FIN"] = "Finance",
@@ -20,7 +21,13 @@
     <div class="uas-box table-responsive">
         <table class="table mb-0">
             <thead>
-                <tr><th scope="col">Parameter</th><th scope="col">Value</th><th scope="col">Changed by</th><th scope="col">Notes</th></tr>
+                <tr>
+                    <th scope="col">Parameter</th><th scope="col">Value</th><th scope="col">Changed by</th><th scope="col">Notes</th>
+                    @if (hasActions)
+                    {
+                        <th scope="col" class="text-end">Actions</th>
+                    }
+                </tr>
             </thead>
             <tbody>
                 @foreach (var parameter in module)
@@ -30,6 +37,15 @@
                         <td class="text-break">@parameter.Value</td>
                         <td>@parameter.OwnerRole</td>
                         <td class="small">@string.Join(" ", parameter.Notes)</td>
+                        @if (hasActions)
+                        {
+                            <td class="uas-actions">
+                                @if (parameter.MayEdit)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="@(parameter.IsPerDepartment ? "Details" : "Change")" asp-route-id="@parameter.Id">Edit<span class="visually-hidden"> @parameter.Name</span></a>
+                                }
+                            </td>
+                        }
                     </tr>
                 }
             </tbody>

@@ -62,12 +62,17 @@ internal sealed class OfferingService(
             .Select(o => new
             {
                 o.Id, o.CurriculumCourse.Course.Code, o.CurriculumCourse.Title, o.CurriculumCourse.Credits, o.CurriculumCourse.CourseType,
-                ProgramCode = o.Section.Batch.Program.Code, o.Section.Batch.AdmissionYear, SectionName = o.Section.Name, o.Status
+                ProgramCode = o.Section.Batch.Program.Code, o.Section.Batch.AdmissionYear, SectionName = o.Section.Name, o.Status,
+                o.Section.Batch.Program.DepartmentId, o.RowVersion
             })
             .ToListAsync(cancellationToken);
+        var term = await terms.Query().AsNoTracking().SingleOrDefaultAsync(t => t.Id == request.TermId, cancellationToken);
+        var isOpen = term is not null && FindEndedProblem(term) is null;
+        var manage = await access.FindScopeAsync(Permissions.OfferingManage, cancellationToken);
         return new PagedResult<OfferingListItemDto>(
             [.. rows.Select(o => new OfferingListItemDto(
-                o.Id, o.Code, o.Title, o.Credits, o.CourseType.ToString(), o.ProgramCode, o.AdmissionYear, o.SectionName, o.Status.ToString()))],
+                o.Id, o.Code, o.Title, o.Credits, o.CourseType.ToString(), o.ProgramCode, o.AdmissionYear, o.SectionName, o.Status.ToString(),
+                isOpen && manage.Covers(o.DepartmentId), Convert.ToBase64String(o.RowVersion)))],
             page, ListPaging.PageSize, total);
     }
 

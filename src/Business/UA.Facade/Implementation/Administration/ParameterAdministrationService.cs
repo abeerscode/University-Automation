@@ -29,9 +29,13 @@ internal sealed class ParameterAdministrationService(
         var rows = await parameters.Query().AsNoTracking().AsSplitQuery()
             .Include(p => p.OwnerRole).Include(p => p.Values.Where(v => v.IsCurrent)).ThenInclude(v => v.Department)
             .OrderBy(p => p.Id).ToListAsync(cancellationToken);
+        var scopes = new Dictionary<string, AccessScopeDto>();
+        foreach (var role in rows.Select(p => p.OwnerRole.Code).Distinct())
+            scopes[role] = await access.FindScopeAsync(Permissions.ParameterManage, role, cancellationToken);
         return [.. rows.Select(p => new ParameterListItemDto(
             p.Id, p.Code[..p.Code.IndexOf('.', StringComparison.Ordinal)], p.Name, Show(InForce(p.Values, null)!.Value, p.Unit),
-            p.OwnerRole.Name, [.. Notes(p)]))];
+            p.OwnerRole.Name, [.. Notes(p)], p.IsPerDepartment,
+            scopes[p.OwnerRole.Code].IsUniversityWide || (p.IsPerDepartment && scopes[p.OwnerRole.Code].DepartmentIds.Count > 0)))];
     }
 
     public async Task<ParameterDetailsDto> GetAsync(int id, CancellationToken cancellationToken = default)

@@ -51,14 +51,16 @@ internal sealed class CurriculumService(
             .Skip((page - 1) * ListPaging.PageSize).Take(ListPaging.PageSize)
             .Select(v => new
             {
-                v.Id, DepartmentCode = v.Program.Department.Code, ProgramCode = v.Program.Code, v.VersionNo, v.EffectiveFromYear,
+                v.Id, v.Program.DepartmentId, DepartmentCode = v.Program.Department.Code, ProgramCode = v.Program.Code, v.VersionNo, v.EffectiveFromYear,
                 v.Status, ReferenceNo = v.ApprovalRecord == null ? null : v.ApprovalRecord.ReferenceNo,
                 Credits = v.Courses.Sum(c => c.Credits)
             })
             .ToListAsync(cancellationToken);
+        var edit = await access.FindScopeAsync(Permissions.CurriculumEdit, cancellationToken);
         return new PagedResult<CurriculumListItemDto>(
             [.. rows.Select(v => new CurriculumListItemDto(
-                v.Id, v.DepartmentCode, v.ProgramCode, v.VersionNo, v.EffectiveFromYear, v.Status.ToString(), v.ReferenceNo, v.Credits))],
+                v.Id, v.DepartmentCode, v.ProgramCode, v.VersionNo, v.EffectiveFromYear, v.Status.ToString(), v.ReferenceNo, v.Credits,
+                v.Status == CurriculumStatus.Draft && edit.Covers(v.DepartmentId)))],
             page, ListPaging.PageSize, total);
     }
 

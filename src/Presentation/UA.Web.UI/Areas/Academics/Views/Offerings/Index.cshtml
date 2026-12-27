@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = "Offerings";
     var result = Model.Result;
+    var hasActions = result?.Items.Any(o => o.CanChange) == true;
     var terms = Model.Terms.Select(t => new SelectListItem(CalendarText.Semester(t.CalendarYear, t.SemesterNo), t.Id.ToString(CultureInfo.InvariantCulture)));
     var departments = (await Reference.GetDepartmentsAsync()).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
     var states = new[] { new SelectListItem("Active", "Active"), new SelectListItem("Cancelled", "Cancelled") };
@@ -71,6 +72,10 @@ else
                             <th scope="col">Type</th>
                             <th scope="col" class="text-end">Credits</th>
                             <th scope="col">Status</th>
+                        @if (hasActions)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
                         </tr>
                     </thead>
                     <tbody>
@@ -84,6 +89,23 @@ else
                                 <td>@DisplayText.Words(offering.CourseType)</td>
                                 <td class="text-end">@offering.Credits.ToString("0.0", CultureInfo.InvariantCulture)</td>
                                 <td><status-label state="@StatusLabels.For(offering.Status)">@offering.Status</status-label></td>
+                            @if (hasActions)
+                            {
+                                var name = $"{offering.CourseCode}, section {offering.SectionName}";
+                                <td class="uas-actions">
+                                    @if (offering.CanChange && offering.Status == "Active")
+                                    {
+                                        <a class="btn btn-sm btn-outline-danger" asp-action="Cancel" asp-route-id="@offering.Id">Cancel offering<span class="visually-hidden"> @name</span></a>
+                                    }
+                                    else if (offering.CanChange)
+                                    {
+                                        <form method="post" asp-action="Restore" asp-route-id="@offering.Id" class="d-inline">
+                                            <input type="hidden" name="rowVersion" value="@offering.RowVersion" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Set active again<span class="visually-hidden"> @name</span></button>
+                                        </form>
+                                    }
+                                </td>
+                            }
                             </tr>
                         }
                     </tbody>

@@ -274,6 +274,20 @@ public class ParameterAdministrationServiceTests
     }
 
     [Fact]
+    public async Task UI39_The_list_offers_a_change_only_to_the_role_that_owns_the_parameter()
+    {
+        // The Chairman of CSE: the parameters of the departments, not the one of the System Administrator.
+        Assert.Equal([Credits, CreditsMax], await EditableAsync());
+
+        _access.FindScopeAsync(Permissions.ParameterManage, Roles.DepartmentChairman, Arg.Any<CancellationToken>()).Returns(new AccessScopeDto(false, [], []));
+        _access.FindScopeAsync(Permissions.ParameterManage, Roles.SystemAdministrator, Arg.Any<CancellationToken>())
+            .Returns(new AccessScopeDto(true, [], [Roles.SystemAdministrator]));
+        Assert.Equal([Timeout], await EditableAsync());
+
+        async Task<IEnumerable<int>> EditableAsync() => (await _service.ListAsync(Token)).Where(p => p.MayEdit).Select(p => p.Id).Order();
+    }
+
+    [Fact]
     public async Task FRSEC08_The_page_shows_each_department_with_its_versions_and_who_may_change()
     {
         AddValue(_parameters[0], 1, 1, "16", new DateOnly(2026, 1, 1));

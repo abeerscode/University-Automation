@@ -78,11 +78,13 @@ internal sealed class EmployeeService(
 
         var ids = rows.Select(e => e.Id).ToList();
         var teacherPosts = (await teaching.AsNoTracking().Where(t => ids.Contains(t.EmployeeId))
-            .Select(t => new { t.EmployeeId, t.Designation, t.FacultyType, t.Department.Code }).ToListAsync(cancellationToken))
+            .Select(t => new { t.EmployeeId, t.Designation, t.FacultyType, t.DepartmentId, t.Department.Code }).ToListAsync(cancellationToken))
             .ToDictionary(t => t.EmployeeId);
         var staffPosts = (await working.AsNoTracking().Where(s => ids.Contains(s.EmployeeId))
-            .Select(s => new { s.EmployeeId, s.Designation, Code = s.Department != null ? s.Department.Code : s.Office!.Code })
+            .Select(s => new { s.EmployeeId, s.Designation, s.DepartmentId, Code = s.Department != null ? s.Department.Code : s.Office!.Code })
             .ToListAsync(cancellationToken)).ToDictionary(s => s.EmployeeId);
+        var facultyScope = await access.FindScopeAsync(Permissions.FacultyManage, cancellationToken);
+        var staffScope = await access.FindScopeAsync(Permissions.StaffManage, cancellationToken);
         return new PagedResult<EmployeeListItemDto>(
             [.. rows.Select(e =>
             {
@@ -90,7 +92,8 @@ internal sealed class EmployeeService(
                 var post = staffPosts.GetValueOrDefault(e.Id);
                 return new EmployeeListItemDto(e.Id, e.EmployeeReference, e.NameEnglish, teacher?.Designation.ToString(),
                     teacher?.FacultyType.ToString(), post?.Designation,
-                    [.. new[] { teacher?.Code, post?.Code }.OfType<string>().Distinct()], e.Status.ToString());
+                    [.. new[] { teacher?.Code, post?.Code }.OfType<string>().Distinct()], e.Status.ToString(),
+                    (teacher is null || facultyScope.Covers(teacher.DepartmentId)) && (post is null || staffScope.Covers(post.DepartmentId)));
             })],
             page, ListPaging.PageSize, total);
     }

@@ -49,14 +49,17 @@ internal sealed class EquivalenceService(
             .Skip((page - 1) * ListPaging.PageSize).Take(ListPaging.PageSize)
             .Select(e => new
             {
-                e.Id, DepartmentCode = e.OldCurriculumVersion.Program.Department.Code, ProgramCode = e.OldCurriculumVersion.Program.Code,
+                e.Id, e.OldCurriculumVersion.Program.DepartmentId, DepartmentCode = e.OldCurriculumVersion.Program.Department.Code,
+                ProgramCode = e.OldCurriculumVersion.Program.Code,
                 OldVersionNo = e.OldCurriculumVersion.VersionNo, NewVersionNo = e.NewCurriculumVersion.VersionNo, e.VersionNo, e.Status,
                 ReferenceNo = e.ApprovalRecord == null ? null : e.ApprovalRecord.ReferenceNo
             })
             .ToListAsync(cancellationToken);
+        var edit = await access.FindScopeAsync(Permissions.EquivalenceEdit, cancellationToken);
         return new PagedResult<EquivalenceListItemDto>(
             [.. rows.Select(e => new EquivalenceListItemDto(
-                e.Id, e.DepartmentCode, e.ProgramCode, e.OldVersionNo, e.NewVersionNo, e.VersionNo, e.Status.ToString(), e.ReferenceNo))],
+                e.Id, e.DepartmentCode, e.ProgramCode, e.OldVersionNo, e.NewVersionNo, e.VersionNo, e.Status.ToString(), e.ReferenceNo,
+                e.Status == EquivalenceStatus.Draft && edit.Covers(e.DepartmentId)))],
             page, ListPaging.PageSize, total);
     }
 

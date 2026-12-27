@@ -2,8 +2,11 @@ namespace UA.Facade.DTO.Administration;
 
 /// <param name="Value">The university value in force today, with its unit.</param>
 /// <param name="Notes">What else there is to know, such as a coming change or a department with its own value.</param>
+/// <param name="IsPerDepartment">Each department may have its own value, so the details page says whose value to change.</param>
+/// <param name="MayEdit">The user holds the role that changes it, for the university or for a department.</param>
 public sealed record ParameterListItemDto(
-    int Id, string ModuleCode, string Name, string Value, string OwnerRole, IReadOnlyList<string> Notes);
+    int Id, string ModuleCode, string Name, string Value, string OwnerRole, IReadOnlyList<string> Notes,
+    bool IsPerDepartment, bool MayEdit);
 
 /// <param name="AuthorityBody">The body whose approval a change needs; null when none is needed.</param>
 /// <param name="EffectiveFrom">The first day of a change made today.</param>

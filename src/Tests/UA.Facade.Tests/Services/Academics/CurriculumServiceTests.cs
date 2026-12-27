@@ -72,6 +72,7 @@ public class CurriculumServiceTests
                 : throw new AccessDeniedException("No."));
         _references.RequireAsync("AC-CUR-2026-0001", ApprovalTypeCodes.Curriculum, Cse, ApprovingBodyCodes.AcademicCouncil, Arg.Any<CancellationToken>())
             .Returns(55);
+        _access.FindScopeAsync(Permissions.CurriculumEdit, Arg.Any<CancellationToken>()).Returns(new AccessScopeDto(false, [Cse], [Roles.DepartmentChairman]));
         _service = new CurriculumService(
             _versions.AsRepository(), _lines.AsDraftLineRepository(), _links.AsDraftLineRepository(), _courses.AsRepository(),
             _programs.AsRepository(), _schemes.AsRepository(), _batches.AsRepository(), _audit.AsRepository(),
@@ -91,6 +92,19 @@ public class CurriculumServiceTests
         var page = await _service.SearchAsync(new CurriculumSearchRequest(null, null, 1), Token);
 
         Assert.Equal("BBA", Assert.Single(page.Items).ProgramCode);
+    }
+
+    [Fact]
+    public async Task UI39_The_list_offers_Edit_only_for_a_draft_of_a_department_the_user_may_change()
+    {
+        Version(1, 1, CurriculumStatus.Approved);
+        Version(2, 1, CurriculumStatus.Draft);
+        Version(3, 2, CurriculumStatus.Draft);
+
+        var page = await _service.SearchAsync(new CurriculumSearchRequest(null, null, 1), Token);
+
+        Assert.Equal([1, 2, 3], page.Items.Select(v => v.Id).Order());
+        Assert.Equal([2], page.Items.Where(v => v.MayEdit).Select(v => v.Id));
     }
 
     [Fact]

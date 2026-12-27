@@ -96,7 +96,7 @@
                             <th scope="col">Prerequisites</th>
                             @if (Model.CanEdit)
                             {
-                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                                <th scope="col" class="text-end">Actions</th>
                             }
                         </tr>
                     </thead>
@@ -115,7 +115,7 @@
                                 @if (Model.CanEdit)
                                 {
                                     <td class="uas-actions">
-                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Course" asp-route-id="@Model.Id" asp-route-lineId="@course.Id" aria-label="Change @course.CourseCode">Change</a>
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Course" asp-route-id="@Model.Id" asp-route-lineId="@course.Id" aria-label="Edit @course.CourseCode">Edit</a>
                                         <a class="btn btn-sm btn-outline-secondary" asp-action="Prerequisites" asp-route-id="@Model.Id" asp-route-lineId="@course.Id" aria-label="Prerequisites of @course.CourseCode">Prerequisites</a>
                                         <a class="btn btn-sm btn-outline-danger" asp-action="Remove" asp-route-id="@Model.Id" asp-route-lineId="@course.Id" aria-label="Remove @course.CourseCode">Remove</a>
                                     </td>

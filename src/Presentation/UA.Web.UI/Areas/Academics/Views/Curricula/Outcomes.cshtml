@@ -51,6 +51,10 @@
                         <th scope="col">Semester</th>
                         <th scope="col" class="text-end">Outcomes</th>
                         <th scope="col">Mapping</th>
+                        @if (version.CanEdit)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -75,6 +79,10 @@
                                     <status-label state="On">Mapped</status-label>
                                 }
                             </td>
+                            @if (version.CanEdit)
+                            {
+                                <td class="uas-actions"><a class="btn btn-sm btn-outline-secondary" asp-action="CourseOutcomes" asp-route-id="@version.Id" asp-route-lineId="@course.LineId">Edit<span class="visually-hidden"> the outcomes of @course.CourseCode</span></a></td>
+                            }
                         </tr>
                     }
                 </tbody>

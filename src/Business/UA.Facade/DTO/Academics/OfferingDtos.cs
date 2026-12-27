@@ -7,8 +7,10 @@ public sealed record OfferingTermDto(int Id, int CalendarYear, int SemesterNo, b
 /// <param name="Status">Active or Cancelled; null for both.</param>
 public sealed record OfferingSearchRequest(int TermId, int? DepartmentId, int? AdmissionYear, string? Text, string? Status, int PageNumber);
 
+/// <param name="CanChange">The user may cancel it or set it active again.</param>
 public sealed record OfferingListItemDto(
-    int Id, string CourseCode, string Title, decimal Credits, string CourseType, string ProgramCode, int AdmissionYear, string SectionName, string Status);
+    int Id, string CourseCode, string Title, decimal Credits, string CourseType, string ProgramCode, int AdmissionYear, string SectionName, string Status,
+    bool CanChange, string RowVersion);
 
 /// <summary>A course taught to one section in one semester (FR-ACA-07).</summary>
 /// <param name="YearNo">Where the curriculum places the course; another semester when the department added it by hand.</param>

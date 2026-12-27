@@ -26,5 +26,15 @@ paths:
 - Views: Bootstrap 5 classes and the shared CSS classes only, responsive at 360 px (NFR-USA-01), every input has a `<label>`
   (NFR-USA-02), error messages state cause and fix (NFR-USA-04). Show Bangla text as entered.
 - Lists are paged and filterable server-side; never load a whole table into a view.
+- **Every list whose rows can be changed has an "Actions" column** (decision of the product owner, Q-51). Nobody should
+  have to open a record by its name first to find out how to edit it.
+  - It is the last column, on the right: `<th scope="col" class="text-end">Actions</th>`, cells with the class `uas-actions`.
+  - One small button for each action (`btn btn-sm btn-outline-secondary` for Edit; danger as in UI-46), named after what
+    it does (UI-47), with the name of the row in a `visually-hidden` span.
+  - The name in the first column links to the details only, never straight to an edit page. Without a details page it
+    is plain bold text.
+  - Show a button only where this user may do it now: the Facade works this out per row (`MayEdit`, `CanChange` in the
+    list DTO, with a unit test), and still checks it when the action runs (SR-04). If no row has a button, leave the
+    column out. History that never changes (audit log, results of an import) has no such column.
 - Files the user downloads (PDF, Excel) come from Facade document services; controllers only stream them.
 - Do not add JavaScript frameworks. Small page scripts go in `wwwroot/js/<area>/<page>.js`.

@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Departments and programs";
     var mayChangeValues = (await AuthorizationService.AuthorizeAsync(User, Permissions.ParameterView)).Succeeded;
+    var hasActions = Model.Any(d => d.CanManage);
     static string Number(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 }
 
@@ -33,7 +34,10 @@
                     <th scope="col">Credits per semester</th>
                     <th scope="col" class="text-end">Program credits</th>
                     <th scope="col">Attendance</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    @if (hasActions)
+                    {
+                        <th scope="col" class="text-end">Actions</th>
+                    }
                 </tr>
             </thead>
             <tbody>
@@ -57,13 +61,19 @@
                         <td>@Number(department.SemesterCreditsMin) to @Number(department.SemesterCreditsMax)</td>
                         <td class="text-end">at least @Number(department.ProgramCreditsMin)</td>
                         <td class="small">Collegiate from @Number(department.CollegiateThreshold)%<br />dis-collegiate below @Number(department.DisCollegiateThreshold)%</td>
-                        <td class="uas-actions">
-                            @if (department.CanManage)
-                            {
-                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@department.DepartmentId"
-                                   aria-label="@(department.Program is null ? "Add the program" : "Change the program") of @department.Code">@(department.Program is null ? "Add program" : "Change")</a>
-                            }
-                        </td>
+                        @if (hasActions)
+                        {
+                            <td class="uas-actions">
+                                @if (department.CanManage && department.Program is { } current)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@department.DepartmentId">Edit<span class="visually-hidden"> the program @current.Code</span></a>
+                                }
+                                else if (department.CanManage)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@department.DepartmentId">Add program<span class="visually-hidden"> for @department.Code</span></a>
+                                }
+                            </td>
+                        }
                     </tr>
                 }
             </tbody>

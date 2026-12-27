@@ -1,8 +1,10 @@
 namespace UA.Facade.DTO.Administration;
 
 /// <param name="Status">The status of the newest version, or Withdrawn.</param>
+/// <param name="MayEdit">The user can write a new version or go on with the draft.</param>
 public sealed record NoticeListItemDto(
-    int Id, string Title, string? DepartmentName, bool IsPublic, string Status, string Author, DateTimeOffset CreatedAt, DateOnly? ExpiresOn);
+    int Id, string Title, string? DepartmentName, bool IsPublic, string Status, string Author, DateTimeOffset CreatedAt, DateOnly? ExpiresOn,
+    bool MayEdit);
 
 /// <param name="Delivery">How far the messages of the published version are; null when none is published.</param>
 /// <param name="Versions">The newest first, without those for departments this user does not write for.</param>

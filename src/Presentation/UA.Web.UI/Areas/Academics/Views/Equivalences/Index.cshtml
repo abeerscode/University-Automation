@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = "Course equivalences";
     var result = Model.Result!;
+    var hasActions = result.Items.Any(t => t.MayEdit);
     var departments = (await Reference.GetDepartmentsAsync()).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
     var statuses = new[] { "Draft", "Approved", "Superseded", "Withdrawn" }.Select(s => new SelectListItem(s, s));
     var mayWrite = (await AuthorizationService.AuthorizeAsync(User, Permissions.EquivalenceEdit)).Succeeded;
@@ -43,6 +44,10 @@
                         <th scope="col">Table</th>
                         <th scope="col">Status</th>
                         <th scope="col">Approval</th>
+                        @if (hasActions)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -53,6 +58,15 @@
                             <td>@table.TableNo</td>
                             <td><status-label state="@StatusLabels.For(table.Status)">@table.Status</status-label></td>
                             <td class="text-break">@table.ReferenceNo</td>
+                            @if (hasActions)
+                            {
+                                <td class="uas-actions">
+                                    @if (table.MayEdit)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@table.Id">Edit<span class="visually-hidden"> @table.ProgramCode, version @table.OldVersionNo to @table.NewVersionNo</span></a>
+                                    }
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>

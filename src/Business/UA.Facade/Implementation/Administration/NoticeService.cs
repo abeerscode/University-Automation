@@ -43,7 +43,8 @@ internal sealed class NoticeService(
         var names = await NamesAsync(page.Select(v => v.CreatedBy), cancellationToken);
         return new PagedResult<NoticeListItemDto>([.. page.Select(v => new NoticeListItemDto(
             v.NoticeId, v.Title, v.Department?.Name, v.IsPublic, v.Notice.WithdrawnAt is null ? v.Status.ToString() : Withdrawn,
-            NameOf(names, v.CreatedBy), v.CreatedAt, v.ExpiresOn))], pageNumber, PageSize, total);
+            NameOf(names, v.CreatedBy), v.CreatedAt, v.ExpiresOn,
+            NoticeRule.FindChangeProblem(v.Notice, v, currentUser.UserId) is null))], pageNumber, PageSize, total);
     }
 
     public async Task<NoticeDetailsDto> GetAsync(int id, CancellationToken cancellationToken = default)

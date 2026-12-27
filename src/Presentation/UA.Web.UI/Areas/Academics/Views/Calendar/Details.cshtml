@@ -94,7 +94,7 @@
                         <th scope="col">From</th>
                         <th scope="col">To</th>
                         <th scope="col">Status</th>
-                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        <th scope="col" class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -108,7 +108,7 @@
                             <td class="uas-actions">
                                 @if (holiday.CanChange)
                                 {
-                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Holiday" asp-route-id="@Model.Id" asp-route-holidayId="@holiday.Id" aria-label="Change @holiday.Title">Change</a>
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Holiday" asp-route-id="@Model.Id" asp-route-holidayId="@holiday.Id" aria-label="Edit @holiday.Title">Edit</a>
                                 }
                                 @if (holiday.CanCallOff)
                                 {

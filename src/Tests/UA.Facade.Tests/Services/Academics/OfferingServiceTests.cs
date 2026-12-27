@@ -55,6 +55,7 @@ public class OfferingServiceTests
         Allow(Permissions.OfferingView, Cse);
         Allow(Permissions.OfferingManage, Cse);
         _access.MayAsync(Permissions.OfferingManage, Cse, Arg.Any<CancellationToken>()).Returns(true);
+        _access.FindScopeAsync(Permissions.OfferingManage, Arg.Any<CancellationToken>()).Returns(new AccessScopeDto(false, [Cse], [Roles.DepartmentCoordinator]));
         _service = new OfferingService(_offerings.AsRepository(), _terms.AsRepository(), _batches.AsRepository(), _courses.AsRepository(),
             _access, _auditContext, _clock, _unitOfWork);
     }
@@ -254,5 +255,27 @@ public class OfferingServiceTests
         Assert.Equal(0, await CountAsync(new OfferingSearchRequest(Autumn, null, null, null, null, 1)));
 
         async Task<int> CountAsync(OfferingSearchRequest request) => (await _service.SearchAsync(request, Token)).TotalCount;
+    }
+
+    [Fact]
+    public async Task UI39_The_list_offers_a_change_only_to_the_own_department_and_until_the_semester_ends()
+    {
+        await _service.GenerateAsync(Spring, Token);
+        Load();
+        Assert.All(await ItemsAsync(), o => Assert.True(o.CanChange));
+
+        _access.FindScopeAsync(Permissions.OfferingManage, Arg.Any<CancellationToken>()).Returns(new AccessScopeDto(false, [Bba], [Roles.DepartmentCoordinator]));
+        Assert.All(await ItemsAsync(), o => Assert.False(o.CanChange));
+
+        _access.FindScopeAsync(Permissions.OfferingManage, Arg.Any<CancellationToken>()).Returns(new AccessScopeDto(false, [Cse], [Roles.DepartmentCoordinator]));
+        _clock.Now = new(2027, 7, 1, 9, 0, 0, TimeSpan.FromHours(6));
+        Assert.All(await ItemsAsync(), o => Assert.False(o.CanChange));
+
+        async Task<IReadOnlyList<OfferingListItemDto>> ItemsAsync()
+        {
+            var items = (await _service.SearchAsync(new OfferingSearchRequest(Spring, null, null, null, null, 1), Token)).Items;
+            Assert.Equal(5, items.Count);
+            return items;
+        }
     }
 }

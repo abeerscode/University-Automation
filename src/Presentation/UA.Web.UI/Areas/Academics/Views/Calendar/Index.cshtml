@@ -22,6 +22,7 @@
                     <th scope="col">Status</th>
                     <th scope="col">Teaching</th>
                     <th scope="col">Examination period</th>
+                    <th scope="col" class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -33,6 +34,7 @@
                         <td><status-label state="@StatusLabels.For(status)">@status</status-label></td>
                         <td>@Span(calendar.TeachingStart, calendar.TeachingEnd)</td>
                         <td>@Span(calendar.ExaminationStart, calendar.ExaminationEnd)</td>
+                        <td class="uas-actions"><a class="btn btn-sm btn-outline-secondary" asp-action="Dates" asp-route-id="@calendar.Id">Edit<span class="visually-hidden"> the dates of @CalendarText.Semester(calendar.CalendarYear, calendar.SemesterNo)</span></a></td>
                     </tr>
                 }
             </tbody>

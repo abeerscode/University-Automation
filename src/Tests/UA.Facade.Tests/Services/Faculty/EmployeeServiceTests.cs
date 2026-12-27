@@ -175,6 +175,25 @@ public class EmployeeServiceTests
     }
 
     [Fact]
+    public async Task UI39_The_list_offers_Edit_only_for_people_the_user_may_change()
+    {
+        Teacher(1, Cse);
+        Post(2, departmentId: Cse);
+        Post(3, officeId: Library);
+        Assert.Equal([1, 2, 3], await EditableAsync());
+
+        BeCoordinator(Cse); // manages teachers, not staff
+        Assert.Equal([1], await EditableAsync());
+
+        Be(_user.UserId, new HeldRole(Roles.DepartmentChairman, Cse)); // may only look
+        Assert.Empty(await EditableAsync());
+        Assert.NotEmpty((await _service.SearchAsync(Search(), Token)).Items);
+
+        async Task<IEnumerable<int>> EditableAsync() =>
+            (await _service.SearchAsync(Search(), Token)).Items.Where(e => e.MayEdit).Select(e => e.Id).Order();
+    }
+
+    [Fact]
     public async Task FRFAC02_A_teacher_sees_only_the_own_profile_and_no_list_of_others()
     {
         Teacher(1, Cse);

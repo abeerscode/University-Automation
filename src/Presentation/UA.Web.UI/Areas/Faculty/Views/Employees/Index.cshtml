@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Faculty and staff";
     var result = Model.Result!;
+    var hasActions = result.Items.Any(p => p.MayEdit);
     var choices = await Employees.GetChoicesAsync(Context.RequestAborted);
     var departments = choices.ViewDepartments.Select(d => new SelectListItem(d.Code, d.Id.ToString(CultureInfo.InvariantCulture)));
     var posts = new[] { new SelectListItem("Teachers", "Teacher"), new SelectListItem("Staff members", "Staff") };
@@ -61,6 +62,10 @@
                         <th scope="col">Staff post</th>
                         <th scope="col">Department or office</th>
                         <th scope="col">Status</th>
+                        @if (hasActions)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -73,6 +78,15 @@
                             <td class="text-break">@person.StaffPost</td>
                             <td>@string.Join(", ", person.Places)</td>
                             <td><status-label state="@StatusLabels.For(person.Status)">@DisplayText.Words(person.Status)</status-label></td>
+                            @if (hasActions)
+                            {
+                                <td class="uas-actions">
+                                    @if (person.MayEdit)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@person.Id">Edit<span class="visually-hidden"> @person.Name</span></a>
+                                    }
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>

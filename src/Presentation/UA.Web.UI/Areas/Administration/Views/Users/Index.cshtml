@@ -50,6 +50,10 @@
                         <th scope="col">User name</th>
                         <th scope="col">Roles today</th>
                         <th scope="col">Status</th>
+                        @if (mayManage)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -60,6 +64,10 @@
                             <td class="text-break">@user.UserName</td>
                             <td>@(user.RoleNames.Count == 0 ? "None" : string.Join(", ", user.RoleNames))</td>
                             <td><status-label state="@StatusLabels.For(user.Status)">@DisplayText.Words(user.Status)</status-label></td>
+                            @if (mayManage)
+                            {
+                                <td class="uas-actions"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@user.Id">Edit<span class="visually-hidden"> @user.DisplayName</span></a></td>
+                            }
                         </tr>
                     }
                 </tbody>

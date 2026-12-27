@@ -54,6 +54,7 @@ public class EquivalenceServiceTests
         _access.RequireAnyForAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Is<int>(d => d != Cse), Arg.Any<CancellationToken>()).ThrowsAsync(new AccessDeniedException("No."));
         _access.RequireAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(new AccessScopeDto(false, [Cse], [Roles.DepartmentChairman]));
         _access.RequireForAsync(Arg.Any<string>(), Arg.Is<int?>(d => d != Cse), Arg.Any<CancellationToken>()).ThrowsAsync(new AccessDeniedException("No."));
+        _access.FindScopeAsync(Permissions.EquivalenceEdit, Arg.Any<CancellationToken>()).Returns(new AccessScopeDto(false, [Cse], [Roles.DepartmentChairman]));
         _references.RequireAsync(Reference, ApprovalTypeCodes.Equivalence, Cse, ApprovingBodyCodes.DepartmentChairman, Arg.Any<CancellationToken>()).Returns(55);
         _unitOfWork.ExecuteInTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<CancellationToken>()).Returns(call => call.Arg<Func<Task>>()());
         _service = new EquivalenceService(_tables.AsRepository(), _lines.AsDraftLineRepository(), _versions.AsRepository(),
@@ -233,6 +234,24 @@ public class EquivalenceServiceTests
 
         await Assert.ThrowsAsync<ConcurrencyException>(() => _service.SaveAsync(new SaveEquivalenceRequest(draft.Id, "old", []), Token));
         await Assert.ThrowsAsync<ConcurrencyException>(() => _service.ApproveAsync(new ApproveEquivalenceRequest(draft.Id, "old", Reference), Token));
+    }
+
+    [Fact]
+    public async Task UI39_The_list_offers_Edit_only_for_a_draft_and_only_to_who_may_change_it()
+    {
+        Table(EquivalenceStatus.Approved);
+        Table(EquivalenceStatus.Draft);
+        Assert.Equal([2], (await ItemsAsync()).Where(e => e.MayEdit).Select(e => e.Id));
+
+        _access.FindScopeAsync(Permissions.EquivalenceEdit, Arg.Any<CancellationToken>()).Returns(new AccessScopeDto(false, [], []));
+        Assert.DoesNotContain(await ItemsAsync(), e => e.MayEdit);
+
+        async Task<IReadOnlyList<EquivalenceListItemDto>> ItemsAsync()
+        {
+            var items = (await _service.SearchAsync(new EquivalenceSearchRequest(null, null, 1), Token)).Items;
+            Assert.Equal(2, items.Count);
+            return items;
+        }
     }
 
     [Fact]

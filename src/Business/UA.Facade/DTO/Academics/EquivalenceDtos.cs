@@ -4,8 +4,10 @@ public sealed record EquivalenceSearchRequest(int? DepartmentId, string? Status,
 
 /// <summary>One equivalence table in the list.</summary>
 /// <param name="TableNo">1, 2, 3 ... for the same two curriculum versions; a correction is a new table.</param>
+/// <param name="MayEdit">It is a draft, and the user writes the tables of the department.</param>
 public sealed record EquivalenceListItemDto(
-    int Id, string DepartmentCode, string ProgramCode, int OldVersionNo, int NewVersionNo, int TableNo, string Status, string? ReferenceNo);
+    int Id, string DepartmentCode, string ProgramCode, int OldVersionNo, int NewVersionNo, int TableNo, string Status, string? ReferenceNo,
+    bool MayEdit);
 
 /// <summary>An equivalence table from an older curriculum version to a newer one (FR-ACA-04).</summary>
 /// <param name="ReplacesTableNo">The table that this one corrects.</param>

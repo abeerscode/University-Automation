@@ -16,14 +16,15 @@
     {
         <div class="table-responsive">
             <table class="table mb-0">
-                <thead><tr><th scope="col">Office</th><th scope="col">Code</th><th scope="col">Status</th></tr></thead>
+                <thead><tr><th scope="col">Office</th><th scope="col">Code</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
                 <tbody>
                     @foreach (var office in Model)
                     {
                         <tr>
-                            <td class="text-break"><a asp-action="Edit" asp-route-id="@office.Id">@office.Name</a></td>
+                            <td class="text-break fw-semibold">@office.Name</td>
                             <td>@office.Code</td>
                             <td><status-label state="@(office.IsActive ? LabelState.On : LabelState.Off)">@(office.IsActive ? "In use" : "Not in use")</status-label></td>
+                            <td class="uas-actions"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@office.Id">Edit<span class="visually-hidden"> @office.Name</span></a></td>
                         </tr>
                     }
                 </tbody>

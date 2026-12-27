@@ -43,18 +43,20 @@
                         <th scope="col" class="text-end">Capacity</th>
                         <th scope="col" class="text-end">Rows × columns</th>
                         <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var room in result.Items)
                     {
                         <tr>
-                            <td class="text-break"><a asp-action="Edit" asp-route-id="@room.Id">@room.Name</a></td>
+                            <td class="text-break fw-semibold">@room.Name</td>
                             <td class="text-break">@room.Building</td>
                             <td>@DisplayText.Words(room.RoomType)</td>
                             <td class="text-end">@DisplayText.Count(room.Capacity)</td>
                             <td class="text-end">@(room.SeatRows is null ? "" : $"{room.SeatRows} × {room.SeatColumns}")</td>
                             <td><status-label state="@(room.IsActive ? LabelState.On : LabelState.Off)">@(room.IsActive ? "In use" : "Not in use")</status-label></td>
+                            <td class="uas-actions"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@room.Id">Edit<span class="visually-hidden"> @room.Name</span></a></td>
                         </tr>
                     }
                 </tbody>

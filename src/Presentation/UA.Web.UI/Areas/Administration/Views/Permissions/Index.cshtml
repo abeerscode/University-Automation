@@ -7,13 +7,14 @@
 <p class="uas-muted">Choose a role to see and change what it may do. An action that is not allowed here is refused. The department, the assignment and the ownership of a record are checked as well.</p>
 <div class="uas-box table-responsive">
     <table class="table mb-0">
-        <thead><tr><th scope="col">Role</th><th scope="col" class="text-end">Actions allowed</th></tr></thead>
+        <thead><tr><th scope="col">Role</th><th scope="col" class="text-end">Permissions allowed</th><th scope="col" class="text-end">Actions</th></tr></thead>
         <tbody>
             @foreach (var role in Model)
             {
                 <tr>
-                    <td><a asp-action="Edit" asp-route-id="@role.Code">@role.Name</a></td>
+                    <td class="fw-semibold">@role.Name</td>
                     <td class="text-end">@DisplayText.Count(role.AllowedCount)</td>
+                    <td class="uas-actions"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@role.Code">Edit<span class="visually-hidden"> @role.Name</span></a></td>
                 </tr>
             }
         </tbody>
