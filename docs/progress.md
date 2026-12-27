@@ -164,7 +164,7 @@
 
 ### Examination and Results — `docs/requirements/04-examination-results.md`
 
-- [ ] **SCHEMA EXM1** Design the tables for examination events, committees, duties, entry forms, holds, sittings, seats, marks, results, scales, cases in `docs/database/schema/04-examination-results.md` → **stop and wait for approval** of `EXM1` in `docs/database/approvals.md`
+- [ ] **SCHEMA EXM1** Design the tables for examination events, committees, duties, entry forms, holds, sittings, seats, marks, results, scales, cases, issued documents (FR-WEB-09) in `docs/database/schema/04-examination-results.md` → **stop and wait for approval** of `EXM1` in `docs/database/approvals.md`
 - [ ] **FR-EXM-01** (M) Only the Controller shall create examination events (semester-final, special examination) inside…
 - [ ] **FR-EXM-02** (M) Record each Examination Committee (BR-30)
 - [ ] **FR-EXM-03** (M) The committee chairman shall assign, per course, 2 question setters, the first and second…
@@ -262,7 +262,7 @@
 
 ### University Website — `docs/requirements/08-university-website.md`
 
-- [ ] **SCHEMA WEB1** Design the tables for pages, page versions, issued documents in `docs/database/schema/08-university-website.md` → **stop and wait for approval** of `WEB1` in `docs/database/approvals.md`
+- [ ] **SCHEMA WEB1** Design the tables for pages, page versions, page editors in `docs/database/schema/08-university-website.md` → **stop and wait for approval** of `WEB1` in `docs/database/approvals.md` (design ready, waiting for approval; the issued documents come with EXM1: SEC1, open point 9)
 - [ ] **FR-WEB-01** (M) Provide one central website, open without sign-in
 - [ ] **FR-WEB-02** (M) Each department shall have a page that only its Chairman and Coordinator can edit, after…
 - [ ] **FR-WEB-03** (M) Show notices marked public, including examination routines, special-examination dates and…
