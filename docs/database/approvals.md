@@ -12,7 +12,7 @@ A migration named `<KEY>_<Name>` can only be created when `<KEY>` is `Approved` 
 | SEC1  | Approved | 2026-12-19 | schema/07-administration-security.md |       |
 | SEC1a | Approved | 2026-12-21 | schema/07-administration-security.md |       |
 | SEC1b |          |            |                                      |       |
-| SEC1c |          |            |                                      |       |
+| SEC1c | Approved | 2026-12-27 | schema/07-administration-security.md |       |
 | ACA1  | Approved | 2026-12-21 | schema/03-academic-management.md     |       |
 | FAC1  | Approved | 2026-12-21 | schema/06-faculty-staff.md           |       |
 | STU1  | Pending  |            | schema/02-student-management.md      |       |

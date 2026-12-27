@@ -66,7 +66,7 @@ Everything happens on `main`: Claude commits locally, you push.
 3. When Claude stops, read its short report and do what it is waiting for:
    - **a design to approve**: read it in `docs/database/schema/`, then type `Approved` and the date on the key's
      row in `docs/database/approvals.md`. If it is not right, type `Changes requested` and what to change.
-   - **a question to answer**: fill in the Answer column in `docs/questions.md`.
+   - **a question to answer**: write your answer under "Answer (product owner)" in `docs/questions.md`.
 
    Just save the file. The next `/continue-build` commits your edits for you.
 4. Run `git push` whenever you want your work on GitHub.
