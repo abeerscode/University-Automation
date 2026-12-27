@@ -85,7 +85,7 @@
 
 ### Student Management: records — `docs/requirements/02-student-management.md`
 
-- [ ] **SCHEMA STU1** Design the tables for students, status and batch/section history in `docs/database/schema/02-student-management.md` → **stop and wait for approval** of `STU1` in `docs/database/approvals.md`
+- [ ] **SCHEMA STU1** Design the tables for students, status and batch/section history in `docs/database/schema/02-student-management.md` → **stop and wait for approval** of `STU1` in `docs/database/approvals.md` (design ready, waiting for approval)
 - [ ] **FR-STU-01** (M) Keep the student record
 - [ ] **FR-STU-02** (M) Every student shall have a permanent ID and roll (BR-04) that never change
 - [ ] **FR-STU-03** (M) Manage the statuses of BR-44
