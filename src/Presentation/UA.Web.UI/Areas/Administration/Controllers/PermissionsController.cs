@@ -24,6 +24,7 @@ public class PermissionsController(IPermissionMatrixService matrix) : Controller
         {
             RoleCode = role.RoleCode,
             RoleName = role.RoleName,
+            IsOwnRole = role.IsOwnRole,
             Permissions = [.. role.Permissions.Select(p => new PermissionRowViewModel
             {
                 Code = p.Code,
@@ -42,7 +43,7 @@ public class PermissionsController(IPermissionMatrixService matrix) : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        await matrix.SaveRoleAsync(new SaveRolePermissionsRequest(model.RoleCode,
+        await matrix.SaveRoleAsync(new SaveRolePermissionsRequest(model.RoleCode, model.Reason,
             [.. model.Permissions.Select(p => new PermissionChangeDto(p.Code, p.WasAllowed, p.IsAllowed))]), cancellationToken);
         TempData.SetMessage("The permissions are saved. They apply from the next page each user opens.");
         return RedirectToAction(nameof(Edit), new { id = model.RoleCode });

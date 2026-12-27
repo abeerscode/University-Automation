@@ -65,7 +65,16 @@ public class AccessRuleTests
         Assert.True(PermissionMatrix.MayHold(Roles.SystemAdministrator, permission));
         Assert.False(PermissionMatrix.MayHold(Roles.Registrar, permission));
         Assert.False(PermissionMatrix.MustHold(Roles.Registrar, permission));
+        Assert.True(PermissionMatrix.MustHold(Roles.SystemAdministrator, permission));
     }
+
+    [Theory]
+    [InlineData(Permissions.UserView, true)]
+    [InlineData(Permissions.BackupView, true)]
+    [InlineData(Permissions.BackupRun, true)]
+    [InlineData(Permissions.TemplateManage, false)]
+    public void FRSEC03_What_recovers_the_system_is_never_taken_from_the_System_Administrator(string permission, bool expected) =>
+        Assert.Equal(expected, PermissionMatrix.MustHold(Roles.SystemAdministrator, permission));
 
     [Fact]
     public void FRSEC05_The_appointment_is_named_only_when_no_own_role_allows_the_action()

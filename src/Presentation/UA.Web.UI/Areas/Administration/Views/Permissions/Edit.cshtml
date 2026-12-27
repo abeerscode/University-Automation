@@ -8,10 +8,17 @@
     <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
     <input type="hidden" asp-for="RoleCode" />
     <input type="hidden" asp-for="RoleName" />
+    <input type="hidden" asp-for="IsOwnRole" />
+    @if (Model.IsOwnRole)
+    {
+        <div class="uas-message" role="status">Warning: you hold this role yourself. You can take an action away from it, but you cannot allow a new one, and you cannot give back what you took away.</div>
+    }
+    <partial name="_RequiredNote" />
     <ul class="list-group mb-3">
         @for (var i = 0; i < Model.Permissions.Count; i++)
         {
             var row = Model.Permissions[i];
+            var isLocked = row.IsFixed || (Model.IsOwnRole && !row.WasAllowed);
             <li class="list-group-item">
                 <input type="hidden" asp-for="Permissions[i].Code" />
                 <input type="hidden" asp-for="Permissions[i].Name" />
@@ -19,7 +26,7 @@
                 <input type="hidden" asp-for="Permissions[i].IsFixed" />
                 <input type="hidden" asp-for="Permissions[i].WasAllowed" />
                 <div class="form-check">
-                    @if (row.IsFixed)
+                    @if (isLocked)
                     {
                         <input type="hidden" asp-for="Permissions[i].IsAllowed" />
                         <input type="checkbox" class="form-check-input" id="fixed-@i" checked="@row.IsAllowed" disabled />
@@ -37,6 +44,11 @@
             </li>
         }
     </ul>
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <textarea asp-for="Reason" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
     <div class="d-flex flex-wrap gap-2 uas-form-buttons">
         <button type="submit" class="btn btn-primary">Save</button>
         <a class="btn btn-link" asp-action="Index">Cancel</a>

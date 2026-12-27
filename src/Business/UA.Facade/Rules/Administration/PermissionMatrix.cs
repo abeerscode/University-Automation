@@ -19,7 +19,11 @@ public static class PermissionMatrix
         permission is Permissions.AuditView or Permissions.AuditExport ? AuditReaders.Contains(role)
         : role == Roles.SystemAdministrator || !OnlyTheAdministrator.Contains(permission);
 
-    /// <summary>Without these the matrix and the accounts could never be repaired.</summary>
+    /// <summary>
+    /// Q-15: these are never taken away from the System Administrator. No other role may hold the first three, and without the
+    /// others the accounts could not be seen or the system could not be recovered.
+    /// </summary>
     public static bool MustHold(string role, string permission) => role == Roles.SystemAdministrator
-        && permission is (Permissions.PermissionManage or Permissions.UserView or Permissions.UserManage);
+        && (OnlyTheAdministrator.Contains(permission)
+            || permission is Permissions.UserView or Permissions.BackupView or Permissions.BackupRun);
 }

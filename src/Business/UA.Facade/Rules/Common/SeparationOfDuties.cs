@@ -26,6 +26,16 @@ public static class SeparationOfDuties
             ? "This is your own account. Another System Administrator must give you a role or change the last day of your account."
             : null;
 
+    /// <summary>
+    /// Q-15: nobody alone allows a new action to a role that they hold, or gives one back. Returns the reason to refuse, or null.
+    /// </summary>
+    /// <param name="ownRoles">The roles of the user who acts: given or acting, in force today or from a later day.</param>
+    /// <param name="role">The code of the role that gets the action.</param>
+    public static string? FindOwnPermissionProblem(IEnumerable<string> ownRoles, string role) =>
+        ownRoles.Contains(role)
+            ? "You hold this role yourself, so you cannot allow it a new action: that would widen your own access. Leave the action as it is."
+            : null;
+
     /// <summary>FAC1, Q-10: nobody changes their own designation, faculty type, post or status. Returns the reason to refuse, or null.</summary>
     /// <param name="userId">The user who acts.</param>
     /// <param name="accountId">The account of the person whose profile changes.</param>

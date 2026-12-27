@@ -22,7 +22,7 @@
 
 - [x] **SCHEMA SEC1** Design the tables for users, roles, approvals, audit, configuration, notices, notifications, jobs, documents in `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1` in `docs/database/approvals.md`
 - [x] **FR-SEC-01** (M) Sign users in with username and password (automated web tests wait for ADR-0011, questions.md Q-09)
-- [x] **FR-SEC-03** (M) Enforce role-based access with department and assignment scope, through a configurable… (assignment scope: each module checks its own assignments)
+- [x] **FR-SEC-03** (M) Enforce role-based access with department and assignment scope, through a configurable… (assignment scope: each module checks its own assignments; nobody widens a role they hold themselves: Q-15, the approval of such a change comes with SEC1e)
 - [ ] **FR-SEC-04** (M) Create applicant and student accounts automatically (accounts by the System Administrator are done) BLOCKED: the automatic accounts wait for FR-ADM-02 and the student records (STU1)
 - [x] **FR-SEC-05** (M) On a written order with a reference, the System Administrator shall record an acting appointment
 - [x] **FR-SEC-06** (M) Enforce the separation of duties of BR-43 (nobody decides on their own entry or extends their own access; the examiner rules come with FR-EXM)
