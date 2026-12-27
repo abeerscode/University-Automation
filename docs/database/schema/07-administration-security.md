@@ -1525,3 +1525,293 @@ Approving SEC1c accepts the proposed answers below, unless you write otherwise i
    is entered and again when it is confirmed.
 9. **No office orders its own holder** ("How it works", point 5). Q-19 says this only for an acting Registrar. Proposed: it
    holds for every office and for both kinds.
+
+## SEC1d: taking over or discarding a notice draft (Draft)
+
+- Status: Draft, waiting for approval in `../approvals.md`
+- Requirements covered: FR-SEC-10, FR-WEB-07, FR-SEC-03, FR-SEC-06, FR-SEC-07, BR-42, BR-43, SR-04, SR-12, with the product
+  owner's answer to Q-14 (2026-12-20) in `../../questions.md`
+- Depends on approved keys: SEC1. Not on SEC1a, SEC1b or SEC1c
+- Size: no new table, 5 new columns in `sec.NoticeVersion`, 2 new status values, 2 changed and 3 new check constraints, new
+  seed rows (1 permission and its matrix rows). No column disappears.
+
+Why: only its author can go on with a draft, so that nobody approves a text they helped to write. If the author leaves, the
+draft blocks every later version, and the notice can only be withdrawn. Q-14 allows an authorised role to reassign or discard
+such a draft, with a reason, without losing the draft, its authorship or its history, and without touching the published version.
+
+How it works:
+
+1. **Who.** A person whose role has the new permission `SEC.Notice.ManageDrafts` and covers the readers of the draft and of the
+   published version of the same notice, as for every other action on a notice (SR-04). The requirements do not name these roles:
+   Q-42. Proposed: those who may approve a notice.
+2. **Reassign.** The draft gets the status Reassigned and is never changed again: it is the preserved original. In the same
+   transaction a new version of the notice is made as a Draft with the same text, readers and last day. Its `AuthorId` is the
+   new writer, and its `ContinuesId` points to the original. The writer has an active account and `SEC.Notice.Edit` for the
+   same readers. A draft can be reassigned again; each writer then has their own version in the chain.
+3. **Discard.** The draft gets the status Discarded. The notice is not withdrawn, the published version stays as it is, and any
+   editor may write the next version. The form then starts from the published version, or empty when there is none, never from
+   the discarded text. A Discarded version no longer counts for anything else either: who may act on the notice (SR-04) and
+   which line the list shows follow from the newest version that is not Discarded, and from the published one. When every version is
+   Discarded, the readers of the newest one count, so that a check always exists.
+4. **Who may not approve** (BR-43). Everyone who wrote a part of the text: the `AuthorId` of the version and of every version
+   before it in the `ContinuesId` chain. A version written after a rejection starts from the rejected text, so it continues that
+   version and the chain goes on. The person who only reassigned the draft wrote nothing and may approve it, unless they
+   gave it to themselves.
+5. **Only a draft.** A version that waits for approval is approved or rejected, not reassigned or discarded.
+
+### Tables of SEC1d
+
+#### sec.NoticeVersion (five new columns, two new status values)
+
+Purpose: who writes a version, which text it goes on with, and who closed a draft and why. Requirements: FR-SEC-10,
+FR-WEB-07, BR-42, BR-43, Q-14. Audited: yes, as before.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| AuthorId | int | No | FK | sec.UserAccount.Id | the person who writes this version and the only one who may change it while it is a Draft. Until now this was `CreatedBy`, but the person who reassigns a draft creates the row for somebody else. The migration fills it from `CreatedBy` |
+| ContinuesId | int | Yes | FK | sec.NoticeVersion.Id | the Reassigned or Rejected version of the same notice whose text this one took over |
+| ClosedById | int | Yes | FK | sec.UserAccount.Id | who reassigned or discarded the draft |
+| ClosedAt | datetimeoffset(0) | Yes | | | |
+| ClosingReason | nvarchar(500) | Yes | | | the documented reason (Q-14) |
+
+Status: Draft, PendingApproval, Published, Rejected, Replaced, and new **Reassigned** and **Discarded**.
+
+Indexes: `UX_NoticeVersion_ContinuesId` (unique, where not null): a text is taken over once; `IX_NoticeVersion_AuthorId`;
+`IX_NoticeVersion_ClosedById`.
+Check constraints: `CK_NoticeVersion_Status`: the seven values above; `CK_NoticeVersion_NotOwnApproval` (changed):
+`DecidedBy IS NULL OR DecidedBy <> AuthorId`, no longer `CreatedBy` (BR-43); `CK_NoticeVersion_Closed`: `ClosedById`, `ClosedAt`
+and `ClosingReason` are all set for Reassigned and Discarded, and all null for every other status;
+`CK_NoticeVersion_ClosedDraft`: a Reassigned or Discarded version has no `DecidedBy` and no `PublishedAt`;
+`CK_NoticeVersion_Continues`: `ContinuesId IS NULL OR ContinuesId <> Id`.
+Seed data: none.
+
+Migration of the existing rows, in this order: add `AuthorId` as nullable; fill it from `CreatedBy`, and `ContinuesId` of each version
+whose previous version is Rejected; make `AuthorId` NOT NULL; then add the foreign keys and replace the two changed check constraints. Every
+version so far was saved by a signed-in person. If a row without `CreatedBy` exists after all, the migration stops with a message that
+names it, because an author cannot be guessed.
+
+The rules that span two rows are kept by the Facade, and the tests of SEC1d prove each one:
+
+- Reassigned means that exactly one later version of the same notice has its `Id` as `ContinuesId`. A Rejected version is continued
+  by the next one that is written. No other version is continued.
+- A notice has at most one version that is Draft or PendingApproval, and it is the newest one.
+- The approver is none of the authors in the chain (point 4). The check constraint covers only the last one.
+- The person who closes a draft holds the permission for the readers of the draft and of the published version, or is the author who
+  discards their own draft (open point 3). `RowVersion`
+  finds the author who saves the same draft at that moment (SR-12).
+
+The audit log names the text of a notice but does not keep it (SEC1), so the original text must stay in its own row.
+
+#### sec.Permission and sec.RolePermission (new seed rows)
+
+Seed data: `SEC.Notice.ManageDrafts` ("Reassign or discard the notice drafts of others"), allowed for Registrar,
+ControllerOfExaminations and DepartmentChairman, the same roles as `SEC.Notice.Approve` (Q-42).
+
+### Relationships of SEC1d
+
+```mermaid
+erDiagram
+    Notice ||--|{ NoticeVersion : has
+    UserAccount ||--o{ NoticeVersion : "writes (Author)"
+    UserAccount |o--o{ NoticeVersion : "closes (ClosedBy)"
+    UserAccount |o--o{ NoticeVersion : "decides (DecidedBy)"
+    NoticeVersion |o--o| NoticeVersion : "continues"
+```
+
+### Coverage of SEC1d
+
+| Asked by Q-14 | Served by |
+|---|---|
+| Reassign or discard by an authorised role in its jurisdiction | `SEC.Notice.ManageDrafts` with the scope check of point 1 |
+| A documented reason for both | ClosingReason, `CK_NoticeVersion_Closed` |
+| The original draft, authorship, contribution history and audit trail are kept | the Reassigned or Discarded row, AuthorId, the ContinuesId chain; the table is audited |
+| A distinct status Discarded | Status |
+| Discarding does not withdraw the notice or touch the published version | the status is that of one version; `Notice.WithdrawnAt` and the other versions do not change |
+| Nobody who contributed approves | point 4, `CK_NoticeVersion_NotOwnApproval` |
+
+### Open points of SEC1d for the product owner
+
+Approving SEC1d accepts the proposed answers below, unless you write otherwise in the Notes column.
+
+1. **Which roles** (Q-42). Proposed: Registrar and Controller for every notice, the Department Chairman for the notices of the
+   own department. It is a cell of the permission matrix, so it can be changed later without a new table.
+2. **When is a draft abandoned?** (Q-43) Proposed: the authorised person decides, and the reason is recorded. There is no
+   waiting time, because the requirements name none.
+3. **The author's own draft.** Proposed: the author may discard their own draft with a reason, without the new permission. Today
+   they can only leave it or publish it.
+4. **A new status Reassigned.** Q-14 names only Discarded. The original needs a status too, because it is no longer a draft that
+   anyone can change.
+5. **A new version after a rejection.** The next writer starts from the rejected text, which may be somebody else's. Today the
+   author of that text may approve the new version. Q-14 speaks only of reassigned drafts. Proposed: the same rule here, so nobody
+   who wrote a part of the text approves it. A department with only one person who may approve then needs the Registrar when that
+   person wrote the rejected version.
+
+## SEC1e: approved and versioned changes of the permission matrix (Draft)
+
+- Status: Draft, waiting for approval in `../approvals.md`
+- Requirements covered: FR-SEC-03, FR-SEC-06, FR-SEC-07, BR-42, BR-43, SR-12, with the product owner's answer to Q-15
+  (2026-12-20) in `../../questions.md`
+- Depends on approved keys: SEC1. Not on SEC1a to SEC1d: whichever of SEC1b and SEC1e is built second sets
+  `RequiresAuthenticator = 1` on the new permission
+- Size: 2 new tables, new seed rows (1 permission and its matrix rows), 1 data step on existing cells (open point 7). No table of SEC1
+  changes.
+
+Why: Q-15 forbids a System Administrator to widen their own access alone, also through a role. It asks for the approval of an
+authority that does not benefit, for versions of the matrix, for a controlled way to give back what was removed by mistake, and
+for a record of requester, approver, reason, old and new configuration and time. `sec.RolePermission` holds only the present
+matrix and cannot hold a change that waits. Already built without a new table: nobody can allow a new action to a role they
+hold, a reason is required, and the critical permissions cannot be removed. So today a permission that was taken from the role
+System Administrator by mistake cannot be given back on the page at all; SEC1e adds the way.
+
+How it works:
+
+1. **The matrix in force** stays in `sec.RolePermission`, which every request reads. A change now goes through a request for one
+   role (`sec.PermissionChange`) with the actions to allow or take away (`sec.PermissionChangeLine`) and a reason.
+2. **Taking away needs no approval.** A change that only takes actions away widens nobody's access. It takes effect at once, as
+   today, and is stored as Applied with its version number (Q-45).
+3. **Allowing needs approval.** A change that allows any role a new action waits as Pending, and the matrix does not change
+   meanwhile. This holds also for a role that the requester does not hold: a System Administrator makes accounts and gives them
+   roles, so they could allow an action to such a role and then use it through a second account, which is the indirect way that
+   Q-15 forbids. Today only the direct way is closed. The person who approves the change
+   has the new permission `SEC.Permission.Approve`, is not the requester, and does not hold the role that gains, today or from a
+   later day: given, acting or following from an assignment (FAC2, EXM1). So a second System Administrator can never approve a change for the role System Administrator (Q-15). The
+   approver may reject it with a reason, and the requester may withdraw it while it waits. The requirements do not name the
+   authority: Q-44. Proposed: the Registrar, and the Controller when the Registrar cannot decide.
+4. **Versions.** Each applied change gets the next version number of its role. A line says what the action became; it was the
+   opposite before, because a line is only written for an action that changes. The matrix of a role at an earlier version is the
+   one in force with the lines of the later versions undone, without the permissions that came later (open point 6). So no copy of
+   the whole matrix is stored.
+5. **Giving back.** From the history of a role, "Give back" makes a new change that allows again what one earlier change took
+   away, and points to it (`RestoresId`). By point 3 it waits for approval too (Q-45). Nothing is ever undone by deleting a row (BR-42).
+6. **What can never be removed** (built already): from the System Administrator, managing accounts, permissions and
+   acting appointments, seeing accounts, and seeing and making backups. `SEC.Authenticator.Manage` (SEC1b) and
+   `SEC.AppointingAuthority.Manage` (SEC1c) join them when their keys are built, because only that role may hold them. SEC1e adds:
+   `SEC.Permission.Approve` belongs only to the Registrar and the Controller, can never be given to another role, and is never
+   taken from either of them. So a System Administrator can neither get it nor switch the approval off.
+
+### Tables of SEC1e
+
+#### sec.PermissionChange (new)
+
+Purpose: one requested change of what a role may do, with its decision and version. Requirements: FR-SEC-03, FR-SEC-06,
+FR-SEC-07, BR-43, Q-15. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| RoleId | int | No | FK | sec.Role.Id | the role whose actions change |
+| VersionNo | int | Yes | | | the version of this role's matrix that the change made: 1, 2, 3 and so on; null until it is applied |
+| Reason | nvarchar(500) | No | | | the justification |
+| RestoresId | int | Yes | FK | sec.PermissionChange.Id | the applied change of the same role whose removals this one gives back |
+| NeedsApproval | bit | No | | | 1 when a line allows an action. Denormalized: follows from the lines, but the check constraints on the decision need it |
+| RequestedById | int | No | FK | sec.UserAccount.Id | Denormalized: repeats `CreatedBy`, which may be null, while the check on the decision needs a requester |
+| RequestedAt | datetimeoffset(0) | No | | | Denormalized, as `RequestedById` |
+| Status | nvarchar(30) | No | | | Pending, Applied, Rejected, Withdrawn |
+| DecidedById | int | Yes | FK | sec.UserAccount.Id | the approver, or the requester who withdrew it; null when no approval was needed |
+| DecidedAt | datetimeoffset(0) | Yes | | | |
+| DecisionNote | nvarchar(500) | Yes | | | required for Rejected |
+
+Indexes: `UX_PermissionChange_RoleId_VersionNo` (unique, where `VersionNo IS NOT NULL`): also the history of a role;
+`UX_PermissionChange_RoleId_Pending` (unique on RoleId, where `Status = 'Pending'`): one waiting change per role;
+`IX_PermissionChange_RoleId_RequestedAt`; `IX_PermissionChange_Status_RequestedAt` (the list of waiting changes);
+`IX_PermissionChange_RestoresId`; `IX_PermissionChange_RequestedById`; `IX_PermissionChange_DecidedById`.
+Check constraints: `CK_PermissionChange_Status`: the values above; `CK_PermissionChange_VersionNo`: set and `>= 1` for Applied, null
+for every other status; `CK_PermissionChange_NeedsApproval`: `NeedsApproval = 1 OR Status = 'Applied'`;
+`CK_PermissionChange_Decision`: `DecidedById` and `DecidedAt` are both null for Pending and for a change with
+`NeedsApproval = 0`, and otherwise both set with `DecidedAt >= RequestedAt`; `CK_PermissionChange_NotOwnDecision`: for Applied and
+Rejected, `DecidedById IS NULL OR DecidedById <> RequestedById`; for Withdrawn, `DecidedById = RequestedById` (BR-43);
+`CK_PermissionChange_RejectNote`: `DecisionNote` is set for Rejected, and null for Pending and for `NeedsApproval = 0`;
+`CK_PermissionChange_Restores`: `RestoresId IS NULL OR RestoresId <> Id`.
+Seed data: none.
+
+A change took effect at `DecidedAt`, or at `RequestedAt` when no approval was needed.
+
+#### sec.PermissionChangeLine (new)
+
+Purpose: one action that a change allows or takes away. Requirements: FR-SEC-03, FR-SEC-07, Q-15. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| PermissionChangeId | int | No | FK | sec.PermissionChange.Id | |
+| PermissionId | int | No | FK | sec.Permission.Id | |
+| IsAllowed | bit | No | | | the new value; the old one was the opposite |
+
+Indexes: `UX_PermissionChangeLine_PermissionChangeId_PermissionId` (unique), `IX_PermissionChangeLine_PermissionId`.
+Check constraints: none.
+Seed data: none.
+
+A change and its lines are saved in one transaction, and so are its approval, its version number and the cells of
+`sec.RolePermission` (SR-12). Neither table loses a row, and a line is never changed. The rules that span rows are kept by the
+Facade, and the tests of SEC1e prove each one:
+
+- A change has at least one line, and each line differs from the cell in force when it is requested and again when it is applied. If
+  a cell changed meanwhile, the change can only be rejected or withdrawn.
+- `sec.RolePermission` changes only through an applied change, the seed of an approved schema key, or the one data step of open
+  point 7.
+- `NeedsApproval` agrees with the lines.
+- The approver did not make the request and does not hold the role that gains; both are checked when the change is decided. The cells
+  that nobody may change (point 6 and NFR-SEC-06) are refused at the request and again when it is applied.
+- `RestoresId` names an Applied change of the same role, and every line of the new change allows an action that the earlier one
+  took away.
+- Two changes for one role at the same moment cannot get the same version number: the unique index refuses the second one, and
+  the page asks to open the role again.
+
+#### sec.Permission and sec.RolePermission (new seed rows)
+
+Seed data: `SEC.Permission.Approve` ("Approve new actions for a role in the permission matrix"),
+allowed for Registrar and ControllerOfExaminations only (Q-44), with `RequiresAuthenticator = 1` set by whichever of SEC1b and
+SEC1e is built second. Holders of `SEC.Permission.Manage` or `SEC.Permission.Approve` see the matrix and its history.
+
+### Audit log of SEC1e
+
+Both tables are logged like every audited table (FR-SEC-07): requester, approver, reason, the old and new value of each cell and the
+time. The summary of the entries for `sec.RolePermission` is the reason.
+
+### Relationships of SEC1e
+
+```mermaid
+erDiagram
+    Role ||--o{ PermissionChange : "changed by"
+    PermissionChange ||--|{ PermissionChangeLine : has
+    Permission ||--o{ PermissionChangeLine : "allowed or taken away"
+    PermissionChange |o--o{ PermissionChange : "gives back (Restores)"
+    UserAccount ||--o{ PermissionChange : "requests (RequestedBy)"
+    UserAccount |o--o{ PermissionChange : "decides (DecidedBy)"
+```
+
+### Coverage of SEC1e
+
+| Asked by Q-15 | Served by |
+|---|---|
+| Nobody alone widens their own access, directly or through a role | point 3, `NeedsApproval`, `CK_PermissionChange_NeedsApproval`, `CK_PermissionChange_NotOwnDecision` |
+| Approval by an authority that does not benefit; a second System Administrator is not enough | point 3, `SEC.Permission.Approve` (Q-44) |
+| Versioned permission configurations | VersionNo with the lines (point 4) |
+| A controlled way to give back permissions that were removed by mistake | RestoresId (point 5) |
+| Critical authorisation and recovery capabilities cannot be removed | point 6, in the Facade |
+| Requester, approver, justification, old and new configuration, time in the audit log | the two tables, both audited |
+
+### Open points of SEC1e for the product owner
+
+Approving SEC1e accepts the proposed answers below, unless you write otherwise in the Notes column.
+
+1. **Who approves** (Q-44). Proposed: the Registrar, who by your answer to Q-23 already orders the permanent appointment of a System
+   Administrator; the Controller when the Registrar asked for the change or would gain by it. No new role is made.
+2. **Which changes need an approver** (Q-45). Proposed: every change that allows a role a new action. Taking an action away
+   works at once, and the history says that no approval was needed. The other choice is that only changes to the requester's
+   own roles need it, which leaves the way through a second account open.
+3. **Giving back needs the same approval** (Q-45), also when the permission was removed only a minute ago. There is no shortcut that
+   works without the Registrar or the Controller. The permissions of point 6 cannot be lost, so the system stays manageable.
+4. **Who looks through the changes** (Q-46). NFR-SEC-06 names the readers of the audit log but no duty to review it. Proposed: the
+   history of the matrix is open to the Registrar and the Controller at any time, and no periodic review is built.
+5. **Changes made before SEC1e.** They are in the audit log but get no version number. The first change after it is version 1.
+6. **New permissions of later modules** arrive with their schema key, whose list you approve. They are not versions of a role. For
+   this reason a later key only adds rows for its own new permissions and never changes an existing cell. A
+   permission belongs to an earlier version only when its `CreatedAt` is not later than that version. All permissions seeded before SEC1e
+   carry the one fixed date of the seed and count from the start; from SEC1e on, a key seeds its permissions with the day of its migration.
+7. **Cells that were switched off before they were protected.** Until 2026-12-27, managing acting appointments and seeing and making
+   backups could be taken from the System Administrator. Proposed: the migration switches the cells of point 6 on again where they are
+   off, and writes for each one an audit entry of the system (old value 0, new value 1, summary "SEC1e: protected permission
+   restored"), because a migration does not pass through the audit interceptor. Where no cell is off, it changes nothing.
+8. **The method of the second step per role** (SEC1b, open point 6) also weakens the sign-in when it is changed. Proposed: it still
+   changes only through a migration, not through this approval.
