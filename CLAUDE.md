@@ -34,6 +34,9 @@ specification and these files answer the question.
   (`<KEY>` is the approved schema key, for example `ACA1_CurriculumCore`; a hook blocks unapproved keys)
 - Apply migrations: `dotnet ef database update --project src/Library/UA.DataAccess --startup-project src/Presentation/UA.Web.UI`
 - Architecture check: `bash .claude/hooks/check-architecture.sh`
+- Web tests (Docker must be running): `dotnet test src/Tests/UA.Web.UI.Tests`
+- Add the sample data to the local main database (tries it on a test database first, adds only what is missing; stop the site before):
+  `dotnet test src/Tests/UA.Web.UI.Tests --filter "FullyQualifiedName~Fill_the_development_database" -- xUnit.Explicit=on`
 
 The connection string comes from the `UNIVERSITYAUTOMATION_DB` environment variable (set in
 `.claude/settings.local.json`). Never put a real password in `appsettings*.json`.
@@ -79,6 +82,11 @@ UA.Framework: shared, references nothing                                        
 - Every page follows `docs/requirements/ui.md`: shared layouts and parts, CSS only in the shared files (UI-65 to UI-67).
 - `dotnet build` and both test projects pass (the Stop hook enforces this), and the architecture check passes.
 - The `spec-reviewer` agent finds no gap that affects correctness for the IDs you implemented.
+- Sample data (product owner's rule): once the tests of a feature pass, its sample data is also in the owner's local main database.
+  Add it as a step in `src/Tests/UA.Web.UI.Tests/DemoData/`, realistic and human (Bangladeshi names, Bangla where it fits, `example.com`
+  addresses, no real person), then run the sample data command above and report what was added. Only on this computer, never on a live system.
+  Every sample account, also a new one (a student, an applicant), gets the one password in the environment
+  variable `UAS_SAMPLE_PASSWORD` (set in `.claude/settings.local.json`). Never write that password in a file of the project.
 - progress.md ticked; commit message starts with the IDs, e.g. `FR-ACA-08, FR-ACA-09: registration window`.
 
 ## Stop and ask the human (do not decide alone)

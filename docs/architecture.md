@@ -227,3 +227,7 @@ Infrastructure/Middleware/             request logging, security headers
   authentication flows, the session, the rate limits, access by role and the payment callback. They share one site
   (`UasSite`), whose time stands still until a test moves it, and they run one after the other. A `Visitor` is one browser with an
   address of its own; `NewPersonAsync` makes an account through the pages. The rate limiter alone uses the real time.
+- Sample data: `DemoData/` in UA.Web.UI.Tests holds one demo university. `DemoDataFiller` adds what is missing through the Facade
+  services, as the person whose work it is, so every rule, order and audit entry holds. Each web test run tries it on a test database;
+  the explicit test `Fill_the_development_database` then adds the same data to the database of `UNIVERSITYAUTOMATION_DB`, and refuses
+  any server that is not this computer. The tests themselves never use that database.

@@ -13,10 +13,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Testcontainers.MsSql;
 using UA.Facade;
+using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Integration;
+using UA.Framework.Options;
 using UA.Framework.Security;
 using UA.Framework.Time;
+using UA.Integration;
 using Xunit.Sdk;
 using Xunit.v3;
 
@@ -49,6 +52,9 @@ public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
 
     public Outbox Outbox { get; } = new();
 
+    /// <summary>The database that the developer's computer named before the tests put their own in its place; null on a build server.</summary>
+    public string? DevelopmentDatabase { get; private set; }
+
     public async ValueTask InitializeAsync()
     {
         await _container.StartAsync(TestContext.Current.CancellationToken);
@@ -58,9 +64,36 @@ public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
         }.ConnectionString;
 
         // The site prefers this variable to every other setting. On a developer's computer it names the development database.
+        DevelopmentDatabase = Environment.GetEnvironmentVariable(DatabaseVariable);
         Environment.SetEnvironmentVariable(DatabaseVariable, connectionString);
         await MigrateAsync(connectionString);
     }
+
+    /// <summary>Another database in the container of the tests, as empty as a new installation: only the first administrator.</summary>
+    public async Task<string> NewDatabaseAsync(string name)
+    {
+        var connectionString = new SqlConnectionStringBuilder(_container.GetConnectionString()) { InitialCatalog = name }.ConnectionString;
+        await MigrateAsync(connectionString);
+
+        var services = new ServiceCollection();
+        services.AddUniversityAutomationBusiness(connectionString);
+        services.AddUniversityAutomationIntegration(useFakeAdapters: true);
+        services.AddScoped<ICurrentUser, Nobody>();
+        services.Configure<FirstAdministratorOptions>(first =>
+        {
+            first.UserName = AdministratorName;
+            first.Password = Password;
+            first.Email = AdministratorEmail;
+        });
+        await using var provider = services.BuildServiceProvider();
+        await using var scope = provider.CreateAsyncScope();
+        Assert.True(await scope.ServiceProvider.GetRequiredService<IFirstAdministratorService>().EnsureExistsAsync(TestContext.Current.CancellationToken));
+        return connectionString;
+    }
+
+    /// <summary>This project does not reference UA.DataAccess, so it finds the context among the registrations of the Facade.</summary>
+    internal static Type ContextTypeOf(IServiceCollection services) =>
+        services.Single(service => service.ServiceType.IsSubclassOf(typeof(DbContext))).ServiceType;
 
     public override async ValueTask DisposeAsync()
     {
@@ -173,7 +206,7 @@ public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
         var services = new ServiceCollection();
         services.AddUniversityAutomationBusiness(connectionString);
         services.AddScoped<ICurrentUser, Nobody>();
-        var contextType = services.Single(service => service.ServiceType.IsSubclassOf(typeof(DbContext))).ServiceType;
+        var contextType = ContextTypeOf(services);
 
         await using var provider = services.BuildServiceProvider();
         await using var scope = provider.CreateAsyncScope();
