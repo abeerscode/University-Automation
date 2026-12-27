@@ -4,6 +4,8 @@ namespace UA.Framework.Constants;
 public static class ApprovingBodyCodes
 {
     public const string AcademicCouncil = "AC";
+    public const string AccountsOffice = "ACC";
+    public const string ControllerOfExaminations = "COE";
     public const string DepartmentChairman = "CHR";
     public const string Syndicate = "SYN";
     public const string Registrar = "REG";

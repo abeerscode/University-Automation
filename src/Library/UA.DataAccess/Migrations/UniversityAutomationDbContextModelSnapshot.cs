@@ -1445,6 +1445,326 @@ namespace UA.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("UA.Entities.Administration.AppointingAuthority", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<string>("AppointmentKind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("ApprovingBodyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset?>("InForceFrom")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovingBodyId");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("AppointmentKind", "RoleId", "ApprovingBodyId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AppointingAuthority_AppointmentKind_RoleId_ApprovingBodyId")
+                        .HasFilter("[Status] IN (N'Proposed', N'InForce')");
+
+                    b.ToTable("AppointingAuthority", "sec", t =>
+                        {
+                            t.HasCheckConstraint("CK_AppointingAuthority_AppointmentKind", "[AppointmentKind] IN (N'Acting', N'Permanent')");
+
+                            t.HasCheckConstraint("CK_AppointingAuthority_Dates", "(([Status] IN (N'InForce', N'Ended') AND [InForceFrom] IS NOT NULL) OR ([Status] NOT IN (N'InForce', N'Ended') AND [InForceFrom] IS NULL)) AND (([Status] = N'Ended' AND [EndedAt] IS NOT NULL AND [EndedAt] >= [InForceFrom]) OR ([Status] <> N'Ended' AND [EndedAt] IS NULL))");
+
+                            t.HasCheckConstraint("CK_AppointingAuthority_Status", "[Status] IN (N'Proposed', N'InForce', N'NotAdopted', N'Ended')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AppointmentKind = "Acting",
+                            ApprovingBodyId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 13,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AppointmentKind = "Acting",
+                            ApprovingBodyId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 11,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AppointmentKind = "Acting",
+                            ApprovingBodyId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 15,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AppointmentKind = "Acting",
+                            ApprovingBodyId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 15,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AppointmentKind = "Acting",
+                            ApprovingBodyId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 5,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AppointmentKind = "Acting",
+                            ApprovingBodyId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 5,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AppointmentKind = "Permanent",
+                            ApprovingBodyId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 13,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            AppointmentKind = "Permanent",
+                            ApprovingBodyId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 11,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            AppointmentKind = "Permanent",
+                            ApprovingBodyId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 15,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            AppointmentKind = "Permanent",
+                            ApprovingBodyId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 15,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            AppointmentKind = "Permanent",
+                            ApprovingBodyId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 5,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            AppointmentKind = "Permanent",
+                            ApprovingBodyId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 5,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            AppointmentKind = "Permanent",
+                            ApprovingBodyId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 18,
+                            Status = "InForce"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            AppointmentKind = "Permanent",
+                            ApprovingBodyId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            InForceFrom = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            RoleId = 18,
+                            Status = "InForce"
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Administration.AppointingAuthorityChange", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppointingAuthorityId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ChangeType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("DecidedById")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DecisionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("RequestedById")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("DecidedById");
+
+                    b.HasIndex("RequestedById");
+
+                    b.HasIndex("Status", "RequestedAt");
+
+                    b.HasIndex(new[] { "AppointingAuthorityId" }, "IX_AppointingAuthorityChange_AppointingAuthorityId");
+
+                    b.HasIndex(new[] { "AppointingAuthorityId" }, "UX_AppointingAuthorityChange_AppointingAuthorityId_Add")
+                        .IsUnique()
+                        .HasFilter("[ChangeType] = N'Add'");
+
+                    b.HasIndex(new[] { "AppointingAuthorityId" }, "UX_AppointingAuthorityChange_AppointingAuthorityId_End")
+                        .IsUnique()
+                        .HasFilter("[ChangeType] = N'End' AND [Status] = N'Confirmed'");
+
+                    b.HasIndex(new[] { "AppointingAuthorityId" }, "UX_AppointingAuthorityChange_AppointingAuthorityId_Pending")
+                        .IsUnique()
+                        .HasFilter("[Status] = N'Pending'");
+
+                    b.ToTable("AppointingAuthorityChange", "sec", t =>
+                        {
+                            t.HasCheckConstraint("CK_AppointingAuthorityChange_ChangeType", "[ChangeType] IN (N'Add', N'End')");
+
+                            t.HasCheckConstraint("CK_AppointingAuthorityChange_Decision", "([Status] = N'Pending' AND [DecidedById] IS NULL AND [DecidedAt] IS NULL) OR ([Status] <> N'Pending' AND [DecidedById] IS NOT NULL AND [DecidedAt] IS NOT NULL AND [DecidedAt] >= [RequestedAt])");
+
+                            t.HasCheckConstraint("CK_AppointingAuthorityChange_NotOwnConfirmation", "[Status] = N'Pending' OR ([Status] IN (N'Confirmed', N'Rejected') AND [DecidedById] <> [RequestedById]) OR ([Status] = N'Withdrawn' AND [DecidedById] = [RequestedById])");
+
+                            t.HasCheckConstraint("CK_AppointingAuthorityChange_RejectNote", "([Status] <> N'Rejected' OR [DecisionNote] IS NOT NULL) AND ([Status] <> N'Pending' OR [DecisionNote] IS NULL)");
+
+                            t.HasCheckConstraint("CK_AppointingAuthorityChange_Status", "[Status] IN (N'Pending', N'Confirmed', N'Rejected', N'Withdrawn')");
+                        });
+                });
+
             modelBuilder.Entity("UA.Entities.Administration.ApprovalRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -1866,6 +2186,14 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsActive = true,
                             Name = "Role assignment"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Code = "AUTH",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsActive = true,
+                            Name = "Appointing authority"
                         });
                 });
 
@@ -1897,6 +2225,9 @@ namespace UA.DataAccess.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("OfficeRoleId")
+                        .HasColumnType("int");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -1919,6 +2250,8 @@ namespace UA.DataAccess.Migrations
                     b.HasIndex("Name")
                         .IsUnique()
                         .HasDatabaseName("UX_ApprovingBody_Name");
+
+                    b.HasIndex("OfficeRoleId");
 
                     b.ToTable("ApprovingBody", "sec");
 
@@ -1945,7 +2278,8 @@ namespace UA.DataAccess.Migrations
                             Code = "REG",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsDepartmental = false,
-                            Name = "Registrar"
+                            Name = "Registrar",
+                            OfficeRoleId = 13
                         },
                         new
                         {
@@ -1953,7 +2287,8 @@ namespace UA.DataAccess.Migrations
                             Code = "COE",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsDepartmental = false,
-                            Name = "Controller of Examinations"
+                            Name = "Controller of Examinations",
+                            OfficeRoleId = 11
                         },
                         new
                         {
@@ -1977,7 +2312,8 @@ namespace UA.DataAccess.Migrations
                             Code = "ACC",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsDepartmental = false,
-                            Name = "Accounts Office"
+                            Name = "Accounts Office",
+                            OfficeRoleId = 15
                         },
                         new
                         {
@@ -1985,7 +2321,8 @@ namespace UA.DataAccess.Migrations
                             Code = "CHR",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsDepartmental = true,
-                            Name = "Department Chairman"
+                            Name = "Department Chairman",
+                            OfficeRoleId = 5
                         },
                         new
                         {
@@ -6317,6 +6654,14 @@ namespace UA.DataAccess.Migrations
                         },
                         new
                         {
+                            Id = 20,
+                            Code = "SEC.AppointingAuthority.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Propose, confirm and withdraw changes to who may order appointments"
+                        },
+                        new
+                        {
                             Id = 101,
                             Code = "ACA.Program.Manage",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
@@ -7329,6 +7674,14 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsAllowed = true,
                             PermissionId = 19,
+                            RoleId = 18
+                        },
+                        new
+                        {
+                            Id = 2018,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 20,
                             RoleId = 18
                         },
                         new
@@ -10220,6 +10573,89 @@ namespace UA.DataAccess.Migrations
                     b.Navigation("UserAccount");
                 });
 
+            modelBuilder.Entity("UA.Entities.Administration.AppointingAuthority", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovingBody", "ApprovingBody")
+                        .WithMany()
+                        .HasForeignKey("ApprovingBodyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AppointingAuthority_ApprovingBody");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AppointingAuthority_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AppointingAuthority_Role");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AppointingAuthority_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovingBody");
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("UA.Entities.Administration.AppointingAuthorityChange", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.AppointingAuthority", "AppointingAuthority")
+                        .WithMany("Changes")
+                        .HasForeignKey("AppointingAuthorityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AppointingAuthorityChange_AppointingAuthority");
+
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AppointingAuthorityChange_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AppointingAuthorityChange_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "DecidedBy")
+                        .WithMany()
+                        .HasForeignKey("DecidedById")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AppointingAuthorityChange_UserAccount_DecidedById");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "RequestedBy")
+                        .WithMany()
+                        .HasForeignKey("RequestedById")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AppointingAuthorityChange_UserAccount_RequestedById");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AppointingAuthorityChange_UserAccount_UpdatedBy");
+
+                    b.Navigation("AppointingAuthority");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("DecidedBy");
+
+                    b.Navigation("RequestedBy");
+                });
+
             modelBuilder.Entity("UA.Entities.Administration.ApprovalRecord", b =>
                 {
                     b.HasOne("UA.Entities.Administration.ApprovalType", "ApprovalType")
@@ -10383,11 +10819,19 @@ namespace UA.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("FK_ApprovingBody_UserAccount_CreatedBy");
 
+                    b.HasOne("UA.Entities.Administration.Role", "OfficeRole")
+                        .WithMany()
+                        .HasForeignKey("OfficeRoleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ApprovingBody_Role_OfficeRoleId");
+
                     b.HasOne("UA.Entities.Administration.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("UpdatedBy")
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("FK_ApprovingBody_UserAccount_UpdatedBy");
+
+                    b.Navigation("OfficeRole");
                 });
 
             modelBuilder.Entity("UA.Entities.Administration.AuditEntry", b =>
@@ -11331,6 +11775,11 @@ namespace UA.DataAccess.Migrations
             modelBuilder.Entity("UA.Entities.Academics.CurriculumVersion", b =>
                 {
                     b.Navigation("Courses");
+                });
+
+            modelBuilder.Entity("UA.Entities.Administration.AppointingAuthority", b =>
+                {
+                    b.Navigation("Changes");
                 });
 
             modelBuilder.Entity("UA.Entities.Administration.ApprovalRecord", b =>

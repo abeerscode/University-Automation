@@ -17,6 +17,9 @@ internal sealed class ApprovingBodyConfiguration : AuditableEntityConfiguration<
 
         builder.HasIndex(e => e.Code).IsUnique();
         builder.HasIndex(e => e.Name).IsUnique();
+        builder.HasIndex(e => e.OfficeRoleId);
+
+        builder.HasOne(e => e.OfficeRole).WithMany().HasForeignKey(e => e.OfficeRoleId).OnDelete(DeleteBehavior.NoAction);
 
         builder.HasData(AdministrationSeed.ApprovingBodies);
     }

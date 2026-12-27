@@ -16,7 +16,7 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
     [
         "aca.Department", "sec.UserAccount", "sec.Role", "sec.UserRole", "sec.Permission", "sec.RolePermission",
         "sec.ActingAppointment", "sec.VerificationToken", "sec.ApprovingBody", "sec.ApprovalType", "sec.ApprovalRecord",
-        "sec.ApprovalRecordDepartment", "sec.ApprovalRecordRole",
+        "sec.ApprovalRecordDepartment", "sec.ApprovalRecordRole", "sec.AppointingAuthority", "sec.AppointingAuthorityChange",
         "sec.AuditEntry", "sec.AuditEntryChange", "sec.SecurityIncident", "sec.ConfigurationParameter",
         "sec.ConfigurationParameterValue", "sec.Notice", "sec.NoticeVersion", "sec.NotificationEvent",
         "sec.NotificationTemplate", "sec.Notification", "sec.NotificationDelivery", "sec.BackgroundJob",
@@ -142,9 +142,9 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
         await using var context = fixture.CreateContext();
 
         Assert.Equal(["BBA", "CIVIL", "CSE", "ENG"], await context.Departments.Select(d => d.Code).OrderBy(c => c).ToListAsync(Token));
-        Assert.Equal(19 + 13 + 5, await context.Permissions.CountAsync(Token));
+        Assert.Equal(20 + 13 + 5, await context.Permissions.CountAsync(Token));
         Assert.Equal(10, await context.ApprovingBodies.CountAsync(Token));
-        Assert.Equal(20, await context.ApprovalTypes.CountAsync(Token));
+        Assert.Equal(21, await context.ApprovalTypes.CountAsync(Token));
         Assert.Equal(42, await context.ConfigurationParameters.CountAsync(Token));
         Assert.Equal(49, await context.NotificationEvents.CountAsync(Token));
         Assert.Equal(49 * 3, await context.NotificationTemplates.CountAsync(Token));

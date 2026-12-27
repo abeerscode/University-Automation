@@ -1,11 +1,12 @@
 using UA.Entities.Administration.Enums;
+using BodyCodes = UA.Framework.Constants.ApprovingBodyCodes;
 using PermissionCodes = UA.Framework.Security.Permissions;
 using RoleCodes = UA.Framework.Security.Roles;
 
 namespace UA.DataAccess.Data.Seed;
 
 /// <summary>
-/// Reference rows of the approved SEC1 design. Rows are anonymous objects, because the database fills RowVersion.
+/// Reference rows of the approved SEC1, SEC1a and SEC1c designs. Rows are anonymous objects, because the database fills RowVersion.
 /// IDs follow the position in each list: add new rows at the end and never reorder.
 /// </summary>
 internal static class AdministrationSeed
@@ -90,21 +91,41 @@ internal static class AdministrationSeed
         (PermissionCodes.BackupView, "See the backup status", false, Administrators),
         (PermissionCodes.BackupRun, "Run backups and restores", false, Administrators),
         (PermissionCodes.JobView, "See the background jobs of every user", false, Administrators),
-        (PermissionCodes.IncidentManage, "Handle security incidents", false, Administrators)
+        (PermissionCodes.IncidentManage, "Handle security incidents", false, Administrators),
+        (PermissionCodes.AppointingAuthorityManage, "Propose, confirm and withdraw changes to who may order appointments", false, Administrators)
     ];
 
-    private static readonly (string Code, string Name, bool IsDepartmental)[] ApprovingBodyRows =
+    private static readonly (string Code, string Name, bool IsDepartmental, string? OfficeRole)[] ApprovingBodyRows =
     [
-        ("SYN", "Syndicate", false),
-        (AcademicCouncil, "Academic Council", false),
-        ("REG", "Registrar", false),
-        ("COE", "Controller of Examinations", false),
-        ("ADC", "Admission Committee", false),
-        ("UMC", "Unfair Means Committee", false),
-        ("ACC", "Accounts Office", false),
-        ("CHR", "Department Chairman", true),
-        ("ACOM", "Academic Committee", true),
-        ("EXC", "Examination Committee", true)
+        (BodyCodes.Syndicate, "Syndicate", false, null),
+        (AcademicCouncil, "Academic Council", false, null),
+        (BodyCodes.Registrar, "Registrar", false, RoleCodes.Registrar),
+        (BodyCodes.ControllerOfExaminations, "Controller of Examinations", false, RoleCodes.ControllerOfExaminations),
+        ("ADC", "Admission Committee", false, null),
+        ("UMC", "Unfair Means Committee", false, null),
+        (BodyCodes.AccountsOffice, "Accounts Office", false, RoleCodes.Accountant),
+        (BodyCodes.DepartmentChairman, "Department Chairman", true, RoleCodes.DepartmentChairman),
+        ("ACOM", "Academic Committee", true, null),
+        ("EXC", "Examination Committee", true, null)
+    ];
+
+    /// <summary>The first list of who may order which appointment: acting from Q-19, permanent from SEC1a and Q-23 (SEC1c).</summary>
+    private static readonly (AppointmentKind Kind, string Role, string Body)[] AppointingAuthorityRows =
+    [
+        (AppointmentKind.Acting, RoleCodes.Registrar, BodyCodes.Syndicate),
+        (AppointmentKind.Acting, RoleCodes.ControllerOfExaminations, BodyCodes.Syndicate),
+        (AppointmentKind.Acting, RoleCodes.Accountant, BodyCodes.Syndicate),
+        (AppointmentKind.Acting, RoleCodes.Accountant, BodyCodes.Registrar),
+        (AppointmentKind.Acting, RoleCodes.DepartmentChairman, BodyCodes.Syndicate),
+        (AppointmentKind.Acting, RoleCodes.DepartmentChairman, BodyCodes.Registrar),
+        (AppointmentKind.Permanent, RoleCodes.Registrar, BodyCodes.Syndicate),
+        (AppointmentKind.Permanent, RoleCodes.ControllerOfExaminations, BodyCodes.Syndicate),
+        (AppointmentKind.Permanent, RoleCodes.Accountant, BodyCodes.Syndicate),
+        (AppointmentKind.Permanent, RoleCodes.Accountant, BodyCodes.Registrar),
+        (AppointmentKind.Permanent, RoleCodes.DepartmentChairman, BodyCodes.Syndicate),
+        (AppointmentKind.Permanent, RoleCodes.DepartmentChairman, BodyCodes.Registrar),
+        (AppointmentKind.Permanent, RoleCodes.SystemAdministrator, BodyCodes.Syndicate),
+        (AppointmentKind.Permanent, RoleCodes.SystemAdministrator, BodyCodes.Registrar)
     ];
 
     private static readonly (string Code, string Name)[] ApprovalTypeRows =
@@ -128,7 +149,8 @@ internal static class AdministrationSeed
         ("WAIV", "Free studentship"),
         ("CONF", "Degree conferment"),
         ("ORD", "Other order"),
-        ("ROLE", "Role assignment")
+        ("ROLE", "Role assignment"),
+        ("AUTH", "Appointing authority")
     ];
 
     private const string Pdf = "application/pdf";
@@ -188,6 +210,18 @@ internal static class AdministrationSeed
         row.Code,
         row.Name,
         row.IsDepartmental,
+        OfficeRoleId = row.OfficeRole is null ? (int?)null : RoleId(row.OfficeRole),
+        SeedDefaults.CreatedAt
+    }).ToArray();
+
+    public static object[] AppointingAuthorities { get; } = AppointingAuthorityRows.Select((row, index) => (object)new
+    {
+        Id = index + 1,
+        AppointmentKind = row.Kind,
+        RoleId = RoleId(row.Role),
+        ApprovingBodyId = ApprovingBodyId(row.Body),
+        Status = AppointingAuthorityStatus.InForce,
+        InForceFrom = (DateTimeOffset?)SeedDefaults.CreatedAt,
         SeedDefaults.CreatedAt
     }).ToArray();
 

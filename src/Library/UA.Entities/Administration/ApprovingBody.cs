@@ -10,4 +10,9 @@ public class ApprovingBody : AuditableEntity
     public string Name { get; set; } = "";
 
     public bool IsDepartmental { get; set; }
+
+    /// <summary>The role whose holder decides for this body; null for a council or committee (Q-22, BR-43).</summary>
+    public int? OfficeRoleId { get; set; }
+
+    public Role? OfficeRole { get; set; }
 }

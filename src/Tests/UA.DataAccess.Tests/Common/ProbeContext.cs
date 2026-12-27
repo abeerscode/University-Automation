@@ -29,6 +29,10 @@ public class ProbeContext(DbContextOptions<UniversityAutomationDbContext> option
             .Where(t => t != typeof(Entities.Academics.Department) && t.Namespace != typeof(Entities.Administration.UserAccount).Namespace);
         foreach (var table in moduleTables)
             modelBuilder.Ignore(table);
+
+        // As in the real model, nothing cascades: two links between the same tables would be refused otherwise.
+        foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys()))
+            foreignKey.DeleteBehavior = DeleteBehavior.NoAction;
     }
 
     private sealed class ProbeConfiguration : AuditableEntityConfiguration<Probe>

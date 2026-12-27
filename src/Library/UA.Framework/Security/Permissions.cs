@@ -7,6 +7,7 @@ public static class Permissions
     public const string UserManage = "SEC.User.Manage";
     public const string PermissionManage = "SEC.Permission.Manage";
     public const string ActingAppointmentManage = "SEC.ActingAppointment.Manage";
+    public const string AppointingAuthorityManage = "SEC.AppointingAuthority.Manage";
     public const string AuditView = "SEC.Audit.View";
     public const string AuditExport = "SEC.Audit.Export";
     public const string ParameterView = "SEC.Parameter.View";
@@ -47,8 +48,8 @@ public static class Permissions
 
     public static IReadOnlyList<string> All { get; } =
     [
-        UserView, UserManage, PermissionManage, ActingAppointmentManage, AuditView, AuditExport, ParameterView,
-        ParameterManage, ApprovalView, ApprovalRecord, NoticeEdit, NoticeApprove, DashboardView, TemplateManage,
+        UserView, UserManage, PermissionManage, ActingAppointmentManage, AppointingAuthorityManage, AuditView, AuditExport,
+        ParameterView, ParameterManage, ApprovalView, ApprovalRecord, NoticeEdit, NoticeApprove, DashboardView, TemplateManage,
         ImportRun, BackupView, BackupRun, JobView, IncidentManage,
         ProgramManage, CurriculumView, CurriculumEdit, CurriculumApprove, EquivalenceEdit, EquivalenceApprove,
         MarkSchemeManage, CalendarManage, BatchView, BatchManage, RoomManage, OfferingView, OfferingManage,

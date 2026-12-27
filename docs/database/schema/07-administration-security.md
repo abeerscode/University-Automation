@@ -1328,9 +1328,9 @@ Approving SEC1b accepts the proposed answers below, unless you write otherwise i
     Recovery permit. Keep the keys apart from the backups.
 
 
-## SEC1c: who may order which appointment (Draft)
+## SEC1c: who may order which appointment (Approved)
 
-- Status: Draft, waiting for approval in `../approvals.md`
+- Status: Approved on 2026-12-27, built by the migration `SEC1c_AppointingAuthorities`
 - Requirements covered: FR-SEC-04, FR-SEC-05, FR-SEC-03, FR-SEC-07, FR-SEC-09, BR-41, BR-42, BR-43, with the product owner's
   answers to Q-12 (2026-12-20), Q-19 to Q-22 (2026-12-22) and Q-23 (2026-12-26) in `../../questions.md`
 - Depends on approved keys: SEC1, SEC1a. Not on SEC1b: whichever of the two is built second sets
