@@ -263,17 +263,25 @@
 
 ### University Website — `docs/requirements/08-university-website.md`
 
-- [ ] **SCHEMA WEB1** Design the tables for pages, page versions, page editors in `docs/database/schema/08-university-website.md` → **stop and wait for approval** of `WEB1` in `docs/database/approvals.md` (design ready, waiting for approval; the issued documents come with EXM1: SEC1, open point 9)
-- [ ] **FR-WEB-01** (M) Provide one central website, open without sign-in
-- [ ] **FR-WEB-02** (M) Each department shall have a page that only its Chairman and Coordinator can edit, after…
-- [ ] **FR-WEB-03** (M) Show notices marked public, including examination routines, special-examination dates and…
-- [ ] **FR-WEB-04** (M) Show the current admission circular, deadlines and apply link, taken automatically from the…
-- [ ] **FR-WEB-05** (M) A visitor shall search an admission result with applicant ID and date of birth, and see only…
-- [ ] **FR-WEB-06** (M) Link to the applicant, student, faculty and staff sign-in pages
-- [ ] **FR-WEB-07** (M) Authorised editors shall create, edit and publish pages and notices
-- [ ] **FR-WEB-09** (M) A verification page shall take a document number or QR code and show document type, number,…
+> **WEBSITE BARRIER (product owner, 2026-12-27).** Do not start any item of this section, also not when `WEB1` is approved.
+> Only the product owner removes this barrier.
+> - **Exception:** when an item of another module produces something that visitors must see, build only that public part, together
+>   with that item, and note it here. Expected: the circular and the result search with Admission (FR-WEB-04, FR-WEB-05), the
+>   applicant sign-in link with FR-ADM-02 (FR-WEB-06), public examination dates and the document check with Examinations
+>   (FR-WEB-03, FR-WEB-09).
+> - **When every other module is complete:** stop and ask the product owner for permission to build the website.
+
+- [ ] **SCHEMA WEB1** Design the tables for pages, page versions, page editors in `docs/database/schema/08-university-website.md` → **stop and wait for approval** of `WEB1` in `docs/database/approvals.md` (design ready, waiting for approval; the issued documents come with EXM1: SEC1, open point 9) BLOCKED: website barrier
+- [ ] **FR-WEB-01** (M) Provide one central website, open without sign-in BLOCKED: website barrier
+- [ ] **FR-WEB-02** (M) Each department shall have a page that only its Chairman and Coordinator can edit, after… BLOCKED: website barrier
+- [ ] **FR-WEB-03** (M) Show notices marked public, including examination routines, special-examination dates and… BLOCKED: website barrier (exception above)
+- [ ] **FR-WEB-04** (M) Show the current admission circular, deadlines and apply link, taken automatically from the… BLOCKED: website barrier (exception above)
+- [ ] **FR-WEB-05** (M) A visitor shall search an admission result with applicant ID and date of birth, and see only… BLOCKED: website barrier (exception above)
+- [ ] **FR-WEB-06** (M) Link to the applicant, student, faculty and staff sign-in pages BLOCKED: website barrier (exception above)
+- [ ] **FR-WEB-07** (M) Authorised editors shall create, edit and publish pages and notices BLOCKED: website barrier
+- [ ] **FR-WEB-09** (M) A verification page shall take a document number or QR code and show document type, number,… BLOCKED: website barrier (exception above)
 
 *Should / Could items, after the Musts above:*
 
-- [ ] **FR-WEB-08** (S) Show a faculty directory with name, department, designation, qualifications, specialisation and…
+- [ ] **FR-WEB-08** (S) Show a faculty directory with name, department, designation, qualifications, specialisation and… BLOCKED: website barrier
 
