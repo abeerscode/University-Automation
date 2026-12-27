@@ -1,0 +1,19 @@
+@model IdentityViewModel
+<div class="mb-3">
+    <label asp-for="EmployeeReference" class="form-label"></label>
+    <input asp-for="EmployeeReference" class="form-control" autocomplete="off" aria-describedby="reference-help" />
+    <span asp-validation-for="EmployeeReference" class="text-danger"></span>
+    <div id="reference-help" class="form-text">The number that the university uses for this person today, as it is written. Nobody else may have it.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="NameEnglish" class="form-label"></label>
+    <input asp-for="NameEnglish" class="form-control" autocomplete="off" aria-describedby="name-help" />
+    <span asp-validation-for="NameEnglish" class="text-danger"></span>
+    <div id="name-help" class="form-text">Also becomes the name shown on the account.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="NameBangla" class="form-label @(Model.NeedsBanglaName ? "uas-required" : null)"></label>
+    <input asp-for="NameBangla" class="form-control" autocomplete="off" lang="bn" aria-describedby="bangla-help" />
+    <span asp-validation-for="NameBangla" class="text-danger"></span>
+    <div id="bangla-help" class="form-text">A teacher must have one.</div>
+</div>

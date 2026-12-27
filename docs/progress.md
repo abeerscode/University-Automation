@@ -29,7 +29,7 @@
 - [x] **FR-SEC-07** (M) Keep an append-only audit log of who, what, when, old value and new value for (each module adds its tables to `AuditedTables`; attendance only after the edit window, FR-ACA; exports with FR-SEC-12)
 - [x] **FR-SEC-08** (M) Provide a configuration area for the parameters of Section 13 (the single values; the scales, schemes and fees come with ACA1, ACA2, EXM1, ADM1, FIN1 and STU2; limits of the values: Q-13, Q-24, Q-25 and Q-26 applied, what counts as a large change: Q-37; the automated test of the session timeout waits for ADR-0011, Q-09)
 - [x] **FR-SEC-09** (M) Record approval records under BR-41, with an optional scanned copy, and link each to the record…
-- [x] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and… (the students and teachers of a department are added with FR-STU-01 and FR-FAC-01; SMS is off until a provider is chosen, Q-02)
+- [x] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and… (the students of a department are added with FR-STU-01; SMS is off until a provider is chosen, Q-02)
 - [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data… (Excel and CSV export are built, with the audit log as first list: `Exporter`, `_ExportButtons`) BLOCKED: PDF export waits for ADR-0016 (questions.md Q-27); each later list adds its own export with its module
 - [x] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator (deferred to the deployment phase, questions.md Q-17: nothing is backed up until the server is set up, `docs/operations/backup-and-restore.md`)
 - [ ] **FR-SEC-14** (M) Import the data of every batch running at go-live through the import service (SR-18) BLOCKED: the target tables come with ACA1, STU1, FIN1 and EXM1 (built as IMPORT-1 and the later parts); Excel files with ClosedXML (ADR-0013)
@@ -72,10 +72,10 @@
 ### Faculty and Staff: profiles — `docs/requirements/06-faculty-staff.md`
 
 - [x] **SCHEMA FAC1** Design the tables for faculty, staff and external examiners in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC1` in `docs/database/approvals.md`
-- [ ] **FR-FAC-01** (M) Keep a faculty profile
-- [ ] **FR-FAC-02** (M) Record faculty type
-- [ ] **FR-FAC-03** (M) Every faculty and staff member shall carry a unique employee reference, so the future HR module…
-- [ ] **FR-FAC-04** (M) Keep a profile of each non-faculty staff member
+- [x] **FR-FAC-01** (M) Keep a faculty profile (page Faculty → Faculty and staff; everyone sees the own profile under My account; email and phone are those of the account)
+- [x] **FR-FAC-02** (M) Record faculty type (the type is recorded; as a teacher such a person reaches no list, report or export: Q-40; the class lists come with FR-FAC-05 and FR-FAC-07, the end of the account 30 days after the last result with the publication of results in FR-EXM)
+- [x] **FR-FAC-03** (M) Every faculty and staff member shall carry a unique employee reference, so the future HR module… (unique over teachers and staff; typed as the university uses it)
+- [x] **FR-FAC-04** (M) Keep a profile of each non-faculty staff member (the same page, with the offices under Faculty → Offices)
 
 ### Data import, part 1
 

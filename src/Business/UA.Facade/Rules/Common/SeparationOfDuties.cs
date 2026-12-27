@@ -25,4 +25,12 @@ public static class SeparationOfDuties
         userId == accountId
             ? "This is your own account. Another System Administrator must give you a role or change the last day of your account."
             : null;
+
+    /// <summary>FAC1, Q-10: nobody changes their own designation, faculty type, post or status. Returns the reason to refuse, or null.</summary>
+    /// <param name="userId">The user who acts.</param>
+    /// <param name="accountId">The account of the person whose profile changes.</param>
+    public static string? FindOwnPostProblem(int? userId, int accountId) =>
+        userId == accountId
+            ? "This is your own profile. Ask another person who keeps profiles to change your post, designation, type or status."
+            : null;
 }

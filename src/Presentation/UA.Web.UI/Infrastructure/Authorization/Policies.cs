@@ -40,7 +40,6 @@ public static class Policies
             Roles.ExamOfficeStaff
         ],
         [Finance] = [Roles.Applicant, Roles.Student, Roles.Accountant],
-        [Faculty] = [Roles.Teacher, Roles.Mentor, Roles.DepartmentChairman, Roles.DepartmentCoordinator],
         [Website] = [Roles.WebsiteEditor, Roles.DepartmentCoordinator]
     };
 

@@ -4,6 +4,7 @@ using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Faculty;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Implementation.Administration;
 using UA.Facade.Interface.Administration;
@@ -47,6 +48,7 @@ public class UserAccountServiceTests
     private readonly List<UserAccount> _accounts;
     private readonly List<UserRole> _userRoles = [];
     private readonly List<VerificationToken> _tokens = [];
+    private readonly List<Employee> _employees = [];
     private readonly UserAccountService _service;
 
     public UserAccountServiceTests()
@@ -57,7 +59,8 @@ public class UserAccountServiceTests
             .Returns(call => call.Arg<Func<Task>>()());
         _service = new UserAccountService(_accounts.AsRepository(), _userRoles.AsRepository(),
             new List<Role> { _administrator, _chairman, _registrar }.AsRepository(),
-            new List<Department> { new() { Id = 2 }, new() { Id = 3, IsActive = false } }.AsRepository(), _tokens.AsRepository(), _approvals,
+            new List<Department> { new() { Id = 2 }, new() { Id = 3, IsActive = false } }.AsRepository(), _tokens.AsRepository(),
+            _employees.AsRepository(), new List<ExternalExaminer>().AsRepository(), _approvals,
             _unitOfWork, _access, _notifications, _auditContext, _user, _clock);
     }
 
@@ -215,6 +218,19 @@ public class UserAccountServiceTests
 
         await _service.UpdateAsync(request with { Email = "other@example.test" }, Token);
         Assert.Null(_account.EmailVerifiedAt);
+    }
+
+    [Fact]
+    public async Task FRFAC01_The_name_of_a_person_with_a_profile_is_changed_only_in_the_profile()
+    {
+        _employees.Add(new Employee { Id = 1, UserAccountId = 1, NameEnglish = "Admin" });
+        var request = new UpdateUserRequest(1, Convert.ToBase64String([1]), "Other name", "admin@example.test", "01712345678", null);
+
+        Assert.Contains("profile", await RefusalAsync(() => _service.UpdateAsync(request, Token)), StringComparison.Ordinal);
+        Assert.Equal(("Admin", null), (_account.DisplayName, _account.MobileNumber));
+
+        await _service.UpdateAsync(request with { DisplayName = "Admin" }, Token);
+        Assert.Equal("01712345678", _account.MobileNumber);
     }
 
     [Theory]

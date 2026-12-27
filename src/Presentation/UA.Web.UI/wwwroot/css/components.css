@@ -155,6 +155,11 @@ a:hover {
   font-weight: 600;
 }
 
+/* A cell with a name or a sentence: on a phone the table scrolls sideways instead of breaking the words (UI-44). */
+.table .uas-cell-text {
+  min-width: 10rem;
+}
+
 /* Buttons in the last column. */
 .table .uas-actions {
   text-align: end;
@@ -244,6 +249,14 @@ th[aria-sort="descending"] .uas-sort::after {
 /* Compact tables in dashboard boxes. */
 .uas-box .table {
   margin-bottom: 0;
+}
+
+/* The photo of a person on a profile. */
+.uas-photo {
+  max-width: 160px;
+  max-height: 200px;
+  border: 1px solid var(--uas-gray-200);
+  border-radius: var(--uas-radius);
 }
 
 /* ---------- Status labels (UI-06) ---------- */

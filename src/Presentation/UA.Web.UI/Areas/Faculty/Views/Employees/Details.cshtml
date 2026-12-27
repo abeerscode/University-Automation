@@ -1,0 +1,23 @@
+@model EmployeeDto
+@{
+    ViewData["Title"] = Model.NameEnglish;
+    ViewData["PhotoUrl"] = Url.Action("Photo", new { id = Model.Id });
+    var top = new PageTopViewModel(Model.NameEnglish).Under("Faculty", Url.Action("Index", "Home")).Under("Faculty and staff", Url.Action("Index"));
+}
+
+<partial name="_PageTop" model="top" />
+@if (Model.Rights.MayChangeProfile || Model.Rights.MayChangeStatus)
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @if (Model.Rights.MayChangeProfile)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit names and reference</a>
+            <a class="btn btn-outline-secondary" asp-action="ChangePhoto" asp-route-id="@Model.Id">@(Model.HasPhoto ? "Change the photo" : "Add a photo")</a>
+        }
+        @if (Model.Rights.MayChangeStatus)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Status" asp-route-id="@Model.Id">Change the status</a>
+        }
+    </div>
+}
+<partial name="_Profile" model="Model" />

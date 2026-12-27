@@ -1,5 +1,7 @@
 @model UA.Facade.DTO.Administration.MyAccountDto
+@inject UA.Facade.Interface.Faculty.IEmployeeService Employees
 @{
+    var hasProfile = await Employees.GetOwnAsync(Context.RequestAborted) is not null;
     ViewData["Title"] = "My account";
 }
 
@@ -41,5 +43,15 @@
             <a class="btn btn-outline-secondary" asp-controller="Account" asp-action="ForgotPassword">Get a link for a new password</a>
         </div>
     </div>
-    <p class="uas-muted small">To change your name, email or mobile number, ask the System Administrator.</p>
+    @if (hasProfile)
+    {
+        <div class="col-12">
+            <div class="uas-box">
+                <h2 class="uas-box-title">Profile</h2>
+                <p>See what the university keeps about you as a faculty or staff member. The office that keeps your profile changes your name there.</p>
+                <a class="btn btn-outline-secondary" asp-area="Faculty" asp-controller="MyProfile" asp-action="Index">My profile</a>
+            </div>
+        </div>
+    }
+    <p class="uas-muted small">To change your @(hasProfile ? "email" : "name, email") or mobile number, ask the System Administrator.</p>
 </div>

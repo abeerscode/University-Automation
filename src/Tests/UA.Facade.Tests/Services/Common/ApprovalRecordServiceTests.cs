@@ -4,6 +4,8 @@ using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Faculty;
+using UA.Entities.Faculty.Enums;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
 using UA.Facade.Implementation.Common;
@@ -49,6 +51,7 @@ public class ApprovalRecordServiceTests
 
     private readonly List<CurriculumVersion> _curricula = [];
     private readonly List<CurriculumEquivalence> _equivalences = [];
+    private readonly List<EmployeeStatusHistory> _employeeStatuses = [];
 
     public ApprovalRecordServiceTests()
     {
@@ -65,7 +68,7 @@ public class ApprovalRecordServiceTests
             new List<UserAccount> { new() { Id = 9, UserName = "officer", DisplayName = "Officer" }, _rahim, _karim }.AsRepository(),
             _appointments.AsRepository(), _parameterValues.AsRepository(),
             new List<Role> { _chairman, _registrarRole, _teacher }.AsRepository(), _userRoles.AsRepository(),
-            _curricula.AsRepository(), _equivalences.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
+            _curricula.AsRepository(), _equivalences.AsRepository(), _employeeStatuses.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -225,11 +228,23 @@ public class ApprovalRecordServiceTests
             NewCurriculumVersion = _curricula[0], VersionNo = 1
         });
 
+        var employee = new Employee { NameEnglish = "Karim" };
+        _employeeStatuses.Add(new EmployeeStatusHistory
+        {
+            Id = 1, ApprovalRecordId = right.Id, Employee = employee, OldStatus = EmployeeStatus.Active, NewStatus = EmployeeStatus.OnLeave,
+            EffectiveDate = new DateOnly(2027, 1, 8)
+        });
+        _employeeStatuses.Add(new EmployeeStatusHistory
+        {
+            Id = 2, ApprovalRecordId = right.Id, Employee = employee, OldStatus = EmployeeStatus.Active, NewStatus = EmployeeStatus.OnLeave,
+            EffectiveDate = new DateOnly(2027, 1, 9), CorrectsId = 1
+        });
+
         var details = await _service.GetAsync(right.Id, Token);
 
         Assert.Equal(
             ["Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", "Maximum duration: 8, from 1 Jan 2028", "Curriculum BSC-CSE, version 2, from the batch of 2027",
-                "Course equivalences BSC-CSE, version 1 to version 2, table 1"],
+                "Course equivalences BSC-CSE, version 1 to version 2, table 1", "Status of Karim: On leave, from 9 Jan 2027"],
             details.Uses);
         Assert.Equal((wrong.Id, "Officer"), (details.Replaces!.Id, details.RecordedBy));
         Assert.Equal(right.Id, (await _service.GetAsync(wrong.Id, Token)).ReplacedBy!.Id);

@@ -3,9 +3,11 @@ using UA.DataAccess;
 using UA.Facade.Implementation.Academics;
 using UA.Facade.Implementation.Administration;
 using UA.Facade.Implementation.Common;
+using UA.Facade.Implementation.Faculty;
 using UA.Facade.Interface.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
+using UA.Facade.Interface.Faculty;
 
 namespace UA.Facade;
 
@@ -27,6 +29,8 @@ public static class DependencyInjection
         services.AddScoped<IYearlyBatchService>(provider => provider.GetRequiredService<BatchService>());
         services.AddScoped<IOfferingService, OfferingService>();
         services.AddScoped<IRoomService, RoomService>();
+        services.AddScoped<IEmployeeService, EmployeeService>();
+        services.AddScoped<IOfficeService, OfficeService>();
         services.AddScoped<IAcademicCalendarService, AcademicCalendarService>();
         services.AddScoped<IAuditLogWriter, AuditLogWriter>();
         services.AddScoped<IDocumentService, DocumentService>();

@@ -4,14 +4,17 @@ using UA.Entities.Administration;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Rules.Administration;
+using UA.Facade.Rules.Faculty;
 using UA.Framework.Common;
 using UA.Framework.Exceptions;
 using UA.Framework.Security;
 using UA.Framework.Time;
+using FacultyMember = UA.Entities.Faculty.Faculty;
 
 namespace UA.Facade.Implementation.Administration;
 
-internal sealed class NoticeBoardService(IRepository<NoticeVersion> versions, ICurrentUser currentUser, IClock clock) : INoticeBoardService
+internal sealed class NoticeBoardService(
+    IRepository<NoticeVersion> versions, IRepository<FacultyMember> teachers, ICurrentUser currentUser, IClock clock) : INoticeBoardService
 {
     private const int PageSize = ListPaging.PageSize;
 
@@ -30,7 +33,7 @@ internal sealed class NoticeBoardService(IRepository<NoticeVersion> versions, IC
             ?? throw new NotFoundException("This notice is not shown any more, or it is for other readers. Sign in if you have an account."));
 
     /// <summary>
-    /// TODO FR-STU-15, FR-FAC-07: the department of a student or teacher comes from their profile, not from a role.
+    /// The department of a teacher comes from the profile, not from a role. TODO FR-STU-15: so does that of a student.
     /// </summary>
     private IQueryable<NoticeVersion> Visible()
     {
@@ -39,7 +42,10 @@ internal sealed class NoticeBoardService(IRepository<NoticeVersion> versions, IC
             return shown.Where(v => v.IsPublic);
 
         var departmentIds = currentUser.HeldRoles.Select(held => held.DepartmentId).OfType<int>().Distinct().ToList();
-        return shown.Where(v => v.IsPublic || v.DepartmentId == null || departmentIds.Contains(v.DepartmentId.Value));
+        var teaching = teachers.Query().Where(DepartmentTeachers.Current).Where(t => t.Employee.UserAccountId == currentUser.UserId)
+            .Select(t => t.DepartmentId);
+        return shown.Where(v => v.IsPublic || v.DepartmentId == null || departmentIds.Contains(v.DepartmentId.Value)
+            || teaching.Contains(v.DepartmentId.Value));
     }
 
     private static PublishedNoticeDto ToDto(NoticeVersion version) =>

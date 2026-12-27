@@ -4,6 +4,8 @@ using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Faculty;
+using UA.Entities.Faculty.Enums;
 using UA.Facade.DTO.Common;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
@@ -21,7 +23,8 @@ internal sealed class ApprovalRecordService(
     IRepository<ApprovalRecord> records, IRepository<ApprovalType> types, IRepository<ApprovingBody> bodies,
     IRepository<Department> departments, IRepository<UserAccount> accounts, IRepository<ActingAppointment> appointments,
     IRepository<ConfigurationParameterValue> parameterValues, IRepository<Role> roles, IRepository<UserRole> userRoles,
-    IRepository<CurriculumVersion> curricula, IRepository<CurriculumEquivalence> equivalences, IReferenceDataService reference, IDocumentService documents, IUnitOfWork unitOfWork, IAccessService access,
+    IRepository<CurriculumVersion> curricula, IRepository<CurriculumEquivalence> equivalences,
+    IRepository<EmployeeStatusHistory> employeeStatuses, IReferenceDataService reference, IDocumentService documents, IUnitOfWork unitOfWork, IAccessService access,
     ICurrentUser currentUser, IClock clock)
     : IApprovalRecordService, IApprovalReferenceService
 {
@@ -80,6 +83,10 @@ internal sealed class ApprovalRecordService(
                 e.OldCurriculumVersion.Program.Code, OldVersionNo = e.OldCurriculumVersion.VersionNo,
                 NewVersionNo = e.NewCurriculumVersion.VersionNo, e.VersionNo
             }).ToListAsync(cancellationToken);
+        var corrections = employeeStatuses.Query().Where(c => c.CorrectsId != null).Select(c => c.CorrectsId!.Value);
+        var statusUses = await employeeStatuses.Query().AsNoTracking()
+            .Where(h => h.ApprovalRecordId != null && ids.Contains(h.ApprovalRecordId.Value) && !corrections.Contains(h.Id))
+            .Select(h => new { h.Employee.NameEnglish, h.NewStatus, h.EffectiveDate }).ToListAsync(cancellationToken);
         var given = await userRoles.Query().AsNoTracking()
             .Where(r => r.ApprovalRecordRoleId != null && ids.Contains(r.ApprovalRecordRole!.ApprovalRecordId))
             .Select(r => new { r.ApprovalRecordRole!.UserAccountId, r.RoleId, r.DepartmentId, r.StartDate, r.RevokedAt })
@@ -91,7 +98,8 @@ internal sealed class ApprovalRecordService(
             [.. uses.Select(a => $"Acting {a.Name}: {a.DisplayName}, {Show(a.StartDate)} to {Show(a.EndDate)}"),
                 .. parameters.Select(v => $"{v.Name}: {v.Value}, from {Show(v.EffectiveFrom)}"),
                 .. curriculumUses.Select(v => $"Curriculum {v.Code}, version {v.VersionNo}, from the batch of {v.EffectiveFromYear}"),
-                .. equivalenceUses.Select(e => $"Course equivalences {e.Code}, version {e.OldVersionNo} to version {e.NewVersionNo}, table {e.VersionNo}")],
+                .. equivalenceUses.Select(e => $"Course equivalences {e.Code}, version {e.OldVersionNo} to version {e.NewVersionNo}, table {e.VersionNo}"),
+                .. statusUses.Select(h => $"Status of {h.NameEnglish}: {StatusText(h.NewStatus)}, from {Show(h.EffectiveDate)}")],
             record.Scope?.ToString(), ScopeText(record), [.. record.Departments.Select(d => d.DepartmentId)],
             [.. record.Roles.OrderBy(l => l.UserAccount.DisplayName).Select(l => new ApprovalLineDto(
                 l.UserAccount.UserName, l.UserAccount.DisplayName, l.Role.Code, l.Role.Name, l.DepartmentId, l.Department?.Name,
@@ -100,6 +108,7 @@ internal sealed class ApprovalRecordService(
                     .DefaultIfEmpty("Not used yet").Last()))]);
 
         static string Show(DateOnly date) => date.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
+        static string StatusText(EmployeeStatus status) => status == EmployeeStatus.OnLeave ? "On leave" : status.ToString();
     }
 
     public async Task<ApprovalChoicesDto> GetChoicesAsync(CancellationToken cancellationToken = default)

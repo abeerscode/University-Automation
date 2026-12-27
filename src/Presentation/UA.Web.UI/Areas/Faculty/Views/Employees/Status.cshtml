@@ -1,0 +1,45 @@
+@model ChangeStatusViewModel
+@{
+    var title = "Change the status";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title).Under("Faculty", Url.Action("Index", "Home")).Under("Faculty and staff", Url.Action("Index")).Under(Model.PersonName ?? "Profile", Url.Action("Details", new { id = Model.Id }));
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="Status" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="PersonName" />
+    <p>Only an active person can get new assignments. The change is entered on the day it starts or later, and stays in the history.</p>
+    <div class="mb-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" asp-items="EmployeeChoices.Statuses" class="form-select"><option value="">Choose a status</option></select>
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="EffectiveDate" class="form-label"></label>
+        <input asp-for="EffectiveDate" class="form-control" />
+        <span asp-validation-for="EffectiveDate" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="OrderReferenceNo" class="form-label"></label>
+        <input asp-for="OrderReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="orderreferenceno-help" />
+        <span asp-validation-for="OrderReferenceNo" class="text-danger"></span>
+        <div id="orderreferenceno-help" class="form-text">Only when there is a paper order: the number of its approval record, of the type Other order (ORD).</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Change the status</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

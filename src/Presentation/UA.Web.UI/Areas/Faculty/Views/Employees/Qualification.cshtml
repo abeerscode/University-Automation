@@ -1,0 +1,53 @@
+@model QualificationViewModel
+@{
+    var title = Model.QualificationId is null ? "Add a qualification" : "Edit the qualification";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title).Under("Faculty", Url.Action("Index", "Home")).Under("Faculty and staff", Url.Action("Index")).Under(Model.PersonName ?? "Profile", Url.Action("Details", new { id = Model.Id }));
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="Qualification" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="PersonName" />
+    <input type="hidden" asp-for="QualificationId" />
+    <div class="mb-3">
+        <label asp-for="Degree" class="form-label"></label>
+        <input asp-for="Degree" class="form-control" aria-describedby="degree-help" />
+        <span asp-validation-for="Degree" class="text-danger"></span>
+        <div id="degree-help" class="form-text">For example PhD or MSc in Engineering.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Subject" class="form-label"></label>
+        <input asp-for="Subject" class="form-control" />
+        <span asp-validation-for="Subject" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Institution" class="form-label"></label>
+        <input asp-for="Institution" class="form-control" />
+        <span asp-validation-for="Institution" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AwardedYear" class="form-label"></label>
+        <input asp-for="AwardedYear" class="form-control" inputmode="numeric" />
+        <span asp-validation-for="AwardedYear" class="text-danger"></span>
+    </div>
+    @if (Model.QualificationId is not null)
+    {
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" aria-describedby="active-help" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+            <div id="active-help" class="form-text">Switch it off for a line entered by mistake. It is not deleted.</div>
+        </div>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the qualification</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

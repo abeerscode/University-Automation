@@ -1,0 +1,37 @@
+@model EditOfficeViewModel
+@{
+    var title = Model.Id is null ? "Add an office" : "Change an office";
+    ViewData["Title"] = title;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Faculty", Url.Action("Index", "Home")).Under("Offices", Url.Action("Index"))' />
+<form asp-action="Edit" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="Code" class="form-label"></label>
+        <input asp-for="Code" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="code-help" />
+        <span asp-validation-for="Code" class="text-danger"></span>
+        <div id="code-help" class="form-text">Short and in capitals, for example REG.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" aria-describedby="active-help" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+        <div id="active-help" class="form-text">An office is never deleted. Switch it off when nobody works there any more.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the office</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

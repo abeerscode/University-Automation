@@ -1,0 +1,157 @@
+@model EmployeeDto
+@* The boxes of one profile, for the details page and for My profile. ViewData: PhotoUrl, and IsMyProfile to leave out the buttons. *@
+@{
+    var showButtons = ViewData["IsMyProfile"] is not true;
+    var teacher = Model.Teacher;
+    var staff = Model.Staff;
+    var mayTeaching = showButtons && Model.Rights.MayChangeTeaching;
+    var mayStaffPost = showButtons && Model.Rights.MayChangeStaffPost;
+    var history = Model.History.Select(entry => new HistoryRowViewModel(entry.EnteredAt, entry.EnteredBy,
+        $"Status from {DisplayText.Show(entry.EffectiveDate)}"
+            + (entry.OrderReferenceNo is null ? "" : $", order {entry.OrderReferenceNo}")
+            + (entry.Reason is null ? "" : $". Reason: {entry.Reason}")
+            + (entry.IsCorrected ? " (wrong date, replaced by a later entry)" : ""),
+        entry.OldStatus is null ? null : DisplayText.Words(entry.OldStatus), DisplayText.Words(entry.NewStatus))).ToList();
+}
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">Person</h2>
+            @if (Model.HasPhoto)
+            {
+                <img class="uas-photo mb-3" src="@ViewData["PhotoUrl"]" alt="Photo of @Model.NameEnglish" />
+            }
+            <dl class="row text-break mb-0">
+                <dt class="col-sm-5">Employee reference</dt><dd class="col-sm-7">@Model.EmployeeReference</dd>
+                <dt class="col-sm-5">Status</dt><dd class="col-sm-7"><status-label state="@StatusLabels.For(Model.Status)">@DisplayText.Words(Model.Status)</status-label></dd>
+                <dt class="col-sm-5">Name in Bangla</dt><dd class="col-sm-7" lang="bn">@(Model.NameBangla ?? "–")</dd>
+                <dt class="col-sm-5">Official email</dt><dd class="col-sm-7">@(Model.Email ?? "None")</dd>
+                <dt class="col-sm-5">Phone</dt><dd class="col-sm-7">@(Model.MobileNumber ?? "None")</dd>
+                @if (!Model.HasPhoto)
+                {
+                    <dt class="col-sm-5">Photo</dt><dd class="col-sm-7">None yet</dd>
+                }
+            </dl>
+            @if (showButtons)
+            {
+                <p class="uas-muted small mb-0">Email and phone are those of the account. Only the System Administrator changes them.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">Post in an office or department</h2>
+            @if (staff is null)
+            {
+                <empty-list>This person has no post as a staff member.</empty-list>
+            }
+            else
+            {
+                <dl class="row text-break mb-0">
+                    <dt class="col-sm-5">Designation</dt><dd class="col-sm-7">@staff.Designation</dd>
+                    <dt class="col-sm-5">@(staff.OfficeId is null ? "Department" : "Office")</dt><dd class="col-sm-7">@(staff.OfficeName ?? staff.DepartmentName)</dd>
+                    <dt class="col-sm-5">Post</dt><dd class="col-sm-7"><status-label state="@(staff.IsActive ? LabelState.On : LabelState.Off)">@(staff.IsActive ? "Held now" : "Given up")</status-label></dd>
+                </dl>
+            }
+            @if (mayStaffPost)
+            {
+                <a class="btn btn-sm btn-outline-secondary mt-2" asp-area="Faculty" asp-controller="Employees" asp-action="StaffPost" asp-route-id="@Model.Id">@(staff is null ? "Add a staff post" : "Edit the staff post")</a>
+            }
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="uas-box">
+            <h2 class="uas-box-title">Teaching</h2>
+            @if (teacher is null)
+            {
+                <empty-list>This person has no post as a teacher.</empty-list>
+            }
+            else
+            {
+                <dl class="row text-break mb-0">
+                    <dt class="col-sm-4 col-lg-3">Department</dt><dd class="col-sm-8 col-lg-9">@teacher.DepartmentName</dd>
+                    <dt class="col-sm-4 col-lg-3">Designation</dt><dd class="col-sm-8 col-lg-9">@EmployeeChoices.TextOf(EmployeeChoices.Designations, teacher.Designation)</dd>
+                    <dt class="col-sm-4 col-lg-3">Faculty type</dt>
+                    <dd class="col-sm-8 col-lg-9">
+                        @EmployeeChoices.TextOf(EmployeeChoices.FacultyTypes, teacher.FacultyType)
+                        @if (teacher.IsLimited)
+                        {
+                            <div class="small uas-muted">As a teacher, sees only the assigned offerings and their class lists, and cannot export.</div>
+                        }
+                    </dd>
+                    <dt class="col-sm-4 col-lg-3">Specialisation</dt><dd class="col-sm-8 col-lg-9">@(teacher.Specialisation ?? "–")</dd>
+                    <dt class="col-sm-4 col-lg-3">Post</dt><dd class="col-sm-8 col-lg-9"><status-label state="@(teacher.IsActive ? LabelState.On : LabelState.Off)">@(teacher.IsActive ? "Teaches now" : "No longer teaches")</status-label></dd>
+                </dl>
+                <h3 class="h6 mt-3">Qualifications</h3>
+                @if (teacher.Qualifications.Count == 0)
+                {
+                    <empty-list>No qualification is entered yet.</empty-list>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Degree</th>
+                                    <th scope="col">Subject</th>
+                                    <th scope="col">Institution</th>
+                                    <th scope="col" class="text-end">Year</th>
+                                    @if (mayTeaching)
+                                    {
+                                        <th scope="col" class="text-end">Actions</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var line in teacher.Qualifications)
+                                {
+                                    <tr>
+                                        <td class="text-break fw-semibold">
+                                            @line.Degree
+                                            @if (!line.IsActive)
+                                            {
+                                                <status-label state="Off">Not shown</status-label>
+                                            }
+                                        </td>
+                                        <td class="text-break">@line.Subject</td>
+                                        <td class="text-break">@line.Institution</td>
+                                        <td class="text-end">@line.AwardedYear</td>
+                                        @if (mayTeaching)
+                                        {
+                                            <td class="uas-actions"><a class="btn btn-sm btn-outline-secondary" asp-area="Faculty" asp-controller="Employees" asp-action="Qualification" asp-route-id="@Model.Id" asp-route-lineId="@line.Id">Edit<span class="visually-hidden"> @line.Degree</span></a></td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+            @if (mayTeaching)
+            {
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a class="btn btn-sm btn-outline-secondary" asp-area="Faculty" asp-controller="Employees" asp-action="TeacherPost" asp-route-id="@Model.Id">@(teacher is null ? "Add a post as a teacher" : "Edit the post as a teacher")</a>
+                    @if (teacher is not null)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-area="Faculty" asp-controller="Employees" asp-action="Qualification" asp-route-id="@Model.Id">Add a qualification</a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="uas-box">
+            <h2 class="uas-box-title">Status history</h2>
+            <partial name="_History" model="history" />
+            @if (showButtons && Model.Rights.MayChangeStatus)
+            {
+                <a class="btn btn-sm btn-outline-secondary mt-3" asp-area="Faculty" asp-controller="Employees" asp-action="CorrectStatus" asp-route-id="@Model.Id">Correct a date</a>
+            }
+        </div>
+    </div>
+</div>

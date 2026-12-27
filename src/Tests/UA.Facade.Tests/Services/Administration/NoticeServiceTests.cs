@@ -4,6 +4,8 @@ using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Faculty;
+using UA.Entities.Faculty.Enums;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
 using UA.Facade.Implementation.Administration;
@@ -13,6 +15,7 @@ using UA.Facade.Tests.Fakes;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
 using UA.Framework.Security;
+using FacultyMember = UA.Entities.Faculty.Faculty;
 
 namespace UA.Facade.Tests.Services.Administration;
 
@@ -33,6 +36,7 @@ public class NoticeServiceTests
     private readonly List<UserAccount> _accounts;
     private readonly List<UserRole> _userRoles = [];
     private readonly List<Notification> _notifications = [];
+    private readonly List<FacultyMember> _teachers = [];
     private readonly NoticeService _service;
     private readonly NoticeBoardService _board;
     private readonly NoticeDeliveryService _delivery;
@@ -56,10 +60,10 @@ public class NoticeServiceTests
             return true;
         });
         _delivery = new NoticeDeliveryService(_versions.AsRepository(), _accounts.AsRepository(), _userRoles.AsRepository(),
-            new List<ActingAppointment>().AsRepository(), _notifications.AsRepository(), _queue, _unitOfWork, _clock);
+            new List<ActingAppointment>().AsRepository(), _notifications.AsRepository(), _teachers.AsRepository(), _queue, _unitOfWork, _clock);
         _service = new NoticeService(_notices.AsRepository(), _versions.AsRepository(), _accounts.AsRepository(), reference, _delivery, _unitOfWork,
             _access, _user, _auditContext, _clock);
-        _board = new NoticeBoardService(_versions.AsRepository(), _user, _clock);
+        _board = new NoticeBoardService(_versions.AsRepository(), _teachers.AsRepository(), _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -268,6 +272,27 @@ public class NoticeServiceTests
         Assert.Equal([(Author, "Notice:1:v1"), (Approver, "Notice:1:v1")], _notifications.Select(n => (n.RecipientId, n.EventKey)));
         await _queue.Received(2).EnqueueAsync(Arg.Any<UserAccount>(), NotificationEventCodes.NoticePublished, "Notice:1:v1",
             Arg.Is<IReadOnlyDictionary<string, string>>(v => v["NoticeTitle"] == "Holiday" && v["NoticeText"] == "Closed."), null, Token);
+    }
+
+    [Theory]
+    [InlineData(2, true, EmployeeStatus.Active, true)]
+    [InlineData(2, true, EmployeeStatus.OnLeave, true)]
+    [InlineData(2, true, EmployeeStatus.Left, false)]
+    [InlineData(2, false, EmployeeStatus.Active, false)] // teaches no longer
+    [InlineData(3, true, EmployeeStatus.Active, false)] // another department
+    public async Task FRSEC10_A_department_notice_reaches_the_teachers_of_the_department(
+        int departmentId, bool isActive, EmployeeStatus status, bool reached)
+    {
+        Existing(NoticeStatus.Published, departmentId: 2);
+        _teachers.Add(new FacultyMember
+        {
+            Id = 1, DepartmentId = departmentId, IsActive = isActive, Employee = new Employee { UserAccountId = Author, Status = status }
+        });
+        _user.HeldRoles = [new HeldRole(Roles.Teacher)];
+
+        Assert.Equal(reached ? 1 : 0, await _delivery.DeliverAsync(Token));
+        Assert.Equal(reached ? [Author] : [], _notifications.Select(n => n.RecipientId));
+        Assert.Equal(reached ? 1 : 0, (await _board.ListAsync(1, Token)).TotalCount);
     }
 
     [Fact]

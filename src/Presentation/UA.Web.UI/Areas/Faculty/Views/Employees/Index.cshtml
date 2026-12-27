@@ -1,0 +1,83 @@
+@model EmployeeListViewModel
+@inject IEmployeeService Employees
+@{
+    ViewData["Title"] = "Faculty and staff";
+    var result = Model.Result!;
+    var choices = await Employees.GetChoicesAsync(Context.RequestAborted);
+    var departments = choices.ViewDepartments.Select(d => new SelectListItem(d.Code, d.Id.ToString(CultureInfo.InvariantCulture)));
+    var posts = new[] { new SelectListItem("Teachers", "Teacher"), new SelectListItem("Staff members", "Staff") };
+    var top = new PageTopViewModel("Faculty and staff")
+    {
+        ButtonText = choices.MayAddTeacher ? "Add a teacher" : choices.MayAddStaff ? "Add a staff member" : null,
+        ButtonUrl = choices.MayAddTeacher || choices.MayAddStaff ? Url.Action("FindAccount", new { forStaff = !choices.MayAddTeacher }) : null
+    }.Under("Faculty", Url.Action("Index", "Home"));
+}
+
+<partial name="_PageTop" model="top" />
+@if (choices.MayAddTeacher && choices.MayAddStaff)
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-outline-secondary" asp-action="FindAccount" asp-route-forStaff="true">Add a staff member</a>
+    </div>
+}
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-3">
+            <label asp-for="Text" class="form-label"></label>
+            <input asp-for="Text" type="search" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label asp-for="Post" class="form-label"></label>
+            <select asp-for="Post" asp-items="posts" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <div class="col-6 col-md-auto">
+            <label asp-for="FacultyType" class="form-label"></label>
+            <select asp-for="FacultyType" asp-items="EmployeeChoices.FacultyTypes" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <div class="col-6 col-md-auto">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" asp-items="EmployeeChoices.Statuses" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+
+    @if (result.Items.Count == 0)
+    {
+        <empty-list>No profile matches. Change the filters, or add the person if you keep profiles.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Reference</th>
+                        <th scope="col">Teacher</th>
+                        <th scope="col">Staff post</th>
+                        <th scope="col">Department or office</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var person in result.Items)
+                    {
+                        <tr>
+                            <td class="text-break uas-cell-text"><a asp-action="Details" asp-route-id="@person.Id">@person.Name</a></td>
+                            <td class="text-break">@person.EmployeeReference</td>
+                            <td>@(person.Teaching is null ? "" : $"{EmployeeChoices.TextOf(EmployeeChoices.Designations, person.Teaching)}, {EmployeeChoices.TextOf(EmployeeChoices.FacultyTypes, person.FacultyType).ToLowerInvariant()}")</td>
+                            <td class="text-break">@person.StaffPost</td>
+                            <td>@string.Join(", ", person.Places)</td>
+                            <td><status-label state="@StatusLabels.For(person.Status)">@DisplayText.Words(person.Status)</status-label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result)" />
+</div>

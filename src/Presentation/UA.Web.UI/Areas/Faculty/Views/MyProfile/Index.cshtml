@@ -1,0 +1,17 @@
+@model EmployeeDto?
+@{
+    ViewData["Title"] = "My profile";
+    ViewData["PhotoUrl"] = Url.Action("Photo");
+    ViewData["IsMyProfile"] = true;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My profile").Under("My account", Url.Action("Index", "MyAccount", new { area = "" }))' />
+@if (Model is null)
+{
+    <div class="uas-box"><empty-list>You have no profile as a faculty or staff member. Ask the Registrar's Office if you should have one.</empty-list></div>
+}
+else
+{
+    <p class="uas-muted">To change your names, photo, post or status, ask the office that keeps your profile. For your email or mobile number, ask the System Administrator.</p>
+    <partial name="_Profile" model="Model" />
+}

@@ -1,0 +1,26 @@
+@model CreateStaffViewModel
+@{
+    var title = "Add a staff member";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title).Under("Faculty", Url.Action("Index", "Home")).Under("Faculty and staff", Url.Action("Index"));
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="CreateStaff" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="AccountId" />
+    <input type="hidden" asp-for="UserName" />
+    <p>Account: <strong class="text-break">@Model.UserName</strong></p>
+    <partial name="_IdentityFields" model="Model" />
+    <h2 class="uas-box-title mt-4">Post in an office or department</h2>
+    <partial name="_StaffFields" for="Post" />
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Add the staff member</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

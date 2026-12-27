@@ -1,0 +1,28 @@
+@model TeacherFieldsViewModel
+@inject IEmployeeService Employees
+@{
+    var departments = (await Employees.GetChoicesAsync(Context.RequestAborted)).TeachingDepartments
+        .Select(d => new SelectListItem($"{d.Name} ({d.Code})", d.Id.ToString(CultureInfo.InvariantCulture)));
+}
+<div class="mb-3">
+    <label asp-for="DepartmentId" class="form-label"></label>
+    <select asp-for="DepartmentId" asp-items="departments" class="form-select" aria-describedby="department-help"><option value="">Choose a department</option></select>
+    <span asp-validation-for="DepartmentId" class="text-danger"></span>
+    <div id="department-help" class="form-text">The home department. Teaching in another one is an assignment.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="Designation" class="form-label"></label>
+    <select asp-for="Designation" asp-items="EmployeeChoices.Designations" class="form-select"><option value="">Choose a designation</option></select>
+    <span asp-validation-for="Designation" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="FacultyType" class="form-label"></label>
+    <select asp-for="FacultyType" asp-items="EmployeeChoices.FacultyTypes" class="form-select" aria-describedby="type-help"><option value="">Choose a type</option></select>
+    <span asp-validation-for="FacultyType" class="text-danger"></span>
+    <div id="type-help" class="form-text">A part-time or guest teacher sees only the assigned offerings and their class lists.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="Specialisation" class="form-label"></label>
+    <textarea asp-for="Specialisation" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Specialisation" class="text-danger"></span>
+</div>

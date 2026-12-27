@@ -11,7 +11,7 @@ public static class StatusLabels
         "Active" or "In force" or "Published" or "Succeeded" or "Completed" or "Sent" or "Imported" or "Approved" => LabelState.On,
         "PendingVerification" or "PendingApproval" or "Draft" or "Upcoming" or "Queued" or "Running" or "Sending"
             or "Uploaded" or "Validated" => LabelState.Wait,
-        "Ended" or "Revoked" or "Rejected" or "Failed" or "Withdrawn" or "Cancelled" or "Locked" or "Overdue" => LabelState.Bad,
+        "Ended" or "Left" or "Revoked" or "Rejected" or "Failed" or "Withdrawn" or "Cancelled" or "Locked" or "Overdue" => LabelState.Bad,
         _ => LabelState.Off // Deactivated, Replaced, Past and every other state that is simply not active
     };
 }

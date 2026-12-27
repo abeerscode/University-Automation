@@ -1,0 +1,24 @@
+@model EditEmployeeViewModel
+@{
+    var title = "Edit names and reference";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title).Under("Faculty", Url.Action("Index", "Home")).Under("Faculty and staff", Url.Action("Index")).Under("Profile", Url.Action("Details", new { id = Model.Id }));
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="Edit" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="IsTeacher" />
+    <partial name="_IdentityFields" model="Model" />
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -58,6 +58,9 @@ internal sealed class AccessService(
         Use([.. access.Where(a => a.Held.Role == role && Reaches(a, departmentId))], permission);
     }
 
+    public async Task<AccessScopeDto> FindScopeAsync(string permission, CancellationToken cancellationToken = default) =>
+        ToScope(await FindAccessAsync(permission, cancellationToken));
+
     public async Task<AccessScopeDto> FindScopeAsync(string permission, string role, CancellationToken cancellationToken = default) =>
         ToScope([.. (await FindAccessAsync(permission, cancellationToken)).Where(a => a.Held.Role == role)]);
 

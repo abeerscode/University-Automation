@@ -6,6 +6,7 @@ public static class ApprovalTypeCodes
     public const string ActingAppointment = "ACT";
     public const string Curriculum = "CUR";
     public const string Equivalence = "EQV";
+    public const string OtherOrder = "ORD";
     public const string ParameterChange = "PAR";
     public const string RoleAssignment = "ROLE";
 }

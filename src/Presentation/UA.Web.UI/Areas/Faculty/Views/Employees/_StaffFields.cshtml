@@ -1,0 +1,33 @@
+@model StaffFieldsViewModel
+@inject IEmployeeService Employees
+@{
+    var choices = await Employees.GetChoicesAsync(Context.RequestAborted);
+}
+<div class="mb-3">
+    <label asp-for="Designation" class="form-label"></label>
+    <input asp-for="Designation" class="form-control" autocomplete="off" aria-describedby="designation-help" />
+    <span asp-validation-for="Designation" class="text-danger"></span>
+    <div id="designation-help" class="form-text">For example Section Officer.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="Place" class="form-label"></label>
+    <select asp-for="Place" class="form-select">
+        <option value="">Choose an office or department</option>
+        @if (choices.Offices.Count > 0)
+        {
+            <optgroup label="Offices">
+                @foreach (var office in choices.Offices)
+                {
+                    <option value="o@(office.Id)">@office.Name</option>
+                }
+            </optgroup>
+        }
+        <optgroup label="Departments">
+            @foreach (var department in choices.StaffDepartments)
+            {
+                <option value="d@(department.Id)">@department.Name</option>
+            }
+        </optgroup>
+    </select>
+    <span asp-validation-for="Place" class="text-danger"></span>
+</div>

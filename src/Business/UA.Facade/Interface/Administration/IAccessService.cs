@@ -36,6 +36,9 @@ public interface IAccessService
     /// </summary>
     Task<bool> MayAsync(string permission, int departmentId, CancellationToken cancellationToken = default);
 
+    /// <summary>How far the user's roles reach for the action, to show only the buttons that work. Nothing is refused.</summary>
+    Task<AccessScopeDto> FindScopeAsync(string permission, CancellationToken cancellationToken = default);
+
     /// <summary>How far one role of the user reaches for the action, to show only the buttons that work. Nothing is refused.</summary>
     Task<AccessScopeDto> FindScopeAsync(string permission, string role, CancellationToken cancellationToken = default);
 }
