@@ -14,5 +14,6 @@
   <Folder Name="/Tests/">
     <Project Path="Tests/UA.DataAccess.Tests/UA.DataAccess.Tests.csproj" />
     <Project Path="Tests/UA.Facade.Tests/UA.Facade.Tests.csproj" />
+    <Project Path="Tests/UA.Web.UI.Tests/UA.Web.UI.Tests.csproj" />
   </Folder>
 </Solution>

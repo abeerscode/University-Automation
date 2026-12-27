@@ -23,4 +23,7 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
+  <ItemGroup Label="Web tests (ADR-0011)">
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
+  </ItemGroup>
 </Project>

@@ -42,7 +42,8 @@ internal sealed class SessionEvents(ISignInService signInService, IClock clock) 
 
     public override async Task ValidatePrincipal(CookieValidatePrincipalContext context)
     {
-        var user = context.Properties.ExpiresUtc > clock.Now
+        // IssuedUtc is the last activity. ExpiresUtc is no help here: CheckSlidingExpiration ran before and set it for the next cookie.
+        var user = context.Properties.IssuedUtc + await signInService.GetSessionTimeoutAsync(context.HttpContext.RequestAborted) > clock.Now
             && GetSignedInAt(context.Properties) is { } signedInAt
             && int.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.None,
                 CultureInfo.InvariantCulture, out var userId)

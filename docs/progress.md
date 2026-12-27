@@ -21,13 +21,13 @@
 ### Administration and Security — `docs/requirements/07-administration-security.md`
 
 - [x] **SCHEMA SEC1** Design the tables for users, roles, approvals, audit, configuration, notices, notifications, jobs, documents in `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1` in `docs/database/approvals.md`
-- [x] **FR-SEC-01** (M) Sign users in with username and password (automated web tests wait for ADR-0011, questions.md Q-09)
+- [x] **FR-SEC-01** (M) Sign users in with username and password (automated web tests in UA.Web.UI.Tests, ADR-0011)
 - [x] **FR-SEC-03** (M) Enforce role-based access with department and assignment scope, through a configurable… (assignment scope: each module checks its own assignments; nobody widens a role they hold themselves: Q-15, the approval of such a change comes with SEC1e)
 - [ ] **FR-SEC-04** (M) Create applicant and student accounts automatically (accounts by the System Administrator are done) BLOCKED: the automatic accounts wait for FR-ADM-02 and the student records (STU1)
 - [x] **FR-SEC-05** (M) On a written order with a reference, the System Administrator shall record an acting appointment
 - [x] **FR-SEC-06** (M) Enforce the separation of duties of BR-43 (nobody decides on their own entry or extends their own access; the examiner rules come with FR-EXM)
 - [x] **FR-SEC-07** (M) Keep an append-only audit log of who, what, when, old value and new value for (each module adds its tables to `AuditedTables`; attendance only after the edit window, FR-ACA; exports with FR-SEC-12)
-- [x] **FR-SEC-08** (M) Provide a configuration area for the parameters of Section 13 (the single values; the scales, schemes and fees come with ACA1, ACA2, EXM1, ADM1, FIN1 and STU2; limits of the values: Q-13, Q-24, Q-25 and Q-26 applied, what counts as a large change: Q-37; the automated test of the session timeout waits for ADR-0011, Q-09)
+- [x] **FR-SEC-08** (M) Provide a configuration area for the parameters of Section 13 (the single values; the scales, schemes and fees come with ACA1, ACA2, EXM1, ADM1, FIN1 and STU2; limits of the values: Q-13, Q-24, Q-25 and Q-26 applied, what counts as a large change: Q-37)
 - [x] **FR-SEC-09** (M) Record approval records under BR-41, with an optional scanned copy, and link each to the record…
 - [x] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and… (the students of a department are added with FR-STU-01; SMS is off until a provider is chosen, Q-02)
 - [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data… (Excel and CSV export are built, with the audit log as first list: `Exporter`, `_ExportButtons`) BLOCKED: PDF export waits for ADR-0016 (questions.md Q-27); each later list adds its own export with its module
@@ -39,7 +39,7 @@
 
 *Should / Could items, after the Musts above:*
 
-- [x] **FR-SEC-02** (S) Require multi-factor authentication for the Registrar, Controller, Accountant, System… (a code by email or SMS, questions.md Q-18; the committee chairmen get their role with FR-EXM-02; the automated web tests wait for ADR-0011, Q-09)
+- [x] **FR-SEC-02** (S) Require multi-factor authentication for the Registrar, Controller, Accountant, System… (a code by email or SMS, questions.md Q-18; the committee chairmen get their role with FR-EXM-02)
 - [ ] **SCHEMA SEC1b** Add authenticator codes (TOTP) for the roles that require a second step, a per-role choice of method, and the audited reset of a lost authenticator (Q-18, Q-28) to `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1b` in `docs/database/approvals.md`; needed before production for privileged accounts (design ready, waiting for approval)
 - [ ] **SCHEMA SEC1c** Add the list of which body may order which appointment, changed only with a Syndicate decision and a second System Administrator's confirmation (Q-12, Q-19 to Q-23) to `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1c` in `docs/database/approvals.md` (design ready, waiting for approval)
 - [ ] **SCHEMA SEC1d** Let an authorised role reassign or discard the notice draft of somebody else, with the new status Discarded (Q-14) in `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1d` in `docs/database/approvals.md` (design ready, waiting for approval)

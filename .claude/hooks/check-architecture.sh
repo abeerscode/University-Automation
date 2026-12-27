@@ -23,6 +23,7 @@ allowed_refs() {
     UA.Framework)        echo "" ;;
     UA.Facade.Tests)     echo "UA.Facade UA.Integration UA.DataAccess UA.Entities UA.Framework" ;;
     UA.DataAccess.Tests) echo "UA.DataAccess UA.Entities UA.Framework" ;;
+    UA.Web.UI.Tests)     echo "UA.Web.UI UA.Facade UA.Integration UA.Framework" ;;
     *)                   echo "UNKNOWN" ;;
   esac
 }
