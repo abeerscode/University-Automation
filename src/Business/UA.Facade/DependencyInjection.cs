@@ -29,6 +29,10 @@ public static class DependencyInjection
         services.AddScoped<IYearlyBatchService>(provider => provider.GetRequiredService<BatchService>());
         services.AddScoped<IOfferingService, OfferingService>();
         services.AddScoped<IRoomService, RoomService>();
+        services.AddScoped<IImportHandler, CurriculumImport>();
+        services.AddScoped<IImportHandler, BatchImport>();
+        services.AddScoped<IImportHandler, SectionImport>();
+        services.AddScoped<MigrationReconciliation>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IOfficeService, OfficeService>();
         services.AddScoped<IAcademicCalendarService, AcademicCalendarService>();
@@ -55,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<IBackupService, BackupService>();
         services.AddScoped<IBackupJobService, BackupJobService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
+        services.AddScoped<IImportService, ImportService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ISignInService, SignInService>();
         services.AddScoped<IPasswordResetService, PasswordResetService>();

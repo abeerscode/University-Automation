@@ -74,6 +74,19 @@ public class BatchServiceTests
     }
 
     [Fact]
+    public async Task BR05_A_batch_waits_for_an_imported_curriculum_that_is_still_a_draft()
+    {
+        _clock.Now = new(2027, 1, 2, 9, 0, 0, TimeSpan.FromHours(6));
+        AddVersion(22, 2, 2, 2026, CurriculumStatus.Draft);
+        _versions[^1].ImportBatchId = 5;
+
+        var result = await _service.CreateDueAsync(Token);
+
+        Assert.Equal((1, 1), (result.Made, _batches.Single().ProgramId));
+        Assert.Contains("BBA: The imported curriculum from 2026 is still a draft", Assert.Single(result.Problems), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task FRACA06_Every_program_gets_its_batch_with_the_values_of_its_year()
     {
         Assert.Equal(2, await CreateAsync(2027));

@@ -148,6 +148,81 @@ public sealed class Aca1Tests(SqlServerFixture fixture) : IAsyncLifetime
         await AssertRefusedAsync("CK_CurriculumVersion_Approved", version);
     }
 
+    /// <summary>Two rows exchange a value of the unique index in one save; the order of their IDs must not matter.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task FRSEC14_An_imported_version_takes_its_place_between_two_approved_ones(bool isDraftOlder)
+    {
+        var approval = NewApproval($"AC-CUR-2027-09{(isDraftOlder ? 1 : 2)}1");
+        var oldest = await NewDraftVersionAsync();
+        (oldest.EffectiveFromYear, oldest.Status, oldest.ApprovalRecord) = (2001, CurriculumStatus.Approved, approval);
+        await SaveAsync(oldest);
+        var draft = await NewDraftVersionAsync(1);
+        draft.EffectiveFromYear = 2002;
+        if (isDraftOlder)
+            await SaveAsync(draft);
+        var newest = await NewDraftVersionAsync(isDraftOlder ? 1 : 2);
+        (newest.EffectiveFromYear, newest.Status, newest.ApprovalRecordId, newest.SupersedesId) =
+            (2003, CurriculumStatus.Approved, approval.Id, oldest.Id);
+        await SaveAsync(newest);
+        if (!isDraftOlder)
+            await SaveAsync(draft);
+
+        var loaded = await _context.CurriculumVersions.SingleAsync(v => v.Id == draft.Id, Token);
+        (loaded.Status, loaded.ApprovalRecordId, loaded.SupersedesId) = (CurriculumStatus.Approved, approval.Id, oldest.Id);
+        (await _context.CurriculumVersions.SingleAsync(v => v.Id == newest.Id, Token)).SupersedesId = draft.Id;
+        await _context.SaveChangesAsync(Token);
+
+        Assert.Equal(draft.Id, await _context.CurriculumVersions.Where(v => v.Id == newest.Id).Select(v => v.SupersedesId).SingleAsync(Token));
+    }
+
+    [Fact]
+    public async Task SR12_An_imported_curriculum_is_saved_whole_or_not_at_all()
+    {
+        var import = new ImportBatch
+        {
+            ImportType = ImportType.Curriculum, Status = ImportStatus.Validated, TotalRows = 2,
+            SourceDocument = new UploadedDocument
+            {
+                DocumentCategoryId = await _context.Set<DocumentCategory>().Where(c => c.Code == "ImportFile").Select(c => c.Id).SingleAsync(Token),
+                ContentType = "text/csv", FileName = "curricula.csv", StorageKey = Guid.NewGuid().ToString("N"), SizeBytes = 1, Sha256 = new string('0', 64)
+            }
+        };
+        _context.Add(import);
+        await _context.SaveChangesAsync(Token);
+
+        // One save with new courses, their lines and a link between two new lines, as the import makes them.
+        async Task RunAsync(short year, string firstCode, string secondCode)
+        {
+            var version = await NewDraftVersionAsync(year - 2000);
+            (version.EffectiveFromYear, version.ImportBatch) = (year, import);
+            var (firstCourse, secondCourse) = (new Course { DepartmentId = Cse, Code = firstCode }, new Course { DepartmentId = Cse, Code = secondCode });
+            var first = NewCurriculumCourse(version, firstCourse, 1);
+            var second = NewCurriculumCourse(version, secondCourse, 2);
+            (first.Course, second.Course) = (firstCourse, secondCourse);
+            second.Prerequisites.Add(new CoursePrerequisite { CurriculumCourse = second, RequiredCurriculumCourse = first });
+            version.Courses.Add(first);
+            version.Courses.Add(second);
+            _context.Add(version);
+            (import.Status, import.ImportedAt) = (ImportStatus.Imported, _clock.Now);
+            await _context.SaveChangesAsync(Token);
+        }
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => RunAsync(2001, "IMP 1101", "IMP 1101")); // the last row breaks a unique index
+        _context.ChangeTracker.Clear();
+        Assert.False(await _context.CurriculumVersions.AnyAsync(v => v.ImportBatchId == import.Id, Token));
+        Assert.False(await _context.Courses.AnyAsync(c => c.Code == "IMP 1101", Token));
+        import = await _context.Set<ImportBatch>().SingleAsync(i => i.Id == import.Id, Token);
+        Assert.Equal(ImportStatus.Validated, import.Status);
+
+        await RunAsync(2002, "IMP 1101", "IMP 1201");
+        _context.ChangeTracker.Clear();
+        var saved = await _context.CurriculumVersions.Include(v => v.Courses).ThenInclude(c => c.Prerequisites).SingleAsync(v => v.ImportBatchId == import.Id, Token);
+        Assert.Equal(2, saved.Courses.Count);
+        Assert.Equal(saved.Courses.Single(c => c.SemesterNo == 1).Id, saved.Courses.Single(c => c.SemesterNo == 2).Prerequisites.Single().RequiredCurriculumCourseId);
+    }
+
     [Fact]
     public async Task BR42_A_draft_line_can_be_removed_but_not_once_the_version_is_approved()
     {

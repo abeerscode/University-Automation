@@ -181,6 +181,11 @@ Infrastructure/Middleware/             request logging, security headers
 - A service that needs a paper decision (BR-41) calls `IApprovalReferenceService.RequireAsync`, which
   checks the number, the type, the department of the action (Q-11) and, where the rule names one, the approving body. It stores
   the ID it returns, and adds its records to the uses that `ApprovalRecordService.GetAsync` lists.
+- An import (FR-SEC-14, SR-18) goes through `ImportService`: the port `IImportFileReader` turns the Excel or CSV file into rows,
+  `ImportTable` checks the headings, and the `IImportHandler` of each kind names its columns, checks the rows and saves them.
+  The file is checked at the upload and again when it is saved, and it is saved with all rows or not at all. The audit log gets
+  one entry for the import, not one for each row. A new kind is a new `IImportHandler` in the implementation folder of its
+  module. The empty template holds no data, so it is no export.
 - Files go through `IDocumentService`, which checks size and type (SR-20) and logs the opening of personal data. The service
   that owns the record checks first who may open it. The files are encrypted with AES-256-GCM in `FileStore__Folder`, with the
   key `FileStore__Key` (32 random bytes in Base64). Outside development the site does not start without both. Back up the

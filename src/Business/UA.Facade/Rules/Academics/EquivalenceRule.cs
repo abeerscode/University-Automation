@@ -13,12 +13,15 @@ public static class EquivalenceRule
 {
     public const string RuleId = "FR-ACA-04";
 
-    /// <summary>Whether two versions can have a table. Returns the reason to refuse, or null.</summary>
-    public static string? FindPairProblem(int oldProgramId, int oldVersionNo, bool oldIsApproved, int newProgramId, int newVersionNo, bool newIsApproved)
+    /// <summary>
+    /// Whether two versions can have a table. The first admission year says which one is older: an old curriculum that is
+    /// imported late has a higher number than a newer one (FR-SEC-14). Returns the reason to refuse, or null.
+    /// </summary>
+    public static string? FindPairProblem(int oldProgramId, int oldFromYear, bool oldIsApproved, int newProgramId, int newFromYear, bool newIsApproved)
     {
         if (oldProgramId != newProgramId)
             return "The two curriculum versions belong to different programs. Choose two versions of the same program.";
-        if (oldVersionNo >= newVersionNo)
+        if (oldFromYear >= newFromYear)
             return "A table leads from an older version to a newer one. Choose the older version first.";
         return oldIsApproved && newIsApproved
             ? null

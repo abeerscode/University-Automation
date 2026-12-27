@@ -1,0 +1,61 @@
+@model ImportListViewModel
+@inject UA.Facade.Interface.Administration.IImportService Imports
+@{
+    ViewData["Title"] = "Data import";
+    var kinds = (await Imports.GetKindsAsync()).Select(k => new SelectListItem(k.Name, k.Type));
+    var result = Model.Result!;
+    var top = new PageTopViewModel("Data import")
+    {
+        ButtonText = "Import a file",
+        ButtonUrl = Url.Action("Create")
+    }.Under("Administration", Url.Action("Index", "Home"));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">Before go-live, import the batches that study now: first their curricula, then the batches, then the sections. Every file is checked before anything is saved.</p>
+<p><a class="btn btn-outline-secondary" asp-action="Reconcile">Compare with the official lists</a></p>
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-4">
+            <label asp-for="Type" class="form-label"></label>
+            <select asp-for="Type" asp-items="kinds" class="form-select form-select-sm"><option value="">All kinds</option></select>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+
+    @if (result.Items.Count == 0)
+    {
+        <empty-list>@(Model.Type is null ? "No file was imported yet. Start with the curricula." : "No import matches. Change the filter.")</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">File</th>
+                        <th scope="col">Kind</th>
+                        <th scope="col" class="text-end">Rows</th>
+                        <th scope="col">Uploaded</th>
+                        <th scope="col">By</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var import in result.Items)
+                    {
+                        <tr>
+                            <td class="text-break uas-cell-text"><a asp-action="Details" asp-route-id="@import.Id">@import.FileName</a></td>
+                            <td>@import.Name</td>
+                            <td class="text-end">@(import.TotalRows is { } rows ? DisplayText.Count(rows) : "")</td>
+                            <td class="text-nowrap">@DisplayText.Show(import.UploadedAt)</td>
+                            <td>@import.UploadedBy</td>
+                            <td><status-label state="@StatusLabels.For(import.Status)">@(import.Status == "Validated" ? "Checked" : import.Status)</status-label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result)" />
+</div>

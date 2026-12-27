@@ -23,6 +23,12 @@ public sealed class AuditContext
     /// <summary>Why, when no column of the changed row holds the reason.</summary>
     public string? Summary { get; set; }
 
+    /// <summary>
+    /// True while the rows of an import file are saved: the changed import batch is logged, and it stands for the new rows, which
+    /// refer to it. Changes of existing rows are logged as always.
+    /// </summary>
+    public bool SkipsNewRows { get; set; }
+
     /// <summary>A background job that a person asked for writes its rows and audit entries as that person.</summary>
     public void RunAs(int? userId, int? actingAppointmentId)
     {

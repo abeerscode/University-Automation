@@ -69,6 +69,24 @@ public class AuditLogTests(SqlServerFixture fixture)
     }
 
     [Fact]
+    public async Task FRSEC14_The_new_rows_of_an_import_are_not_logged_one_by_one()
+    {
+        await using var context = CreateContext();
+        var existing = NewAccount();
+        context.Add(existing);
+        await context.SaveChangesAsync(Token);
+
+        var imported = NewAccount();
+        context.Add(imported);
+        existing.Status = UserAccountStatus.Deactivated;
+        _auditContext.SkipsNewRows = true;
+        await context.SaveChangesAsync(Token);
+
+        Assert.Empty(await EntriesAsync(context, "sec.UserAccount", imported.Id));
+        Assert.Equal([AuditAction.Created, AuditAction.Updated], (await EntriesAsync(context, "sec.UserAccount", existing.Id)).Select(e => e.Action));
+    }
+
+    [Fact]
     public async Task FRSEC07_Create_and_change_log_who_what_when_old_and_new_value()
     {
         await using var context = CreateContext();

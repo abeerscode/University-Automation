@@ -79,5 +79,6 @@ internal sealed class DocumentService(
         return new FileDownload(document.FileName, document.ContentType, content);
     }
 
-    private static string ShortName(string contentType) => contentType[(contentType.LastIndexOf('/') + 1)..].ToUpperInvariant();
+    private static string ShortName(string contentType) =>
+        contentType == FileContent.Excel ? "XLSX" : contentType[(contentType.LastIndexOf('/') + 1)..].ToUpperInvariant();
 }

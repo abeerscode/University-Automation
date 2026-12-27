@@ -8,10 +8,10 @@ public static class StatusLabels
 {
     public static LabelState For(string status) => status switch
     {
-        "Active" or "In force" or "Published" or "Succeeded" or "Completed" or "Sent" or "Imported" or "Approved" => LabelState.On,
+        "Active" or "In force" or "Published" or "Succeeded" or "Completed" or "Sent" or "Imported" or "Approved" or "Complete" => LabelState.On,
         "PendingVerification" or "PendingApproval" or "Draft" or "Upcoming" or "Queued" or "Running" or "Sending"
-            or "Uploaded" or "Validated" => LabelState.Wait,
+            or "Uploaded" or "Validated" or "To check" => LabelState.Wait,
         "Ended" or "Left" or "Revoked" or "Rejected" or "Failed" or "Withdrawn" or "Cancelled" or "Locked" or "Overdue" => LabelState.Bad,
-        _ => LabelState.Off // Deactivated, Replaced, Past and every other state that is simply not active
+        _ => LabelState.Off // Deactivated, Replaced, Past, No batch and every other state that is simply not active
     };
 }

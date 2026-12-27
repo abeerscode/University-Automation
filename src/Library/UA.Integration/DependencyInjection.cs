@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using UA.Facade.Interface.Integration;
 using UA.Integration.BackgroundJobs;
 using UA.Integration.Backups;
+using UA.Integration.Import;
 using UA.Integration.Messaging;
 using UA.Integration.Reporting;
 using UA.Integration.Security;
@@ -19,6 +20,7 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
         services.AddSingleton<IVerificationTokenGenerator, VerificationTokenGenerator>();
         services.AddSingleton<IExportFileWriter, ExportFileWriter>();
+        services.AddSingleton<IImportFileReader, ImportFileReader>();
 
         if (useFakeAdapters)
         {

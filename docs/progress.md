@@ -79,7 +79,7 @@
 
 ### Data import, part 1
 
-- [ ] **IMPORT-1** FR-SEC-14: import curricula, batches and sections of the running batches and reconcile counts
+- [x] **IMPORT-1** FR-SEC-14: import curricula, batches and sections of the running batches and reconcile counts (page Administration → Data import; curricula arrive as drafts that the Registrar approves; the batch of the go-live year: Q-41)
 
 ## Release 2: Academics and fees
 

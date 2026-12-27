@@ -1,0 +1,110 @@
+@model ImportDetailsDto
+@{
+    ViewData["Title"] = Model.FileName;
+    var rows = Model.TotalRows ?? 0;
+    var saved = Model.Groups.Sum(g => g.Rows);
+    var top = new PageTopViewModel(Model.FileName)
+        .Under("Administration", Url.Action("Index", "Home")).Under("Data import", Url.Action("Index"));
+}
+
+<partial name="_PageTop" model="top" />
+<div class="uas-box mb-3">
+    <dl class="row text-break mb-0">
+        <dt class="col-sm-4 col-lg-3">Status</dt>
+        <dd class="col-sm-8 col-lg-9"><status-label state="@StatusLabels.For(Model.Status)">@(Model.Status == "Validated" ? "Checked" : Model.Status)</status-label></dd>
+        <dt class="col-sm-4 col-lg-3">Kind</dt><dd class="col-sm-8 col-lg-9">@Model.Name</dd>
+        <dt class="col-sm-4 col-lg-3">Rows in the file</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Count(rows)</dd>
+        <dt class="col-sm-4 col-lg-3">Uploaded</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(Model.UploadedAt) by @Model.UploadedBy</dd>
+        @if (Model.ImportedAt is not null)
+        {
+            <dt class="col-sm-4 col-lg-3">Imported</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(Model.ImportedAt)</dd>
+        }
+    </dl>
+</div>
+
+@if (Model.MayImport)
+{
+    <div class="uas-message" role="status">The file has no error. Nothing is saved yet. An import cannot be undone, so compare the number of rows with your list first.</div>
+    <div class="d-flex flex-wrap gap-2 mb-4 uas-form-buttons">
+        <form asp-action="Run" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+            <button type="submit" class="btn btn-primary">Import @DisplayText.Count(rows) @(rows == 1 ? "row" : "rows")</button>
+        </form>
+        <a class="btn btn-outline-secondary" asp-action="SourceFile" asp-route-id="@Model.Id">Download the file</a>
+        <a class="btn btn-link" asp-action="Index">Not now</a>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a class="btn btn-outline-secondary" asp-action="SourceFile" asp-route-id="@Model.Id">Download the file</a>
+        @if (Model.Status == "Rejected")
+        {
+            <a class="btn btn-outline-secondary" asp-action="Create" asp-route-type="@Model.Type">Upload the corrected file</a>
+        }
+    </div>
+}
+
+@if (Model.Errors.TotalCount > 0)
+{
+    <div class="uas-message uas-message-error" role="alert">Nothing of this file is imported, because rows of it are wrong. Correct them in the file, then upload it again.</div>
+    <h2 class="h5">Errors</h2>
+    <div class="uas-box">
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead><tr><th scope="col" class="text-end">Row</th><th scope="col">Column</th><th scope="col">Value</th><th scope="col">What is wrong</th></tr></thead>
+                <tbody>
+                    @foreach (var error in Model.Errors.Items)
+                    {
+                        <tr>
+                            <td class="text-end fw-semibold">@error.RowNo</td>
+                            <td>@error.ColumnName</td>
+                            <td class="text-break">@error.RejectedValue</td>
+                            <td class="text-break uas-cell-text">@error.Message</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="PagerViewModel.For(Model.Errors)" />
+    </div>
+}
+
+@if (Model.Status == "Imported")
+{
+    <h2 class="h5">What is in the system</h2>
+    @if (saved == rows)
+    {
+        <div class="uas-message" role="status">The numbers agree: @DisplayText.Count(rows) @(rows == 1 ? "row" : "rows") in the file and in the system.</div>
+    }
+    else
+    {
+        <div class="uas-message" role="status">Warning: The file had @DisplayText.Count(rows) rows, and the system now has @DisplayText.Count(saved) of them. An imported draft was changed after the import.</div>
+    }
+    <div class="uas-box mb-3">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th scope="col">Imported</th><th scope="col" class="text-end">Rows</th><th scope="col">Details</th></tr></thead>
+                <tbody>
+                    @foreach (var group in Model.Groups)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@group.Name</td>
+                            <td class="text-end">@DisplayText.Count(group.Rows)</td>
+                            <td>@group.Details</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p>
+        @(Model.Type switch
+        {
+            "Curriculum" => "Next, the Registrar approves each version under Curricula, with the reference of the Academic Council. Then import the batches.",
+            "Batch" => "Next, import the sections of these batches.",
+            _ => "Next, compare the batches with the official lists."
+        })
+        <a asp-action="Reconcile">Compare with the official lists</a>
+    </p>
+}

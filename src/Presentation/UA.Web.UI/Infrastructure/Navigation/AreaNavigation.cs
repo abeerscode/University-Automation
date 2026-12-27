@@ -45,6 +45,7 @@ public static class AreaNavigation
             new AreaPage("Permissions", "Permission matrix", "Choose what each role may do.", Permissions.PermissionManage),
             new AreaPage("Templates", "Notification templates", "Change the texts of the messages, for each channel.", Permissions.TemplateManage),
             new AreaPage("AuditLog", "Audit log", "See who changed what, and when.", Permissions.AuditView),
+            new AreaPage("Imports", "Data import", "Import the curricula, batches and sections that run at go-live, and compare them with the official lists.", Permissions.ImportRun),
             new AreaPage("Backups", "Backups", "See the state of the backups, make one, test a restore.", Permissions.BackupView)),
         new("Website", ModuleCodes.Website, Policies.Website)
     ];

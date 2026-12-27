@@ -61,6 +61,7 @@ internal static class AuditedTables
             AlwaysLogged = [nameof(NotificationTemplate.NotificationEventId), nameof(NotificationTemplate.Channel)]
         },
         [typeof(RestoreRun)] = new(ModuleCodes.Administration) { AlwaysLogged = [nameof(RestoreRun.BackupRunId), nameof(RestoreRun.Purpose)] },
+        [typeof(ImportBatch)] = new(ModuleCodes.Administration) { AlwaysLogged = [nameof(ImportBatch.ImportType), nameof(ImportBatch.TotalRows)] },
         [typeof(ConfigurationParameter)] = new(ModuleCodes.Administration),
         [typeof(ConfigurationParameterValue)] = new(ModuleCodes.Administration)
         {

@@ -364,6 +364,24 @@ public class CurriculumServiceTests
     }
 
     [Fact]
+    public async Task FRSEC14_An_imported_version_is_approved_between_the_ones_that_exist()
+    {
+        var oldest = Version(1, 1, CurriculumStatus.Approved, year: 2018);
+        var newest = Version(2, 1, CurriculumStatus.Approved, year: 2027);
+        newest.SupersedesId = oldest.Id;
+        _batches.Add(new Batch { Id = 1, ProgramId = 1, AdmissionYear = 2027, CurriculumVersionId = newest.Id });
+        var draft = FullDraft(year: 2022);
+        var request = new ApproveCurriculumRequest(draft.Id, StampText, "AC-CUR-2026-0001");
+        await Assert.ThrowsAsync<BusinessRuleException>(() => _service.ApproveAsync(request, Token)); // written on screen
+
+        draft.ImportBatchId = 5;
+        await _service.ApproveAsync(request, Token);
+
+        Assert.Equal((CurriculumStatus.Approved, (int?)oldest.Id), (draft.Status, draft.SupersedesId));
+        Assert.Equal(draft.Id, newest.SupersedesId);
+    }
+
+    [Fact]
     public async Task BR43_Nobody_approves_a_curriculum_they_wrote()
     {
         var draft = FullDraft(year: 2027);

@@ -1,0 +1,61 @@
+@model ImportFileViewModel
+@inject UA.Facade.Interface.Administration.IImportService Imports
+@{
+    ViewData["Title"] = "Import a file";
+    var kinds = await Imports.GetKindsAsync();
+    var top = new PageTopViewModel("Import a file")
+        .Under("Administration", Url.Action("Index", "Home")).Under("Data import", Url.Action("Index"));
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="uas-box uas-form mb-4">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Type" class="form-label"></label>
+        <select asp-for="Type" asp-items="kinds.Select(k => new SelectListItem(k.Name, k.Type))" class="form-select"><option value="">Choose one</option></select>
+        <span asp-validation-for="Type" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="File" class="form-label"></label>
+        <input asp-for="File" class="form-control" accept=".xlsx,.csv" aria-describedby="file-help" />
+        <span asp-validation-for="File" class="text-danger"></span>
+        <div id="file-help" class="form-text">An Excel file (.xlsx) or a CSV file in UTF-8, of at most 20 MB and @DisplayText.Count(UA.Facade.Interface.Administration.IImportService.MaxRows) rows. If the form comes back with an error, choose the file again.</div>
+    </div>
+    <p class="uas-muted">The file is only checked now. You see the result before anything is imported.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Check the file</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@foreach (var kind in kinds)
+{
+    <h2 class="h5">@kind.Name</h2>
+    <div class="uas-box mb-4">
+        <p>@kind.Description</p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Template" asp-route-type="@kind.Type" asp-route-format="Excel">Excel template<span class="visually-hidden"> for @kind.Name</span></a>
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Template" asp-route-type="@kind.Type" asp-route-format="Csv">CSV template<span class="visually-hidden"> for @kind.Name</span></a>
+        </div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th scope="col">Column</th><th scope="col">What to enter</th><th scope="col">Example</th></tr></thead>
+                <tbody>
+                    @foreach (var column in kind.Columns)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@column.Heading@(column.IsRequired ? "" : " (optional)")</td>
+                            <td>@column.Help</td>
+                            <td class="text-nowrap">@column.Example</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

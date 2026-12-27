@@ -116,7 +116,7 @@ internal sealed class AuditInterceptor(IClock clock, ICurrentUser currentUser, A
         }
     }
 
-    private static List<ChangedRow> FindAuditedChanges(DbContext context)
+    private List<ChangedRow> FindAuditedChanges(DbContext context)
     {
         List<ChangedRow> changedRows = [];
         foreach (var row in context.ChangeTracker.Entries().Where(e => e.State is EntityState.Added or EntityState.Modified))
@@ -125,6 +125,9 @@ internal sealed class AuditInterceptor(IClock clock, ICurrentUser currentUser, A
                 continue;
 
             var isNew = row.State == EntityState.Added;
+            if (isNew && auditContext.SkipsNewRows)
+                continue;
+
             var fields = row.Properties
                 .Where(field => !AuditColumns.Contains(field.Metadata.Name) && !table.NotLogged.Contains(field.Metadata.Name))
                 .Where(field => isNew || field.IsModified || table.AlwaysLogged.Contains(field.Metadata.Name))

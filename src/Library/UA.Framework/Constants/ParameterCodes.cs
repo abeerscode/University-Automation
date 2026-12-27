@@ -5,6 +5,8 @@ public static class ParameterCodes
 {
     public const string SeatsPerIntake = "ADM.SeatsPerIntake";
     public const string SectionSize = "ACA.SectionSize";
+    public const string SectionOverflowTolerance = "ACA.SectionOverflowTolerance";
+    public const string MaximumDurationYears = "ACA.MaximumDurationYears";
     public const string SemesterCreditsMin = "ACA.SemesterCreditsMin";
     public const string SemesterCreditsMax = "ACA.SemesterCreditsMax";
     public const string ProgramCreditsMin = "ACA.ProgramCreditsMin";

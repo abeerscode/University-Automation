@@ -135,6 +135,8 @@ internal sealed class BatchService(
         var existing = await batches.Query().AsNoTracking().Include(b => b.CurriculumVersion).Include(b => b.Sections)
             .Where(b => b.AdmissionYear == admissionYear).ToListAsync(cancellationToken);
         var approved = await versions.Query().AsNoTracking().Where(v => v.Status == CurriculumStatus.Approved).ToListAsync(cancellationToken);
+        var importedDrafts = await versions.Query().AsNoTracking().Where(v => v.Status == CurriculumStatus.Draft && v.ImportBatchId != null)
+            .Select(v => new { v.ProgramId, v.EffectiveFromYear }).ToListAsync(cancellationToken);
         var start = new DateOnly(admissionYear, 1, 1);
 
         var plans = new List<Plan>(active.Count);
@@ -145,7 +147,11 @@ internal sealed class BatchService(
             var curriculum = CurriculumVersioning.InForce(
                 approved.Where(v => v.ProgramId == program.Id).Select(v => new ApprovedCurriculum(v.Id, v.VersionNo, v.EffectiveFromYear)), admissionYear);
             var batch = existing.SingleOrDefault(b => b.ProgramId == program.Id);
+            var waiting = CurriculumVersioning.FindWaitingYear(
+                curriculum, importedDrafts.Where(v => v.ProgramId == program.Id).Select(v => (int)v.EffectiveFromYear), admissionYear);
             var problem = batch is not null ? null
+                : waiting is not null
+                    ? $"The imported curriculum from {waiting} is still a draft, and this batch would follow it (BR-05). Approve or withdraw it first, under Curricula."
                 : curriculum is null
                     ? $"No curriculum version is approved for the batch of {admissionYear} (BR-05). Record the approval of one under Curricula first."
                     : BatchRule.FindSizeProblem(seats, sectionSize);

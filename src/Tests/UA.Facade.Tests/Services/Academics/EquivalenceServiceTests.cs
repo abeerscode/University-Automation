@@ -63,7 +63,7 @@ public class EquivalenceServiceTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private static CurriculumVersion Version(int id, Program program, int no, CurriculumStatus status) =>
-        new() { Id = id, ProgramId = program.Id, Program = program, VersionNo = no, Status = status };
+        new() { Id = id, ProgramId = program.Id, Program = program, VersionNo = no, EffectiveFromYear = (short)(2017 + 3 * no), Status = status };
 
     private static CurriculumCourse Course(int id, int versionId, int courseId, string code) => new()
     {

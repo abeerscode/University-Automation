@@ -1,0 +1,85 @@
+@model ReconciliationDto
+@{
+    ViewData["Title"] = "Compare with the official lists";
+    var top = new PageTopViewModel("Compare with the official lists")
+        .Under("Administration", Url.Action("Index", "Home")).Under("Data import", Url.Action("Index"));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">Every admission year whose students may still study is listed. Compare the numbers with the lists of the Registrar's office. "No batch" is right only when no batch of that year still studies.</p>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><number-box label="Batches" value="@DisplayText.Count(Model.BatchCount)" /></div>
+    <div class="col-6 col-md-3"><number-box label="Sections" value="@DisplayText.Count(Model.SectionCount)" /></div>
+    <div class="col-6 col-md-3"><number-box label="Seats" value="@DisplayText.Count(Model.SeatCount)" /></div>
+    <div class="col-6 col-md-3"><number-box label="Curricula to approve" value="@DisplayText.Count(Model.Waiting.Count)" /></div>
+</div>
+
+@if (Model.Waiting.Count > 0)
+{
+    <h2 class="h5">Imported curricula that wait for the Registrar's approval</h2>
+    <div class="uas-box mb-4">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th scope="col">Program</th><th scope="col">Version</th><th scope="col">From</th><th scope="col" class="text-end">Courses</th><th scope="col" class="text-end">Credits</th></tr></thead>
+                <tbody>
+                    @foreach (var version in Model.Waiting)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@version.ProgramCode</td>
+                            <td>Version @version.VersionNo</td>
+                            <td>@version.EffectiveFromYear</td>
+                            <td class="text-end">@DisplayText.Count(version.CourseCount)</td>
+                            <td class="text-end">@version.Credits.ToString("0.0", CultureInfo.InvariantCulture)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<h2 class="h5">Batches</h2>
+<div class="uas-box">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Batch</th>
+                    <th scope="col">Curriculum</th>
+                    <th scope="col" class="text-end">Courses</th>
+                    <th scope="col" class="text-end">Credits</th>
+                    <th scope="col" class="text-end">Sections</th>
+                    <th scope="col" class="text-end">Seats</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var batch in Model.Batches)
+                {
+                    <tr>
+                        <td>
+                            <span class="fw-semibold">@batch.ProgramCode @batch.AdmissionYear</span>
+                            @foreach (var problem in batch.Problems)
+                            {
+                                <div class="small text-danger uas-cell-text">@problem</div>
+                            }
+                        </td>
+                        @if (batch.CurriculumId is null)
+                        {
+                            <td colspan="5"></td>
+                        }
+                        else
+                        {
+                            <td>Version @batch.CurriculumVersionNo, from @batch.CurriculumFromYear</td>
+                            <td class="text-end">@DisplayText.Count(batch.CourseCount)</td>
+                            <td class="text-end">@batch.Credits.ToString("0.0", CultureInfo.InvariantCulture)</td>
+                            <td class="text-end">@DisplayText.Count(batch.SectionCount)</td>
+                            <td class="text-end">@DisplayText.Count(batch.Seats)</td>
+                        }
+                        <td><status-label state="@StatusLabels.For(batch.Status)">@batch.Status</status-label></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

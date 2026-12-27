@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
@@ -24,7 +23,7 @@ namespace UA.Facade.Implementation.Academics;
 /// FR-ACA-02. A line change also updates its curriculum version, so that an edit and an approval at the same moment are
 /// detected through the version's RowVersion (ACA1, SR-12). Approved means fixed: only a Draft changes.
 /// </summary>
-internal sealed partial class CurriculumService(
+internal sealed class CurriculumService(
     IRepository<CurriculumVersion> versions, IDraftLineRepository<CurriculumCourse> lines,
     IDraftLineRepository<CoursePrerequisite> prerequisites, IRepository<Course> courses, IRepository<Program> programs,
     IRepository<MarkScheme> markSchemes, IRepository<Batch> batches, IRepository<AuditEntry> auditEntries,
@@ -33,7 +32,6 @@ internal sealed partial class CurriculumService(
     : ICurriculumService
 {
     private const string RuleId = "FR-ACA-02";
-    private const decimal MaxCredits = 999.9m;
     private const string VersionTable = "aca.CurriculumVersion";
     private const string LineTable = "aca.CurriculumCourse";
 
@@ -182,14 +180,12 @@ internal sealed partial class CurriculumService(
     {
         var version = await LoadDraftForEditAsync(request.VersionId, request.RowVersion, cancellationToken);
         var departmentId = version.Program.DepartmentId;
-        var code = NormalizeCode(request.CourseCode);
+        var code = CurriculumLineRule.NormalizeCode(request.CourseCode);
         var title = request.Title.Trim();
-        if (code.Length is 0 or > 20)
-            throw new BusinessRuleException(RuleId, "The course code must have 1 to 20 characters. Enter it as the curriculum prints it, for example CSE 1101.");
-        if (title.Length is 0 or > 200)
-            throw new BusinessRuleException(RuleId, "The course title must have 1 to 200 characters. Enter it as the curriculum prints it.");
-        if (request.Credits is <= 0 or > MaxCredits || decimal.Round(request.Credits, 1) != request.Credits)
-            throw new BusinessRuleException(CurriculumCredits.RuleId, "The credits must be more than 0, with at most one decimal place, for example 3 or 1.5. Enter the credits of the course.");
+        if ((CurriculumLineRule.FindCodeProblem(code) ?? CurriculumLineRule.FindTitleProblem(title)) is { } text)
+            throw new BusinessRuleException(RuleId, text);
+        if (CurriculumLineRule.FindCreditsProblem(request.Credits) is { } credits)
+            throw new BusinessRuleException(CurriculumCredits.RuleId, credits);
 
         var scheme = await markSchemes.Query().AsNoTracking()
             .SingleOrDefaultAsync(m => m.Id == request.MarkSchemeId && m.DepartmentId == departmentId, cancellationToken)
@@ -293,12 +289,14 @@ internal sealed partial class CurriculumService(
             .Where(v => v.ProgramId == version.ProgramId && v.Status == CurriculumStatus.Approved)
             .Select(v => new ApprovedCurriculum(v.Id, v.VersionNo, v.EffectiveFromYear)).ToListAsync(cancellationToken);
         var batchYears = await batches.Query().Where(b => b.ProgramId == version.ProgramId).Select(b => (int)b.AdmissionYear).ToListAsync(cancellationToken);
-        if (CurriculumVersioning.FindApprovalProblem(version.EffectiveFromYear, approved, batchYears) is { } versioning)
+        if (CurriculumVersioning.FindApprovalProblem(version.EffectiveFromYear, approved, batchYears, version.ImportBatchId is not null) is { } versioning)
             throw new BusinessRuleException(CurriculumVersioning.RuleId, versioning);
 
         version.ApprovalRecordId = await approvalReferences.RequireAsync(
             request.ReferenceNo, ApprovalTypeCodes.Curriculum, departmentId, ApprovingBodyCodes.AcademicCouncil, cancellationToken);
-        version.SupersedesId = CurriculumVersioning.Supersedes(approved);
+        version.SupersedesId = CurriculumVersioning.Supersedes(approved, version.EffectiveFromYear);
+        if (CurriculumVersioning.SupersededBy(approved, version.EffectiveFromYear) is { } newerId)
+            (await LoadAsync(newerId, cancellationToken)).SupersedesId = version.Id; // an imported version fits in before it
         version.Status = CurriculumStatus.Approved;
         programs.Update(version.Program); // so that a batch made at the same moment conflicts (SR-12, FR-ACA-06)
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -360,8 +358,8 @@ internal sealed partial class CurriculumService(
 
     private static void CheckYear(short year)
     {
-        if (year is < 2000 or > 2100)
-            throw new BusinessRuleException(RuleId, "The first admission year must be between 2000 and 2100. Enter the year of the first batch that follows this curriculum.");
+        if (CurriculumVersioning.FindYearProblem(year) is { } problem)
+            throw new BusinessRuleException(RuleId, problem);
     }
 
     private async Task CopyAsync(CurriculumVersion version, int sourceId, CancellationToken cancellationToken)
@@ -455,12 +453,6 @@ internal sealed partial class CurriculumService(
             .ToListAsync(cancellationToken);
 
     private static bool Covers(AccessScopeDto scope, int departmentId) => scope.IsUniversityWide || scope.DepartmentIds.Contains(departmentId);
-
-    /// <summary>Course codes are compared with single spaces, as "CSE 1101".</summary>
-    private static string NormalizeCode(string code) => Spaces().Replace(code.Trim(), " ");
-
-    [GeneratedRegex(@"\s+")]
-    private static partial Regex Spaces();
 
     private sealed record LineRow(
         int Id, string Code, string Title, decimal Credits, CourseType CourseType, int DurationSemesters, int MarkSchemeId,

@@ -111,7 +111,7 @@ internal sealed class EquivalenceService(
         var rows = await versions.Query().AsNoTracking()
             .Where(v => v.Status == CurriculumStatus.Approved && (scope.IsUniversityWide || scope.DepartmentIds.Contains(v.Program.DepartmentId)))
             .OrderBy(v => v.Program.Code).ThenByDescending(v => v.VersionNo)
-            .Select(v => new { v.Id, v.ProgramId, v.Program.Code, v.VersionNo }).ToListAsync(cancellationToken);
+            .Select(v => new { v.Id, v.ProgramId, v.Program.Code, v.VersionNo, v.EffectiveFromYear }).ToListAsync(cancellationToken);
         var ids = rows.Select(v => v.Id).ToList();
         var drafts = await tables.Query().AsNoTracking()
             .Where(e => e.Status == EquivalenceStatus.Draft && ids.Contains(e.OldCurriculumVersionId))
@@ -120,7 +120,7 @@ internal sealed class EquivalenceService(
         [
             .. from newer in rows
                from older in rows
-               where EquivalenceRule.FindPairProblem(older.ProgramId, older.VersionNo, true, newer.ProgramId, newer.VersionNo, true) is null
+               where EquivalenceRule.FindPairProblem(older.ProgramId, older.EffectiveFromYear, true, newer.ProgramId, newer.EffectiveFromYear, true) is null
                    && !drafts.Any(d => d.OldCurriculumVersionId == older.Id && d.NewCurriculumVersionId == newer.Id)
                select new EquivalencePairDto(older.Id, newer.Id, $"{newer.Code}: version {older.VersionNo} to version {newer.VersionNo}")
         ];
@@ -279,8 +279,8 @@ internal sealed class EquivalenceService(
     private static void CheckPair(CurriculumVersion oldVersion, CurriculumVersion newVersion)
     {
         if (EquivalenceRule.FindPairProblem(
-                oldVersion.ProgramId, oldVersion.VersionNo, oldVersion.Status == CurriculumStatus.Approved,
-                newVersion.ProgramId, newVersion.VersionNo, newVersion.Status == CurriculumStatus.Approved) is { } problem)
+                oldVersion.ProgramId, oldVersion.EffectiveFromYear, oldVersion.Status == CurriculumStatus.Approved,
+                newVersion.ProgramId, newVersion.EffectiveFromYear, newVersion.Status == CurriculumStatus.Approved) is { } problem)
             throw Refuse(problem);
     }
 
