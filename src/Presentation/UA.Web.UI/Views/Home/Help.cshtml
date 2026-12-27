@@ -1,6 +1,6 @@
 @{
     ViewData["Title"] = "Help";
-    // Opened from the side menu (UI-11): in the portal for a signed-in person.
+    // Opened from the side menu (Q-50): in the portal for a signed-in person.
     var inPortal = User.Identity?.IsAuthenticated == true;
     Layout = inPortal ? "_PortalLayout" : "_PublicLayout";
 }

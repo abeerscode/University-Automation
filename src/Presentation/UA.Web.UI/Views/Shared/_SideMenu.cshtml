@@ -20,6 +20,9 @@
             modules.Add((link, pages));
     }
 
+    // An account that is named after its role shows the text once.
+    var roles = account?.Roles.Select(DisplayText.Role).Where(role => role != account.DisplayName).ToList() ?? [];
+
     string? Current(bool isCurrent) => isCurrent ? "page" : null;
 }
 
@@ -62,6 +65,11 @@
                         </ul>
                     </li>
                 }
+                <li>
+                    @{ var onHelp = currentArea is null && currentController == "Home"; }
+                    <a class="uas-menu-link @(onHelp ? "active" : null)" aria-current="@Current(onHelp)"
+                       asp-area="" asp-controller="Home" asp-action="Help">Help</a>
+                </li>
             </ul>
         </nav>
 
@@ -69,22 +77,21 @@
             @if (account is not null)
             {
                 <div class="uas-user-name">@account.DisplayName</div>
-                <ul class="uas-user-roles">
-                    @foreach (var role in account.Roles)
-                    {
-                        <li>@DisplayText.Role(role)</li>
-                    }
-                </ul>
+                if (roles.Count > 0)
+                {
+                    <ul class="uas-user-roles">
+                        @foreach (var role in roles)
+                        {
+                            <li>@role</li>
+                        }
+                    </ul>
+                }
             }
             <div class="uas-user-links">
                 <a asp-area="" asp-controller="MyAccount" asp-action="Index">My account</a>
                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
                     <button type="submit" class="uas-user-signout">Sign out</button>
                 </form>
-            </div>
-            <div class="uas-user-small">
-                <a asp-area="" asp-controller="Home" asp-action="Help">Help</a>
-                <a asp-area="" asp-controller="Home" asp-action="About">About</a>
             </div>
         </div>
     </div>

@@ -34,7 +34,7 @@ public class HomeController(INoticeBoardService notices) : Controller
     // TODO FR-WEB-05: the search of an admission result.
     public IActionResult Results() => Placeholder("Results");
 
-    /// <summary>Help for the portal, linked at the bottom of the side menu (UI-11).</summary>
+    /// <summary>Help for the portal, the last item of the side menu (Q-50).</summary>
     public IActionResult Help() => View();
 
     private ViewResult Placeholder(string title)

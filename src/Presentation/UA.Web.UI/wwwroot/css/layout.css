@@ -214,7 +214,7 @@
 
 .uas-user-roles {
   list-style: none;
-  margin: 2px 0 8px;
+  margin: 2px 0 0;
   padding: 0;
   color: var(--uas-gray-200);
   font-size: 0.8rem;
@@ -225,6 +225,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
+  margin-top: 8px;
 }
 
 .uas-user-links form {
@@ -244,13 +245,6 @@
 .uas-user-signout:hover {
   color: var(--uas-white);
   text-decoration: underline;
-}
-
-.uas-user-small {
-  display: flex;
-  gap: 12px;
-  margin-top: 8px;
-  font-size: 0.75rem;
 }
 
 /* ---------- Sign-in (UI-10) ---------- */
