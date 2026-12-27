@@ -42,14 +42,15 @@ internal interface IApprovalReferenceService
 
     /// <summary>
     /// Q-10: the free line of a current order of the type ROLE that names this person, role and department, recorded by
-    /// someone else and given by a body that may appoint to the role.
+    /// someone else and given by a body that may order it now (SEC1c).
     /// </summary>
     /// <returns>The ID of the line, for <c>UserRole.ApprovalRecordRoleId</c>.</returns>
     /// <exception cref="Framework.Exceptions.BusinessRuleException">There is no such order or line, or it does not count.</exception>
     Task<int> RequireRoleOrderAsync(
         string referenceNo, int userAccountId, Role role, int? departmentId, CancellationToken cancellationToken = default);
 
-    /// <summary>FR-SEC-05, Q-10: a current order of the type ACT, recorded by someone else, that names this person, office and department.</summary>
+    /// <summary>FR-SEC-05, Q-10: a current order of the type ACT, recorded by someone else and given by a body that may
+    /// order it now (SEC1c), that names this person, office and department.</summary>
     /// <returns>The ID of the record.</returns>
     /// <exception cref="Framework.Exceptions.BusinessRuleException">There is no such order or line, or it does not count.</exception>
     Task<int> RequireActingOrderAsync(

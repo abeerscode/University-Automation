@@ -71,17 +71,11 @@ internal sealed class PermissionMatrixService(
     }
 
     /// <summary>The roles the user holds today or will hold from a later day, the acting ones included.</summary>
-    private async Task<List<string>> OwnRolesAsync(CancellationToken cancellationToken)
-    {
-        var today = clock.Today;
-        var given = await userRoles.Query()
-            .Where(r => r.UserAccountId == currentUser.UserId && r.RevokedAt == null && (r.EndDate == null || r.EndDate >= today))
-            .Select(r => r.Role.Code).ToListAsync(cancellationToken);
-        var acting = await appointments.Query()
-            .Where(a => a.UserAccountId == currentUser.UserId && a.RevokedAt == null && a.EndDate >= today)
-            .Select(a => a.Role.Code).ToListAsync(cancellationToken);
-        return [.. currentUser.HeldRoles.Select(held => held.Role), .. given, .. acting];
-    }
+    private async Task<List<string>> OwnRolesAsync(CancellationToken cancellationToken) =>
+    [
+        .. currentUser.HeldRoles.Select(held => held.Role),
+        .. await RolesOfPerson.FindAsync(userRoles, appointments, currentUser.UserId, clock.Today, cancellationToken)
+    ];
 
     private static bool IsFixed(string role, string permission) =>
         !PermissionMatrix.MayHold(role, permission) || PermissionMatrix.MustHold(role, permission);

@@ -16,7 +16,7 @@
         <label asp-for="OrderReferenceNo" class="form-label"></label>
         <input asp-for="OrderReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="order-help" />
         <span asp-validation-for="OrderReferenceNo" class="text-danger"></span>
-        <div id="order-help" class="form-text">Needed for Registrar, Controller of Examinations, Accountant, Department Chairman and System Administrator: the written order (type ROLE) that names this person, recorded by someone else under Approval records. Leave it empty for other roles.</div>
+        <div id="order-help" class="form-text">Needed for Registrar, Controller of Examinations, Accountant, Department Chairman and System Administrator: the written order (type ROLE) that names this person, recorded by someone else under Approval records. See <a asp-controller="AppointingAuthorities" asp-action="Index">who may order appointments</a>. Leave it empty for other roles.</div>
     </div>
     <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
         <button type="submit" class="btn btn-primary">Give the role</button>

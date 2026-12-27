@@ -9,22 +9,9 @@ namespace UA.Facade.Tests.Rules.Administration;
 public class RoleOrderTests
 {
     private static readonly DateTimeOffset Entered = new(2027, 1, 10, 9, 0, 0, TimeSpan.FromHours(6));
-    private static readonly ApprovingBody Syndicate = new() { Code = ApprovingBodyCodes.Syndicate, Name = "Syndicate" };
-    private static readonly ApprovingBody Registrar = new() { Code = ApprovingBodyCodes.Registrar, Name = "Registrar" };
 
     private static Role Privileged(string code, RoleScopeType scope = RoleScopeType.Office) =>
         new() { Code = code, Name = code, ScopeType = scope, NeedsAuthorization = true, CanBeActing = true };
-
-    [Theory]
-    [InlineData(Roles.Registrar, ApprovingBodyCodes.Syndicate, true)]
-    [InlineData(Roles.Registrar, ApprovingBodyCodes.Registrar, false)] // nobody appoints their own office
-    [InlineData(Roles.ControllerOfExaminations, ApprovingBodyCodes.Registrar, false)]
-    [InlineData(Roles.Accountant, ApprovingBodyCodes.Registrar, true)]
-    [InlineData(Roles.SystemAdministrator, ApprovingBodyCodes.Registrar, true)]
-    [InlineData(Roles.SystemAdministrator, ApprovingBodyCodes.Syndicate, true)]
-    public void Q10_Only_the_Syndicate_or_the_Registrar_orders_a_privileged_role(string role, string body, bool isAllowed) =>
-        Assert.Equal(isAllowed, RoleOrder.FindLineProblem(
-            ApprovalTypeCodes.RoleAssignment, body == ApprovingBodyCodes.Syndicate ? Syndicate : Registrar, Privileged(role), null) is null);
 
     [Fact]
     public void Q10_A_line_names_a_role_of_its_type_with_the_department_it_needs()
@@ -32,12 +19,12 @@ public class RoleOrderTests
         var teacher = new Role { Code = Roles.Teacher, Name = "Teacher", ScopeType = RoleScopeType.Department };
         var chairman = Privileged(Roles.DepartmentChairman, RoleScopeType.Department);
 
-        Assert.Contains("given without an order", RoleOrder.FindLineProblem(ApprovalTypeCodes.RoleAssignment, Syndicate, teacher, 2), StringComparison.Ordinal);
-        Assert.Contains("Nobody can be acting", RoleOrder.FindLineProblem(ApprovalTypeCodes.ActingAppointment, Syndicate, teacher, 2), StringComparison.Ordinal);
-        Assert.Contains("Choose the department", RoleOrder.FindLineProblem(ApprovalTypeCodes.RoleAssignment, Syndicate, chairman, null), StringComparison.Ordinal);
-        Assert.Contains("Leave the department", RoleOrder.FindLineProblem(ApprovalTypeCodes.RoleAssignment, Syndicate, Privileged(Roles.Registrar), 2), StringComparison.Ordinal);
-        Assert.Null(RoleOrder.FindLineProblem(ApprovalTypeCodes.RoleAssignment, Syndicate, chairman, 2));
-        Assert.Null(RoleOrder.FindLineProblem(ApprovalTypeCodes.ActingAppointment, Registrar, Privileged(Roles.Registrar), null)); // Q-12 is open
+        Assert.Contains("given without an order", RoleOrder.FindLineProblem(ApprovalTypeCodes.RoleAssignment, teacher, 2), StringComparison.Ordinal);
+        Assert.Contains("Nobody can be acting", RoleOrder.FindLineProblem(ApprovalTypeCodes.ActingAppointment, teacher, 2), StringComparison.Ordinal);
+        Assert.Contains("Choose the department", RoleOrder.FindLineProblem(ApprovalTypeCodes.RoleAssignment, chairman, null), StringComparison.Ordinal);
+        Assert.Contains("Leave the department", RoleOrder.FindLineProblem(ApprovalTypeCodes.RoleAssignment, Privileged(Roles.Registrar), 2), StringComparison.Ordinal);
+        Assert.Null(RoleOrder.FindLineProblem(ApprovalTypeCodes.RoleAssignment, chairman, 2));
+        Assert.Null(RoleOrder.FindLineProblem(ApprovalTypeCodes.ActingAppointment, Privileged(Roles.Registrar), null));
     }
 
     [Theory]

@@ -1,7 +1,6 @@
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
 using UA.Framework.Constants;
-using UA.Framework.Security;
 
 namespace UA.Facade.Rules.Administration;
 
@@ -11,19 +10,6 @@ namespace UA.Facade.Rules.Administration;
 /// </summary>
 public static class RoleOrder
 {
-    /// <summary>
-    /// SEC1a, open point 4, as approved on 2026-12-21: the Syndicate orders all five privileged roles, the Registrar also the
-    /// Accountant, the Department Chairman and the System Administrator. Q-23 asks whether this becomes configurable.
-    /// </summary>
-    private static readonly Dictionary<string, string[]> Authorities = new()
-    {
-        [Roles.Registrar] = [ApprovingBodyCodes.Syndicate],
-        [Roles.ControllerOfExaminations] = [ApprovingBodyCodes.Syndicate],
-        [Roles.Accountant] = [ApprovingBodyCodes.Syndicate, ApprovingBodyCodes.Registrar],
-        [Roles.DepartmentChairman] = [ApprovingBodyCodes.Syndicate, ApprovingBodyCodes.Registrar],
-        [Roles.SystemAdministrator] = [ApprovingBodyCodes.Syndicate, ApprovingBodyCodes.Registrar]
-    };
-
     /// <summary>True for the types of order whose lines name persons and roles.</summary>
     public static bool HasLines(string typeCode) => typeCode is ApprovalTypeCodes.RoleAssignment or ApprovalTypeCodes.ActingAppointment;
 
@@ -37,12 +23,14 @@ public static class RoleOrder
                 ? "Only an order of the type Role assignment (ROLE) or Acting appointment (ACT) names persons and roles. Clear the lines, or choose one of these types."
                 : null;
 
-    /// <summary>One line of an order: person, role and department. Returns the reason to refuse, or null.</summary>
+    /// <summary>
+    /// One line of an order: role and department. Whether the body may give the order: <see cref="AppointingAuthorityRule"/>.
+    /// Returns the reason to refuse, or null.
+    /// </summary>
     /// <param name="typeCode">ROLE or ACT.</param>
-    /// <param name="body">The body or office that gave the order.</param>
     /// <param name="role">The role the line gives.</param>
     /// <param name="departmentId">The department of the role.</param>
-    public static string? FindLineProblem(string typeCode, ApprovingBody body, Role role, int? departmentId)
+    public static string? FindLineProblem(string typeCode, Role role, int? departmentId)
     {
         if (typeCode == ApprovalTypeCodes.RoleAssignment && !role.NeedsAuthorization)
             return $"The role {role.Name} is given without an order. An order of the type ROLE names only Registrar, Controller of Examinations, Accountant, Department Chairman or System Administrator.";
@@ -52,8 +40,6 @@ public static class RoleOrder
             return $"The role {role.Name} belongs to one department. Choose the department in this line.";
         if (role.ScopeType != RoleScopeType.Department && departmentId is not null)
             return $"The role {role.Name} is not for one department. Leave the department of this line empty.";
-        if (typeCode == ApprovalTypeCodes.RoleAssignment && Authorities.TryGetValue(role.Code, out var allowed) && !allowed.Contains(body.Code))
-            return $"The {body.Name} does not appoint a {role.Name}. Only {string.Join(" or ", allowed.Select(Name))} does.";
         return null;
     }
 
@@ -85,6 +71,4 @@ public static class RoleOrder
     public static bool IsFree(IEnumerable<UserRole> uses) => uses.All(use => use.RevokedAt is { } revokedAt
         && (DateOnly.FromDateTime(revokedAt.DateTime) < use.StartDate
             || DateOnly.FromDateTime(revokedAt.DateTime) == DateOnly.FromDateTime(use.CreatedAt.DateTime)));
-
-    private static string Name(string bodyCode) => bodyCode == ApprovingBodyCodes.Syndicate ? "the Syndicate" : "the Registrar";
 }

@@ -23,18 +23,18 @@ row in the chart and a block at the end, in the same form.
 | [Q-09](#q-09) | Test project for the website                                 | Applied               |
 | [Q-10](#q-10) | Who may manage accounts and permissions                      | Applied               |
 | [Q-11](#q-11) | Approval records of another department                       | Applied               |
-| [Q-12](#q-12) | Who may order an acting appointment                          | Applied in the design |
+| [Q-12](#q-12) | Who may order an acting appointment                          | Applied               |
 | [Q-13](#q-13) | Lowest and highest parameter values                          | Applied               |
 | [Q-14](#q-14) | Abandoned notice drafts                                      | Applied in the design |
 | [Q-15](#q-15) | System Administrator widening their own access               | Partly applied        |
 | [Q-16](#q-16) | Excel and PDF packages                                       | Applied               |
 | [Q-17](#q-17) | Where the backups are kept                                   | Applied               |
 | [Q-18](#q-18) | Authenticator app for privileged roles                       | Applied               |
-| [Q-19](#q-19) | Who orders the acting appointment for each office            | Applied in the design |
-| [Q-20](#q-20) | Who approves the list of appointing bodies                   | Applied in the design |
-| [Q-21](#q-21) | Who enters changes to that list                              | Applied in the design |
-| [Q-22](#q-22) | How a change to that list is confirmed                       | Applied in the design |
-| [Q-23](#q-23) | Same list for permanent privileged roles                     | Applied in the design |
+| [Q-19](#q-19) | Who orders the acting appointment for each office            | Applied               |
+| [Q-20](#q-20) | Who approves the list of appointing bodies                   | Applied               |
+| [Q-21](#q-21) | Who enters changes to that list                              | Applied               |
+| [Q-22](#q-22) | How a change to that list is confirmed                       | Applied               |
+| [Q-23](#q-23) | Same list for permanent privileged roles                     | Applied               |
 | [Q-24](#q-24) | Session timeout: 15 or 30 minutes                            | Applied               |
 | [Q-25](#q-25) | Session limit of 8 hours                                     | Applied               |
 | [Q-26](#q-26) | Upper limits of the academic parameters                      | Applied               |
@@ -66,6 +66,7 @@ row in the chart and a block at the end, in the same form.
 | [Q-52](#q-52) | Who approves a website page                                  | Open                  |
 | [Q-53](#q-53) | Who assigns website pages to an editor                       | Open                  |
 | [Q-54](#q-54) | What a website page may contain                              | Open                  |
+| [Q-55](#q-55) | Correcting an order with a line not used yet                 | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -321,7 +322,7 @@ All restrictions shall be enforced at the backend, temporary privileges shall ex
 
 **What was done**
 
-Applied (SEC1a: a privileged role only on a line of an order of the Syndicate or the Registrar, recorded by another person)
+Applied (SEC1a: a privileged role only on a line of a written order, recorded by another person; which body may order it: SEC1c, Q-23)
 
 [Back to the status chart](#status-chart)
 
@@ -380,7 +381,7 @@ Raise separate clarification questions wherever these responsibilities are not a
 
 **What was done**
 
-Applied in the design of SEC1c, waiting for approval; the four points above became Q-19 to Q-22, which are answered
+Applied (SEC1c, page Administration → Who may order appointments): the body of an order is checked against the list when the order is recorded and again when it is used. The four points above became Q-19 to Q-22
 
 [Back to the status chart](#status-chart)
 
@@ -593,7 +594,7 @@ agreed to the claude proposal
 
 **What was done**
 
-Applied in the design of SEC1c, waiting for approval
+Applied (SEC1c): these are the first entries for acting appointments. No office can be put on the list for its own holder
 
 [Back to the status chart](#status-chart)
 
@@ -617,7 +618,7 @@ agreed to the claude proposal
 
 **What was done**
 
-Applied in the design of SEC1c, waiting for approval
+Applied (SEC1c): a change needs an approval record of the Syndicate of the new type AUTH, for the whole university
 
 [Back to the status chart](#status-chart)
 
@@ -641,7 +642,7 @@ agreed to the claude proposal
 
 **What was done**
 
-Applied in the design of SEC1c, waiting for approval
+Applied (SEC1c): only a System Administrator proposes changes, with that record and a reason; everything is in the audit log. The two entries for the System Administrator role itself cannot be changed on the page
 
 [Back to the status chart](#status-chart)
 
@@ -665,7 +666,7 @@ agreed to the claude proposal
 
 **What was done**
 
-Applied in the design of SEC1c, waiting for approval
+Applied (SEC1c): a change counts only after a second System Administrator confirms it. That person did not enter it, did not record the decision, and neither of the two has the office or role concerned
 
 [Back to the status chart](#status-chart)
 
@@ -693,7 +694,7 @@ Changes to the list shall apply only to new appointments and shall not alter app
 
 **What was done**
 
-Applied in the design of SEC1c, waiting for approval
+Applied (SEC1c): one list with acting and permanent entries, kept apart. The list fixed in the code is gone. Earlier appointments are not checked again
 
 [Back to the status chart](#status-chart)
 
@@ -1362,6 +1363,26 @@ What may the text of a page contain? The requirements do not mention formatting,
 **Claude's proposed answer**
 
 Headings, lists, bold text and links. No pictures and no attached files for now; they can be added later. HTML is not accepted, so nobody can bring a script to the website. Designed this way in WEB1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-55
+
+Correcting an order with a line not used yet (2026-12-27; BR-41, FR-SEC-09)
+
+**Question**
+
+An order names two persons. One has the role already, the other not yet. Then the body that gave the order leaves the list of who may order appointments. Somebody now corrects a wrong date in the record of this order. May both lines stay as they are on the paper? SEC1c says that used lines are not checked again and that new and changed lines are; it does not speak of a line that is unchanged but not used yet
+
+**Claude's proposed answer**
+
+Yes, an unchanged line may stay, so that the record agrees with the paper. The second person still gets no role from this order, because the list is checked again when a role is given. Until answered, the correction is refused while such a line is in it
 
 **Answer (product owner)**
 

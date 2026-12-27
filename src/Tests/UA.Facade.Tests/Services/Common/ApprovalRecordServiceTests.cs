@@ -52,9 +52,19 @@ public class ApprovalRecordServiceTests
     private readonly List<CurriculumVersion> _curricula = [];
     private readonly List<CurriculumEquivalence> _equivalences = [];
     private readonly List<EmployeeStatusHistory> _employeeStatuses = [];
+    private readonly List<AppointingAuthority> _authorities = [];
+    private readonly List<AppointingAuthorityChange> _authorityChanges = [];
 
     public ApprovalRecordServiceTests()
     {
+        // As in the first list: the Syndicate for both, the Registrar also for the Chairman (Q-19, Q-23).
+        foreach (var kind in Enum.GetValues<AppointmentKind>())
+        {
+            InForce(kind, _registrarRole, _syndicate);
+            InForce(kind, _chairman, _syndicate);
+            InForce(kind, _chairman, _registrar);
+        }
+
         UseScope(isUniversityWide: true);
         _unitOfWork.ExecuteInTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<CancellationToken>())
             .Returns(call => call.Arg<Func<Task>>()());
@@ -68,7 +78,8 @@ public class ApprovalRecordServiceTests
             new List<UserAccount> { new() { Id = 9, UserName = "officer", DisplayName = "Officer" }, _rahim, _karim }.AsRepository(),
             _appointments.AsRepository(), _parameterValues.AsRepository(),
             new List<Role> { _chairman, _registrarRole, _teacher }.AsRepository(), _userRoles.AsRepository(),
-            _curricula.AsRepository(), _equivalences.AsRepository(), _employeeStatuses.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
+            _curricula.AsRepository(), _equivalences.AsRepository(), _employeeStatuses.AsRepository(),
+            _authorities.AsRepository(), _authorityChanges.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -124,6 +135,24 @@ public class ApprovalRecordServiceTests
         };
         _records.Add(record);
         return record;
+    }
+
+    private AppointingAuthority InForce(AppointmentKind kind, Role role, ApprovingBody body)
+    {
+        var entry = new AppointingAuthority
+        {
+            Id = _authorities.Count + 1, AppointmentKind = kind, RoleId = role.Id, Role = role, ApprovingBodyId = body.Id, ApprovingBody = body,
+            Status = AppointingAuthorityStatus.InForce
+        };
+        _authorities.Add(entry);
+        return entry;
+    }
+
+    /// <summary>The Registrar's office loses both entries for the Chairman.</summary>
+    private void EndRegistrarForChairman()
+    {
+        foreach (var entry in _authorities.Where(a => a.ApprovingBodyId == _registrar.Id))
+            entry.Status = AppointingAuthorityStatus.Ended;
     }
 
     private static async Task<string> RefusalAsync(Func<Task> action) => (await Assert.ThrowsAsync<BusinessRuleException>(action)).Message;
@@ -240,11 +269,18 @@ public class ApprovalRecordServiceTests
             EffectiveDate = new DateOnly(2027, 1, 9), CorrectsId = 1
         });
 
+        _authorityChanges.Add(new AppointingAuthorityChange
+        {
+            ApprovalRecordId = right.Id, ChangeType = AuthorityChangeType.End,
+            AppointingAuthority = _authorities.Single(a => a is { AppointmentKind: AppointmentKind.Acting, ApprovingBodyId: 1 })
+        });
+
         var details = await _service.GetAsync(right.Id, Token);
 
         Assert.Equal(
             ["Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", "Maximum duration: 8, from 1 Jan 2028", "Curriculum BSC-CSE, version 2, from the batch of 2027",
-                "Course equivalences BSC-CSE, version 1 to version 2, table 1", "Status of Karim: On leave, from 9 Jan 2027"],
+                "Course equivalences BSC-CSE, version 1 to version 2, table 1", "Status of Karim: On leave, from 9 Jan 2027",
+                "Who may order appointments: end the Registrar for acting Department Chairman, waiting"],
             details.Uses);
         Assert.Equal((wrong.Id, "Officer"), (details.Replaces!.Id, details.RecordedBy));
         Assert.Equal(right.Id, (await _service.GetAsync(wrong.Id, Token)).ReplacedBy!.Id);
@@ -309,6 +345,7 @@ public class ApprovalRecordServiceTests
     [Fact]
     public async Task Q11_A_decision_records_for_whom_it_counts()
     {
+        InForce(AppointmentKind.Acting, _chairman, _committee);
         var id = await _service.RecordAsync(Request(), Token);
         Assert.Equal(ApprovalScope.University, _records.Single(r => r.Id == id).Scope);
 
@@ -358,7 +395,7 @@ public class ApprovalRecordServiceTests
             _service.RecordAsync(RoleRequest("SYN-ROLE-2027-0002", new ApprovalLineRequest("nobody", Roles.DepartmentChairman, 2)), Token)), StringComparison.Ordinal);
         Assert.Contains("given without an order", await RefusalAsync(() =>
             _service.RecordAsync(RoleRequest("SYN-ROLE-2027-0002", new ApprovalLineRequest("rahim", Roles.Teacher, 2)), Token)), StringComparison.Ordinal);
-        Assert.Contains("does not appoint a Registrar", await RefusalAsync(() => _service.RecordAsync(
+        Assert.Contains("may not order the appointment of Registrar. Only the Syndicate may", await RefusalAsync(() => _service.RecordAsync(
             RoleRequest("REG-ROLE-2027-0002", new ApprovalLineRequest("rahim", Roles.Registrar, null)) with { BodyCode = "REG" }, Token)), StringComparison.Ordinal);
         Assert.Contains("there twice", await RefusalAsync(() => _service.RecordAsync(RoleRequest("SYN-ROLE-2027-0002",
             new ApprovalLineRequest("rahim", Roles.DepartmentChairman, 2), new ApprovalLineRequest("rahim", Roles.DepartmentChairman, 2)), Token)), StringComparison.Ordinal);
@@ -461,5 +498,87 @@ public class ApprovalRecordServiceTests
         Line(acting, _rahim, _chairman, 2);
         await _service.RequireActingOrderAsync(acting.ReferenceNo, 7, 5, 2, Token);
         Assert.Equal(_clock.Now, acting.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task Q12_The_body_of_an_acting_order_must_be_on_the_list_when_it_is_recorded_and_when_it_is_used()
+    {
+        // Q-19: never the Registrar for an acting Registrar.
+        Assert.Contains("rahim: The Registrar may not order the appointment of acting Registrar. Only the Syndicate may.", await RefusalAsync(() =>
+            _service.RecordAsync(Request() with { Lines = [new("rahim", Roles.Registrar, null)] }, Token)), StringComparison.Ordinal);
+        Assert.Empty(_records);
+
+        var order = Existing();
+        Line(order, _rahim, _chairman, 2);
+        await _service.RequireActingOrderAsync(order.ReferenceNo, 7, 5, 2, Token);
+
+        EndRegistrarForChairman();
+        Assert.Contains("Only the Syndicate may", await RefusalAsync(() =>
+            _service.RequireActingOrderAsync(order.ReferenceNo, 7, 5, 2, Token)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Q23_A_role_order_recorded_earlier_gives_no_new_role_once_its_body_has_left_the_list()
+    {
+        var order = Order("REG-ROLE-2027-0001");
+        (order.ApprovingBodyId, order.ApprovingBody) = (_registrar.Id, _registrar);
+        Line(order, _rahim, _chairman, 2);
+        await _service.RequireRoleOrderAsync(order.ReferenceNo, 7, _chairman, 2, Token);
+
+        // An entry for acting appointments never allows a permanent one.
+        _authorities.Single(a => a.AppointmentKind == AppointmentKind.Permanent && a.ApprovingBodyId == _registrar.Id).Status = AppointingAuthorityStatus.Ended;
+        Assert.Contains("The Registrar may not order the appointment of Department Chairman", await RefusalAsync(() =>
+            _service.RequireRoleOrderAsync(order.ReferenceNo, 7, _chairman, 2, Token)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Q12_A_proposed_entry_does_not_count_yet()
+    {
+        InForce(AppointmentKind.Acting, _registrarRole, _registrar).Status = AppointingAuthorityStatus.Proposed;
+
+        Assert.Contains("Only the Syndicate may", await RefusalAsync(() =>
+            _service.RecordAsync(Request() with { Lines = [new("rahim", Roles.Registrar, null)] }, Token)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task BR41_The_order_behind_a_running_appointment_can_be_corrected_after_its_body_left_the_list()
+    {
+        var order = Existing();
+        Line(order, _rahim, _chairman, 2);
+        _appointments.Add(new ActingAppointment
+        {
+            ApprovalRecordId = order.Id, UserAccountId = 7, UserAccount = _rahim, RoleId = 5, Role = _chairman, DepartmentId = 2,
+            StartDate = _clock.Today, EndDate = _clock.Today.AddDays(5)
+        });
+        EndRegistrarForChairman();
+
+        // A new line is checked, also in a correction.
+        Assert.Contains("karim: The Registrar may not", await RefusalAsync(() => _service.CorrectAsync(order.Id, "one more", Request() with
+        {
+            Lines = [new("rahim", Roles.DepartmentChairman, 2), new("karim", Roles.DepartmentChairman, 3)]
+        }, Token)), StringComparison.Ordinal);
+        Assert.True(order.IsCurrent);
+
+        var corrected = await _service.CorrectAsync(order.Id, "wrong date", Request() with { DecisionDate = _clock.Today.AddDays(-1) }, Token);
+
+        // Also a second time: the appointment stays linked to the first version.
+        _records.Single(r => r.Id == corrected).ApprovingBody = _registrar;
+        await _service.CorrectAsync(corrected, "wrong subject", Request(), Token);
+        Assert.Equal(3, _records.Count);
+    }
+
+    [Fact]
+    public async Task BR41_A_line_is_checked_again_when_another_body_or_no_earlier_use_stands_behind_it()
+    {
+        var unused = Existing();
+        Line(unused, _rahim, _chairman, 2);
+        EndRegistrarForChairman();
+        Assert.Contains("The Registrar may not", await RefusalAsync(() =>
+            _service.CorrectAsync(unused.Id, "wrong date", Request(), Token)), StringComparison.Ordinal);
+
+        var ofSyndicate = Order("SYN-ROLE-2027-0001");
+        Given(Line(ofSyndicate, _rahim, _chairman, 2));
+        Assert.Contains("The Registrar may not", await RefusalAsync(() => _service.CorrectAsync(ofSyndicate.Id, "wrong body",
+            RoleRequest("REG-ROLE-2027-0001") with { BodyCode = "REG" }, Token)), StringComparison.Ordinal);
     }
 }

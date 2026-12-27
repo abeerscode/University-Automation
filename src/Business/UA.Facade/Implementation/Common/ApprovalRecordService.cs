@@ -24,8 +24,9 @@ internal sealed class ApprovalRecordService(
     IRepository<Department> departments, IRepository<UserAccount> accounts, IRepository<ActingAppointment> appointments,
     IRepository<ConfigurationParameterValue> parameterValues, IRepository<Role> roles, IRepository<UserRole> userRoles,
     IRepository<CurriculumVersion> curricula, IRepository<CurriculumEquivalence> equivalences,
-    IRepository<EmployeeStatusHistory> employeeStatuses, IReferenceDataService reference, IDocumentService documents, IUnitOfWork unitOfWork, IAccessService access,
-    ICurrentUser currentUser, IClock clock)
+    IRepository<EmployeeStatusHistory> employeeStatuses, IRepository<AppointingAuthority> authorities,
+    IRepository<AppointingAuthorityChange> authorityChanges, IReferenceDataService reference, IDocumentService documents,
+    IUnitOfWork unitOfWork, IAccessService access, ICurrentUser currentUser, IClock clock)
     : IApprovalRecordService, IApprovalReferenceService
 {
     private const string RuleId = "BR-41";
@@ -87,6 +88,12 @@ internal sealed class ApprovalRecordService(
         var statusUses = await employeeStatuses.Query().AsNoTracking()
             .Where(h => h.ApprovalRecordId != null && ids.Contains(h.ApprovalRecordId.Value) && !corrections.Contains(h.Id))
             .Select(h => new { h.Employee.NameEnglish, h.NewStatus, h.EffectiveDate }).ToListAsync(cancellationToken);
+        var authorityUses = await authorityChanges.Query().AsNoTracking().Where(c => ids.Contains(c.ApprovalRecordId)).OrderBy(c => c.Id)
+            .Select(c => new
+            {
+                Body = c.AppointingAuthority.ApprovingBody.Name, Role = c.AppointingAuthority.Role.Name,
+                c.AppointingAuthority.AppointmentKind, c.ChangeType, c.Status
+            }).ToListAsync(cancellationToken);
         var given = await userRoles.Query().AsNoTracking()
             .Where(r => r.ApprovalRecordRoleId != null && ids.Contains(r.ApprovalRecordRole!.ApprovalRecordId))
             .Select(r => new { r.ApprovalRecordRole!.UserAccountId, r.RoleId, r.DepartmentId, r.StartDate, r.RevokedAt })
@@ -99,7 +106,8 @@ internal sealed class ApprovalRecordService(
                 .. parameters.Select(v => $"{v.Name}: {v.Value}, from {Show(v.EffectiveFrom)}"),
                 .. curriculumUses.Select(v => $"Curriculum {v.Code}, version {v.VersionNo}, from the batch of {v.EffectiveFromYear}"),
                 .. equivalenceUses.Select(e => $"Course equivalences {e.Code}, version {e.OldVersionNo} to version {e.NewVersionNo}, table {e.VersionNo}"),
-                .. statusUses.Select(h => $"Status of {h.NameEnglish}: {StatusText(h.NewStatus)}, from {Show(h.EffectiveDate)}")],
+                .. statusUses.Select(h => $"Status of {h.NameEnglish}: {StatusText(h.NewStatus)}, from {Show(h.EffectiveDate)}"),
+                .. authorityUses.Select(c => $"Who may order appointments: {(c.ChangeType == AuthorityChangeType.Add ? "add" : "end")} the {c.Body} for {AppointingAuthorityRule.Describe(c.AppointmentKind, c.Role)}, {(c.Status == AuthorityChangeStatus.Pending ? "waiting" : c.Status.ToString().ToLowerInvariant())}")],
             record.Scope?.ToString(), ScopeText(record), [.. record.Departments.Select(d => d.DepartmentId)],
             [.. record.Roles.OrderBy(l => l.UserAccount.DisplayName).Select(l => new ApprovalLineDto(
                 l.UserAccount.UserName, l.UserAccount.DisplayName, l.Role.Code, l.Role.Name, l.DepartmentId, l.Department?.Name,
@@ -129,7 +137,7 @@ internal sealed class ApprovalRecordService(
     public async Task<int> RecordAsync(ApprovalRequest request, CancellationToken cancellationToken = default)
     {
         await access.RequireForAsync(Permissions.ApprovalRecord, request.DepartmentId, cancellationToken);
-        var record = await NewRecordAsync(request, cancellationToken);
+        var record = await NewRecordAsync(request, corrects: null, cancellationToken);
         if (await records.Query().AnyAsync(r => r.ReferenceNo == record.ReferenceNo && r.IsCurrent, cancellationToken))
             throw InUse(record.ReferenceNo);
 
@@ -145,8 +153,8 @@ internal sealed class ApprovalRecordService(
     public async Task<int> CorrectAsync(int id, string reason, ApprovalRequest request, CancellationToken cancellationToken = default)
     {
         await access.RequireForAsync(Permissions.ApprovalRecord, request.DepartmentId, cancellationToken);
-        await FindAsync(id, Permissions.ApprovalRecord, cancellationToken);
-        var record = await NewRecordAsync(request, cancellationToken);
+        var corrects = await FindAsync(id, Permissions.ApprovalRecord, cancellationToken);
+        var record = await NewRecordAsync(request, corrects, cancellationToken);
         if (await records.Query().AnyAsync(r => r.ReferenceNo == record.ReferenceNo && r.IsCurrent && r.Id != id, cancellationToken))
             throw InUse(record.ReferenceNo);
 
@@ -195,8 +203,10 @@ internal sealed class ApprovalRecordService(
     {
         var order = await FindCurrentAsync(referenceNo, ApprovalTypeCodes.RoleAssignment, cancellationToken);
         var line = FindLine(order, userAccountId, role.Id, departmentId, role.Name);
-        if (RoleOrder.FindLineProblem(ApprovalTypeCodes.RoleAssignment, order.ApprovingBody, role, departmentId) is { } wrongLine)
+        if (RoleOrder.FindLineProblem(ApprovalTypeCodes.RoleAssignment, role, departmentId) is { } wrongLine)
             throw new BusinessRuleException(RuleId, wrongLine);
+        if (await FindBodyProblemAsync(ApprovalTypeCodes.RoleAssignment, order.ApprovingBody, role, cancellationToken) is { } wrongBody)
+            throw new BusinessRuleException(RuleId, wrongBody);
 
         var isFirstRegistrar = role.Code == Roles.Registrar
             && !await userRoles.Query().AnyAsync(r => r.Role.Code == Roles.Registrar, cancellationToken);
@@ -221,12 +231,15 @@ internal sealed class ApprovalRecordService(
         string referenceNo, int userAccountId, int roleId, int? departmentId, CancellationToken cancellationToken = default)
     {
         var id = await RequireAsync(referenceNo, ApprovalTypeCodes.ActingAppointment, departmentId, cancellationToken: cancellationToken);
-        var order = await records.Query().AsNoTracking().Include(r => r.Roles).SingleAsync(r => r.Id == id, cancellationToken);
+        var order = await records.Query().AsNoTracking().Include(r => r.Roles).Include(r => r.ApprovingBody)
+            .SingleAsync(r => r.Id == id, cancellationToken);
         if (order.Roles.Count == 0)
             throw new BusinessRuleException(RuleId,
                 $"The order {order.ReferenceNo} was recorded before the system asked whom an order names. Correct the record and add the person, the office and the department.");
-        var roleName = await roles.Query().Where(r => r.Id == roleId).Select(r => r.Name).SingleAsync(cancellationToken);
-        FindLine(order, userAccountId, roleId, departmentId, $"acting {roleName}");
+        var role = await roles.Query().AsNoTracking().SingleAsync(r => r.Id == roleId, cancellationToken);
+        FindLine(order, userAccountId, roleId, departmentId, $"acting {role.Name}");
+        if (await FindBodyProblemAsync(ApprovalTypeCodes.ActingAppointment, order.ApprovingBody, role, cancellationToken) is { } wrongBody)
+            throw new BusinessRuleException(RuleId, wrongBody);
         if (RoleOrder.FindRecorderProblem(order.CreatedBy, currentUser.UserId, order.Roles.Select(l => l.UserAccountId), isFirstRegistrar: false) is { } recorder)
             throw new BusinessRuleException(SeparationOfDuties.RuleId, recorder);
         await HoldAsync(id, cancellationToken);
@@ -298,7 +311,43 @@ internal sealed class ApprovalRecordService(
                 $"{missing.Person} holds the role {missing.Role} on this order. Keep that line in the correction, or revoke the role first.");
     }
 
-    private async Task<ApprovalRecord> NewRecordAsync(ApprovalRequest request, CancellationToken cancellationToken)
+    /// <summary>
+    /// SEC1c: the body is on the list, in force now, for this kind of appointment and this role. Checked when the order is
+    /// recorded and when it is used; an appointment made earlier is never checked again (Q-23).
+    /// </summary>
+    private async Task<string?> FindBodyProblemAsync(string typeCode, ApprovingBody body, Role role, CancellationToken cancellationToken)
+    {
+        var kind = AppointingAuthorityRule.KindOf(typeCode);
+        var inForce = await authorities.Query().AsNoTracking()
+            .Where(a => a.AppointmentKind == kind && a.RoleId == role.Id && a.Status == AppointingAuthorityStatus.InForce)
+            .Select(a => a.ApprovingBody).ToListAsync(cancellationToken);
+        return AppointingAuthorityRule.FindBodyProblem(kind, body, role, inForce);
+    }
+
+    /// <summary>
+    /// SEC1c: the lines that an earlier version of the order already used. When the same body corrects its order, they stay
+    /// valid even if the body has left the list since, so that the order behind a running appointment can always be corrected.
+    /// </summary>
+    private async Task<HashSet<(int UserAccountId, int RoleId, int? DepartmentId)>> UsedLinesAsync(
+        ApprovalRecord? corrects, string typeCode, ApprovingBody body, CancellationToken cancellationToken)
+    {
+        if (corrects is null || corrects.ApprovingBodyId != body.Id || !RoleOrder.HasLines(typeCode))
+            return [];
+
+        var ids = await ChainAsync(corrects, cancellationToken);
+        var used = typeCode == ApprovalTypeCodes.ActingAppointment
+            ? await appointments.Query().AsNoTracking().Where(a => ids.Contains(a.ApprovalRecordId))
+                .Select(a => new { a.UserAccountId, a.RoleId, a.DepartmentId }).ToListAsync(cancellationToken)
+            : await userRoles.Query().AsNoTracking()
+                .Where(r => r.ApprovalRecordRoleId != null && ids.Contains(r.ApprovalRecordRole!.ApprovalRecordId))
+                .Select(r => new { r.UserAccountId, r.RoleId, r.DepartmentId }).ToListAsync(cancellationToken);
+        return [.. used.Select(u => (u.UserAccountId, u.RoleId, u.DepartmentId))];
+    }
+
+    /// <param name="request">What the user entered.</param>
+    /// <param name="corrects">The wrong record; null for a new decision.</param>
+    /// <param name="cancellationToken">Ends the query.</param>
+    private async Task<ApprovalRecord> NewRecordAsync(ApprovalRequest request, ApprovalRecord? corrects, CancellationToken cancellationToken)
     {
         var type = await types.Query().AsNoTracking().SingleOrDefaultAsync(t => t.Code == request.TypeCode && t.IsActive, cancellationToken)
             ?? throw new NotFoundException("This type of decision does not exist. Choose one from the list.");
@@ -341,14 +390,15 @@ internal sealed class ApprovalRecordService(
         foreach (var department in named)
             record.Departments.Add(new ApprovalRecordDepartment { DepartmentId = department.Id });
 
-        await AddLinesAsync(record, type.Code, body, request.Lines ?? [], [.. named.Select(d => d.Name)], cancellationToken);
+        await AddLinesAsync(record, type.Code, body, request.Lines ?? [], [.. named.Select(d => d.Name)],
+            await UsedLinesAsync(corrects, type.Code, body, cancellationToken), cancellationToken);
         return record;
     }
 
-    /// <summary>Q-10: the persons and roles an order names, each checked against the type, the body and the scope.</summary>
+    /// <summary>Q-10: the persons and roles an order names, each checked against the type, the list of who may order it and the scope.</summary>
     private async Task AddLinesAsync(
         ApprovalRecord record, string typeCode, ApprovingBody body, IReadOnlyList<ApprovalLineRequest> lines, IReadOnlyList<string> namedDepartments,
-        CancellationToken cancellationToken)
+        HashSet<(int UserAccountId, int RoleId, int? DepartmentId)> usedLines, CancellationToken cancellationToken)
     {
         var filled = lines.Where(l => !string.IsNullOrWhiteSpace(l.UserName) || !string.IsNullOrWhiteSpace(l.RoleCode)).ToList();
         if (RoleOrder.FindCountProblem(typeCode, filled.Count) is { } count)
@@ -364,8 +414,11 @@ internal sealed class ApprovalRecordService(
                 ?? throw new BusinessRuleException(RuleId, $"There is no account with the user name {userName}. Create the account first: an order names an existing account.");
             var role = await roles.Query().AsNoTracking().SingleOrDefaultAsync(r => r.Code == line.RoleCode, cancellationToken)
                 ?? throw new NotFoundException($"Choose the role of {userName} from the list.");
-            if (RoleOrder.FindLineProblem(typeCode, body, role, line.DepartmentId) is { } wrongLine)
+            if (RoleOrder.FindLineProblem(typeCode, role, line.DepartmentId) is { } wrongLine)
                 throw new BusinessRuleException(RuleId, $"{userName}: {wrongLine}");
+            if (!usedLines.Contains((account.Id, role.Id, line.DepartmentId))
+                && await FindBodyProblemAsync(typeCode, body, role, cancellationToken) is { } wrongBody)
+                throw new BusinessRuleException(RuleId, $"{userName}: {wrongBody}");
             if (ApprovalReference.FindCoverProblem(record.Scope, record.DepartmentId, [.. record.Departments.Select(d => d.DepartmentId)],
                     line.DepartmentId, departmentNames) is { } outside)
                 throw new BusinessRuleException(RuleId, $"{userName}: {outside}");

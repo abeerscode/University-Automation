@@ -51,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<IMyAccountService, MyAccountService>();
         services.AddScoped<IParameterAdministrationService, ParameterAdministrationService>();
         services.AddScoped<IActingAppointmentService, ActingAppointmentService>();
+        services.AddScoped<IAppointingAuthorityService, AppointingAuthorityService>();
         services.AddScoped<IActingAppointmentNoticeService, ActingAppointmentNoticeService>();
         services.AddScoped<INoticeService, NoticeService>();
         services.AddScoped<INoticeBoardService, NoticeBoardService>();

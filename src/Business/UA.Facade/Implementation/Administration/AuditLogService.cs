@@ -20,8 +20,8 @@ namespace UA.Facade.Implementation.Administration;
 
 internal sealed class AuditLogService(
     IRepository<AuditEntry> entries, IRepository<UserAccount> accounts, IRepository<Role> roles,
-    IRepository<Permission> permissions, IRepository<Department> departments, IAccessService access,
-    Exporter exporter, IClock clock) : IAuditLogService
+    IRepository<Permission> permissions, IRepository<Department> departments, IRepository<ApprovingBody> bodies,
+    IAccessService access, Exporter exporter, IClock clock) : IAuditLogService
 {
     private const int PageSize = ListPaging.PageSize;
 
@@ -135,7 +135,10 @@ internal sealed class AuditLogService(
             [nameof(UserRole.UserAccountId)] = await NamesAsync(accounts, changes, nameof(UserRole.UserAccountId), a => a.UserName, cancellationToken),
             [nameof(UserRole.RoleId)] = await NamesAsync(roles, changes, nameof(UserRole.RoleId), r => r.Name, cancellationToken),
             [nameof(RolePermission.PermissionId)] = await NamesAsync(permissions, changes, nameof(RolePermission.PermissionId), p => p.Code, cancellationToken),
-            [nameof(UserRole.DepartmentId)] = await NamesAsync(departments, changes, nameof(UserRole.DepartmentId), d => d.Code, cancellationToken)
+            [nameof(UserRole.DepartmentId)] = await NamesAsync(departments, changes, nameof(UserRole.DepartmentId), d => d.Code, cancellationToken),
+            [nameof(AppointingAuthority.ApprovingBodyId)] = await NamesAsync(bodies, changes, nameof(AppointingAuthority.ApprovingBodyId), b => b.Name, cancellationToken),
+            [nameof(AppointingAuthorityChange.RequestedById)] = await NamesAsync(accounts, changes, nameof(AppointingAuthorityChange.RequestedById), a => a.UserName, cancellationToken),
+            [nameof(AppointingAuthorityChange.DecidedById)] = await NamesAsync(accounts, changes, nameof(AppointingAuthorityChange.DecidedById), a => a.UserName, cancellationToken)
         };
         return new AuditDetailsDto(item, sourceAddress,
             [.. changes.Select(c => new AuditChangeDto(c.FieldName, WithName(c.FieldName, c.OldValue), WithName(c.FieldName, c.NewValue)))]);

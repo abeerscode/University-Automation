@@ -1,0 +1,55 @@
+@model NewAuthorityViewModel
+@inject UA.Facade.Interface.Administration.IAppointingAuthorityService Authorities
+@{
+    ViewData["Title"] = "Propose an entry";
+    var choices = await Authorities.GetChoicesAsync();
+    var roles = choices.Roles.Select(r => new SelectListItem(r.Name, r.Code));
+    var bodies = choices.Bodies.Select(b => new SelectListItem(b.IsDepartmental ? $"{b.Name} (only for its own department)" : b.Name, b.Code));
+    var top = new PageTopViewModel("Propose an entry")
+        .Under("Administration", Url.Action("Index", "Home")).Under("Who may order appointments", Url.Action("Index"));
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="Create" method="post" class="uas-box uas-form">
+    <p><a asp-controller="Approvals" asp-action="Create">Record the Syndicate's decision</a> first, with the type Appointing authority (AUTH), for the whole university. Then enter its reference number here. The entry counts after another System Administrator confirms it.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Kind" class="form-label"></label>
+        <select asp-for="Kind" class="form-select">
+            <option value="">Choose a kind</option>
+            <option value="Acting">Acting: for some days (order of the type ACT)</option>
+            <option value="Permanent">Permanent: the role itself (order of the type ROLE)</option>
+        </select>
+        <span asp-validation-for="Kind" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="RoleCode" class="form-label"></label>
+        <select asp-for="RoleCode" asp-items="roles" class="form-select"><option value="">Choose a role</option></select>
+        <span asp-validation-for="RoleCode" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="BodyCode" class="form-label"></label>
+        <select asp-for="BodyCode" asp-items="bodies" class="form-select"><option value="">Choose a body or office</option></select>
+        <span asp-validation-for="BodyCode" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ReferenceNo" class="form-label"></label>
+        <input asp-for="ReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="reference-help" />
+        <span asp-validation-for="ReferenceNo" class="text-danger"></span>
+        <div id="reference-help" class="form-text">For example SYN-AUTH-2027-0001.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Propose the entry</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -34,7 +34,8 @@ public class AuditLogServiceTests
         _service = new AuditLogService(
             _entries.AsRepository(), new List<UserAccount> { new() { Id = 4, UserName = "registrar" } }.AsRepository(),
             new List<Role> { new() { Id = 13, Name = "Registrar" } }.AsRepository(), new List<Permission>().AsRepository(),
-            new List<Department>().AsRepository(), _access, new Exporter(_access, _writer, _auditLog, _unitOfWork, _clock), _clock);
+            new List<Department>().AsRepository(),
+            new List<ApprovingBody> { new() { Id = 3, Name = "Registrar's office" } }.AsRepository(), _access, new Exporter(_access, _writer, _auditLog, _unitOfWork, _clock), _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

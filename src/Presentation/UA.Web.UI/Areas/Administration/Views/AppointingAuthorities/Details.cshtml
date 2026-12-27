@@ -1,0 +1,89 @@
+@model AppointingAuthorityDetailsDto
+@{
+    var entry = Model.Entry;
+    var title = $"{entry.BodyName}: {(entry.Kind == "Acting" ? "acting " : "")}{entry.RoleName}";
+    ViewData["Title"] = title;
+    var pending = Model.Changes.SingleOrDefault(c => c.Status == "Pending");
+    var top = new PageTopViewModel(title)
+    {
+        ButtonText = Model.MayDecide ? "Confirm or reject" : null,
+        ButtonUrl = Model.MayDecide ? Url.Action("Decide", new { id = entry.Id }) : null
+    }.Under("Administration", Url.Action("Index", "Home")).Under("Who may order appointments", Url.Action("Index"));
+
+    // UI-60: every change with its decision, newest first.
+    var history = new List<HistoryRowViewModel>();
+    foreach (var change in Model.Changes)
+    {
+        var what = change.ChangeType == "Add" ? "New entry" : "End of the entry";
+        if (change.DecidedAt is { } decidedAt)
+        {
+            history.Add(new HistoryRowViewModel(decidedAt, change.DecidedBy ?? "",
+                $"{what} {change.Status.ToLowerInvariant()}{(change.DecisionNote is null ? "" : $". Note: {change.DecisionNote}")}", "Waiting", change.Status));
+        }
+        history.Add(new HistoryRowViewModel(change.RequestedAt, change.RequestedBy,
+            $"{what} proposed with the decision {change.ReferenceNo}. Reason: {change.Reason}", null, "Waiting"));
+    }
+}
+
+<partial name="_PageTop" model="top" />
+@if (pending is not null)
+{
+    <div class="uas-message" role="status">
+        @(pending.ChangeType == "Add" ? "This entry does not count yet." : "This entry is still in force.")
+        @(Model.MayWithdraw ? "Another System Administrator must confirm your change." : "A second System Administrator must confirm the change.")
+        @if (!pending.IsDecisionCurrent)
+        {
+            <text>The Syndicate's decision was corrected since, so the change cannot be confirmed. The person who entered it must withdraw it and enter it again with the newer record.</text>
+        }
+    </div>
+}
+@if (Model.WhyNot is not null)
+{
+    <div class="uas-message" role="status">@Model.WhyNot</div>
+}
+@if (entry.MayEnd || Model.MayWithdraw)
+{
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        @if (entry.MayEnd)
+        {
+            <a class="btn btn-outline-danger" asp-action="End" asp-route-id="@entry.Id">End this entry</a>
+        }
+        @if (Model.MayWithdraw)
+        {
+            <a class="btn btn-outline-danger" asp-action="Withdraw" asp-route-id="@entry.Id">Withdraw the change</a>
+        }
+    </div>
+}
+
+<div class="uas-box mb-3">
+    <dl class="row text-break mb-0">
+        <dt class="col-sm-4 col-lg-3">Status</dt><dd class="col-sm-8 col-lg-9"><status-label state="@StatusLabels.For(entry.State)">@entry.State</status-label></dd>
+        <dt class="col-sm-4 col-lg-3">Role</dt><dd class="col-sm-8 col-lg-9">@entry.RoleName</dd>
+        <dt class="col-sm-4 col-lg-3">Kind of appointment</dt><dd class="col-sm-8 col-lg-9">@entry.Kind</dd>
+        <dt class="col-sm-4 col-lg-3">Who may order it</dt><dd class="col-sm-8 col-lg-9">@entry.BodyName</dd>
+        @if (entry.InForceFrom is not null)
+        {
+            <dt class="col-sm-4 col-lg-3">In force from</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(entry.InForceFrom)</dd>
+        }
+        @if (entry.EndedAt is not null)
+        {
+            <dt class="col-sm-4 col-lg-3">Ended</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(entry.EndedAt)</dd>
+        }
+        @if (pending is not null)
+        {
+            <dt class="col-sm-4 col-lg-3">Decision of the Syndicate</dt><dd class="col-sm-8 col-lg-9"><a asp-controller="Approvals" asp-action="Details" asp-route-id="@pending.ApprovalRecordId">@pending.ReferenceNo</a> of @DisplayText.Show(pending.DecisionDate): @pending.DecisionSubject</dd>
+        }
+    </dl>
+</div>
+
+<h2 class="h5">History</h2>
+<div class="uas-box">
+    @if (history.Count == 0)
+    {
+        <empty-list>This entry belongs to the first list, which the product owner approved. It has not changed since.</empty-list>
+    }
+    else
+    {
+        <partial name="_History" model="history" />
+    }
+</div>

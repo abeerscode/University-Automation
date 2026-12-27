@@ -1,0 +1,32 @@
+@model EndAuthorityViewModel
+@{
+    ViewData["Title"] = "End an entry";
+    var top = new PageTopViewModel("End an entry")
+        .Under("Administration", Url.Action("Index", "Home")).Under("Who may order appointments", Url.Action("Index"));
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="End" method="post" class="uas-box">
+    <confirmation effect="@($"After another System Administrator confirms this, the {Model.BodyName} may no longer order the appointment of {Model.Appointment}. Appointments made earlier stay as they are.")" button="Propose to end the entry" cancel-url="@Url.Action("Details", new { id = Model.Id })">
+        <partial name="_RequiredNote" />
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="Appointment" />
+        <input type="hidden" asp-for="BodyName" />
+        <div class="mb-3">
+            <label asp-for="ReferenceNo" class="form-label"></label>
+            <input asp-for="ReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="reference-help" />
+            <span asp-validation-for="ReferenceNo" class="text-danger"></span>
+            <div id="reference-help" class="form-text">The approval record of the type Appointing authority (AUTH), for example SYN-AUTH-2027-0001.</div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

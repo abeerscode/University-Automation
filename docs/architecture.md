@@ -182,6 +182,10 @@ Infrastructure/Middleware/             request logging, security headers
 - A service that needs a paper decision (BR-41) calls `IApprovalReferenceService.RequireAsync`, which
   checks the number, the type, the department of the action (Q-11) and, where the rule names one, the approving body. It stores
   the ID it returns, and adds its records to the uses that `ApprovalRecordService.GetAsync` lists.
+- Which body may order which appointment is the list `sec.AppointingAuthority` (Q-12, Q-23, SEC1c), never a constant.
+  `ApprovalRecordService` checks it when an order (ROLE or ACT) is recorded and when it is used. The list changes only through
+  `AppointingAuthorityService`: a decision of the Syndicate (type AUTH), then the confirmation of a second System Administrator.
+  The rules are in `AppointingAuthorityRule`.
 - An import (FR-SEC-14, SR-18) goes through `ImportService`: the port `IImportFileReader` turns the Excel or CSV file into rows,
   `ImportTable` checks the headings, and the `IImportHandler` of each kind names its columns, checks the rows and saves them.
   The file is checked at the upload and again when it is saved, and it is saved with all rows or not at all. The audit log gets

@@ -106,6 +106,16 @@ public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
         return visitor;
     }
 
+    /// <summary>Signs in a person whose role asks for a code by email.</summary>
+    public async Task<Visitor> SignedInWithCodeAsync(Person person)
+    {
+        var visitor = NewVisitor();
+        Assert.Equal("/Account/Code", Visitor.RedirectOf(await visitor.TypePasswordAsync(person.UserName, person.Password)));
+        await SendMessagesAsync();
+        Assert.Equal("/Dashboard", Visitor.RedirectOf(await visitor.SubmitAsync("/Account/Code", ("Code", Outbox.LastCodeTo(person.Email)))));
+        return visitor;
+    }
+
     /// <summary>Makes an account through the pages: the System Administrator creates it, the person sets the password.</summary>
     /// <param name="role">A role that is not tied to a department and needs no code or order; null for none.</param>
     public async Task<Person> NewPersonAsync(string? role = null)

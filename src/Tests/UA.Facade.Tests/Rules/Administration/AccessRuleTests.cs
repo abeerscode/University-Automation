@@ -60,6 +60,7 @@ public class AccessRuleTests
     [InlineData(Permissions.UserManage)]
     [InlineData(Permissions.PermissionManage)]
     [InlineData(Permissions.ActingAppointmentManage)]
+    [InlineData(Permissions.AppointingAuthorityManage)]
     public void FRSEC04_Only_the_System_Administrator_may_give_roles_and_permissions(string permission)
     {
         Assert.True(PermissionMatrix.MayHold(Roles.SystemAdministrator, permission));

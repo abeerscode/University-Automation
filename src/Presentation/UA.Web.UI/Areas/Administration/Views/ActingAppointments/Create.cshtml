@@ -12,7 +12,7 @@
 
 <partial name="_PageTop" model="top" />
 <form asp-action="Create" method="post" class="uas-box uas-form">
-    <p><a asp-controller="Approvals" asp-action="Create">Record the written order</a> first, with the type Acting appointment. Then enter its reference number here.</p>
+    <p><a asp-controller="Approvals" asp-action="Create">Record the written order</a> first, with the type Acting appointment. Then enter its reference number here. The body that gave the order must be on the list of <a asp-controller="AppointingAuthorities" asp-action="Index">who may order appointments</a>.</p>
     <partial name="_RequiredNote" />
     <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
     <div class="mb-3">

@@ -39,6 +39,7 @@ public static class AreaNavigation
         new("Administration", ModuleCodes.Administration, Policies.Administration,
             new AreaPage("Users", "Users and roles", "Create accounts, give and revoke roles, deactivate accounts.", Permissions.UserView),
             new AreaPage("ActingAppointments", "Acting appointments", "Let a person hold an office for some days, on a written order.", Permissions.ActingAppointmentManage),
+            new AreaPage("AppointingAuthorities", "Who may order appointments", "See which body may order which appointment, and change it with a decision of the Syndicate.", Permissions.UserView),
             new AreaPage("Approvals", "Approval records", "Record decisions taken on paper, with their reference numbers.", Permissions.ApprovalView),
             new AreaPage("Notices", "Write notices", "Write, approve and withdraw notices for the university or a department.", Permissions.NoticeEdit),
             new AreaPage("Parameters", "Configuration parameters", "See and change the values that the rules use.", Permissions.ParameterView),

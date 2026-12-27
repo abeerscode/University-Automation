@@ -1,0 +1,62 @@
+@model AppointingAuthorityListDto
+@{
+    ViewData["Title"] = "Who may order appointments";
+    var top = new PageTopViewModel("Who may order appointments")
+    {
+        ButtonText = Model.MayPropose ? "Propose an entry" : null,
+        ButtonUrl = Model.MayPropose ? Url.Action("Create") : null
+    }.Under("Administration", Url.Action("Index", "Home"));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">A privileged role is given only on a written order of a body in this list. A change needs a decision of the Syndicate and the confirmation of a second System Administrator. It counts for new appointments only.</p>
+<div class="uas-box">
+    @if (Model.Page.Items.Count == 0)
+    {
+        <empty-list>No body may order an appointment yet. Propose the first entry with the Syndicate's decision.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Role</th>
+                        <th scope="col">Kind</th>
+                        <th scope="col">Who may order it</th>
+                        <th scope="col">From</th>
+                        <th scope="col">Ended</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.Page.Items)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@entry.Id">@entry.RoleName</a></td>
+                            <td>@entry.Kind</td>
+                            <td>@entry.BodyName</td>
+                            <td class="text-nowrap">@DisplayText.Show(entry.InForceFrom)</td>
+                            <td class="text-nowrap">@DisplayText.Show(entry.EndedAt)</td>
+                            <td>
+                                <status-label state="@StatusLabels.For(entry.State)">@entry.State</status-label>
+                                @if (entry.Waiting is not null)
+                                {
+                                    <div class="small uas-muted">@(entry.Waiting == "End" ? "Its end waits for confirmation" : "Waits for confirmation")</div>
+                                }
+                            </td>
+                            <td class="uas-actions">
+                                @if (entry.MayEnd)
+                                {
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="End" asp-route-id="@entry.Id">End<span class="visually-hidden"> the entry of the @entry.BodyName for @entry.RoleName, @entry.Kind.ToLowerInvariant()</span></a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(Model.Page)" />
+</div>
