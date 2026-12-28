@@ -13,7 +13,7 @@ LOG="$STATE_DIR/verify.log"
 
 # Fingerprint of the code: last commit + uncommitted changes under src/.
 if git rev-parse --git-dir >/dev/null 2>&1; then
-  FP="$( { git rev-parse HEAD 2>/dev/null; git status --porcelain -- src; git diff -- src; } | cksum )"
+  FP="$(git ls-files -co --exclude-standard -z -- src | xargs -0 cksum 2>/dev/null | cksum)"
 else
   FP="$(find src -type f \( -name '*.cs' -o -name '*.csproj' -o -name '*.cshtml' -o -name '*.props' \) \
         -not -path '*/bin/*' -not -path '*/obj/*' -exec cksum {} + 2>/dev/null | cksum)"
