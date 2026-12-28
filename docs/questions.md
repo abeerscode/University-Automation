@@ -812,7 +812,9 @@ The System Administrator, after seeing the person and their university ID card, 
 
 **Answer (product owner)**
 
-_Write your answer here._
+Recovery codes are issued at enrolment, each usable once. A user who has lost both the authenticator and the codes may ask for a reset. A System Administrator verifies them in person with their university ID card and records a reason. The Registrar confirms the reset. For the Registrar's account or a System Administrator's account, another System Administrator confirms it. Nobody may reset or confirm their own.
+
+The reset removes the old authenticator, ends active sessions and notifies the user, who then enrols a new one. It is recorded in the audit log. At least two System Administrator accounts shall exist. This is built with SEC1b, before production.
 
 [Back to the status chart](#status-chart)
 
