@@ -12,7 +12,8 @@ public interface IImportService
 {
     /// <summary>
     /// The most rows of one file, so that an import stays below the 10 seconds of SR-15. The curricula and batches of a
-    /// university are far fewer. TODO FR-SEC-14 (IMPORT-2): students and results are more rows and need a background job.
+    /// university are far fewer, and its students come in one file for each department.
+    /// TODO FR-SEC-14 (IMPORT-3): the results are more rows and need a background job.
     /// </summary>
     const int MaxRows = 1_500;
 

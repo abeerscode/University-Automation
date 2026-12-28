@@ -1,0 +1,85 @@
+@model StudentDetailsViewModel
+@{
+    var student = Model.Student;
+    var personal = student.Personal!;
+    var mayEdit = student.Rights.MayEdit;
+}
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">Person</h2>
+            <dl class="row text-break mb-0">
+                <dt class="col-sm-5">Name in Bangla</dt><dd class="col-sm-7" lang="bn">@(personal.NameBangla ?? "–")</dd>
+                <dt class="col-sm-5">Father's name</dt><dd class="col-sm-7">@personal.FatherName</dd>
+                <dt class="col-sm-5">Mother's name</dt><dd class="col-sm-7">@personal.MotherName</dd>
+                <dt class="col-sm-5">Date of birth</dt><dd class="col-sm-7">@DisplayText.Show(personal.DateOfBirth)</dd>
+                <dt class="col-sm-5">Gender</dt><dd class="col-sm-7">@personal.Gender</dd>
+                <dt class="col-sm-5">Nationality</dt><dd class="col-sm-7">@personal.Nationality</dd>
+                <dt class="col-sm-5">Blood group</dt><dd class="col-sm-7">@(personal.BloodGroup ?? "–")</dd>
+                <dt class="col-sm-5">Admission</dt><dd class="col-sm-7">@DisplayText.Show(personal.AdmissionDate)@(student.IsMigrated ? ", taken over from the old records" : "")</dd>
+                @if (personal.EarlierReadmissions > 0)
+                {
+                    <dt class="col-sm-5">Readmissions before this system</dt><dd class="col-sm-7">@personal.EarlierReadmissions</dd>
+                }
+                <dt class="col-sm-5">NID or birth registration</dt>
+                <dd class="col-sm-7">@(Model.IdentityNumber is null
+                    ? personal.IdentityNumberType is null ? "–" : $"{StudentChoices.TextOf(StudentChoices.IdentityNumberTypes, personal.IdentityNumberType)}, stored encrypted"
+                    : $"{StudentChoices.TextOf(StudentChoices.IdentityNumberTypes, personal.IdentityNumberType)} {Model.IdentityNumber}")</dd>
+            </dl>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                @if (student.Rights.MayChangeIdentityNumber)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="IdentityNumber" asp-route-id="@student.StudentId">@(personal.IdentityNumberType is null ? "Enter the number" : "Change the number")</a>
+                }
+                @if (student.Rights.MaySeeIdentityNumber && Model.IdentityNumber is null)
+                {
+                    <form method="post" asp-action="ShowIdentityNumber" asp-route-id="@student.StudentId">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" aria-describedby="number-help">Show the number</button>
+                    </form>
+                }
+            </div>
+            @if (student.Rights.MaySeeIdentityNumber)
+            {
+                <p id="number-help" class="uas-muted small mt-2 mb-0">Each view of the number is written to the audit log.</p>
+            }
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">Contact</h2>
+            <dl class="row text-break mb-0">
+                <dt class="col-sm-5">Email</dt><dd class="col-sm-7">@(personal.Email ?? "–")</dd>
+                <dt class="col-sm-5">Phone</dt><dd class="col-sm-7">@(personal.MobileNumber ?? "–")</dd>
+                <dt class="col-sm-5">Present address</dt><dd class="col-sm-7">@(personal.PresentAddress ?? "–")</dd>
+                <dt class="col-sm-5">Permanent address</dt><dd class="col-sm-7">@(personal.PermanentAddress ?? "–")</dd>
+                <dt class="col-sm-5">Guardian</dt><dd class="col-sm-7">@Show(personal.Guardian)</dd>
+                <dt class="col-sm-5">Emergency contact</dt><dd class="col-sm-7">@Show(personal.EmergencyContact)</dd>
+            </dl>
+            @if (mayEdit)
+            {
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Addresses" asp-route-id="@student.StudentId">Edit the addresses</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Contacts" asp-route-id="@student.StudentId">Edit guardian and emergency contact</a>
+                </div>
+            }
+            <p class="uas-muted small mt-2 mb-0">Email and phone are those of the account. The System Administrator changes them.</p>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="uas-box">
+            <h2 class="uas-box-title">Signature</h2>
+            @if (personal.HasSignature)
+            {
+                <img class="uas-photo" src="@Url.Action("Picture", new { id = student.StudentId, picture = StudentPicture.Signature })" alt="Signature of @student.NameEnglish" />
+            }
+            else
+            {
+                <empty-list>There is no signature yet.</empty-list>
+            }
+        </div>
+    </div>
+</div>
+@functions {
+    private static string Show(ContactPersonDto contact) =>
+        string.Join(", ", new[] { contact.Name, contact.Relation, contact.Mobile }.OfType<string>()) is { Length: > 0 } text ? text : "–";
+}

@@ -10,6 +10,7 @@ using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
 using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Administration;
+using UA.Facade.Rules.Students;
 using UA.Framework.Common;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
@@ -128,6 +129,10 @@ internal sealed class AuditLogService(
         var sourceAddress = await query.Select(e => e.SourceAddress).SingleAsync(cancellationToken);
         var changes = await query.SelectMany(e => e.Changes).OrderBy(c => c.Id).ToListAsync(cancellationToken);
 
+        // NFR-PRV-01: whoever reads the log but may not see the personal data of students learns only that it changed.
+        var hidesStudentData = changes.Any(c => StudentPersonalData.IsPersonal(item.EntityName, c.FieldName))
+            && !(await access.FindScopeAsync(Permissions.StudentPersonalDataView, cancellationToken)).IsUniversityWide;
+
         // TODO FR-EXM-12, FR-EXM-13: show marks as "changed" to the System Administrator, and semester-final marks to
         // everyone until both examiners have submitted (Q-05).
         var names = new Dictionary<string, IReadOnlyDictionary<string, string>>
@@ -141,7 +146,9 @@ internal sealed class AuditLogService(
             [nameof(AppointingAuthorityChange.DecidedById)] = await NamesAsync(accounts, changes, nameof(AppointingAuthorityChange.DecidedById), a => a.UserName, cancellationToken)
         };
         return new AuditDetailsDto(item, sourceAddress,
-            [.. changes.Select(c => new AuditChangeDto(c.FieldName, WithName(c.FieldName, c.OldValue), WithName(c.FieldName, c.NewValue)))]);
+            [.. changes.Select(c => hidesStudentData && StudentPersonalData.IsPersonal(item.EntityName, c.FieldName)
+                ? new AuditChangeDto(c.FieldName, null, c.OldValue == c.NewValue ? "not changed" : "changed")
+                : new AuditChangeDto(c.FieldName, WithName(c.FieldName, c.OldValue), WithName(c.FieldName, c.NewValue)))]);
 
         string? WithName(string field, string? value) =>
             value is not null && names.GetValueOrDefault(field)?.GetValueOrDefault(value) is { } name ? $"{name} ({value})" : value;

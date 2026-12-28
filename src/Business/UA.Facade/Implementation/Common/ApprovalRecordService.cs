@@ -6,6 +6,8 @@ using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
 using UA.Entities.Faculty;
 using UA.Entities.Faculty.Enums;
+using UA.Entities.Students;
+using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Common;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
@@ -25,7 +27,8 @@ internal sealed class ApprovalRecordService(
     IRepository<ConfigurationParameterValue> parameterValues, IRepository<Role> roles, IRepository<UserRole> userRoles,
     IRepository<CurriculumVersion> curricula, IRepository<CurriculumEquivalence> equivalences,
     IRepository<EmployeeStatusHistory> employeeStatuses, IRepository<AppointingAuthority> authorities,
-    IRepository<AppointingAuthorityChange> authorityChanges, IReferenceDataService reference, IDocumentService documents,
+    IRepository<AppointingAuthorityChange> authorityChanges, IRepository<StudentStatusHistory> studentStatuses,
+    IRepository<StudentPlacement> placements, IRepository<StudentRecordChange> studentChanges, IReferenceDataService reference, IDocumentService documents,
     IUnitOfWork unitOfWork, IAccessService access, ICurrentUser currentUser, IClock clock)
     : IApprovalRecordService, IApprovalReferenceService
 {
@@ -94,6 +97,13 @@ internal sealed class ApprovalRecordService(
                 Body = c.AppointingAuthority.ApprovingBody.Name, Role = c.AppointingAuthority.Role.Name,
                 c.AppointingAuthority.AppointmentKind, c.ChangeType, c.Status
             }).ToListAsync(cancellationToken);
+        // The page names each student of the decision; the reason of the change stays with the student record (NFR-PRV-01).
+        var studentStatusUses = await studentStatuses.Query().AsNoTracking().Where(h => h.ApprovalRecordId != null && ids.Contains(h.ApprovalRecordId.Value))
+            .OrderBy(h => h.Id).Select(h => new { h.StudentId, h.NewStatus, h.EffectiveDate }).ToListAsync(cancellationToken);
+        var placementUses = await placements.Query().AsNoTracking().Where(p => p.ApprovalRecordId != null && ids.Contains(p.ApprovalRecordId.Value))
+            .OrderBy(p => p.Id).Select(p => new { p.StudentId, p.Section.Batch.AdmissionYear, p.Section.Name, p.StartDate }).ToListAsync(cancellationToken);
+        var recordUses = await studentChanges.Query().AsNoTracking().Where(c => ids.Contains(c.ApprovalRecordId))
+            .OrderBy(c => c.Id).Select(c => new { c.StudentId, c.CreatedAt }).ToListAsync(cancellationToken);
         var given = await userRoles.Query().AsNoTracking()
             .Where(r => r.ApprovalRecordRoleId != null && ids.Contains(r.ApprovalRecordRole!.ApprovalRecordId))
             .Select(r => new { r.ApprovalRecordRole!.UserAccountId, r.RoleId, r.DepartmentId, r.StartDate, r.RevokedAt })
@@ -107,6 +117,9 @@ internal sealed class ApprovalRecordService(
                 .. curriculumUses.Select(v => $"Curriculum {v.Code}, version {v.VersionNo}, from the batch of {v.EffectiveFromYear}"),
                 .. equivalenceUses.Select(e => $"Course equivalences {e.Code}, version {e.OldVersionNo} to version {e.NewVersionNo}, table {e.VersionNo}"),
                 .. statusUses.Select(h => $"Status of {h.NameEnglish}: {StatusText(h.NewStatus)}, from {Show(h.EffectiveDate)}"),
+                .. studentStatusUses.Select(h => $"Status of student {h.StudentId}: {Words(h.NewStatus)}, from {Show(h.EffectiveDate)}"),
+                .. placementUses.Select(p => $"Student {p.StudentId}: batch {p.AdmissionYear}, section {p.Name}, from {Show(p.StartDate)}"),
+                .. recordUses.Select(c => $"Record of student {c.StudentId} changed on {Show(DateOnly.FromDateTime(c.CreatedAt.Date))}"),
                 .. authorityUses.Select(c => $"Who may order appointments: {(c.ChangeType == AuthorityChangeType.Add ? "add" : "end")} the {c.Body} for {AppointingAuthorityRule.Describe(c.AppointmentKind, c.Role)}, {(c.Status == AuthorityChangeStatus.Pending ? "waiting" : c.Status.ToString().ToLowerInvariant())}")],
             record.Scope?.ToString(), ScopeText(record), [.. record.Departments.Select(d => d.DepartmentId)],
             [.. record.Roles.OrderBy(l => l.UserAccount.DisplayName).Select(l => new ApprovalLineDto(
@@ -116,6 +129,12 @@ internal sealed class ApprovalRecordService(
                     .DefaultIfEmpty("Not used yet").Last()))]);
 
         static string Show(DateOnly date) => date.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
+        static string Words(StudentStatus status) => status switch
+        {
+            StudentStatus.AwaitingReadmission => "Awaiting readmission",
+            StudentStatus.StudentshipCancelled => "Studentship cancelled",
+            _ => status.ToString()
+        };
         static string StatusText(EmployeeStatus status) => status == EmployeeStatus.OnLeave ? "On leave" : status.ToString();
     }
 

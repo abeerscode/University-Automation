@@ -1,0 +1,69 @@
+@model EditPersonViewModel
+@{
+    var title = "Edit the profile";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title).Under("Students", Url.Action("Index", "Home")).Under("Student records", Url.Action("Index")).Under(Model.PersonName ?? Model.Id, Url.Action("Details", new { id = Model.Id }));
+}
+
+<partial name="_PageTop" model="top" />
+<partial name="_Steps" model="Model" />
+<form asp-action="Edit" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <partial name="_ChangeKeys" model="Model" />
+    <div class="mb-3">
+        <label asp-for="NameEnglish" class="form-label"></label>
+        <input asp-for="NameEnglish" class="form-control" aria-describedby="nameenglish-help" />
+        <span asp-validation-for="NameEnglish" class="text-danger"></span>
+        <div id="nameenglish-help" class="form-text">As on the SSC certificate. It also becomes the name shown on the account.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="NameBangla" class="form-label"></label>
+        <input asp-for="NameBangla" class="form-control" lang="bn" />
+        <span asp-validation-for="NameBangla" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="FatherName" class="form-label"></label>
+            <input asp-for="FatherName" class="form-control" />
+            <span asp-validation-for="FatherName" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="MotherName" class="form-label"></label>
+            <input asp-for="MotherName" class="form-control" />
+            <span asp-validation-for="MotherName" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="DateOfBirth" class="form-label"></label>
+            <input asp-for="DateOfBirth" class="form-control" />
+            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="Gender" class="form-label"></label>
+            <select asp-for="Gender" asp-items="StudentChoices.Genders" class="form-select"><option value="">Choose the gender</option></select>
+            <span asp-validation-for="Gender" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="Nationality" class="form-label"></label>
+            <input asp-for="Nationality" class="form-control" />
+            <span asp-validation-for="Nationality" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="BloodGroup" class="form-label"></label>
+            <select asp-for="BloodGroup" asp-items="StudentChoices.BloodGroups" class="form-select"><option value="">Not known</option></select>
+            <span asp-validation-for="BloodGroup" class="text-danger"></span>
+        </div>
+    </div>
+    <partial name="_ApprovalFields" model="Model" />
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the person</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

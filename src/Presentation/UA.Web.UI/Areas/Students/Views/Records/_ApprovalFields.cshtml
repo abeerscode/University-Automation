@@ -1,0 +1,15 @@
+@model RecordChangeViewModel
+@* FR-STU-16: the paper approval of a change of the record, the same on every form. *@
+<h2 class="h6 mt-4">Approval of the change</h2>
+<div class="mb-3">
+    <label asp-for="ApprovalReferenceNo" class="form-label"></label>
+    <input asp-for="ApprovalReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="approval-help" />
+    <span asp-validation-for="ApprovalReferenceNo" class="text-danger"></span>
+    <div id="approval-help" class="form-text">The number of the approval record, of the type Student record change (RECO). Leave it empty only when you fill in missing data of a student from the old records, or enter the first emergency contact.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="Reason" class="form-label"></label>
+    <textarea asp-for="Reason" class="form-control" rows="2" aria-describedby="reason-help"></textarea>
+    <span asp-validation-for="Reason" class="text-danger"></span>
+    <div id="reason-help" class="form-text">Needed with an approval.</div>
+</div>

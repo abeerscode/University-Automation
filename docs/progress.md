@@ -23,13 +23,13 @@
 - [x] **SCHEMA SEC1** Design the tables for users, roles, approvals, audit, configuration, notices, notifications, jobs, documents in `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1` in `docs/database/approvals.md`
 - [x] **FR-SEC-01** (M) Sign users in with username and password (automated web tests in UA.Web.UI.Tests, ADR-0011)
 - [x] **FR-SEC-03** (M) Enforce role-based access with department and assignment scope, through a configurable… (assignment scope: each module checks its own assignments; nobody widens a role they hold themselves: Q-15, the approval of such a change comes with SEC1e)
-- [ ] **FR-SEC-04** (M) Create applicant and student accounts automatically (accounts by the System Administrator are done) BLOCKED: the automatic accounts wait for FR-ADM-02 and the student records (STU1)
+- [ ] **FR-SEC-04** (M) Create applicant and student accounts automatically (accounts by the System Administrator are done) BLOCKED: imported students get their account with IMPORT-2; the automatic accounts of applicants and new students wait for FR-ADM-02
 - [x] **FR-SEC-05** (M) On a written order with a reference, the System Administrator shall record an acting appointment
 - [x] **FR-SEC-06** (M) Enforce the separation of duties of BR-43 (nobody decides on their own entry or extends their own access; the examiner rules come with FR-EXM)
 - [x] **FR-SEC-07** (M) Keep an append-only audit log of who, what, when, old value and new value for (each module adds its tables to `AuditedTables`; attendance only after the edit window, FR-ACA; exports with FR-SEC-12)
 - [x] **FR-SEC-08** (M) Provide a configuration area for the parameters of Section 13 (the single values; the scales, schemes and fees come with ACA1, ACA2, EXM1, ADM1, FIN1 and STU2; limits of the values: Q-13, Q-24, Q-25 and Q-26 applied, what counts as a large change: Q-37)
 - [x] **FR-SEC-09** (M) Record approval records under BR-41, with an optional scanned copy, and link each to the record…
-- [x] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and… (the students of a department are added with FR-STU-01; SMS is off until a provider is chosen, Q-02)
+- [x] **FR-SEC-10** (M) Publish notices university-wide or per department in the portals, and send them by email (and… (SMS is off until a provider is chosen, Q-02)
 - [ ] **FR-SEC-12** (M) Excel and PDF export shall be allowed only to permitted roles, and every export of personal data… (Excel and CSV export are built, with the audit log as first list: `Exporter`, `_ExportButtons`) BLOCKED: PDF export waits for ADR-0016 (questions.md Q-27); each later list adds its own export with its module
 - [x] **FR-SEC-13** (M) Provide backup and restore tools and show the backup status to the System Administrator (deferred to the deployment phase, questions.md Q-17: nothing is backed up until the server is set up, `docs/operations/backup-and-restore.md`)
 - [ ] **FR-SEC-14** (M) Import the data of every batch running at go-live through the import service (SR-18) BLOCKED: the target tables come with ACA1, STU1, FIN1 and EXM1 (built as IMPORT-1 and the later parts); Excel files with ClosedXML (ADR-0013)
@@ -89,18 +89,18 @@
 ### Student Management: records — `docs/requirements/02-student-management.md`
 
 - [x] **SCHEMA STU1** Design the tables for students, status and batch/section history in `docs/database/schema/02-student-management.md` → **stop and wait for approval** of `STU1` in `docs/database/approvals.md`
-- [ ] **FR-STU-01** (M) Keep the student record
-- [ ] **FR-STU-02** (M) Every student shall have a permanent ID and roll (BR-04) that never change
+- [x] **FR-STU-01** (M) Keep the student record (page Students → Student records; the students of new batches come with FR-ADM-02)
+- [x] **FR-STU-02** (M) Every student shall have a permanent ID and roll (BR-04) that never change
 - [ ] **FR-STU-03** (M) Manage the statuses of BR-44
 - [ ] **FR-STU-04** (M) A student who is not Active shall get no registration, no new semester dues and no exam entry
 - [ ] **FR-STU-05** (M) Keep the admission batch, the current batch, the current section and every move, with dates and…
 - [ ] **FR-STU-06** (M) Only the Department Coordinator shall change a section, outside readmission placement, with the…
 - [ ] **FR-STU-15** (M) The student portal shall show
-- [ ] **FR-STU-17** (M) List and search students by ID, name, department, batch, section, year-semester and status
+- [x] **FR-STU-17** (M) List and search students by ID, name, department, batch, section, year-semester and status
 
 *Should / Could items, after the Musts above:*
 
-- [ ] **FR-STU-16** (S) Students shall edit only phone, address and photo
+- [ ] **FR-STU-16** (S) Students shall edit only phone, address and photo (also: let the Registrar correct, with an approval, the admission date and the number of earlier readmissions of an imported student; the email address of a student needs an approval, STU1 open point 10)
 
 ### Academic Management: registration, routine, attendance — `docs/requirements/03-academic-management.md`
 
@@ -159,7 +159,7 @@
 
 ### Data import, part 2
 
-- [ ] **IMPORT-2** FR-SEC-14: import students and outstanding dues as opening balances
+- [ ] **IMPORT-2** FR-SEC-14: import students and outstanding dues as opening balances (the students are done with FR-STU-01; the dues wait for FIN1)
 
 ## Release 3: Examinations and results
 

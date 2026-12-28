@@ -1,0 +1,32 @@
+@model HideDocumentViewModel
+@{
+    var title = "Take a document off the record";
+    ViewData["Title"] = title;
+    var details = Url.Action("Details", new { id = Model.Id, tab = StudentDetailsViewModel.Files });
+    var top = new PageTopViewModel(title).Under("Students", Url.Action("Index", "Home")).Under("Student records", Url.Action("Index")).Under(Model.PersonName ?? Model.Id, details);
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="HideDocument" method="post" class="uas-box">
+    <confirmation effect="@($"\"{Model.Title}\" is no longer shown on the record of {Model.PersonName}. The file is kept and nothing is deleted.")" button="Take it off the record" cancel-url="@details">
+        <partial name="_ChangeKeys" model="Model" />
+        <input type="hidden" asp-for="DocumentId" />
+        <input type="hidden" asp-for="Title" />
+        <partial name="_RequiredNote" />
+        <div class="mb-3">
+            <label asp-for="ApprovalReferenceNo" class="form-label"></label>
+            <input asp-for="ApprovalReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="approval-help" />
+            <span asp-validation-for="ApprovalReferenceNo" class="text-danger"></span>
+            <div id="approval-help" class="form-text">The number of the approval record, of the type Student record change (RECO).</div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

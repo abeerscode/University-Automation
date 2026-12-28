@@ -1,0 +1,47 @@
+@model StudentDto
+@{
+    var documents = Model.Personal!.Documents;
+    var mayEdit = Model.Rights.MayEdit;
+}
+<div class="uas-box">
+    <h2 class="uas-box-title">Documents</h2>
+    @if (documents.Count == 0)
+    {
+        <empty-list>There is no document on this record yet.@(mayEdit ? " Add the certificate scans of the student." : "")</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">Added</th>
+                        @if (mayEdit)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var document in documents)
+                    {
+                        <tr>
+                            <td class="text-break uas-cell-text"><a asp-action="Document" asp-route-id="@Model.StudentId" asp-route-documentId="@document.Id">@document.Title</a></td>
+                            <td class="text-nowrap">@DisplayText.Show(document.AddedAt)</td>
+                            @if (mayEdit)
+                            {
+                                <td class="uas-actions"><a class="btn btn-sm btn-outline-danger" asp-action="HideDocument" asp-route-id="@Model.StudentId" asp-route-documentId="@document.Id">Take off<span class="visually-hidden"> @document.Title</span></a></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <p class="uas-muted small">Each opening of a document is written to the audit log.</p>
+    @if (mayEdit)
+    {
+        <a class="btn btn-sm btn-outline-secondary" asp-action="AddDocument" asp-route-id="@Model.StudentId">Add a document</a>
+    }
+</div>

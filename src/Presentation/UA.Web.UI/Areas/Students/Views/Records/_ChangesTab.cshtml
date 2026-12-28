@@ -1,0 +1,51 @@
+@model StudentDto
+<div class="uas-box">
+    <h2 class="uas-box-title">Changes of the record on a paper approval</h2>
+    @if (Model.Personal!.Changes.Count == 0)
+    {
+        <empty-list>No approved change yet. Entries that fill missing data need no approval; they are in the audit log.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">When</th>
+                        <th scope="col">Who</th>
+                        <th scope="col">What</th>
+                        <th scope="col">Old value</th>
+                        <th scope="col">New value</th>
+                        <th scope="col">Approval</th>
+                        <th scope="col">Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var change in Model.Personal.Changes)
+                    {
+                        var rows = Math.Max(1, change.Values.Count);
+                        for (var row = 0; row < rows; row++)
+                        {
+                            var value = change.Values.ElementAtOrDefault(row);
+                            <tr>
+                                @if (row == 0)
+                                {
+                                    <td rowspan="@rows">@DisplayText.Show(change.EnteredAt)</td>
+                                    <td rowspan="@rows">@change.EnteredBy</td>
+                                }
+                                <td>@(value is null ? "–" : value.Of is null ? DisplayText.Words(value.Field) : $"{value.Of}: {DisplayText.Words(value.Field).ToLowerInvariant()}")</td>
+                                <td class="text-break uas-cell-text">@(value?.Old ?? "–")</td>
+                                <td class="text-break uas-cell-text">@(value?.New ?? "–")</td>
+                                @if (row == 0)
+                                {
+                                    <td rowspan="@rows" class="text-nowrap">@change.ReferenceNo</td>
+                                    <td rowspan="@rows" class="text-break uas-cell-text">@change.Reason</td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

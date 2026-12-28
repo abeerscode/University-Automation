@@ -1,0 +1,93 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using UA.Facade.Interface.Common;
+using UA.Framework.Options;
+using UA.Framework.Time;
+using UA.Web.UI.Tests.Common;
+
+namespace UA.Web.UI.Tests.DemoData;
+
+/// <summary>
+/// The site on a test database with the demo data, for pages that need many records to show anything. The database is filled once
+/// and shared, so a test changes only what no other test reads. The time is the real one, as it was for the demo data.
+/// </summary>
+/// <remarks>The fixture of a test class. Each person signs in once, because the site sends only a few codes to one person.</remarks>
+public sealed class DemoSite(UasSite site) : IAsyncLifetime
+{
+    /// <summary>For the test databases only. The real sample password comes from the settings of this computer.</summary>
+    public static string Password { get; } = $"Trial-1-{Guid.NewGuid():N}";
+
+    private static string? _database;
+    private static string? _personalDataKey;
+
+    private readonly Dictionary<string, Visitor> _signedIn = [];
+    private WebApplicationFactory<Program>? _factory;
+
+    /// <summary>The tests of this project run one after the other, so no two of them fill it at once.</summary>
+    public static async Task<string> DatabaseAsync(UasSite site)
+    {
+        if (_database is null)
+        {
+            var database = await site.NewDatabaseAsync("DemoData");
+            await using var filler = new DemoDataFiller(database, Password, TestContext.Current.CancellationToken);
+            await filler.FillAsync();
+            (_database, _personalDataKey) = (database, filler.PersonalDataKey);
+        }
+        return _database;
+    }
+
+    public async ValueTask InitializeAsync()
+    {
+        var database = await DatabaseAsync(site);
+        _factory = site.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.Replace(ServiceDescriptor.Singleton<IClock>(new DhakaClock()));
+            services.PostConfigureAll<CookieAuthenticationOptions>(cookie => cookie.TimeProvider = TimeProvider.System);
+            services.PostConfigure<PersonalDataOptions>(data => data.Key = _personalDataKey);
+        }));
+
+        // The site reads this variable while it starts, and prefers it to every other setting.
+        var before = Environment.GetEnvironmentVariable(UasSite.DatabaseVariable);
+        Environment.SetEnvironmentVariable(UasSite.DatabaseVariable, database);
+        try
+        {
+            _ = _factory.Services;
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(UasSite.DatabaseVariable, before);
+        }
+    }
+
+    public ValueTask DisposeAsync() => _factory?.DisposeAsync() ?? ValueTask.CompletedTask;
+
+    /// <summary>One of the demo accounts, signed in, with the code when the role asks for one.</summary>
+    public async Task<Visitor> SignInAsync(string userName)
+    {
+        if (_signedIn.TryGetValue(userName, out var known))
+            return known;
+
+        var client = _factory!.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri(UasSite.Address), AllowAutoRedirect = false });
+        client.DefaultRequestHeaders.Add(UasSite.AddressHeader, site.NewAddress());
+        var visitor = new Visitor(client);
+        var target = Visitor.RedirectOf(await visitor.TypePasswordAsync(userName, Password));
+        if (target == "/Account/Code")
+        {
+            // The database keeps the time of a message in whole seconds, so it can be due up to a second later.
+            for (var attempt = 0; attempt < 10 && !await SendMessagesAsync(); attempt++)
+                await Task.Delay(TimeSpan.FromMilliseconds(200), TestContext.Current.CancellationToken);
+            target = Visitor.RedirectOf(await visitor.SubmitAsync("/Account/Code", ("Code", site.Outbox.LastCodeTo($"{userName}@example.com"))));
+        }
+        Assert.Equal("/Dashboard", target);
+        return _signedIn[userName] = visitor;
+    }
+
+    private async Task<bool> SendMessagesAsync()
+    {
+        await using var scope = _factory!.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<INotificationDispatchService>().DispatchDueAsync(TestContext.Current.CancellationToken) > 0;
+    }
+}

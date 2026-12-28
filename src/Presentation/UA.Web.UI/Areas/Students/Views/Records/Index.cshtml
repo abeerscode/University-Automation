@@ -1,0 +1,121 @@
+@model StudentListViewModel
+@{
+    ViewData["Title"] = "Student records";
+    var result = Model.Result!;
+    var choices = Model.Choices!;
+    var hasActions = result.Items.Any(s => s.MayEdit);
+    var departments = choices.Departments.Select(d => new SelectListItem(d.Code, d.Id.ToString(CultureInfo.InvariantCulture)));
+    var batches = choices.Batches.Select(b => b.ToString(CultureInfo.InvariantCulture)).Select(b => new SelectListItem(b, b));
+    var sections = choices.Sections.Select(s => new SelectListItem(s, s));
+    var export = new ExportButtonsViewModel("Export", new Dictionary<string, string?>
+    {
+        ["text"] = Model.Text,
+        ["departmentId"] = Model.DepartmentId?.ToString(CultureInfo.InvariantCulture),
+        ["batch"] = Model.Batch?.ToString(CultureInfo.InvariantCulture),
+        ["section"] = Model.Section,
+        ["yearSemester"] = Model.YearSemester,
+        ["status"] = Model.Status,
+        ["onlyWithGaps"] = Model.OnlyWithGaps ? "true" : null
+    });
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Student records").Under("Students", Url.Action("Index", "Home"))' />
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-3">
+            <label asp-for="Text" class="form-label"></label>
+            <input asp-for="Text" type="search" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-auto">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <div class="col-6 col-md-auto">
+            <label asp-for="Batch" class="form-label"></label>
+            <select asp-for="Batch" asp-items="batches" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <div class="col-6 col-md-auto">
+            <label asp-for="Section" class="form-label"></label>
+            <select asp-for="Section" asp-items="sections" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <div class="col-6 col-md-auto">
+            <label asp-for="YearSemester" class="form-label"></label>
+            <select asp-for="YearSemester" asp-items="StudentChoices.Semesters" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <div class="col-6 col-md-auto">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" asp-items="StudentChoices.Statuses" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        @if (choices.MayFindGaps)
+        {
+            <div class="col-6 col-md-auto">
+                <div class="form-check mb-1">
+                    <input asp-for="OnlyWithGaps" class="form-check-input" />
+                    <label asp-for="OnlyWithGaps" class="form-check-label"></label>
+                </div>
+            </div>
+        }
+        <partial name="_FilterButtons" />
+    </form>
+    @if (choices.MayExport && result.Items.Count > 0)
+    {
+        <partial name="_ExportButtons" model="export" />
+    }
+
+    @if (result.Items.Count == 0)
+    {
+        <empty-list>No student matches. Change the filters. The students of the running batches come with the data import.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Student ID</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Program</th>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Section</th>
+                        <th scope="col">Year and semester</th>
+                        <th scope="col">Status</th>
+                        @if (hasActions)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in result.Items)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@student.StudentId">@student.StudentId</a></td>
+                            <td class="text-break uas-cell-text">@student.Name</td>
+                            <td class="text-nowrap">@student.Program</td>
+                            <td>@student.Batch</td>
+                            <td>@student.Section</td>
+                            <td>
+                                @StudentChoices.SemesterText(student.YearSemester)
+                                @if (student.ExpectedReturn is not null)
+                                {
+                                    <span class="uas-muted">Expected back: @student.ExpectedReturn</span>
+                                }
+                            </td>
+                            <td><status-label state="@StatusLabels.For(student.Status)">@DisplayText.Words(student.Status)</status-label></td>
+                            @if (hasActions)
+                            {
+                                <td class="uas-actions">
+                                    @if (student.MayEdit)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@student.StudentId">Edit<span class="visually-hidden"> @student.Name</span></a>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result)" />
+</div>

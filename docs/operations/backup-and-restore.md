@@ -15,9 +15,10 @@ For the System Administrator and whoever runs the server. It covers FR-SEC-13, N
 - The page Administration > Backups shows the state and says what to do when something is wrong. There you can also make a
   backup at once, test a restore and record a recovery.
 
-It does **not** back up the folder of uploaded files (`FileStore__Folder`), the key of these files (`FileStore__Key`) or the
-certificate below. Copy the folder every day with the tools of the server. Keep the key and the certificate in a safe
-place apart from the backups.
+It does **not** back up the folder of uploaded files (`FileStore__Folder`), the key of these files (`FileStore__Key`), the key
+of the NID and birth registration numbers (`PersonalData__Key`) or the certificate below. Copy the folder every day with the tools
+of the server. Keep the two keys and the certificate in a safe place apart from the backups. Without `PersonalData__Key` the
+numbers in a restored database cannot be read.
 
 ## Set it up once
 
@@ -70,6 +71,6 @@ the newest full backup and all log backups after it, checks the copy for damage 
 5. Look at the result line. Check some recent records in the new database.
 6. Rename the databases, so that the new one gets the old name. Keep the old one until everything is checked.
 7. Give the SQL login of the site its user and rights in the new database, if this is another server.
-8. Restore the folder of uploaded files, start the site, press "Back up now", and record the recovery on the same page.
+8. Restore the folder of uploaded files, set `FileStore__Key` and `PersonalData__Key` to the saved keys, start the site, press "Back up now", and record the recovery on the same page.
 
 The limit for a recovery is 8 hours.

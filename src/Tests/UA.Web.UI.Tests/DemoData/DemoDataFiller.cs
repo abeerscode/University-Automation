@@ -1,19 +1,23 @@
 using System.Globalization;
+using System.Text;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using UA.Facade;
 using UA.Facade.DTO.Academics;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
 using UA.Facade.DTO.Faculty;
+using UA.Facade.DTO.Students;
 using UA.Facade.Interface.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Faculty;
 using UA.Facade.Interface.Integration;
+using UA.Facade.Interface.Students;
 using UA.Framework.Common;
 using UA.Framework.Constants;
 using UA.Framework.Options;
@@ -64,6 +68,9 @@ internal sealed class DemoDataFiller : IAsyncDisposable
         _today = _services.GetRequiredService<IClock>().Today;
     }
 
+    /// <summary>The key of this computer that encrypts the identity numbers.</summary>
+    public string PersonalDataKey => _services.GetRequiredService<IOptions<PersonalDataOptions>>().Value.Key!;
+
     public ValueTask DisposeAsync() => _services.DisposeAsync();
 
     /// <summary>The live system never gets invented people: only a database on this computer is accepted.</summary>
@@ -83,7 +90,7 @@ internal sealed class DemoDataFiller : IAsyncDisposable
 
         await AddFirstOfficersAsync();
         await AddAccountsAsync();
-        await SetPasswordsAsync();
+        await SetPasswordsAsync(DemoPeople.All.Select(p => (p.UserName, p.Email)));
         await AddActingRegistrarAsync();
         await AddProfilesAsync();
         await AddRoomsAsync();
@@ -92,6 +99,7 @@ internal sealed class DemoDataFiller : IAsyncDisposable
         await AddSecondCseCurriculumAsync();
         await AddCalendarsAsync();
         await AddBatchesAsync();
+        await AddStudentsAsync();
         await AddOfferingsAsync();
         await AddNoticesAsync();
         await SendMessagesAsync();
@@ -171,14 +179,19 @@ internal sealed class DemoDataFiller : IAsyncDisposable
     /// Every person sets the password through the link that the system sends. An account with another password gets this one
     /// again, so that a change of the password reaches the people who are there already.
     /// </summary>
-    private async Task SetPasswordsAsync()
+    private async Task SetPasswordsAsync(IEnumerable<(string UserName, string Email)> people)
     {
-        foreach (var person in DemoPeople.All)
+        var waiting = new List<(string UserName, string Email)>();
+        foreach (var person in people)
+            if (!await HasDemoPasswordAsync(person.UserName))
+                waiting.Add(person);
+
+        // All links first, because each can take a second to be due.
+        foreach (var (userName, _) in waiting)
+            await RunAsync<IPasswordResetService>(null, s => s.RequestAsync(userName, _cancellation));
+        foreach (var (_, email) in waiting)
         {
-            if (await HasDemoPasswordAsync(person.UserName))
-                continue;
-            await RunAsync<IPasswordResetService>(null, s => s.RequestAsync(person.UserName, _cancellation));
-            var link = await ReceiveLinkAsync(person.Email);
+            var link = await ReceiveLinkAsync(email);
             var token = link[(link.IndexOf('=', StringComparison.Ordinal) + 1)..];
             await RunAsync<IPasswordResetService>(null, s => s.ResetAsync(new ResetPasswordRequest(token, _password), _cancellation));
         }
@@ -411,6 +424,147 @@ internal sealed class DemoDataFiller : IAsyncDisposable
             if (stamps.Count > 0)
                 await GetAsync<IBatchService, int>(registrar, s => s.CreateAsync(year, stamps, _cancellation));
         }
+    }
+
+    // ---- Students (FR-STU-01, FR-STU-02, FR-SEC-14) ----
+
+    /// <summary>
+    /// The students of the first batches, brought in with an import file as at the go-live, and then completed by the Registrar.
+    /// Some records keep their gaps, so that the list of incomplete records has something to show.
+    /// </summary>
+    private async Task AddStudentsAsync()
+    {
+        var registrar = await AsAsync(DemoPeople.Registrar);
+        var year = (await AllAsync<IBatchService, BatchListItemDto>(registrar, (s, page) => s.SearchAsync(new BatchSearchRequest(null, null, page), _cancellation)))
+            .Min(b => b.AdmissionYear);
+        var existing = (await AllAsync<IStudentRecordService, StudentListItemDto>(registrar, (s, page) => s.SearchAsync(
+            new StudentSearchRequest(PageNumber: page), _cancellation))).Select(s => s.StudentId).ToHashSet();
+        var missing = DemoStudents.All.Where(s => !existing.Contains(s.IdIn(year))).ToList();
+        if (missing.Count > 0)
+            await ImportStudentsAsync(registrar, missing, year);
+
+        foreach (var student in DemoStudents.All.Where(s => s.IsComplete))
+            await CompleteStudentAsync(registrar, student, year);
+        await SetPasswordsAsync(DemoStudents.All.Select(s => (s.IdIn(year), EmailOf(s, year))));
+    }
+
+    private static string EmailOf(DemoStudent student, int year) => $"{student.IdIn(year)}@example.com";
+
+    private async Task ImportStudentsAsync(Actor registrar, List<DemoStudent> students, int year)
+    {
+        var classStart = new DateOnly(year, 1, 8);
+        var admitted = classStart < _today ? classStart : _today;
+        var suspendedUntil = _today.AddMonths(6);
+        var administrator = await AsAsync(DemoPeople.Administrator);
+        var headings = (await GetAsync<IImportService, IReadOnlyList<ImportKindDto>>(administrator, s => s.GetKindsAsync(_cancellation)))
+            .Single(k => k.Type == "Student").Columns.Select(c => c.Heading).ToList();
+        var file = new StringBuilder().AppendLine(LineOf(headings));
+        foreach (var student in students)
+        {
+            var values = new Dictionary<string, string>
+            {
+                ["Student ID"] = student.IdIn(year),
+                ["Batch"] = year.ToString(CultureInfo.InvariantCulture),
+                ["Section"] = student.Section,
+                ["Name in English"] = student.Name,
+                ["Father's name"] = student.Father,
+                ["Mother's name"] = student.Name == DemoStudents.Corrected ? DemoStudents.MisspelledMother : student.Mother,
+                ["Date of birth"] = ForFile(student.BornFor(year)),
+                ["Gender"] = student.Gender,
+                ["Admission date"] = ForFile(admitted),
+                ["Earlier readmissions"] = "0",
+                ["Status"] = student.Status,
+                ["Email"] = EmailOf(student, year),
+                ["Mobile"] = student.MobileOf(1),
+                ["Blood group"] = student.Blood ?? "",
+                ["Permanent address"] = student.Home
+            };
+            if (student.Status != "Active")
+            {
+                values["Status since"] = ForFile(_today);
+                values["Approval reference"] = await RecordDecisionAsync(registrar, "REG", ApprovalTypeCodes.StudentStatusChange,
+                    $"Status of {student.Name}, {student.IdIn(year)}", departments: [_departments[student.Department]]);
+            }
+            var back = student.Status switch
+            {
+                "Suspended" => suspendedUntil.Month < 7 ? (suspendedUntil.Year, Semester: 2) : (Year: suspendedUntil.Year + 1, Semester: 1),
+                "AwaitingReadmission" => (Year: _today.Year + 1, Semester: 1),
+                _ => ((int Year, int Semester)?)null
+            };
+            if (back is { } expected)
+                (values["Return year"], values["Return semester"]) = (
+                    expected.Year.ToString(CultureInfo.InvariantCulture), expected.Semester.ToString(CultureInfo.InvariantCulture));
+            if (student.Status == "Suspended")
+                values["Suspended until"] = ForFile(suspendedUntil);
+            if (values.Keys.Except(headings).FirstOrDefault() is { } unknown)
+                throw new InvalidOperationException($"The import file of the students has no column {unknown} any more.");
+            file.AppendLine(LineOf(headings.Select(h => values.GetValueOrDefault(h, ""))));
+        }
+
+        var id = await GetAsync<IImportService, int>(administrator, s => s.UploadAsync(
+            new ImportFileRequest("Student", new FileUpload("students.csv", Encoding.UTF8.GetBytes(file.ToString()))), _cancellation));
+        var import = await GetAsync<IImportService, ImportDetailsDto>(administrator, s => s.GetAsync(id, 1, _cancellation));
+        if (!import.MayImport || !await GetAsync<IImportService, bool>(administrator, s => s.RunAsync(id, import.RowVersion, _cancellation)))
+            throw new InvalidOperationException("The demo students cannot be imported: " + string.Join(" ", import.Errors.Items.Select(e => $"Row {e.RowNo}: {e.Message}")));
+
+        static string ForFile(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        static string LineOf(IEnumerable<string> cells) => string.Join(',', cells.Select(c => $"\"{c.Replace("\"", "\"\"", StringComparison.Ordinal)}\""));
+    }
+
+    /// <summary>What the old lists did not hold. Filling a gap of an imported student needs no approval, a correction does (FR-STU-16).</summary>
+    private async Task CompleteStudentAsync(Actor registrar, DemoStudent student, int year)
+    {
+        var id = student.IdIn(year);
+        var gaps = (await ReadAsync()).Personal!.Gaps;
+        if (gaps.Contains("name in Bangla"))
+            await UpdatePersonAsync(null, null, personal => personal.MotherName);
+        if (gaps.Contains("present address"))
+            await ChangeAsync((s, change) => s.UpdateAddressesAsync(
+                new UpdateAddressesRequest(change, "Student mess, College Road, near the main gate", student.Home), _cancellation));
+        if (gaps.Contains("emergency contact"))
+            await ChangeAsync((s, change) => s.UpdateContactsAsync(new UpdateContactsRequest(change,
+                new ContactPersonDto(student.Father, "Father", student.MobileOf(2)), new ContactPersonDto(student.Mother, "Mother", student.MobileOf(3))), _cancellation));
+        if (gaps.Contains("NID or birth registration number"))
+            await ChangeAsync((s, change) => s.SetIdentityNumberAsync(
+                new SetIdentityNumberRequest(change, "BirthRegistration", student.BirthRegistrationFor(year)), _cancellation));
+        var exams = student.Exams.Split('|');
+        if (gaps.Contains("SSC result"))
+            await AddExamAsync("SSC", exams[0], exams[1], year - 3);
+        if (gaps.Contains("HSC result"))
+            await AddExamAsync("HSC", exams[2], exams[3], year - 1);
+        if (student.Name == DemoStudents.Corrected && (await ReadAsync()).Personal!.MotherName == DemoStudents.MisspelledMother)
+        {
+            var referenceNo = await RecordDecisionAsync(registrar, "REG", ApprovalTypeCodes.StudentRecordChange,
+                $"Mother's name of {student.Name}, {id}", departments: [_departments[student.Department]]);
+            await UpdatePersonAsync(referenceNo, "Spelling as on the SSC certificate", _ => student.Mother);
+        }
+
+        Task<StudentDto> ReadAsync() => GetAsync<IStudentRecordService, StudentDto>(registrar, s => s.GetAsync(id, _cancellation));
+
+        Task ChangeAsync(Func<IStudentRecordService, RecordChangeRequest, Task> work) => RunAsync<IStudentRecordService>(registrar, async s =>
+            await work(s, new RecordChangeRequest(id, (await s.GetAsync(id, _cancellation)).RowVersion, null, null)));
+
+        Task UpdatePersonAsync(string? referenceNo, string? reason, Func<StudentPersonalDto, string> mother) => RunAsync<IStudentRecordService>(registrar, async s =>
+        {
+            var record = await s.GetAsync(id, _cancellation);
+            var personal = record.Personal!;
+            await s.UpdatePersonAsync(new UpdatePersonRequest(new RecordChangeRequest(id, record.RowVersion, referenceNo, reason),
+                record.NameEnglish, student.Bangla, personal.FatherName, mother(personal), personal.DateOfBirth, personal.Gender, personal.Nationality,
+                personal.BloodGroup), _cancellation);
+        });
+
+        Task AddExamAsync(string level, string name, string gpa, int passingYear) => ChangeAsync((s, change) =>
+        {
+            var ofBoard = name is not ("OLevel" or "ALevel");
+            var value = decimal.Parse(gpa, CultureInfo.InvariantCulture);
+            var (group, subjects) = DemoStudents.SubjectsOf(student.Department);
+            return s.SavePriorExamAsync(new SavePriorExamRequest(change, new PriorExamDto(
+                level, name, DemoStudents.BoardOf(name, student.Home),
+                ofBoard ? string.Create(CultureInfo.InvariantCulture, $"{100000 + (student.Roll * 37)}") : null,
+                ofBoard ? string.Create(CultureInfo.InvariantCulture, $"{passingYear - 2}{100000 + (student.Roll * 53)}") : null,
+                passingYear, ofBoard ? group : null, value,
+                string.Join('\n', subjects.Index().Select(subject => $"{subject.Item}: {(value == 5 || subject.Index > 1 ? "A+" : "A")}")))), _cancellation);
+        });
     }
 
     private async Task AddOfferingsAsync()

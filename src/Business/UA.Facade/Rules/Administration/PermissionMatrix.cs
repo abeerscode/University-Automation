@@ -21,6 +21,7 @@ public static class PermissionMatrix
 
     public static bool MayHold(string role, string permission) =>
         permission is Permissions.AuditView or Permissions.AuditExport ? AuditReaders.Contains(role)
+        : permission == Permissions.StudentIdentityNumberView ? role == Roles.Registrar // NFR-PRV-02
         : role == Roles.SystemAdministrator || !OnlyTheAdministrator.Contains(permission);
 
     /// <summary>

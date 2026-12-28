@@ -4,10 +4,12 @@ using UA.Facade.Implementation.Academics;
 using UA.Facade.Implementation.Administration;
 using UA.Facade.Implementation.Common;
 using UA.Facade.Implementation.Faculty;
+using UA.Facade.Implementation.Students;
 using UA.Facade.Interface.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Faculty;
+using UA.Facade.Interface.Students;
 
 namespace UA.Facade;
 
@@ -32,7 +34,9 @@ public static class DependencyInjection
         services.AddScoped<IImportHandler, CurriculumImport>();
         services.AddScoped<IImportHandler, BatchImport>();
         services.AddScoped<IImportHandler, SectionImport>();
+        services.AddScoped<IImportHandler, StudentImport>();
         services.AddScoped<MigrationReconciliation>();
+        services.AddScoped<IStudentRecordService, StudentRecordService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IOfficeService, OfficeService>();
         services.AddScoped<IAcademicCalendarService, AcademicCalendarService>();

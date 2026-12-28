@@ -1,0 +1,13 @@
+@model StudentDto
+@{
+    var rows = Model.History.Select(entry => new HistoryRowViewModel(entry.EnteredAt, entry.EnteredBy,
+        $"From {DisplayText.Show(entry.From)}"
+            + (entry.ReferenceNo is null ? "" : $", approval {entry.ReferenceNo}")
+            + (entry.Reason is null ? "" : $". Reason: {entry.Reason}")
+            + (entry.IsCorrected ? " (wrong, replaced by a later entry)" : ""),
+        entry.Old is null ? null : DisplayText.Words(entry.Old), DisplayText.Words(entry.New))).ToList();
+}
+<div class="uas-box">
+    <h2 class="uas-box-title">Status, batch and section</h2>
+    <partial name="_History" model="rows" />
+</div>

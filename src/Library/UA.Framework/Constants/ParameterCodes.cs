@@ -22,6 +22,7 @@ public static class ParameterCodes
     public const string MakeUpDaysMin = "EXM.MakeUpDaysMin";
     public const string MakeUpDaysMax = "EXM.MakeUpDaysMax";
     public const string ResultSubmissionDays = "EXM.ResultSubmissionDays";
+    public const string ReadmissionsAllowed = "STU.ReadmissionsAllowed";
     public const string GraduationCgpa = "STU.GraduationCgpa";
     public const string DistinctionCgpa = "STU.DistinctionCgpa";
     public const string SessionTimeoutMinutes = "SEC.SessionTimeoutMinutes";

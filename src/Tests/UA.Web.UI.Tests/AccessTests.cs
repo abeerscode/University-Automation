@@ -23,6 +23,7 @@ public class AccessTests(UasSite site)
     [InlineData(UsersPage)]
     [InlineData("/Academics/Programs")]
     [InlineData("/Faculty/Employees")]
+    [InlineData("/Students/Records")]
     public async Task SR04_A_visitor_is_asked_to_sign_in_first(string page) =>
         Assert.Equal($"/Account/Login?ReturnUrl={Uri.EscapeDataString(page)}", Visitor.RedirectOf(await site.NewVisitor().GetAsync(page)));
 

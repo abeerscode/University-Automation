@@ -1,0 +1,28 @@
+@model StudentPictureViewModel
+@{
+    var title = Model.Picture == StudentPicture.Photo ? "Photo" : "Signature";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title).Under("Students", Url.Action("Index", "Home")).Under("Student records", Url.Action("Index")).Under(Model.PersonName ?? Model.Id, Url.Action("Details", new { id = Model.Id }));
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="ChangePicture" method="post" enctype="multipart/form-data" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <partial name="_ChangeKeys" model="Model" />
+    <input type="hidden" asp-for="Picture" />
+    <div class="mb-3">
+        <label asp-for="File" class="form-label"></label>
+        <input asp-for="File" class="form-control" aria-describedby="file-help" accept=".jpg,.jpeg,.png" />
+        <span asp-validation-for="File" class="text-danger"></span>
+        <div id="file-help" class="form-text">A JPEG or PNG file of at most @(Model.Picture == StudentPicture.Photo ? 500 : 200) KB. If the form comes back with an error, choose the file again.</div>
+    </div>
+    <partial name="_ApprovalFields" model="Model" />
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the file</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

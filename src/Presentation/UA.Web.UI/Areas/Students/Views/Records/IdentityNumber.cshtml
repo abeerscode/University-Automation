@@ -1,0 +1,32 @@
+@model IdentityNumberViewModel
+@{
+    var title = "NID or birth registration number";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title).Under("Students", Url.Action("Index", "Home")).Under("Student records", Url.Action("Index")).Under(Model.PersonName ?? Model.Id, Url.Action("Details", new { id = Model.Id }));
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="IdentityNumber" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <partial name="_ChangeKeys" model="Model" />
+    <div class="mb-3">
+        <label asp-for="Type" class="form-label"></label>
+        <select asp-for="Type" asp-items="StudentChoices.IdentityNumberTypes" class="form-select"><option value="">Choose the kind</option></select>
+        <span asp-validation-for="Type" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Number" class="form-label"></label>
+        <input asp-for="Number" class="form-control" aria-describedby="number-help" inputmode="numeric" autocomplete="off" />
+        <span asp-validation-for="Number" class="text-danger"></span>
+        <div id="number-help" class="form-text">10 to 17 digits. It is stored encrypted, and only the Registrar's office can see it.</div>
+    </div>
+    <partial name="_ApprovalFields" model="Model" />
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the number</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

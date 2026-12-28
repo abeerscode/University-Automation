@@ -1,0 +1,32 @@
+@model EditAddressesViewModel
+@{
+    var title = "Edit the profile";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title).Under("Students", Url.Action("Index", "Home")).Under("Student records", Url.Action("Index")).Under(Model.PersonName ?? Model.Id, Url.Action("Details", new { id = Model.Id }));
+}
+
+<partial name="_PageTop" model="top" />
+<partial name="_Steps" model="Model" />
+<form asp-action="Addresses" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <partial name="_ChangeKeys" model="Model" />
+    <div class="mb-3">
+        <label asp-for="PresentAddress" class="form-label"></label>
+        <textarea asp-for="PresentAddress" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="PresentAddress" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="PermanentAddress" class="form-label"></label>
+        <textarea asp-for="PermanentAddress" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="PermanentAddress" class="text-danger"></span>
+    </div>
+    <partial name="_ApprovalFields" model="Model" />
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the addresses</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -14,7 +14,7 @@ public static class DependencyInjection
 {
     /// <param name="services">The service collection of the host.</param>
     /// <param name="useFakeAdapters">True in development: messages go to the log, because no provider is chosen yet (Q-02), and the
-    /// file store needs no settings.</param>
+    /// file store and the encryption of personal data need no settings.</param>
     public static IServiceCollection AddUniversityAutomationIntegration(this IServiceCollection services, bool useFakeAdapters)
     {
         services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
@@ -34,6 +34,7 @@ public static class DependencyInjection
         }
 
         services.AddFileStore(useFakeAdapters);
+        services.AddPersonalDataCipher(useFakeAdapters);
         services.AddHostedService<NotificationQueueJob>();
         services.AddHostedService<ActingAppointmentJob>();
         services.AddHostedService<NoticeDeliveryJob>();

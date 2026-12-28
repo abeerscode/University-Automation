@@ -38,8 +38,8 @@ public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string Address = "https://localhost";
 
-    private const string DatabaseVariable = "UNIVERSITYAUTOMATION_DB";
-    private const string AddressHeader = "X-Test-Address";
+    internal const string DatabaseVariable = "UNIVERSITYAUTOMATION_DB";
+    internal const string AddressHeader = "X-Test-Address";
     private const string AdministratorName = "first.administrator";
     private const string AdministratorEmail = "administrator@example.com";
     private const string Password = "Correct-Horse-27";
@@ -179,6 +179,7 @@ public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
             ["Site:BaseUrl"] = Address,
             ["FileStore:Folder"] = Path.Combine(Path.GetTempPath(), "uas-web-tests"),
             ["FileStore:Key"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+            ["PersonalData:Key"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
             ["FirstAdministrator:UserName"] = AdministratorName,
             ["FirstAdministrator:Password"] = Password,
             ["FirstAdministrator:Email"] = AdministratorEmail

@@ -1,0 +1,60 @@
+@model EditContactsViewModel
+@{
+    var title = "Edit the profile";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title).Under("Students", Url.Action("Index", "Home")).Under("Student records", Url.Action("Index")).Under(Model.PersonName ?? Model.Id, Url.Action("Details", new { id = Model.Id }));
+}
+
+<partial name="_PageTop" model="top" />
+<partial name="_Steps" model="Model" />
+<form asp-action="Contacts" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <partial name="_ChangeKeys" model="Model" />
+    <h2 class="h6 mt-3">Guardian</h2>
+    <p class="uas-muted small">For example the father, the mother or another relative.</p>
+    <div class="mb-3">
+        <label asp-for="Guardian.Name" class="form-label"></label>
+        <input asp-for="Guardian.Name" class="form-control" />
+        <span asp-validation-for="Guardian.Name" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="Guardian.Relation" class="form-label"></label>
+            <input asp-for="Guardian.Relation" class="form-control" />
+            <span asp-validation-for="Guardian.Relation" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="Guardian.Mobile" class="form-label"></label>
+            <input asp-for="Guardian.Mobile" class="form-control" inputmode="tel" />
+            <span asp-validation-for="Guardian.Mobile" class="text-danger"></span>
+        </div>
+    </div>
+    <h2 class="h6 mt-3">Emergency contact</h2>
+    <p class="uas-muted small">Enter all three values. They are also on the ID card.</p>
+    <div class="mb-3">
+        <label asp-for="EmergencyContact.Name" class="form-label"></label>
+        <input asp-for="EmergencyContact.Name" class="form-control" />
+        <span asp-validation-for="EmergencyContact.Name" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="EmergencyContact.Relation" class="form-label"></label>
+            <input asp-for="EmergencyContact.Relation" class="form-control" />
+            <span asp-validation-for="EmergencyContact.Relation" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            <label asp-for="EmergencyContact.Mobile" class="form-label"></label>
+            <input asp-for="EmergencyContact.Mobile" class="form-control" inputmode="tel" />
+            <span asp-validation-for="EmergencyContact.Mobile" class="text-danger"></span>
+        </div>
+    </div>
+    <partial name="_ApprovalFields" model="Model" />
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the contacts</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

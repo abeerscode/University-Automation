@@ -56,6 +56,10 @@ public class AccessRuleTests
         Assert.True(PermissionMatrix.MayHold(role, Permissions.NoticeEdit));
     }
 
+    [Fact]
+    public void NFRPRV02_Only_the_Registrar_may_be_allowed_to_see_identity_numbers() =>
+        Assert.Equal([Roles.Registrar], Roles.All.Where(role => PermissionMatrix.MayHold(role, Permissions.StudentIdentityNumberView)));
+
     [Theory]
     [InlineData(Permissions.UserManage)]
     [InlineData(Permissions.PermissionManage)]

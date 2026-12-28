@@ -8,17 +8,13 @@ public sealed class DemoDataTests(UasSite site, ITestOutputHelper output)
 {
     private const string PasswordVariable = "UAS_SAMPLE_PASSWORD";
 
-    /// <summary>For the test databases, which nobody signs in to. The real one comes from the settings of this computer.</summary>
-    private readonly string _trialPassword = $"Trial-1-{Guid.NewGuid():N}";
-
     /// <summary>Runs with every test run, so that a new rule that the demo data breaks is noticed at once.</summary>
     [Fact]
     public async Task Demo_data_follows_the_rules_and_is_added_only_once()
     {
-        var database = await site.NewDatabaseAsync("DemoData");
-        await FillAsync(database, _trialPassword);
+        var database = await DemoSite.DatabaseAsync(site);
         var first = await CountsAsync(database);
-        await FillAsync(database, _trialPassword);
+        await FillAsync(database, DemoSite.Password);
 
         Assert.All(Expected, table => Assert.True(first[table] > 0, $"{table} is empty."));
         Assert.Equal(first, await CountsAsync(database));
@@ -56,7 +52,9 @@ public sealed class DemoDataTests(UasSite site, ITestOutputHelper output)
         "sec.UserAccount", "sec.UserRole", "sec.ApprovalRecord", "sec.ActingAppointment", "sec.Notice", "fac.Employee", "fac.Faculty",
         "fac.FacultyQualification", "fac.Staff", "fac.EmployeeStatusHistory", "aca.CurriculumVersion", "aca.CurriculumCourse",
         "aca.CoursePrerequisite", "aca.CourseOutcome", "aca.CurriculumEquivalence", "aca.AcademicTerm", "aca.CalendarEvent", "aca.Batch",
-        "aca.Section", "aca.Offering", "aca.Room"
+        "aca.Section", "aca.Offering", "aca.Room",
+        "sec.ImportBatch", "stu.Student", "stu.StudentStatusHistory", "stu.StudentPlacement", "stu.StudentPriorExam", "stu.StudentPriorExamSubject",
+        "stu.StudentRecordChange"
     ];
 
     private static async Task FillAsync(string database, string password)

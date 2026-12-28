@@ -4,6 +4,8 @@ namespace UA.Framework.Constants;
 public static class DocumentCategoryCodes
 {
     public const string ApprovalScan = "ApprovalScan";
+    public const string CertificateScan = "CertificateScan";
     public const string Photo = "Photo";
+    public const string Signature = "Signature";
     public const string ImportFile = "ImportFile";
 }

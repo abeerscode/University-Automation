@@ -4,6 +4,7 @@ using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
 using UA.Entities.Faculty;
+using UA.Entities.Students;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
@@ -20,7 +21,7 @@ namespace UA.Facade.Implementation.Administration;
 internal sealed class UserAccountService(
     IRepository<UserAccount> accounts, IRepository<UserRole> userRoles, IRepository<Role> roles,
     IRepository<Department> departments, IRepository<VerificationToken> tokens,
-    IRepository<Employee> employees, IRepository<ExternalExaminer> externals, IApprovalReferenceService approvals, IUnitOfWork unitOfWork, IAccessService access,
+    IRepository<Employee> employees, IRepository<ExternalExaminer> externals, IRepository<Student> students, IApprovalReferenceService approvals, IUnitOfWork unitOfWork, IAccessService access,
     INotificationQueue notifications, AuditContext auditContext, ICurrentUser currentUser, IClock clock) : IUserAccountService
 {
     private const string RuleId = "FR-SEC-04";
@@ -121,10 +122,12 @@ internal sealed class UserAccountService(
         // SEC1, open point 3: the name of a person with a profile is kept there, so that the two stay the same.
         if (request.DisplayName.Trim() != account.DisplayName
             && (await employees.Query().AnyAsync(e => e.UserAccountId == account.Id, cancellationToken)
-                || await externals.Query().AnyAsync(e => e.UserAccountId == account.Id, cancellationToken)))
+                || await externals.Query().AnyAsync(e => e.UserAccountId == account.Id, cancellationToken)
+                || await students.Query().AnyAsync(s => s.UserAccountId == account.Id, cancellationToken)))
             throw new BusinessRuleException(RuleId,
                 $"The name comes from this person's profile. Keep {account.DisplayName} here, and ask the office that keeps the profile, for example the Registrar's Office, to change it there.");
 
+        // TODO FR-STU-16: the new email address of a student needs the approval reference (STU1, open point 10).
         var email = Clean(request.Email);
         var mobileNumber = Clean(request.MobileNumber);
         if (email != account.Email)

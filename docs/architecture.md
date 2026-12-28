@@ -196,6 +196,14 @@ Infrastructure/Middleware/             request logging, security headers
   that owns the record checks first who may open it. The files are encrypted with AES-256-GCM in `FileStore__Folder`, with the
   key `FileStore__Key` (32 random bytes in Base64). Outside development the site does not start without both. Back up the
   folder, and keep the key apart from it: without the key no file can be read.
+- The NID and birth registration numbers (NFR-PRV-02) are encrypted by the port `IPersonalDataCipher` (AES-256-GCM) with the key
+  `PersonalData__Key`, set like `FileStore__Key` but another one, and `PersonalData__KeyVersion` (1 when not set). The owner of the
+  number, for example the student ID, is bound to it, so it cannot be copied to another record. In development a key is made in the
+  user's local data folder. Only the Registrar's office may see a number (`PermissionMatrix` refuses the permission to every other
+  role), and each view is logged before it is shown.
+- The student record changes only through `StudentRecordService`. A change needs an approval (type RECO); filling a gap of an
+  imported student needs none (`StudentRecordRule`). A query for the students of a department uses `DepartmentStudents`. The audit
+  log shows the personal values of a student only to those who may see them (`StudentPersonalData`).
 - Backups (FR-SEC-13) are made by SQL Server through `IDatabaseBackup`; the files are copied and removed through the port
   `IBackupFiles`. Nothing runs until `Backup__Folder` and `Backup__Certificate` are set. How to set them up and how to recover is in
   `docs/operations/backup-and-restore.md`.
@@ -228,6 +236,7 @@ Infrastructure/Middleware/             request logging, security headers
   authentication flows, the session, the rate limits, access by role and the payment callback. They share one site
   (`UasSite`), whose time stands still until a test moves it, and they run one after the other. A `Visitor` is one browser with an
   address of its own; `NewPersonAsync` makes an account through the pages. The rate limiter alone uses the real time.
+  A page that needs many records to show anything is tested with `DemoSite`, the same site on a database with the sample data.
 - Sample data: `DemoData/` in UA.Web.UI.Tests holds one demo university. `DemoDataFiller` adds what is missing through the Facade
   services, as the person whose work it is, so every rule, order and audit entry holds. Each web test run tries it on a test database;
   the explicit test `Fill_the_development_database` then adds the same data to the database of `UNIVERSITYAUTOMATION_DB`, and refuses

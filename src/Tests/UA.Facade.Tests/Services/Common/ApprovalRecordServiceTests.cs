@@ -6,6 +6,8 @@ using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
 using UA.Entities.Faculty;
 using UA.Entities.Faculty.Enums;
+using UA.Entities.Students;
+using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
 using UA.Facade.Implementation.Common;
@@ -54,6 +56,9 @@ public class ApprovalRecordServiceTests
     private readonly List<EmployeeStatusHistory> _employeeStatuses = [];
     private readonly List<AppointingAuthority> _authorities = [];
     private readonly List<AppointingAuthorityChange> _authorityChanges = [];
+    private readonly List<StudentStatusHistory> _studentStatuses = [];
+    private readonly List<StudentPlacement> _placements = [];
+    private readonly List<StudentRecordChange> _studentChanges = [];
 
     public ApprovalRecordServiceTests()
     {
@@ -79,7 +84,8 @@ public class ApprovalRecordServiceTests
             _appointments.AsRepository(), _parameterValues.AsRepository(),
             new List<Role> { _chairman, _registrarRole, _teacher }.AsRepository(), _userRoles.AsRepository(),
             _curricula.AsRepository(), _equivalences.AsRepository(), _employeeStatuses.AsRepository(),
-            _authorities.AsRepository(), _authorityChanges.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
+            _authorities.AsRepository(), _authorityChanges.AsRepository(), _studentStatuses.AsRepository(), _placements.AsRepository(),
+            _studentChanges.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -275,11 +281,23 @@ public class ApprovalRecordServiceTests
             AppointingAuthority = _authorities.Single(a => a is { AppointmentKind: AppointmentKind.Acting, ApprovingBodyId: 1 })
         });
 
+        _studentStatuses.Add(new StudentStatusHistory
+        {
+            ApprovalRecordId = right.Id, StudentId = "24101041", NewStatus = StudentStatus.AwaitingReadmission, EffectiveDate = new DateOnly(2027, 1, 7)
+        });
+        _placements.Add(new StudentPlacement
+        {
+            ApprovalRecordId = right.Id, StudentId = "24101042", StartDate = new DateOnly(2027, 1, 6), Section = new Section { Name = "B", Batch = new Batch { AdmissionYear = 2024 } }
+        });
+        _studentChanges.Add(new StudentRecordChange { ApprovalRecordId = right.Id, StudentId = "24101043", CreatedAt = _clock.Now });
+
         var details = await _service.GetAsync(right.Id, Token);
 
         Assert.Equal(
             ["Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", "Maximum duration: 8, from 1 Jan 2028", "Curriculum BSC-CSE, version 2, from the batch of 2027",
                 "Course equivalences BSC-CSE, version 1 to version 2, table 1", "Status of Karim: On leave, from 9 Jan 2027",
+                "Status of student 24101041: Awaiting readmission, from 7 Jan 2027", "Student 24101042: batch 2024, section B, from 6 Jan 2027",
+                "Record of student 24101043 changed on 10 Jan 2027",
                 "Who may order appointments: end the Registrar for acting Department Chairman, waiting"],
             details.Uses);
         Assert.Equal((wrong.Id, "Officer"), (details.Replaces!.Id, details.RecordedBy));

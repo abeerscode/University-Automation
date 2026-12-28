@@ -24,11 +24,6 @@ public static class Policies
     internal static IReadOnlyDictionary<string, string[]> RolesByPolicy { get; } = new Dictionary<string, string[]>
     {
         [Admission] = [Roles.Applicant, Roles.AdmissionCommittee],
-        [Students] =
-        [
-            Roles.Student, Roles.DepartmentChairman, Roles.DepartmentCoordinator, Roles.Registrar,
-            Roles.ControllerOfExaminations, Roles.ClearanceOfficer
-        ],
         [Academics] =
         [
             Roles.Student, Roles.Teacher, Roles.DepartmentChairman, Roles.DepartmentCoordinator, Roles.Registrar

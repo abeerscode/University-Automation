@@ -1,0 +1,38 @@
+@model StudentDto
+<div class="row g-3">
+    @foreach (var level in new[] { "SSC", "HSC" })
+    {
+        var exam = Model.Personal!.PriorExams.SingleOrDefault(e => e.Level == level);
+        <div class="col-12 col-lg-6">
+            <div class="uas-box h-100">
+                <h2 class="uas-box-title">@level or equivalent</h2>
+                @if (exam is null)
+                {
+                    <empty-list>This result is not entered yet.</empty-list>
+                }
+                else
+                {
+                    <dl class="row text-break mb-0">
+                        <dt class="col-sm-5">Examination</dt><dd class="col-sm-7">@StudentChoices.ExamText(exam), @exam.PassingYear</dd>
+                        <dt class="col-sm-5">Board</dt><dd class="col-sm-7">@exam.Board</dd>
+                        <dt class="col-sm-5">Roll</dt><dd class="col-sm-7">@(exam.RollNo ?? "–")</dd>
+                        <dt class="col-sm-5">Registration number</dt><dd class="col-sm-7">@(exam.RegistrationNo ?? "–")</dd>
+                        <dt class="col-sm-5">Group</dt><dd class="col-sm-7">@(exam.GroupName ?? "–")</dd>
+                        <dt class="col-sm-5">GPA</dt><dd class="col-sm-7">@DisplayText.Gpa(exam.Gpa)</dd>
+                        <dt class="col-sm-5">Subject grades</dt>
+                        <dd class="col-sm-7">
+                            @foreach (var line in exam.Subjects.Split('\n'))
+                            {
+                                <div>@line</div>
+                            }
+                        </dd>
+                    </dl>
+                }
+                @if (Model.Rights.MayEdit)
+                {
+                    <a class="btn btn-sm btn-outline-secondary mt-2" asp-action="Exam" asp-route-id="@Model.StudentId" asp-route-level="@level">@(exam is null ? $"Enter the {level} result" : $"Edit the {level} result")</a>
+                }
+            </div>
+        </div>
+    }
+</div>

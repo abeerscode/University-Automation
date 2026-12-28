@@ -93,6 +93,38 @@ public class AuditLogServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => _service.GetAsync(2, Token));
     }
 
+    [Theory]
+    [InlineData("stu.Student", "FatherName", false, null, "changed")]
+    [InlineData("stu.Student", "FatherName", true, "Old", "New")]
+    [InlineData("stu.Student", "NameEnglish", false, "Old", "New")]
+    [InlineData("stu.StudentPriorExam", "Gpa", false, null, "changed")]
+    [InlineData("stu.StudentPriorExamSubject", "LetterGrade", false, null, "changed")]
+    [InlineData("stu.StudentStatusHistory", "Reason", false, "Old", "New")]
+    [InlineData("fac.Employee", "FatherName", false, "Old", "New")]
+    public async Task NFRPRV01_Personal_data_of_students_shows_as_changed_to_who_may_not_see_it(
+        string table, string field, bool maySee, string? old, string @new)
+    {
+        var entry = Add(1, _clock.Now);
+        entry.EntityName = table;
+        entry.Changes.Add(new AuditEntryChange { FieldName = field, OldValue = "Old", NewValue = "New" });
+        _access.FindScopeAsync(Permissions.StudentPersonalDataView, Token).Returns(new AccessScopeDto(maySee, [], []));
+
+        var change = Assert.Single((await _service.GetAsync(1, Token)).Changes);
+
+        Assert.Equal((old, @new), (change.OldValue, change.NewValue));
+    }
+
+    [Fact]
+    public async Task NFRPRV01_A_hidden_field_that_did_not_change_is_not_called_changed()
+    {
+        var entry = Add(1, _clock.Now);
+        entry.EntityName = "stu.StudentPriorExam";
+        entry.Changes.Add(new AuditEntryChange { FieldName = "StudentId", OldValue = "25101001", NewValue = "25101001" });
+        _access.FindScopeAsync(Permissions.StudentPersonalDataView, Token).Returns(new AccessScopeDto(false, [1], []));
+
+        Assert.Equal("not changed", Assert.Single((await _service.GetAsync(1, Token)).Changes).NewValue);
+    }
+
     [Fact]
     public async Task NFRSEC06_Reading_needs_the_audit_permission()
     {

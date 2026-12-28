@@ -5,6 +5,8 @@ using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
 using UA.Entities.Faculty;
+using UA.Entities.Students;
+using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Implementation.Administration;
 using UA.Facade.Interface.Administration;
@@ -49,6 +51,7 @@ public class UserAccountServiceTests
     private readonly List<UserRole> _userRoles = [];
     private readonly List<VerificationToken> _tokens = [];
     private readonly List<Employee> _employees = [];
+    private readonly List<Student> _students = [];
     private readonly UserAccountService _service;
 
     public UserAccountServiceTests()
@@ -60,7 +63,7 @@ public class UserAccountServiceTests
         _service = new UserAccountService(_accounts.AsRepository(), _userRoles.AsRepository(),
             new List<Role> { _administrator, _chairman, _registrar }.AsRepository(),
             new List<Department> { new() { Id = 2 }, new() { Id = 3, IsActive = false } }.AsRepository(), _tokens.AsRepository(),
-            _employees.AsRepository(), new List<ExternalExaminer>().AsRepository(), _approvals,
+            _employees.AsRepository(), new List<ExternalExaminer>().AsRepository(), _students.AsRepository(), _approvals,
             _unitOfWork, _access, _notifications, _auditContext, _user, _clock);
     }
 
@@ -218,6 +221,16 @@ public class UserAccountServiceTests
 
         await _service.UpdateAsync(request with { Email = "other@example.test" }, Token);
         Assert.Null(_account.EmailVerifiedAt);
+    }
+
+    [Fact]
+    public async Task FRSTU16_The_name_of_a_student_is_changed_only_in_the_student_record()
+    {
+        _students.Add(new Student { StudentId = "27101001", UserAccountId = 1, EarlierReadmissions = 0, Gender = Gender.Male });
+        var request = new UpdateUserRequest(1, Convert.ToBase64String([1]), "Other name", "admin@example.test", null, null);
+
+        Assert.Contains("Registrar's Office", await RefusalAsync(() => _service.UpdateAsync(request, Token)), StringComparison.Ordinal);
+        Assert.Equal("Admin", _account.DisplayName);
     }
 
     [Fact]

@@ -1,0 +1,12 @@
+@model RecordChangeViewModel
+@* UI-55: the steps of the profile form. Each is saved on its own. *@
+@{
+    var current = (string)ViewContext.RouteData.Values["action"]!;
+    (string Action, string Text)[] steps = [("Edit", "1. Person"), ("Addresses", "2. Addresses"), ("Contacts", "3. Contacts")];
+}
+<ul class="nav nav-tabs mb-3">
+    @foreach (var (action, text) in steps)
+    {
+        <li class="nav-item"><a class="nav-link @(action == current ? "active" : null)" aria-current="@(action == current ? "step" : null)" asp-action="@action" asp-route-id="@Model.Id">@text</a></li>
+    }
+</ul>

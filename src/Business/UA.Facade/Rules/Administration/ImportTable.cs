@@ -95,6 +95,29 @@ public sealed class ImportRow(int rowNo, IReadOnlyDictionary<string, string> val
         return null;
     }
 
+    /// <summary>A real date cell of Excel arrives in the same form.</summary>
+    public DateOnly? Date(string column)
+    {
+        if (Text(column) is not { } text)
+            return null;
+        if (DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+            return date;
+        Refuse(column, "This must be a date as year-month-day, for example 2005-03-14. Correct it.");
+        return null;
+    }
+
+    /// <summary>One of the values of a list; capitals and spaces do not matter.</summary>
+    public T? OneOf<T>(string column)
+        where T : struct, Enum
+    {
+        if (Text(column) is not { } text)
+            return null;
+        if (Enum.GetNames<T>().FirstOrDefault(n => string.Equals(n, text.Replace(" ", ""), StringComparison.OrdinalIgnoreCase)) is { } name)
+            return Enum.Parse<T>(name);
+        Refuse(column, $"This must be one of these: {string.Join(", ", Enum.GetNames<T>())}. Correct it.");
+        return null;
+    }
+
     public void Refuse(string column, string message) =>
         _problems.Add(new ImportProblem(RowNo, column, values.GetValueOrDefault(column), message));
 

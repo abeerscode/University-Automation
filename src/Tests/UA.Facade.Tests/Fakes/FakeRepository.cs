@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Query;
 using NSubstitute;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Common;
+using UA.Entities.Students;
 
 namespace UA.Facade.Tests.Fakes;
 
@@ -22,6 +23,15 @@ public static class FakeRepository
             rows.Add(entity);
             return Task.CompletedTask;
         });
+        return repository;
+    }
+
+    /// <summary>A student has the student ID as the key.</summary>
+    public static IRepository<Student> AsRepository(this List<Student> rows)
+    {
+        var repository = Substitute.For<IRepository<Student>>();
+        repository.Query().Returns(_ => new AsyncQuery<Student>(rows.AsQueryable().Expression));
+        repository.AddAsync(Arg.Do<Student>(rows.Add), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
         return repository;
     }
 

@@ -1,0 +1,76 @@
+@model StudentDetailsViewModel
+@{
+    var student = Model.Student;
+    var mayEdit = student.Rights.MayEdit;
+    ViewData["Title"] = student.NameEnglish;
+    var top = new PageTopViewModel(student.NameEnglish).Under("Students", Url.Action("Index", "Home")).Under("Student records", Url.Action("Index"));
+    (string Tab, string Text)[] tabs = student.Personal is null
+        ? [(StudentDetailsViewModel.History, "History")]
+        :
+        [
+            (StudentDetailsViewModel.Profile, "Profile"), (StudentDetailsViewModel.Exams, "Earlier examinations"), (StudentDetailsViewModel.Files, "Documents"),
+            (StudentDetailsViewModel.History, "History"), (StudentDetailsViewModel.Changes, "Approved changes")
+        ];
+}
+
+<partial name="_PageTop" model="top" />
+@if (mayEdit)
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@student.StudentId">Edit the profile</a>
+        <a class="btn btn-outline-secondary" asp-action="ChangePicture" asp-route-id="@student.StudentId" asp-route-picture="Photo">@(student.HasPhoto ? "Change the photo" : "Add a photo")</a>
+        <a class="btn btn-outline-secondary" asp-action="ChangePicture" asp-route-id="@student.StudentId" asp-route-picture="Signature">@(student.Personal is { HasSignature: true } ? "Change the signature" : "Add a signature")</a>
+    </div>
+}
+@if (student.Personal is { Gaps.Count: > 0 } incomplete)
+{
+    <div class="uas-message mb-3">Warning: this record still lacks: @string.Join(", ", incomplete.Gaps).@(mayEdit ? " Enter what the paper file holds." : "")</div>
+}
+<div class="uas-box mb-3">
+    <div class="d-flex flex-wrap gap-3">
+        @if (student.HasPhoto)
+        {
+            <img class="uas-photo" src="@Url.Action("Picture", new { id = student.StudentId, picture = StudentPicture.Photo })" alt="Photo of @student.NameEnglish" />
+        }
+        <dl class="row text-break mb-0 flex-grow-1">
+            <dt class="col-sm-4 col-lg-3">Student ID</dt><dd class="col-sm-8 col-lg-9">@student.StudentId</dd>
+            <dt class="col-sm-4 col-lg-3">Status</dt><dd class="col-sm-8 col-lg-9"><status-label state="@StatusLabels.For(student.Status)">@DisplayText.Words(student.Status)</status-label></dd>
+            @if (student.ExpectedReturn is not null)
+            {
+                <dt class="col-sm-4 col-lg-3">Expected back</dt><dd class="col-sm-8 col-lg-9">@student.ExpectedReturn</dd>
+            }
+            <dt class="col-sm-4 col-lg-3">Program</dt><dd class="col-sm-8 col-lg-9">@student.Program, @student.DepartmentName</dd>
+            <dt class="col-sm-4 col-lg-3">Batch and section</dt><dd class="col-sm-8 col-lg-9">Batch @student.Batch, section @student.Section@(student.Batch == student.AdmissionBatch ? "" : $" (admitted with the batch of {student.AdmissionBatch})")</dd>
+            @if (student.YearSemester is not null)
+            {
+                <dt class="col-sm-4 col-lg-3">Studies in</dt><dd class="col-sm-8 col-lg-9">@StudentChoices.SemesterText(student.YearSemester)</dd>
+            }
+            <dt class="col-sm-4 col-lg-3">Last day to finish</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(student.StudyLimit)</dd>
+        </dl>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mb-3">
+    @foreach (var (tab, text) in tabs)
+    {
+        <li class="nav-item"><a class="nav-link @(tab == Model.Tab ? "active" : null)" aria-current="@(tab == Model.Tab ? "page" : null)" asp-action="Details" asp-route-id="@student.StudentId" asp-route-tab="@tab">@text</a></li>
+    }
+</ul>
+@switch (Model.Tab)
+{
+    case StudentDetailsViewModel.Profile:
+        <partial name="_ProfileTab" model="Model" />
+        break;
+    case StudentDetailsViewModel.Exams:
+        <partial name="_ExamsTab" model="student" />
+        break;
+    case StudentDetailsViewModel.Files:
+        <partial name="_DocumentsTab" model="student" />
+        break;
+    case StudentDetailsViewModel.Changes:
+        <partial name="_ChangesTab" model="student" />
+        break;
+    default:
+        <partial name="_HistoryTab" model="student" />
+        break;
+}

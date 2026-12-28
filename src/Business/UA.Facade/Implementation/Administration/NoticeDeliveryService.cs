@@ -2,11 +2,13 @@ using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Students;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Rules.Administration;
 using UA.Facade.Rules.Faculty;
+using UA.Facade.Rules.Students;
 using UA.Framework.Constants;
 using UA.Framework.Time;
 using FacultyMember = UA.Entities.Faculty.Faculty;
@@ -16,6 +18,7 @@ namespace UA.Facade.Implementation.Administration;
 internal sealed class NoticeDeliveryService(
     IRepository<NoticeVersion> versions, IRepository<UserAccount> accounts, IRepository<UserRole> userRoles,
     IRepository<ActingAppointment> appointments, IRepository<Notification> notifications, IRepository<FacultyMember> teachers,
+    IRepository<Student> students,
     INotificationQueue queue, IUnitOfWork unitOfWork, IClock clock) : INoticeDeliveryService
 {
     private const int BatchSize = 100;
@@ -67,7 +70,7 @@ internal sealed class NoticeDeliveryService(
 
     /// <summary>
     /// The active accounts that the notice is for and that have no message yet. A newer account finds it on the notice page.
-    /// A department's people hold a role there or teach there. TODO FR-STU-01: add the students of the department.
+    /// A department's people hold a role there, teach there or study there.
     /// </summary>
     private IQueryable<UserAccount> Recipients(NoticeVersion version, string key)
     {
@@ -84,6 +87,8 @@ internal sealed class NoticeDeliveryService(
             .Select(a => a.UserAccountId);
         var teaching = teachers.Query().Where(DepartmentTeachers.Current).Where(t => t.DepartmentId == departmentId)
             .Select(t => t.Employee.UserAccountId);
-        return active.Where(a => holders.Contains(a.Id) || acting.Contains(a.Id) || teaching.Contains(a.Id));
+        var studying = students.Query().Where(DepartmentStudents.Current).Where(s => s.Section.Batch.Program.DepartmentId == departmentId)
+            .Select(s => s.UserAccountId);
+        return active.Where(a => holders.Contains(a.Id) || acting.Contains(a.Id) || teaching.Contains(a.Id) || studying.Contains(a.Id));
     }
 }

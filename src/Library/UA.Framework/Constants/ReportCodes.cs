@@ -7,4 +7,5 @@ namespace UA.Framework.Constants;
 public static class ReportCodes
 {
     public const string AuditLog = "SEC.AuditLog";
+    public const string Students = "STU.Students";
 }
