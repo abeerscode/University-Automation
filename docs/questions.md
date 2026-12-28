@@ -1138,7 +1138,7 @@ Yes: the authorised person decides and writes down the reason; there is no waiti
 
 **Answer (product owner)**
 
-_Write your answer here._
+Agreed
 
 [Back to the status chart](#status-chart)
 
@@ -1158,7 +1158,7 @@ The Registrar, who also orders the permanent appointment of a System Administrat
 
 **Answer (product owner)**
 
-_Write your answer here._
+Agreed, with additions. The Registrar shall approve changes that widen access. The Controller of Examinations shall approve when the Registrar requested the change or would benefit from it. No person who requested the change, holds the gaining role or would otherwise benefit may approve it, including an acting office holder. If both are conflicted or unavailable, the change shall require a Syndicate approval record. The approval permission shall never be given to the System Administrator role or to anyone holding it. No new role shall be created.
 
 [Back to the status chart](#status-chart)
 
@@ -1180,7 +1180,7 @@ Every change that allows any role a new action needs it, also giving back what w
 
 **Answer (product owner)**
 
-_Write your answer here._
+Agreed
 
 [Back to the status chart](#status-chart)
 
@@ -1200,7 +1200,7 @@ No periodic review is built. The Registrar and the Controller can open the histo
 
 **Answer (product owner)**
 
-_Write your answer here._
+Agreed
 
 [Back to the status chart](#status-chart)
 
