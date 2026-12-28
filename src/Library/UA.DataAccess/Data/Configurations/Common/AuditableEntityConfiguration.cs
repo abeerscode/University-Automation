@@ -11,9 +11,7 @@ public abstract class AuditableEntityConfiguration<T> : IEntityTypeConfiguration
     public void Configure(EntityTypeBuilder<T> builder)
     {
         builder.HasKey(e => e.Id);
-        builder.Property(e => e.CreatedAt).HasPrecision(0);
-        builder.Property(e => e.UpdatedAt).HasPrecision(0);
-        builder.Property(e => e.RowVersion).IsRowVersion();
+        builder.HasAuditColumns();
 
         ConfigureEntity(builder);
     }

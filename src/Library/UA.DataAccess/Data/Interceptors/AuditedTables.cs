@@ -2,6 +2,7 @@ using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Examinations;
 using UA.Entities.Faculty;
+using UA.Entities.Students;
 using FacultyMember = UA.Entities.Faculty.Faculty;
 using UA.Framework.Constants;
 
@@ -118,7 +119,16 @@ internal static class AuditedTables
         [typeof(FacultyQualification)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(FacultyQualification.FacultyId)] },
         [typeof(Office)] = new(ModuleCodes.Faculty),
         [typeof(Staff)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(Staff.EmployeeId)] },
-        [typeof(ExternalExaminer)] = new(ModuleCodes.Faculty)
+        [typeof(ExternalExaminer)] = new(ModuleCodes.Faculty),
+
+        // STU1, "Audit log": the old and new values are logged, except the encrypted identity number.
+        [typeof(Student)] = new(ModuleCodes.Students) { WithoutValue = [nameof(Student.IdentityNumberCiphertext)] },
+        [typeof(StudentStatusHistory)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentStatusHistory.StudentId)] },
+        [typeof(StudentPlacement)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentPlacement.StudentId)] },
+        [typeof(StudentPriorExam)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentPriorExam.StudentId)] },
+        [typeof(StudentPriorExamSubject)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentPriorExamSubject.StudentPriorExamId)] },
+        [typeof(StudentDocument)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentDocument.StudentId)] },
+        [typeof(StudentRecordChange)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentRecordChange.StudentId)] }
     };
 
     public static AuditedTable? Find(Type entityType) => Tables.GetValueOrDefault(entityType);

@@ -149,6 +149,8 @@ stateDiagram-v2
     AwaitingReadmission --> StudentshipCancelled: readmission limit / 7-year limit
     Active --> Expelled: permanent expulsion
     Suspended --> Expelled: permanent expulsion
+    AwaitingReadmission --> Withdrawn: own written request
+    Suspended --> StudentshipCancelled: 7-year limit
 ```
 
 Every transition is recorded with its effective date, reason, user and approval reference.
