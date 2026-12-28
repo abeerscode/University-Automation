@@ -12,8 +12,8 @@ with its ID. Never push.
    with `docker compose up -d` if it is not running) and confirm `UNIVERSITYAUTOMATION_DB` is set. If .NET 10
    or Docker is missing, stop and tell the user exactly what to install.
 2. **B-02 Test projects.** In both test projects: delete `Program.cs`, keep `OutputType` Exe (xUnit v3), add
-   `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, and `NSubstitute` (Facade tests) or
-   `Testcontainers.MsSql` (DataAccess tests). Add each version once to `src/Directory.Packages.props`, using the
+   `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, and `NSubstitute` (Facade tests). The
+   DataAccess tests use the running SQL Server, never a container of their own (ADR-0017). Add each version once to `src/Directory.Packages.props`, using the
    latest stable versions available from NuGet. Add one placeholder test per project and make `dotnet test` pass.
 3. **B-03 Directory.Build.props** in `src/`: `Nullable` enable, `ImplicitUsings` enable, `LangVersion` latest,
    `AnalysisLevel` latest-recommended, `TreatWarningsAsErrors` true for Release only. Remove the duplicated

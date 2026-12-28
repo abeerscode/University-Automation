@@ -1,6 +1,6 @@
 # ADR-0011: A test project for the web host
 
-- Status: Accepted (product owner, questions.md Q-09)
+- Status: Accepted (product owner, questions.md Q-09). The container part is replaced by ADR-0017.
 - Date: 2026-12-19
 - Requirement IDs: FR-SEC-01, NFR-SEC-01, NFR-SEC-05, NFR-INT-01
 

@@ -2,17 +2,22 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 using UA.DataAccess.Implementation.Common;
+using UA.Tests.Shared;
 
 namespace UA.DataAccess.Tests.Common;
 
-/// <summary>Real backups and restores of a small database of its own (FR-SEC-13, NFR-AVL-02, NFR-AVL-03).</summary>
+/// <summary>
+/// Real backups and restores of a small database of its own (FR-SEC-13, NFR-AVL-02, NFR-AVL-03). The server is also the one for
+/// development (ADR-0017), so each test takes its certificate, key, files and backup history away again.
+/// </summary>
 public sealed class SqlServerBackupTests(SqlServerFixture fixture) : IAsyncLifetime
 {
-    private const string Certificate = "Backup]Test";
+    private const string Certificate = "UasTest]Backup";
     private const string Folder = "/var/opt/mssql/data/";
 
-    private readonly string _database = $"Backup'Probe{Guid.NewGuid():N}"[..20];
+    private readonly string _database = $"{TestSqlServer.Prefix}Backup'{Guid.NewGuid():N}"[..28];
     private readonly Progress _progress = new();
+    private bool _madeMasterKey;
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -22,10 +27,14 @@ public sealed class SqlServerBackupTests(SqlServerFixture fixture) : IAsyncLifet
 
     public async ValueTask InitializeAsync()
     {
+        if (await ReadAsync("master", "SELECT COUNT(*) FROM sys.symmetric_keys WHERE name = '##MS_DatabaseMasterKey##'") == 0)
+        {
+            await RunAsync("master", $"CREATE MASTER KEY ENCRYPTION BY PASSWORD = '{Guid.NewGuid()}aA1!';");
+            _madeMasterKey = true;
+        }
+
         await RunAsync("master", $"""
-            IF NOT EXISTS (SELECT 1 FROM sys.symmetric_keys WHERE name = '##MS_DatabaseMasterKey##')
-                CREATE MASTER KEY ENCRYPTION BY PASSWORD = '{Guid.NewGuid()}aA1!';
-            IF CERT_ID('[Backup]]Test]') IS NULL CREATE CERTIFICATE [Backup]]Test] WITH SUBJECT = 'Test';
+            IF CERT_ID('[UasTest]]Backup]') IS NULL CREATE CERTIFICATE [UasTest]]Backup] WITH SUBJECT = 'Test';
             CREATE DATABASE [{_database}];
             """);
         await RunAsync(_database, "CREATE TABLE Mark (Value int NOT NULL); INSERT Mark VALUES (1);");
@@ -34,7 +43,16 @@ public sealed class SqlServerBackupTests(SqlServerFixture fixture) : IAsyncLifet
     public async ValueTask DisposeAsync()
     {
         SqlConnection.ClearAllPools();
-        await RunAsync("master", $"ALTER DATABASE [{_database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{_database}];");
+        var name = _database.Replace("'", "''");
+        await RunAsync("master", $"""
+            ALTER DATABASE [{_database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+            DROP DATABASE [{_database}];
+            EXEC msdb.dbo.sp_delete_database_backuphistory @database_name = N'{name}';
+            EXEC sys.xp_delete_files N'{Folder}{name}_*';
+            DROP CERTIFICATE [UasTest]]Backup];
+            """);
+        if (_madeMasterKey)
+            await RunAsync("master", "DROP MASTER KEY;");
     }
 
     [Fact]
@@ -49,7 +67,7 @@ public sealed class SqlServerBackupTests(SqlServerFixture fixture) : IAsyncLifet
         await Backup.TestRestoreAsync(full, [log], _progress, Token);
 
         Assert.Equal(100, _progress.Last);
-        Assert.Equal(0, await ReadAsync("master", "SELECT COUNT(*) FROM sys.databases WHERE name LIKE '%RestoreTest%'"));
+        Assert.Equal(0, await ReadAsync("master", "SELECT COUNT(*) FROM sys.databases WHERE name LIKE 'UasTest[_]%RestoreTest%'"));
         Assert.Equal(2, await ReadAsync("msdb", $"SELECT COUNT(*) FROM dbo.backupset WHERE database_name = N'{_database.Replace("'", "''")}' AND key_algorithm = 'aes_256' AND has_backup_checksums = 1"));
         Assert.True(await Backup.IsCompleteAsync(full, Token));
         Assert.False(await Backup.IsCompleteAsync(Folder + "missing.bak", Token));
@@ -68,7 +86,7 @@ public sealed class SqlServerBackupTests(SqlServerFixture fixture) : IAsyncLifet
 
         await Assert.ThrowsAsync<SqlException>(() => Backup.TestRestoreAsync(full, [second], _progress, Token));
 
-        Assert.Equal(0, await ReadAsync("master", "SELECT COUNT(*) FROM sys.databases WHERE name LIKE '%RestoreTest%'"));
+        Assert.Equal(0, await ReadAsync("master", "SELECT COUNT(*) FROM sys.databases WHERE name LIKE 'UasTest[_]%RestoreTest%'"));
     }
 
     [Fact]
@@ -109,8 +127,8 @@ public sealed class SqlServerBackupTests(SqlServerFixture fixture) : IAsyncLifet
         await RunAsync(_database, "INSERT Mark VALUES (3);");
         await Backup.BackUpLogAsync(Path(await DhakaTimeAsync(), "log.trn"), Certificate, _progress, Token);
 
-        var latest = $"Latest{Guid.NewGuid():N}";
-        var earlier = $"Earlier{Guid.NewGuid():N}";
+        var latest = $"{TestSqlServer.Prefix}Latest{Guid.NewGuid():N}";
+        var earlier = $"{TestSqlServer.Prefix}Earlier{Guid.NewGuid():N}";
         try
         {
             await RunAsync("master", await ScriptAsync(latest, null));
@@ -144,7 +162,7 @@ public sealed class SqlServerBackupTests(SqlServerFixture fixture) : IAsyncLifet
         await Backup.BackUpFullAsync(Path(start, "full.bak"), Certificate, _progress, Token);
         await Backup.BackUpLogAsync(Path(await DhakaTimeAsync(), "log.trn"), Certificate, _progress, Token);
 
-        var target = $"Between{Guid.NewGuid():N}";
+        var target = $"{TestSqlServer.Prefix}Between{Guid.NewGuid():N}";
         try
         {
             await RunAsync("master", await ScriptAsync(target, stopAt));
@@ -177,9 +195,12 @@ public sealed class SqlServerBackupTests(SqlServerFixture fixture) : IAsyncLifet
     private static string RepositoryRoot([CallerFilePath] string thisFile = "") =>
         System.IO.Path.GetFullPath(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(thisFile)!, "..", "..", "..", ".."));
 
+    private string ConnectionString(string database) =>
+        database is "master" or "msdb" ? fixture.SystemConnectionString(database) : fixture.ConnectionString(database);
+
     private async Task RunAsync(string database, string sql)
     {
-        await using var connection = new SqlConnection(fixture.ConnectionString(database));
+        await using var connection = new SqlConnection(ConnectionString(database));
         await connection.OpenAsync(Token);
         await using var command = new SqlCommand(sql, connection) { CommandTimeout = 120 };
         await command.ExecuteNonQueryAsync(Token);
@@ -191,7 +212,7 @@ public sealed class SqlServerBackupTests(SqlServerFixture fixture) : IAsyncLifet
 
     private async Task<object?> ScalarAsync(string database, string sql)
     {
-        await using var connection = new SqlConnection(fixture.ConnectionString(database));
+        await using var connection = new SqlConnection(ConnectionString(database));
         await connection.OpenAsync(Token);
         await using var command = new SqlCommand(sql, connection);
         return await command.ExecuteScalarAsync(Token);

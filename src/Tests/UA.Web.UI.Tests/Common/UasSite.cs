@@ -5,13 +5,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using Testcontainers.MsSql;
 using UA.Facade;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
@@ -20,6 +18,7 @@ using UA.Framework.Options;
 using UA.Framework.Security;
 using UA.Framework.Time;
 using UA.Integration;
+using UA.Tests.Shared;
 using Xunit.Sdk;
 using Xunit.v3;
 
@@ -31,7 +30,7 @@ using Xunit.v3;
 namespace UA.Web.UI.Tests.Common;
 
 /// <summary>
-/// The real site on a SQL Server container of its own (ADR-0011). Only the time, the message provider and the network
+/// The real site on a test database of its own (ADR-0011, ADR-0017). Only the time, the message provider and the network
 /// address of a visitor are replaced, and the background jobs are off: a test sends the waiting messages itself.
 /// </summary>
 public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
@@ -44,7 +43,7 @@ public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
     private const string AdministratorEmail = "administrator@example.com";
     private const string Password = "Correct-Horse-27";
 
-    private readonly MsSqlContainer _container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
+    private TestSqlServer? _server;
     private int _visitors;
     private int _people;
 
@@ -52,16 +51,13 @@ public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
 
     public Outbox Outbox { get; } = new();
 
-    /// <summary>The database that the developer's computer named before the tests put their own in its place; null on a build server.</summary>
+    /// <summary>The database that the developer's computer named before the tests put their own in its place.</summary>
     public string? DevelopmentDatabase { get; private set; }
 
     public async ValueTask InitializeAsync()
     {
-        await _container.StartAsync(TestContext.Current.CancellationToken);
-        var connectionString = new SqlConnectionStringBuilder(_container.GetConnectionString())
-        {
-            InitialCatalog = "UniversityAutomationDb"
-        }.ConnectionString;
+        _server = await TestSqlServer.OpenAsync(TestContext.Current.CancellationToken);
+        var connectionString = _server.ConnectionString("Site");
 
         // The site prefers this variable to every other setting. On a developer's computer it names the development database.
         DevelopmentDatabase = Environment.GetEnvironmentVariable(DatabaseVariable);
@@ -69,10 +65,10 @@ public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
         await MigrateAsync(connectionString);
     }
 
-    /// <summary>Another database in the container of the tests, as empty as a new installation: only the first administrator.</summary>
+    /// <summary>Another test database, as empty as a new installation: only the first administrator.</summary>
     public async Task<string> NewDatabaseAsync(string name)
     {
-        var connectionString = new SqlConnectionStringBuilder(_container.GetConnectionString()) { InitialCatalog = name }.ConnectionString;
+        var connectionString = _server!.ConnectionString(name);
         await MigrateAsync(connectionString);
 
         var services = new ServiceCollection();
@@ -98,7 +94,8 @@ public sealed class UasSite : WebApplicationFactory<Program>, IAsyncLifetime
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
-        await _container.DisposeAsync();
+        if (_server is not null)
+            await _server.DisposeAsync();
     }
 
     /// <param name="address">The network address; without one the visitor gets an address nobody else has.</param>

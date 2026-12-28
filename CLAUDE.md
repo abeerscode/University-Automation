@@ -41,6 +41,16 @@ specification and these files answer the question.
 The connection string comes from the `UNIVERSITYAUTOMATION_DB` environment variable (set in
 `.claude/settings.local.json`). Never put a real password in `appsettings*.json`.
 
+## One SQL Server container only (product owner's rule, ADR-0017)
+
+The owner's computer is a MacBook Air M1 with 8 GB: every extra SQL Server overheats it.
+
+- Tests use the running container `uas-sqlserver`, in databases named `UasTest_*` that are dropped after the run.
+- Never start another container for a test, a check or a review: no `docker run`, no Testcontainers. Subagents follow this too.
+- Never run two test projects at the same time, also not with `dotnet test src/UA.slnx`.
+- While working, run only the tests of the feature (`--filter`). Run the full set once, when the item is finished.
+- Something needs a scratch database? Create it in `uas-sqlserver` as `UasTest_<Name>`. The next test run removes it.
+
 ## Architecture in one screen
 
 ```

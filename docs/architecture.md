@@ -15,8 +15,8 @@ code-first with EF Core migrations. Authentication is cookie-based. There is no 
 | UA.Integration | `src/Library/UA.Integration` | Adapters that implement Facade ports: email/SMS, file storage, PDF/Excel, import, password hashing, payment gateway, background jobs | UA.Facade, UA.Framework |
 | UA.Framework | `src/Library/UA.Framework` | Cross-cutting types: clock, exceptions, current-user contract, constants, options, common helpers | nothing |
 | UA.Facade.Tests | `src/Tests/UA.Facade.Tests` | Unit tests of rules and services (repositories faked) | UA.Facade, UA.Integration |
-| UA.DataAccess.Tests | `src/Tests/UA.DataAccess.Tests` | Database tests against SQL Server in a Testcontainers container | UA.DataAccess |
-| UA.Web.UI.Tests | `src/Tests/UA.Web.UI.Tests` | Tests through the running web host, with a database container of its own (ADR-0011) | UA.Web.UI, UA.Facade, UA.Integration, UA.Framework |
+| UA.DataAccess.Tests | `src/Tests/UA.DataAccess.Tests` | Database tests against the local SQL Server, in test databases (ADR-0017) | UA.DataAccess |
+| UA.Web.UI.Tests | `src/Tests/UA.Web.UI.Tests` | Tests through the running web host, with a test database of its own (ADR-0011, ADR-0017) | UA.Web.UI, UA.Facade, UA.Integration, UA.Framework |
 
 These references are checked by `.claude/hooks/check-architecture.sh`. Do not add a project reference
 that this table does not allow. In particular Web.UI must not reference DataAccess or Entities, and
@@ -230,7 +230,9 @@ Infrastructure/Middleware/             request logging, security headers
 - Business rules: exhaustive unit tests in UA.Facade.Tests, named `BR18_...`, `BR31_...`, covering every
   boundary in the specification (for example 39.99 is F and 40.00 is D).
 - Facade services: unit tests with faked repositories and ports (NSubstitute).
-- DataAccess: tests against real SQL Server in Testcontainers (`Testcontainers.MsSql`): migrations apply,
+- Database for tests: the SQL Server container that already runs, never a new one (ADR-0017). `TestSqlServer` in `src/Tests/Shared`
+  gives databases named `UasTest_*`, lets one test run at a time use the server, and drops them afterwards.
+- DataAccess: tests against real SQL Server: migrations apply,
   configurations map, indexes and constraints exist, interceptors write audit rows.
 - Web.UI: authorization is covered by Facade scope tests; add WebApplicationFactory tests (UA.Web.UI.Tests, ADR-0011) only for
   authentication flows, the session, the rate limits, access by role and the payment callback. They share one site

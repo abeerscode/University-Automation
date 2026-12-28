@@ -1,6 +1,6 @@
 # ADR-0005: xUnit v3 with Testcontainers for SQL Server
 
-- Status: Accepted
+- Status: Accepted. The container part is replaced by ADR-0017.
 - Date: 2026-12-19
 - Requirement IDs: NFR-MNT-02, NFR-REL-01, NFR-DAT-01
 

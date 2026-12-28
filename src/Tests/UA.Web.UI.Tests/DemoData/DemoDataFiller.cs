@@ -24,6 +24,7 @@ using UA.Framework.Options;
 using UA.Framework.Security;
 using UA.Framework.Time;
 using UA.Integration;
+using UA.Tests.Shared;
 using UA.Web.UI.Tests.Common;
 
 namespace UA.Web.UI.Tests.DemoData;
@@ -74,13 +75,7 @@ internal sealed class DemoDataFiller : IAsyncDisposable
     public ValueTask DisposeAsync() => _services.DisposeAsync();
 
     /// <summary>The live system never gets invented people: only a database on this computer is accepted.</summary>
-    internal static void RequireLocal(string connectionString)
-    {
-        var server = new SqlConnectionStringBuilder(connectionString).DataSource;
-        var host = server.Replace("tcp:", "", StringComparison.OrdinalIgnoreCase).Split(',', '\\')[0].Trim();
-        if (host.ToLowerInvariant() is not ("localhost" or "127.0.0.1" or "::1" or "." or "(local)"))
-            throw new InvalidOperationException($"Demo data goes only into a database on this computer, not on {host}.");
-    }
+    internal static void RequireLocal(string connectionString) => TestSqlServer.RequireLocal(connectionString);
 
     public async Task FillAsync()
     {

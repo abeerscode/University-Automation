@@ -18,7 +18,7 @@ description: Turn an approved UAS schema key into entities, EF Core configuratio
    constraint. If anything differs, fix the configuration, remove the migration with
    `dotnet ef migrations remove ...` (only while it is uncommitted) and generate it again.
 7. **Apply** to the local Docker database: `dotnet ef database update --project src/Library/UA.DataAccess --startup-project src/Presentation/UA.Web.UI`.
-8. **Tests** in `src/Tests/UA.DataAccess.Tests/<Module>/`: migrations apply on a fresh container; each table
+8. **Tests** in `src/Tests/UA.DataAccess.Tests/<Module>/`: migrations apply on a new test database (ADR-0017); each table
    exists with its keys; one insert and read-back per aggregate; a unique index rejects a duplicate; a
    protected entity cannot be hard-deleted. Run `dotnet test src/Tests/UA.DataAccess.Tests`.
 9. **Tick and commit.** Tick the `SCHEMA <KEY>` line in `docs/progress.md` and remove its "design ready" note.
