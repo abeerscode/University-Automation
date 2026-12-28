@@ -1,6 +1,21 @@
 # UAS build progress
 
+<!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
+
+**█████░░░░░░░░░░░░░░░ 27% done** (49 of 180 items, 15 blocked)
+
+| Part | Progress | Done | Blocked |
+|---|---|---|---|
+| Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
+| Release 1: Foundation | ████████████████░░░░ 81% | 36 of 44 | 5 |
+| Release 2: Academics and fees | █░░░░░░░░░░░░░░░░░░░ 8% | 4 of 48 | 0 |
+| Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 48 | 0 |
+| Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
+
+<!-- status bar: end -->
+
 > Claude keeps this file current: tick an item only when its Definition of Done (CLAUDE.md) is met, in the same commit as the work (find it with `git log --grep=<ID>`).
+> After ticking or blocking an item, run `bash tools/progress-bar.sh`: it counts the items and updates the status bar above.
 > Work top to bottom. FR items of a group may start only after that group's SCHEMA key is approved (the migration hook enforces it).
 > A blocked item stays unticked: add `BLOCKED: <reason> (questions.md Q-nn)` and move to the next item.
 
