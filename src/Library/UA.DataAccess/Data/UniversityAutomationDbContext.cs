@@ -6,6 +6,7 @@ using UA.Entities.Administration;
 using UA.Entities.Common;
 using UA.Entities.Examinations;
 using UA.Entities.Faculty;
+using UA.Entities.Students;
 using FacultyMember = UA.Entities.Faculty.Faculty;
 
 namespace UA.DataAccess.Data;
@@ -78,6 +79,15 @@ public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomation
     public DbSet<Staff> Staff => Set<Staff>();
     public DbSet<ExternalExaminer> ExternalExaminers => Set<ExternalExaminer>();
 
+    // STU1
+    public DbSet<Student> Students => Set<Student>();
+    public DbSet<StudentStatusHistory> StudentStatusHistories => Set<StudentStatusHistory>();
+    public DbSet<StudentPlacement> StudentPlacements => Set<StudentPlacement>();
+    public DbSet<StudentPriorExam> StudentPriorExams => Set<StudentPriorExam>();
+    public DbSet<StudentPriorExamSubject> StudentPriorExamSubjects => Set<StudentPriorExamSubject>();
+    public DbSet<StudentDocument> StudentDocuments => Set<StudentDocument>();
+    public DbSet<StudentRecordChange> StudentRecordChanges => Set<StudentRecordChange>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(30);
@@ -94,7 +104,7 @@ public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomation
 
         foreach (var entity in modelBuilder.Model.GetEntityTypes().ToList())
         {
-            if (entity.ClrType.IsSubclassOf(typeof(AuditableEntity)))
+            if (entity.ClrType.IsAssignableTo(typeof(IAuditable)))
                 AddAuditForeignKeys(modelBuilder, entity.ClrType);
             ApplyNames(entity);
         }
@@ -102,7 +112,7 @@ public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomation
 
     private static void AddAuditForeignKeys(ModelBuilder modelBuilder, Type entityType)
     {
-        foreach (var column in new[] { nameof(AuditableEntity.CreatedBy), nameof(AuditableEntity.UpdatedBy) })
+        foreach (var column in new[] { nameof(IAuditable.CreatedBy), nameof(IAuditable.UpdatedBy) })
         {
             modelBuilder.Entity(entityType).HasOne(typeof(UserAccount)).WithMany().HasForeignKey(column)
                 .OnDelete(DeleteBehavior.NoAction);

@@ -95,7 +95,7 @@ internal sealed class AuditInterceptor(IClock clock, ICurrentUser currentUser, A
     private void SetAuditColumns(DbContext context)
     {
         var now = clock.Now;
-        foreach (var entry in context.ChangeTracker.Entries<AuditableEntity>())
+        foreach (var entry in context.ChangeTracker.Entries<IAuditable>())
         {
             if (entry.State == EntityState.Added)
             {
@@ -178,6 +178,7 @@ internal sealed class AuditInterceptor(IClock clock, ICurrentUser currentUser, A
     private static string? Format(object? value) => value switch
     {
         null => null,
+        byte[] bytes => Convert.ToHexString(bytes), // by content, so that a change is seen
         DateOnly date => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         DateTimeOffset time => time.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),

@@ -45,6 +45,15 @@ public static class Permissions
     public const string OfficeManage = "FAC.Office.Manage";
     public const string ExternalManage = "FAC.External.Manage";
 
+    // STU1
+    public const string StudentView = "STU.Student.View";
+    public const string StudentPersonalDataView = "STU.PersonalData.View";
+    public const string StudentExport = "STU.Student.Export";
+    public const string StudentEdit = "STU.Student.Edit";
+    public const string StudentIdentityNumberView = "STU.IdentityNumber.View";
+    public const string StudentStatusChange = "STU.Status.Change";
+    public const string StudentSectionChange = "STU.Section.Change";
+
     public static IReadOnlyList<string> All { get; } =
     [
         UserView, UserManage, PermissionManage, ActingAppointmentManage, AuditView, AuditExport, ParameterView,
@@ -52,6 +61,8 @@ public static class Permissions
         ImportRun, BackupView, BackupRun, JobView, IncidentManage,
         ProgramManage, CurriculumView, CurriculumEdit, CurriculumApprove, EquivalenceEdit, EquivalenceApprove,
         MarkSchemeManage, CalendarManage, BatchView, BatchManage, RoomManage, OfferingView, OfferingManage,
-        ProfileView, FacultyManage, StaffManage, OfficeManage, ExternalManage
+        ProfileView, FacultyManage, StaffManage, OfficeManage, ExternalManage,
+        StudentView, StudentPersonalDataView, StudentExport, StudentEdit, StudentIdentityNumberView, StudentStatusChange,
+        StudentSectionChange
     ];
 }

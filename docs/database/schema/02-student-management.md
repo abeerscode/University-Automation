@@ -1,6 +1,6 @@
 # Schema: Student Management (STU1)
 
-- Status: Draft, waiting for approval in `../approvals.md`
+- Status: Approved on 2026-12-28; built by the migration `STU1_StudentRecords`
 - Requirements covered: FR-STU-01 to FR-STU-06, FR-STU-16, FR-STU-17; the profile part of FR-STU-15; the student part of
   FR-SEC-14; BR-02, BR-03, BR-04, BR-41, BR-42, BR-44; Section 6 (status lifecycle); NFR-PRV-01, NFR-PRV-02
 - Depends on approved keys: SEC1, SEC1a, ACA1

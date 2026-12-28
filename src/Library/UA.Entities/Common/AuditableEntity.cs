@@ -1,7 +1,7 @@
 namespace UA.Entities.Common;
 
 /// <summary>Adds the audit columns and the concurrency token. The audit interceptor sets them; services never do.</summary>
-public abstract class AuditableEntity : EntityBase
+public abstract class AuditableEntity : EntityBase, IAuditable
 {
     public DateTimeOffset CreatedAt { get; set; }
 
