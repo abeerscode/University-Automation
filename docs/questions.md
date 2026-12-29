@@ -69,6 +69,17 @@ row in the chart and a block at the end, in the same form.
 | [Q-55](#q-55) | Correcting an order with a line not used yet                 | Open                  |
 | [Q-56](#q-56) | Taking back a status when the old section is full            | Open                  |
 | [Q-57](#q-57) | Same approval reference for a correction                     | Open                  |
+| [Q-58](#q-58) | Unfair-means case that is not proven                         | Open                  |
+| [Q-59](#q-59) | Third examiner for a paper with two parts                    | Open                  |
+| [Q-60](#q-60) | Retake of a project, thesis, internship or viva voce course  | Open                  |
+| [Q-61](#q-61) | Mark of a viva voce course                                   | Open                  |
+| [Q-62](#q-62) | Marks per question for course outcomes                       | Open                  |
+| [Q-63](#q-63) | Who approves a medical case                                  | Open                  |
+| [Q-64](#q-64) | Which readmissions count toward the limit of two             | Open                  |
+| [Q-65](#q-65) | Who records the conferment of degrees                        | Open                  |
+| [Q-66](#q-66) | What a retake changes in the published GPA                   | Open                  |
+| [Q-67](#q-67) | Retake after the mark scheme changed                         | Open                  |
+| [Q-68](#q-68) | One new course for two failed old courses                    | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -1427,6 +1438,226 @@ A clerk types a wrong date for a suspension. The paper decision was right. May t
 **Claude's proposed answer**
 
 The same reference may be used, because the paper has not changed and the entry now agrees with it. A new decision, for example a longer suspension, has its own number. The system cannot tell the two apart, so it accepts any valid reference of the type STAT and always asks for the reason. Built this way until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-58
+
+Unfair-means case that is not proven (2026-12-29; BR-35, FR-EXM-24)
+
+**Question**
+
+The Unfair Means Committee may find that a reported student did nothing wrong. BR-35 lists four effects, and all of them are a penalty. What does the system record then?
+
+**Claude's proposed answer**
+
+A fifth effect, "Not proven", also with the reference of the decision. It releases the withheld result as it was marked. Designed this way in EXM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-59
+
+Third examiner for a paper with two parts (2026-12-29; BR-31, FR-EXM-13)
+
+**Question**
+
+Part A and Part B of a paper have their own examiners. Is the 20% difference that calls a third examiner measured on each part or on the whole script?
+
+**Claude's proposed answer**
+
+On each part, against the maximum of that part: 20% of 30 marks is 6 marks. Designed this way in EXM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-60
+
+Retake of a project, thesis, internship or viva voce course (2026-12-29; BR-19, FR-EXM-14)
+
+**Question**
+
+BR-19 says what is examined again in a theory and in a sessional course. What happens after an F in a project, thesis, internship or viva voce course?
+
+**Claude's proposed answer**
+
+The student is marked again in every component, and no mark carries forward. The attempts count as for other courses. Designed this way in EXM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-61
+
+Mark of a viva voce course (2026-12-29; BR-15, FR-EXM-14)
+
+**Question**
+
+A viva voce course is marked by the Examination Committee. Does the committee give one mark together, or does each member give a mark?
+
+**Claude's proposed answer**
+
+Each member who takes part enters a whole mark, and the average counts, as for the board of a defense. Designed this way in EXM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-62
+
+Marks per question for course outcomes (2026-12-29; FR-EXM-28, FR-EXM-13)
+
+**Question**
+
+FR-EXM-28 links questions of the final paper to course outcomes, but examiners enter only one mark per script. Where do the marks per question come from?
+
+**Claude's proposed answer**
+
+The course teacher, as the first examiner, may also enter the marks of the linked questions. They serve only the outcomes and never change a grade. Designed this way in EXM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-63
+
+Who approves a medical case (2026-12-29; BR-24, FR-STU-09)
+
+**Question**
+
+A student who missed all semester-final examinations for illness may take readmission with an "approved medical case". Who approves it?
+
+**Claude's proposed answer**
+
+The Department Coordinator enters the medical certificate and the Department Chairman decides, as for an excused absence (FR-ACA-13). Designed this way in STU2 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-64
+
+Which readmissions count toward the limit of two (2026-12-29; BR-24)
+
+**Question**
+
+A student may be readmitted at most twice. Do a readmission for illness and one after a suspension count as well?
+
+**Claude's proposed answer**
+
+Yes, all of them, because BR-24 makes no exception. Designed this way in STU2 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-65
+
+Who records the conferment of degrees (2026-12-29; BR-44, FR-STU-21)
+
+**Question**
+
+The Syndicate confers the degree, and the status becomes Alumni. BR-44 gives the Controller only the status Graduated. Who records the conferment?
+
+**Claude's proposed answer**
+
+The Registrar, because BR-44 gives every status except Graduated to the Registrar. Designed this way in STU2 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-66
+
+What a retake changes in the published GPA (2026-12-29; BR-18, BR-19, FR-EXM-18)
+
+**Question**
+
+A student passes a course in a retake. BR-18 leaves the old F out of GPA and CGPA. Does the published GPA of the old semester change, or only the CGPA from now on?
+
+**Claude's proposed answer**
+
+The GPA of the old semester gets a new version with the new grade, and the version from before stays in the history. The CGPA changes from the semester of the retake on. Designed this way in EXM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-67
+
+Retake after the mark scheme changed (2026-12-29; BR-19, FR-EXM-11)
+
+**Question**
+
+In-course marks carry forward to a retake. What happens when the department changed the scheme in between, for example from 40 in-course marks and a paper of 60 to 50 and 50?
+
+**Claude's proposed answer**
+
+The mark of the new paper is scaled to the maximum that it had in the first attempt, so that the total is again out of 100. Designed this way in EXM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-68
+
+One new course for two failed old courses (2026-12-29; FR-ACA-04, BR-19, BR-24)
+
+**Question**
+
+After a readmission, one course of the new curriculum may be the equivalent of two old courses that the student failed. Does the student sit the paper once or twice?
+
+**Claude's proposed answer**
+
+Once, with one fee, and the mark counts for both old courses. Designed this way in EXM1 until answered
 
 **Answer (product owner)**
 

@@ -180,7 +180,7 @@
 
 ### Examination and Results — `docs/requirements/04-examination-results.md`
 
-- [ ] **SCHEMA EXM1** Design the tables for examination events, committees, duties, entry forms, holds, sittings, seats, marks, results, scales, cases, issued documents (FR-WEB-09) in `docs/database/schema/04-examination-results.md` → **stop and wait for approval** of `EXM1` in `docs/database/approvals.md`
+- [ ] **SCHEMA EXM1** Design the tables for examination events, committees, duties, entry forms, holds, sittings, seats, marks, results, scales, cases, issued documents (FR-WEB-09) in `docs/database/schema/04-examination-results.md` → **stop and wait for approval** of `EXM1` in `docs/database/approvals.md` (design ready, waiting for approval)
 - [ ] **FR-EXM-01** (M) Only the Controller shall create examination events (semester-final, special examination) inside…
 - [ ] **FR-EXM-02** (M) Record each Examination Committee (BR-30)
 - [ ] **FR-EXM-03** (M) The committee chairman shall assign, per course, 2 question setters, the first and second…
