@@ -80,6 +80,8 @@ row in the chart and a block at the end, in the same form.
 | [Q-66](#q-66) | What a retake changes in the published GPA                   | Open                  |
 | [Q-67](#q-67) | Retake after the mark scheme changed                         | Open                  |
 | [Q-68](#q-68) | One new course for two failed old courses                    | Open                  |
+| [Q-69](#q-69) | Merit positions when some students graduate later            | Open                  |
+| [Q-70](#q-70) | Readmission that runs past the 7-year limit                  | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -1658,6 +1660,46 @@ After a readmission, one course of the new curriculum may be the equivalent of t
 **Claude's proposed answer**
 
 Once, with one fee, and the mark counts for both old courses. Designed this way in EXM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-69
+
+Merit positions when some students graduate later (2026-12-29; BR-26, FR-EXM-27)
+
+**Question**
+
+BR-26 ranks the graduates of a batch who graduate with that batch. Some students of the batch finish their clearance or a special examination later. Are they ranked too, although the first list is already published?
+
+**Claude's proposed answer**
+
+Yes, if they had no readmission. The merit list carries its date, and a later graduate may move others down. Designed this way in STU2 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-70
+
+Readmission that runs past the 7-year limit (2026-12-29; BR-02, BR-24, BR-44)
+
+**Question**
+
+A student asks for readmission, but the repeated semesters would end after the 7 years. Is the readmission refused, or allowed until the limit is reached?
+
+**Claude's proposed answer**
+
+Allowed, with a warning to the Registrar. The studentship is cancelled only when the limit is reached (BR-44). Designed this way in STU2 until answered
 
 **Answer (product owner)**
 

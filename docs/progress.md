@@ -217,7 +217,7 @@
 
 ### Student Management: readmission, clearance, graduation — `docs/requirements/02-student-management.md`
 
-- [ ] **SCHEMA STU2** Design the tables for readmission, suspension, withdrawal, clearance, document requests, graduation in `docs/database/schema/02-student-management.md` → **stop and wait for approval** of `STU2` in `docs/database/approvals.md`
+- [ ] **SCHEMA STU2** Design the tables for readmission, suspension, withdrawal, clearance, document requests, graduation in `docs/database/schema/02-student-management.md` → **stop and wait for approval** of `STU2` in `docs/database/approvals.md` (design ready, waiting for approval)
 - [ ] **FR-STU-07** (M) Support readmission (BR-24)
 - [ ] **FR-STU-08** (M) After each Semester 2 result, the system shall run the promotion check (BR-23) and list the…
 - [ ] **FR-STU-09** (M) Students who are dis-collegiate (BR-11), or who did not sit a semester’s examinations because of…

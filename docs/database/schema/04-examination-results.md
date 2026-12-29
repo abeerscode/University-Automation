@@ -766,7 +766,7 @@ Seed data: none.
 - **A readmission** gives each repeated semester a new version with the status Cancelled, which keeps the old points for the history. Grade sheets, transcripts and the promotion check leave it out, so a repeated semester appears once.
 - **A retake, improvement or special examination** changes the GPA of the semester in which the course was studied: that semester gets a new version with the cause Retake, and the new CGPA stands in the row of the semester of the
   examination (open point 11).
-- Merit positions (BR-26) are computed from the CGPA and the total marks and are not stored here; the graduation list of STU2 keeps them.
+- Merit positions (BR-26) are computed from the CGPA and the total marks of the graduates (STU2) and are not stored.
 
 ### exm.CgpaDifference
 
