@@ -134,6 +134,30 @@ public class StudentRecordServiceTests
     }
 
     [Fact]
+    public async Task FRSTU03_FRSTU06_Each_office_gets_only_the_buttons_that_work_for_it()
+    {
+        _matrix.Add(Grant(Roles.Registrar, RoleScopeType.University, Permissions.StudentStatusChange));
+        _matrix.Add(Grant(Roles.DepartmentCoordinator, RoleScopeType.Department, Permissions.StudentView));
+        _matrix.Add(Grant(Roles.DepartmentCoordinator, RoleScopeType.Department, Permissions.StudentSectionChange));
+        var joined = new DateOnly(2024, 1, 8);
+        _statuses.Add(new StudentStatusHistory { Id = 1, StudentId = Migrated, NewStatus = StudentStatus.Active, EffectiveDate = joined });
+        _statuses.Add(new StudentStatusHistory { Id = 2, StudentId = Migrated, OldStatus = StudentStatus.Active, NewStatus = StudentStatus.Expelled, EffectiveDate = joined });
+        _students[0].Status = StudentStatus.Expelled;
+
+        Be(new HeldRole(Roles.Registrar));
+        var rights = (await _service.GetAsync(Migrated, Token)).Rights;
+        Assert.Equal((false, true, true, false, false), (rights.MayChangeStatus, rights.MayCorrectStatus, rights.MayTakeBackStatus, rights.MayChangeSection, rights.MayCorrectSection));
+        Assert.Equal([(false, false), (true, false)], (await _service.SearchAsync(new StudentSearchRequest(DepartmentId: Cse), Token)).Items
+            .OrderBy(s => s.StudentId).Select(s => (s.MayChangeStatus, s.MayChangeSection)));
+
+        Be(new HeldRole(Roles.DepartmentCoordinator, Cse));
+        rights = (await _service.GetAsync(Admitted, Token)).Rights;
+        Assert.Equal((false, false, false, true, false), (rights.MayChangeStatus, rights.MayCorrectStatus, rights.MayTakeBackStatus, rights.MayChangeSection, rights.MayCorrectSection));
+        Assert.Equal([(false, false), (false, true)], (await _service.SearchAsync(new StudentSearchRequest(), Token)).Items
+            .OrderBy(s => s.StudentId).Select(s => (s.MayChangeStatus, s.MayChangeSection)));
+    }
+
+    [Fact]
     public async Task NFRPRV01_Who_may_see_the_list_only_gets_no_personal_data()
     {
         Be(new HeldRole(Roles.Accountant));

@@ -204,6 +204,9 @@ Infrastructure/Middleware/             request logging, security headers
 - The student record changes only through `StudentRecordService`. A change needs an approval (type RECO); filling a gap of an
   imported student needs none (`StudentRecordRule`). A query for the students of a department uses `DepartmentStudents`. The audit
   log shows the personal values of a student only to those who may see them (`StudentPersonalData`).
+- `Student.Status` and `Student.SectionId` change only through `StudentStatusService` and `StudentSectionService`, together with the
+  row of the history. `StudentHistory` says which rows stand after corrections, `StudentStatusRule` which change is allowed and by
+  which office, and `SectionSeatKeeper` checks the seats and writes the batch, so that two changes cannot take the last seat.
 - Backups (FR-SEC-13) are made by SQL Server through `IDatabaseBackup`; the files are copied and removed through the port
   `IBackupFiles`. Nothing runs until `Backup__Folder` and `Backup__Certificate` are set. How to set them up and how to recover is in
   `docs/operations/backup-and-restore.md`.

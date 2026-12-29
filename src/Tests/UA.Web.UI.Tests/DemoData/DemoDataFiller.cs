@@ -421,7 +421,7 @@ internal sealed class DemoDataFiller : IAsyncDisposable
         }
     }
 
-    // ---- Students (FR-STU-01, FR-STU-02, FR-SEC-14) ----
+    // ---- Students (FR-STU-01 to FR-STU-03, FR-STU-05, FR-STU-06, FR-SEC-14) ----
 
     /// <summary>
     /// The students of the first batches, brought in with an import file as at the go-live, and then completed by the Registrar.
@@ -441,7 +441,58 @@ internal sealed class DemoDataFiller : IAsyncDisposable
         foreach (var student in DemoStudents.All.Where(s => s.IsComplete))
             await CompleteStudentAsync(registrar, student, year);
         await SetPasswordsAsync(DemoStudents.All.Select(s => (s.IdIn(year), EmailOf(s, year))));
+        await MoveStudentAsync(DemoStudents.All.Single(s => s.Name == DemoStudents.Moved), year);
+        await CancelStudentshipAsync(registrar, DemoStudents.All.Single(s => s.Name == DemoStudents.Cancelled), year);
+        await ExpelByMistakeAsync(registrar, DemoStudents.All.Single(s => s.Name == DemoStudents.ExpelledByMistake), year);
     }
+
+    /// <summary>A section change by the Coordinator, with the approval of the Chairman (FR-STU-06).</summary>
+    private async Task MoveStudentAsync(DemoStudent student, int year)
+    {
+        var coordinator = await AsAsync(DemoPeople.CoordinatorOf(student.Department));
+        var form = await GetAsync<IStudentSectionService, StudentSectionFormDto>(coordinator, s => s.GetFormAsync(student.IdIn(year), _cancellation));
+        if (form.Correctable.Count > 0)
+            return;
+        var referenceNo = await RecordDecisionAsync(await AsAsync(DemoPeople.Registrar), ApprovingBodyCodes.DepartmentChairman, ApprovalTypeCodes.SectionChange,
+            $"Section change of {student.Name}, {student.IdIn(year)}", ownDepartment: student.Department);
+        await RunAsync<IStudentSectionService>(coordinator, s => s.ChangeAsync(new ChangeSectionRequest(
+            new StudentDecisionRequest(form.StudentId, form.RowVersion, referenceNo, "The laboratory group of section B clashes with the treatment times of the student"),
+            form.Others.First(o => !o.IsFull).Id, _today), _cancellation));
+    }
+
+    private async Task CancelStudentshipAsync(Actor registrar, DemoStudent student, int year)
+    {
+        if ((await StatusFormAsync(registrar, student, year)).Status == "Active")
+            await ChangeStatusAsync(registrar, student, year, "StudentshipCancelled", "Registration not completed by the last registration day, readmission refused");
+    }
+
+    /// <summary>A wrong status that was taken back, so that the history shows both entries (BR-42).</summary>
+    private async Task ExpelByMistakeAsync(Actor registrar, DemoStudent student, int year)
+    {
+        var id = student.IdIn(year);
+        if ((await GetAsync<IStudentRecordService, StudentDto>(registrar, s => s.GetAsync(id, _cancellation))).History.Any(h => h.New == "Expelled" && h.IsCorrected))
+            return;
+        if ((await StatusFormAsync(registrar, student, year)).Status == "Active")
+            await ChangeStatusAsync(registrar, student, year, "Expelled", "Decision on an unfair means case");
+        var decision = await DecisionAsync(registrar, student, year, "Entered for the wrong student: the decision names another roll");
+        await RunAsync<IStudentStatusService>(registrar, s => s.TakeBackAsync(new TakeBackStatusRequest(decision, null, null), _cancellation));
+    }
+
+    private async Task ChangeStatusAsync(Actor registrar, DemoStudent student, int year, string status, string reason)
+    {
+        var decision = await DecisionAsync(registrar, student, year, reason);
+        await RunAsync<IStudentStatusService>(registrar, s => s.ChangeAsync(new StudentStatusRequest(decision, status, _today, null, null, null), _cancellation));
+    }
+
+    private async Task<StudentDecisionRequest> DecisionAsync(Actor registrar, DemoStudent student, int year, string reason)
+    {
+        var referenceNo = await RecordDecisionAsync(registrar, "REG", ApprovalTypeCodes.StudentStatusChange, $"Status of {student.Name}, {student.IdIn(year)}",
+            departments: [_departments[student.Department]]);
+        return new StudentDecisionRequest(student.IdIn(year), (await StatusFormAsync(registrar, student, year)).RowVersion, referenceNo, reason);
+    }
+
+    private Task<StudentStatusFormDto> StatusFormAsync(Actor registrar, DemoStudent student, int year) =>
+        GetAsync<IStudentStatusService, StudentStatusFormDto>(registrar, s => s.GetFormAsync(student.IdIn(year), _cancellation));
 
     private static string EmailOf(DemoStudent student, int year) => $"{student.IdIn(year)}@example.com";
 

@@ -9,4 +9,5 @@ public static class NotificationEventCodes
     public const string PasswordResetRequested = "SEC.PasswordResetRequested";
     public const string VerificationCode = "SEC.VerificationCode";
     public const string NoticePublished = "SEC.NoticePublished";
+    public const string StudentStatusChanged = "STU.StatusChanged";
 }

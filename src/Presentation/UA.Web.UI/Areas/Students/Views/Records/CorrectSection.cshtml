@@ -1,0 +1,36 @@
+@model CorrectSectionViewModel
+@inject IStudentSectionService Sections
+@{
+    var entries = (await Sections.GetFormAsync(Model.Id, Context.RequestAborted)).Correctable
+        .Select(e => new SelectListItem($"Section {e.Section}, from {DisplayText.Show(e.StartDate)}", e.Id.ToString(CultureInfo.InvariantCulture)));
+    var title = "Correct the date of a section change";
+    ViewData["Title"] = title;
+    var details = Url.Action("Details", new { id = Model.Id, tab = StudentDetailsViewModel.History });
+    var top = new PageTopViewModel(title).Under("Students", Url.Action("Index", "Home")).Under("Student records", Url.Action("Index")).Under(Model.PersonName ?? Model.Id, details);
+}
+
+<partial name="_PageTop" model="top" />
+<form asp-action="CorrectSection" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <partial name="_ChangeKeys" model="Model" />
+    <p>A new entry with the right date takes the place of the wrong one, which stays in the history. If the section itself is wrong, change the section instead.</p>
+    <div class="mb-3">
+        <label asp-for="EntryId" class="form-label"></label>
+        <select asp-for="EntryId" asp-items="entries" class="form-select"><option value="">Choose an entry</option></select>
+        <span asp-validation-for="EntryId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="StartDate" class="form-label"></label>
+        <input asp-for="StartDate" class="form-control" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
+    </div>
+    <partial name="_DecisionFields" model="Model" view-data='new ViewDataDictionary(ViewData) { ["ApprovalType"] = "Section change (SECT), given by the Department Chairman" }' />
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Correct the date</button>
+        <a class="btn btn-link" href="@details">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

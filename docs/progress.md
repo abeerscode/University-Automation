@@ -2,13 +2,13 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**█████░░░░░░░░░░░░░░░ 27% done** (49 of 180 items, 15 blocked)
+**█████░░░░░░░░░░░░░░░ 28% done** (52 of 180 items, 15 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 81% | 36 of 44 | 5 |
-| Release 2: Academics and fees | █░░░░░░░░░░░░░░░░░░░ 8% | 4 of 48 | 0 |
+| Release 2: Academics and fees | ██░░░░░░░░░░░░░░░░░░ 14% | 7 of 48 | 0 |
 | Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
@@ -106,10 +106,10 @@
 - [x] **SCHEMA STU1** Design the tables for students, status and batch/section history in `docs/database/schema/02-student-management.md` → **stop and wait for approval** of `STU1` in `docs/database/approvals.md`
 - [x] **FR-STU-01** (M) Keep the student record (page Students → Student records; the students of new batches come with FR-ADM-02)
 - [x] **FR-STU-02** (M) Every student shall have a permanent ID and roll (BR-04) that never change
-- [ ] **FR-STU-03** (M) Manage the statuses of BR-44
+- [x] **FR-STU-03** (M) Manage the statuses of BR-44 (Student records → Change status: Suspended, Studentship cancelled and Expelled, corrections and taking back; readmission, return, withdrawal, graduation and conferment are entered in their own steps, FR-STU-07 to FR-STU-12, FR-STU-20 and FR-STU-21)
 - [ ] **FR-STU-04** (M) A student who is not Active shall get no registration, no new semester dues and no exam entry
-- [ ] **FR-STU-05** (M) Keep the admission batch, the current batch, the current section and every move, with dates and…
-- [ ] **FR-STU-06** (M) Only the Department Coordinator shall change a section, outside readmission placement, with the…
+- [x] **FR-STU-05** (M) Keep the admission batch, the current batch, the current section and every move, with dates and…
+- [x] **FR-STU-06** (M) Only the Department Coordinator shall change a section, outside readmission placement, with the… (Student records → Change section; Q-56)
 - [ ] **FR-STU-15** (M) The student portal shall show
 - [x] **FR-STU-17** (M) List and search students by ID, name, department, batch, section, year-semester and status
 

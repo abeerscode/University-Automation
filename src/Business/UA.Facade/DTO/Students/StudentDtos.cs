@@ -15,8 +15,11 @@ public sealed record StudentSearchRequest(
 /// <param name="YearSemester">For example "3-1"; null when the student is not enrolled or has finished the last semester.</param>
 /// <param name="ExpectedReturn">For example "2027, semester 1", for a student who awaits readmission or is suspended (FR-STU-04).</param>
 /// <param name="MayEdit">Whether the user may change the record.</param>
+/// <param name="MayChangeStatus">Whether the user may enter a decision that changes the status (FR-STU-03).</param>
+/// <param name="MayChangeSection">Whether the user may move the student to another section (FR-STU-06).</param>
 public sealed record StudentListItemDto(
-    string StudentId, string Name, string Program, int Batch, string Section, string? YearSemester, string Status, string? ExpectedReturn, bool MayEdit);
+    string StudentId, string Name, string Program, int Batch, string Section, string? YearSemester, string Status, string? ExpectedReturn, bool MayEdit,
+    bool MayChangeStatus, bool MayChangeSection);
 
 /// <summary>What the user may filter by.</summary>
 /// <param name="MayFindGaps">Whether the user may see the personal data, so also what is missing of it.</param>
@@ -24,10 +27,11 @@ public sealed record StudentFilterChoicesDto(
     IReadOnlyList<DepartmentDto> Departments, IReadOnlyList<int> Batches, IReadOnlyList<string> Sections, bool MayFindGaps, bool MayExport);
 
 /// <summary>One student. The personal data is null for a user who may see only the header (NFR-PRV-01).</summary>
+/// <param name="SuspendedUntil">The last day of the suspension of a suspended student.</param>
 /// <param name="StudyLimit">The last day of the 7 years (BR-02), also printed on the ID card.</param>
 public sealed record StudentDto(
     string StudentId, string RowVersion, string NameEnglish, string DepartmentName, string Program, int AdmissionBatch, int Batch, string Section,
-    string Status, string? YearSemester, string? ExpectedReturn, DateOnly StudyLimit, bool HasPhoto, bool IsMigrated,
+    string Status, string? YearSemester, string? ExpectedReturn, DateOnly? SuspendedUntil, DateOnly StudyLimit, bool HasPhoto, bool IsMigrated,
     StudentPersonalDto? Personal, IReadOnlyList<StudentHistoryEntryDto> History, StudentRightsDto Rights);
 
 /// <param name="IdentityNumberType">Which number is stored. The number itself comes only from <c>ShowIdentityNumberAsync</c>.</param>
@@ -56,14 +60,24 @@ public sealed record ChangedValueDto(string? Of, string Field, string? Old, stri
 
 /// <summary>A change of the status or of the batch and section.</summary>
 /// <param name="Old">Null for the first entry.</param>
-/// <param name="IsCorrected">True when a later entry replaces it.</param>
+/// <param name="IsCorrected">True when a later entry replaces it or takes it back.</param>
+/// <param name="SuspendedUntil">The last day of a suspension.</param>
+/// <param name="ExpectedReturn">For example "2027, semester 1".</param>
 public sealed record StudentHistoryEntryDto(
-    DateTimeOffset EnteredAt, string EnteredBy, DateOnly From, string? Old, string New, string? Reason, string? ReferenceNo, bool IsCorrected);
+    DateTimeOffset EnteredAt, string EnteredBy, DateOnly From, string? Old, string New, string? Reason, string? ReferenceNo, bool IsCorrected,
+    DateOnly? SuspendedUntil = null, string? ExpectedReturn = null);
 
 /// <param name="MayEdit">Whether the user may change the record, which needs the permission to see its personal data as well.</param>
 /// <param name="MaySeeIdentityNumber">There is a number, and the user belongs to the Registrar's office (NFR-PRV-02).</param>
 /// <param name="MayChangeIdentityNumber">Whether the user may enter or change the number.</param>
-public sealed record StudentRightsDto(bool MayEdit, bool MaySeeIdentityNumber, bool MayChangeIdentityNumber);
+/// <param name="MayChangeStatus">Whether the user may enter a decision that changes the status (FR-STU-03).</param>
+/// <param name="MayCorrectStatus">Whether an entry of the status history can be corrected by the user.</param>
+/// <param name="MayTakeBackStatus">Whether the user may take back the last status (BR-42).</param>
+/// <param name="MayChangeSection">Whether the user may move the student to another section (FR-STU-06).</param>
+/// <param name="MayCorrectSection">Whether the user may correct the date of a section change.</param>
+public sealed record StudentRightsDto(
+    bool MayEdit, bool MaySeeIdentityNumber, bool MayChangeIdentityNumber, bool MayChangeStatus = false, bool MayCorrectStatus = false,
+    bool MayTakeBackStatus = false, bool MayChangeSection = false, bool MayCorrectSection = false);
 
 /// <summary>The student and the version that the user saw, with the paper approval of the change (FR-STU-16).</summary>
 /// <param name="ApprovalReferenceNo">May be empty only when the change fills gaps (STU1, open point 5).</param>

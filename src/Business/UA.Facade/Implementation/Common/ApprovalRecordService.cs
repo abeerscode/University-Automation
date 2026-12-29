@@ -7,12 +7,12 @@ using UA.Entities.Administration.Enums;
 using UA.Entities.Faculty;
 using UA.Entities.Faculty.Enums;
 using UA.Entities.Students;
-using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Common;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Rules.Administration;
 using UA.Facade.Rules.Common;
+using UA.Facade.Rules.Students;
 using UA.Framework.Common;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
@@ -117,7 +117,7 @@ internal sealed class ApprovalRecordService(
                 .. curriculumUses.Select(v => $"Curriculum {v.Code}, version {v.VersionNo}, from the batch of {v.EffectiveFromYear}"),
                 .. equivalenceUses.Select(e => $"Course equivalences {e.Code}, version {e.OldVersionNo} to version {e.NewVersionNo}, table {e.VersionNo}"),
                 .. statusUses.Select(h => $"Status of {h.NameEnglish}: {StatusText(h.NewStatus)}, from {Show(h.EffectiveDate)}"),
-                .. studentStatusUses.Select(h => $"Status of student {h.StudentId}: {Words(h.NewStatus)}, from {Show(h.EffectiveDate)}"),
+                .. studentStatusUses.Select(h => $"Status of student {h.StudentId}: {StudentStatusText.Of(h.NewStatus)}, from {Show(h.EffectiveDate)}"),
                 .. placementUses.Select(p => $"Student {p.StudentId}: batch {p.AdmissionYear}, section {p.Name}, from {Show(p.StartDate)}"),
                 .. recordUses.Select(c => $"Record of student {c.StudentId} changed on {Show(DateOnly.FromDateTime(c.CreatedAt.Date))}"),
                 .. authorityUses.Select(c => $"Who may order appointments: {(c.ChangeType == AuthorityChangeType.Add ? "add" : "end")} the {c.Body} for {AppointingAuthorityRule.Describe(c.AppointmentKind, c.Role)}, {(c.Status == AuthorityChangeStatus.Pending ? "waiting" : c.Status.ToString().ToLowerInvariant())}")],
@@ -129,12 +129,6 @@ internal sealed class ApprovalRecordService(
                     .DefaultIfEmpty("Not used yet").Last()))]);
 
         static string Show(DateOnly date) => date.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
-        static string Words(StudentStatus status) => status switch
-        {
-            StudentStatus.AwaitingReadmission => "Awaiting readmission",
-            StudentStatus.StudentshipCancelled => "Studentship cancelled",
-            _ => status.ToString()
-        };
         static string StatusText(EmployeeStatus status) => status == EmployeeStatus.OnLeave ? "On leave" : status.ToString();
     }
 

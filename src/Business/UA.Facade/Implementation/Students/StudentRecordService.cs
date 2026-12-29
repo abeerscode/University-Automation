@@ -46,8 +46,10 @@ internal sealed class StudentRecordService(
         var page = ListPaging.PageFor(request.PageNumber, total);
         var edit = await access.FindScopeAsync(Permissions.StudentEdit, cancellationToken);
         var see = await access.FindScopeAsync(Permissions.StudentPersonalDataView, cancellationToken); // the forms show the personal data
+        var change = await access.FindScopeAsync(Permissions.StudentStatusChange, Roles.Registrar, cancellationToken);
+        var move = await access.FindScopeAsync(Permissions.StudentSectionChange, Roles.DepartmentCoordinator, cancellationToken);
         var items = await ToItemsAsync(query.OrderBy(s => s.StudentId).Skip((page - 1) * ListPaging.PageSize).Take(ListPaging.PageSize),
-            mayEdit: id => edit.Covers(id) && see.Covers(id), cancellationToken);
+            mayEdit: id => edit.Covers(id) && see.Covers(id), mayChangeStatus: id => change.Covers(id), mayMove: id => move.Covers(id), cancellationToken);
         return new PagedResult<StudentListItemDto>(items, page, ListPaging.PageSize, total);
     }
 
@@ -59,7 +61,7 @@ internal sealed class StudentRecordService(
         await exporter.CheckAsync(Permissions.StudentExport, request.DepartmentId ?? (scope.IsUniversityWide ? null : scope.DepartmentIds.Cast<int?>().FirstOrDefault()), format,
             await query.CountAsync(cancellationToken), cancellationToken);
 
-        var items = await ToItemsAsync(query.OrderBy(s => s.StudentId), mayEdit: _ => false, cancellationToken);
+        var items = await ToItemsAsync(query.OrderBy(s => s.StudentId), mayEdit: _ => false, mayChangeStatus: _ => false, mayMove: _ => false, cancellationToken);
         var filters = await FiltersInWordsAsync(request, scope, cancellationToken);
         var table = new ExportTable("Students", "students", [filters, exporter.ExportedOn()],
             [
@@ -94,7 +96,7 @@ internal sealed class StudentRecordService(
         var student = await students.Query().AsNoTracking().Include(s => s.UserAccount).Include(s => s.AdmissionBatch)
             .Include(s => s.Section).ThenInclude(s => s.Batch).ThenInclude(b => b.Program).ThenInclude(p => p.Department)
             .Include(s => s.PriorExams).ThenInclude(e => e.Subjects)
-            .AsSplitQuery().SingleOrDefaultAsync(s => s.StudentId == studentId, cancellationToken) ?? throw NotFound();
+            .AsSplitQuery().SingleOrDefaultAsync(s => s.StudentId == studentId, cancellationToken) ?? throw StudentQueries.NotFound();
         var batch = student.Section.Batch;
         var departmentId = batch.Program.DepartmentId;
         await access.RequireForAsync(Permissions.StudentView, departmentId, cancellationToken);
@@ -115,14 +117,33 @@ internal sealed class StudentRecordService(
         var maximumYears = await parameters.GetIntAsync(ParameterCodes.MaximumDurationYears, departmentId, new DateOnly(admissionYear, 1, 1), cancellationToken);
         var isRegistrar = (await access.FindScopeAsync(Permissions.StudentIdentityNumberView, Roles.Registrar, cancellationToken)).Covers(departmentId);
         var mayEdit = maySee && await access.MayAsync(Permissions.StudentEdit, departmentId, cancellationToken);
+        var inForce = StudentHistory.StatusInForce(statusRows);
         return new StudentDto(
             student.StudentId, Convert.ToBase64String(student.RowVersion), student.NameEnglish, batch.Program.Department.Name, batch.Program.Code,
             admissionYear, batch.AdmissionYear, student.Section.Name, student.Status.ToString(),
-            YearSemesterOf(student.Status, batch.AdmissionYear), ReturnOf(StudentHistory.StatusInForce(statusRows)),
+            YearSemesterOf(student.Status, batch.AdmissionYear), ReturnOf(inForce), inForce?.SuspendedUntil,
             StudyLimit.LastDay(admissionYear, maximumYears), student.PhotoDocumentId is not null, student.ImportBatchId is not null,
             maySee ? await ToPersonalAsync(student, changeRows, WriterOf, cancellationToken) : null,
             [.. HistoryOf(statusRows, placementRows, maySee, WriterOf)],
-            new StudentRightsDto(mayEdit, isRegistrar && student.IdentityNumberCiphertext is not null, mayEdit && isRegistrar));
+            await RightsAsync());
+
+        async Task<StudentRightsDto> RightsAsync()
+        {
+            var byRegistrar = (await access.FindScopeAsync(Permissions.StudentStatusChange, Roles.Registrar, cancellationToken)).Covers(departmentId);
+            var byController = (await access.FindScopeAsync(Permissions.StudentStatusChange, Roles.ControllerOfExaminations, cancellationToken)).Covers(departmentId);
+            var byCoordinator = (await access.FindScopeAsync(Permissions.StudentSectionChange, Roles.DepartmentCoordinator, cancellationToken)).Covers(departmentId);
+            var isMigrated = student.ImportBatchId is not null;
+            return new StudentRightsDto(
+                mayEdit, isRegistrar && student.IdentityNumberCiphertext is not null, mayEdit && isRegistrar,
+                byRegistrar && StudentStatusRule.NextByDecision(student.Status).Count > 0,
+                statusRows.Any(r => StudentStatusRule.IsCorrectable(statusRows, r, isMigrated)
+                    && (IsOfUser(r.NewStatus) || ((byRegistrar || byController) && StudentStatusRule.MayCorrectStatusItself(statusRows, r, isMigrated)))),
+                inForce is not null && StudentStatusRule.FindReversalProblem(statusRows) is null && IsOfUser(inForce.NewStatus),
+                byCoordinator && SectionChangeRule.MayMove(student.Status),
+                byCoordinator && placementRows.Any(p => SectionChangeRule.IsCorrectable(placementRows, p)));
+
+            bool IsOfUser(StudentStatus status) => StudentStatusRule.OfficeFor(status) == Roles.Registrar ? byRegistrar : byController;
+        }
 
         string WriterOf(int? id) => id is { } writer ? writers.GetValueOrDefault(writer, "System") : "System";
     }
@@ -130,7 +151,7 @@ internal sealed class StudentRecordService(
     public async Task<string> ShowIdentityNumberAsync(string studentId, CancellationToken cancellationToken = default)
     {
         await RequireRegistrarAsync(cancellationToken);
-        var student = await students.Query().AsNoTracking().SingleOrDefaultAsync(s => s.StudentId == studentId, cancellationToken) ?? throw NotFound();
+        var student = await students.Query().AsNoTracking().SingleOrDefaultAsync(s => s.StudentId == studentId, cancellationToken) ?? throw StudentQueries.NotFound();
         if (student.IdentityNumberCiphertext is not { } encrypted)
             throw new NotFoundException("This student has no NID or birth registration number in the system yet.");
 
@@ -357,7 +378,8 @@ internal sealed class StudentRecordService(
         return query.Where(s => own.Contains(s.Section.Batch.Program.DepartmentId));
     }
 
-    private async Task<List<StudentListItemDto>> ToItemsAsync(IQueryable<Student> query, Func<int, bool> mayEdit, CancellationToken cancellationToken)
+    private async Task<List<StudentListItemDto>> ToItemsAsync(
+        IQueryable<Student> query, Func<int, bool> mayEdit, Func<int, bool> mayChangeStatus, Func<int, bool> mayMove, CancellationToken cancellationToken)
     {
         var rows = await query.Select(s => new
         {
@@ -368,7 +390,8 @@ internal sealed class StudentRecordService(
         return
         [
             .. rows.Select(s => new StudentListItemDto(s.StudentId, s.NameEnglish, s.Code, s.AdmissionYear, s.Name, YearSemesterOf(s.Status, s.AdmissionYear),
-                s.Status.ToString(), ReturnOf(StudentHistory.StatusInForce([.. returns[s.StudentId]])), mayEdit(s.DepartmentId)))
+                s.Status.ToString(), ReturnOf(StudentHistory.StatusInForce([.. returns[s.StudentId]])), mayEdit(s.DepartmentId),
+                StudentStatusRule.NextByDecision(s.Status).Count > 0 && mayChangeStatus(s.DepartmentId), SectionChangeRule.MayMove(s.Status) && mayMove(s.DepartmentId)))
         ];
     }
 
@@ -392,29 +415,19 @@ internal sealed class StudentRecordService(
         return string.Join(", ", parts) + ".";
     }
 
-    /// <summary>The tracked row, marked as changed so that its RowVersion moves with every change of the record.</summary>
     private async Task<(Student Student, int DepartmentId)> LoadForChangeAsync(RecordChangeRequest change, CancellationToken cancellationToken)
     {
-        var departmentId = await DepartmentOfAsync(change.StudentId, cancellationToken);
+        var departmentId = await students.DepartmentOfAsync(change.StudentId, cancellationToken);
         await access.RequireForAsync(Permissions.StudentPersonalDataView, departmentId, cancellationToken);
         await access.RequireForAsync(Permissions.StudentEdit, departmentId, cancellationToken);
-        var student = await students.Query().SingleAsync(s => s.StudentId == change.StudentId, cancellationToken);
-        if (Convert.ToBase64String(student.RowVersion) != change.RowVersion)
-            throw new ConcurrencyException();
-        students.Update(student);
-        return (student, departmentId);
+        return (await students.LoadForChangeAsync(change.StudentId, change.RowVersion, cancellationToken), departmentId);
     }
 
     private async Task<Student> RequireVisibleAsync(string studentId, string permission, CancellationToken cancellationToken)
     {
-        await access.RequireForAsync(permission, await DepartmentOfAsync(studentId, cancellationToken), cancellationToken);
+        await access.RequireForAsync(permission, await students.DepartmentOfAsync(studentId, cancellationToken), cancellationToken);
         return await students.Query().AsNoTracking().SingleAsync(s => s.StudentId == studentId, cancellationToken);
     }
-
-    /// <summary>The department of the present batch, which decides who may see and change the student.</summary>
-    private async Task<int> DepartmentOfAsync(string studentId, CancellationToken cancellationToken) =>
-        await students.Query().Where(s => s.StudentId == studentId).Select(s => (int?)s.Section.Batch.Program.DepartmentId).SingleOrDefaultAsync(cancellationToken)
-        ?? throw NotFound();
 
     /// <summary>NFR-PRV-02: the permission matrix alone is not enough here, the office of the Registrar itself is needed.</summary>
     private Task RequireRegistrarAsync(CancellationToken cancellationToken) =>
@@ -498,7 +511,7 @@ internal sealed class StudentRecordService(
     {
         var ofStatus = statusRows.Select(h => new StudentHistoryEntryDto(h.CreatedAt, writerOf(h.CreatedBy), h.EffectiveDate,
             h.OldStatus is null ? null : h.OldStatus.ToString(), h.NewStatus.ToString(), showReason ? h.Reason : null, h.ApprovalRecord?.ReferenceNo,
-            statusRows.Any(o => o.CorrectsId == h.Id || o.ReversesId == h.Id)));
+            statusRows.Any(o => o.CorrectsId == h.Id || o.ReversesId == h.Id), h.SuspendedUntil, ReturnOf(h)));
         var ofPlacement = placementRows.Select(p => new StudentHistoryEntryDto(p.CreatedAt, writerOf(p.CreatedBy), p.StartDate,
             placementRows.Where(o => o.Id < p.Id && o.CorrectsId is null).MaxBy(o => o.Id) is { } before && p.CorrectsId is null ? PlaceOf(before) : null, PlaceOf(p),
             showReason ? p.Reason : null, p.ApprovalRecord?.ReferenceNo, placementRows.Any(o => o.CorrectsId == p.Id)));
@@ -542,6 +555,4 @@ internal sealed class StudentRecordService(
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     private static BusinessRuleException Refuse(string message) => new(RuleId, message);
-
-    private static NotFoundException NotFound() => new("There is no student with this ID. Search for the student in the list.");
 }

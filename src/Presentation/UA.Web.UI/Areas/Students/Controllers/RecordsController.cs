@@ -11,13 +11,13 @@ using UA.Web.UI.Models;
 namespace UA.Web.UI.Areas.Students.Controllers;
 
 /// <summary>
-/// The student records (FR-STU-01, FR-STU-02, FR-STU-17). The pages hold personal data, so no browser or proxy keeps them. The long
+/// The student records (FR-STU-01, FR-STU-02, FR-STU-17), with the status and the section (FR-STU-03, FR-STU-05, FR-STU-06). The pages hold personal data, so no browser or proxy keeps them. The long
 /// form of the profile has the steps Person, Addresses and Contacts, each saved on its own (UI-55).
 /// </summary>
 [Area("Students")]
 [Authorize(Policy = Permissions.StudentView)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class RecordsController(IStudentRecordService records) : Controller
+public class RecordsController(IStudentRecordService records, IStudentStatusService statuses, IStudentSectionService sections) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(StudentListViewModel model, CancellationToken cancellationToken)
@@ -236,6 +236,108 @@ public class RecordsController(IStudentRecordService records) : Controller
 
         await records.HideDocumentAsync(model.ToChange(), model.DocumentId, cancellationToken);
         return Done(model.Id, "The document is taken off the record.", StudentDetailsViewModel.Files);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = Permissions.StudentStatusChange)]
+    public async Task<IActionResult> Status(string id, CancellationToken cancellationToken) =>
+        View(For(new StudentStatusViewModel(), await statuses.GetFormAsync(id, cancellationToken)));
+
+    [HttpPost]
+    [Authorize(Policy = Permissions.StudentStatusChange)]
+    public async Task<IActionResult> Status(StudentStatusViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        await statuses.ChangeAsync(model.ToRequest(), cancellationToken);
+        return Done(model.Id, "The status is changed.", StudentDetailsViewModel.History);
+    }
+
+    /// <param name="id">The student.</param>
+    /// <param name="entryId">The entry to correct; the newest when it is left out.</param>
+    /// <param name="cancellationToken">Ends the queries.</param>
+    [HttpGet]
+    [Authorize(Policy = Permissions.StudentStatusChange)]
+    public async Task<IActionResult> CorrectStatus(string id, int? entryId, CancellationToken cancellationToken)
+    {
+        var form = await statuses.GetFormAsync(id, cancellationToken);
+        var entry = form.Correctable.FirstOrDefault(e => entryId is null || e.Id == entryId)
+            ?? throw new NotFoundException("There is no entry that you can correct here. Open the student again.");
+        return View(For(CorrectStudentStatusViewModel.For(entry), form));
+    }
+
+    [HttpPost]
+    [Authorize(Policy = Permissions.StudentStatusChange)]
+    public async Task<IActionResult> CorrectStatus(CorrectStudentStatusViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        await statuses.CorrectAsync(new CorrectStudentStatusRequest(model.EntryId, model.ToRequest()), cancellationToken);
+        return Done(model.Id, "The entry is corrected. The wrong one stays in the history.", StudentDetailsViewModel.History);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = Permissions.StudentStatusChange)]
+    public async Task<IActionResult> TakeBackStatus(string id, CancellationToken cancellationToken) =>
+        View(For(new TakeBackStatusViewModel(), await statuses.GetFormAsync(id, cancellationToken)));
+
+    [HttpPost]
+    [Authorize(Policy = Permissions.StudentStatusChange)]
+    public async Task<IActionResult> TakeBackStatus(TakeBackStatusViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        await statuses.TakeBackAsync(new TakeBackStatusRequest(model.ToDecision(), model.SectionId, model.SectionApprovalReferenceNo), cancellationToken);
+        return Done(model.Id, "The last status is taken back. The earlier one holds again.", StudentDetailsViewModel.History);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = Permissions.StudentSectionChange)]
+    public async Task<IActionResult> Section(string id, CancellationToken cancellationToken) =>
+        View(For(new ChangeSectionViewModel(), await sections.GetFormAsync(id, cancellationToken)));
+
+    [HttpPost]
+    [Authorize(Policy = Permissions.StudentSectionChange)]
+    public async Task<IActionResult> Section(ChangeSectionViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        await sections.ChangeAsync(new ChangeSectionRequest(model.ToDecision(), model.SectionId!.Value, model.StartDate!.Value), cancellationToken);
+        return Done(model.Id, "The section is changed.", StudentDetailsViewModel.History);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = Permissions.StudentSectionChange)]
+    public async Task<IActionResult> CorrectSection(string id, CancellationToken cancellationToken) =>
+        View(For(new CorrectSectionViewModel(), await sections.GetFormAsync(id, cancellationToken)));
+
+    [HttpPost]
+    [Authorize(Policy = Permissions.StudentSectionChange)]
+    public async Task<IActionResult> CorrectSection(CorrectSectionViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        await sections.CorrectDateAsync(new CorrectSectionDateRequest(model.ToDecision(), model.EntryId!.Value, model.StartDate!.Value), cancellationToken);
+        return Done(model.Id, "The date is corrected. The wrong one stays in the history.", StudentDetailsViewModel.History);
+    }
+
+    private static T For<T>(T model, StudentStatusFormDto form)
+        where T : RecordChangeViewModel
+    {
+        (model.Id, model.RowVersion, model.PersonName) = (form.StudentId, form.RowVersion, form.Name);
+        return model;
+    }
+
+    private static T For<T>(T model, StudentSectionFormDto form)
+        where T : RecordChangeViewModel
+    {
+        (model.Id, model.RowVersion, model.PersonName) = (form.StudentId, form.RowVersion, form.Name);
+        return model;
     }
 
     private async Task<(StudentDto Student, StudentPersonalDto Personal)> GetForEditAsync(string id, CancellationToken cancellationToken)

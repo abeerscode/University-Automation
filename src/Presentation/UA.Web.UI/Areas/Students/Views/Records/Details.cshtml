@@ -14,12 +14,23 @@
 }
 
 <partial name="_PageTop" model="top" />
-@if (mayEdit)
+@if (mayEdit || student.Rights.MayChangeStatus || student.Rights.MayChangeSection)
 {
     <div class="d-flex flex-wrap gap-2 mb-3">
-        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@student.StudentId">Edit the profile</a>
-        <a class="btn btn-outline-secondary" asp-action="ChangePicture" asp-route-id="@student.StudentId" asp-route-picture="Photo">@(student.HasPhoto ? "Change the photo" : "Add a photo")</a>
-        <a class="btn btn-outline-secondary" asp-action="ChangePicture" asp-route-id="@student.StudentId" asp-route-picture="Signature">@(student.Personal is { HasSignature: true } ? "Change the signature" : "Add a signature")</a>
+        @if (mayEdit)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@student.StudentId">Edit the profile</a>
+            <a class="btn btn-outline-secondary" asp-action="ChangePicture" asp-route-id="@student.StudentId" asp-route-picture="Photo">@(student.HasPhoto ? "Change the photo" : "Add a photo")</a>
+            <a class="btn btn-outline-secondary" asp-action="ChangePicture" asp-route-id="@student.StudentId" asp-route-picture="Signature">@(student.Personal is { HasSignature: true } ? "Change the signature" : "Add a signature")</a>
+        }
+        @if (student.Rights.MayChangeStatus)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Status" asp-route-id="@student.StudentId">Change the status</a>
+        }
+        @if (student.Rights.MayChangeSection)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Section" asp-route-id="@student.StudentId">Change the section</a>
+        }
     </div>
 }
 @if (student.Personal is { Gaps.Count: > 0 } incomplete)
@@ -35,6 +46,10 @@
         <dl class="row text-break mb-0 flex-grow-1">
             <dt class="col-sm-4 col-lg-3">Student ID</dt><dd class="col-sm-8 col-lg-9">@student.StudentId</dd>
             <dt class="col-sm-4 col-lg-3">Status</dt><dd class="col-sm-8 col-lg-9"><status-label state="@StatusLabels.For(student.Status)">@DisplayText.Words(student.Status)</status-label></dd>
+            @if (student.SuspendedUntil is not null)
+            {
+                <dt class="col-sm-4 col-lg-3">Suspended until</dt><dd class="col-sm-8 col-lg-9">@DisplayText.Show(student.SuspendedUntil)</dd>
+            }
             @if (student.ExpectedReturn is not null)
             {
                 <dt class="col-sm-4 col-lg-3">Expected back</dt><dd class="col-sm-8 col-lg-9">@student.ExpectedReturn</dd>

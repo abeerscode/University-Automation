@@ -46,6 +46,15 @@ internal static class DemoStudents
     public const string Corrected = "Mehedi Hasan Rifat";
     public const string MisspelledMother = "Rahima Khaton";
 
+    /// <summary>From section B to another section of the batch (FR-STU-06).</summary>
+    public const string Moved = "Arnob Saha";
+
+    /// <summary>Active in the import; the studentship was cancelled afterwards (FR-STU-03).</summary>
+    public const string Cancelled = "Saad Bin Amin";
+
+    /// <summary>Expelled by mistake, and taken back (BR-42).</summary>
+    public const string ExpelledByMistake = "Fariha Zaman";
+
     public static IReadOnlyList<DemoStudent> All { get; } =
     [
         new("CSE", 1, "Tahsin Rahman", "তাহসিন রহমান", "Md. Lutfor Rahman", "Shahnaz Parvin", "Male", "B+", "Savar, Dhaka", "Active", true, General),

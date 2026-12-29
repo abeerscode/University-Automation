@@ -67,6 +67,8 @@ row in the chart and a block at the end, in the same form.
 | [Q-53](#q-53) | Who assigns website pages to an editor                       | Open                  |
 | [Q-54](#q-54) | What a website page may contain                              | Open                  |
 | [Q-55](#q-55) | Correcting an order with a line not used yet                 | Open                  |
+| [Q-56](#q-56) | Taking back a status when the old section is full            | Open                  |
+| [Q-57](#q-57) | Same approval reference for a correction                     | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -1385,6 +1387,46 @@ An order names two persons. One has the role already, the other not yet. Then th
 **Claude's proposed answer**
 
 Yes, an unchanged line may stay, so that the record agrees with the paper. The second person still gets no role from this order, because the list is checked again when a role is given. Until answered, the correction is refused while such a line is in it
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-56
+
+Taking back a status when the old section is full (2026-12-29; FR-STU-06, BR-03, STU1)
+
+**Question**
+
+A student was expelled by mistake and the seat in the section was given to somebody else. When the Registrar takes the expulsion back, the student needs another section of the batch. May the Registrar choose it in the same step? FR-STU-06 lets only the Department Coordinator change a section; STU1 says that it happens "in the same step"
+
+**Claude's proposed answer**
+
+Yes, but only when the old section is full, and only with the Chairman's approval of the section change (type SECT). In every other case the Coordinator moves the student. Built this way until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-57
+
+Same approval reference for a correction (2026-12-29; BR-41, BR-42, FR-STU-03)
+
+**Question**
+
+A clerk types a wrong date for a suspension. The paper decision was right. May the correcting entry use the reference number of the same decision, or does it need a new paper? STU1 says that a correction needs its "own" approval reference
+
+**Claude's proposed answer**
+
+The same reference may be used, because the paper has not changed and the entry now agrees with it. A new decision, for example a longer suspension, has its own number. The system cannot tell the two apart, so it accepts any valid reference of the type STAT and always asks for the reason. Built this way until answered
 
 **Answer (product owner)**
 

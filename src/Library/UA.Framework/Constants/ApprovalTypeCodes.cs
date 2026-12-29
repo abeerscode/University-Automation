@@ -10,6 +10,7 @@ public static class ApprovalTypeCodes
     public const string OtherOrder = "ORD";
     public const string ParameterChange = "PAR";
     public const string RoleAssignment = "ROLE";
+    public const string SectionChange = "SECT";
     public const string StudentRecordChange = "RECO";
     public const string StudentStatusChange = "STAT";
 }

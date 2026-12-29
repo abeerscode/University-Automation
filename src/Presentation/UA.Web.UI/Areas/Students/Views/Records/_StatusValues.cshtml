@@ -1,0 +1,31 @@
+@model StudentStatusViewModel
+@* The dates of a status, the same for a new entry and a correction. "FixedStatus" is the status that the form cannot change. *@
+@{
+    var fixedStatus = ViewData["FixedStatus"] as string;
+    var untilRequired = fixedStatus == "Suspended" ? "uas-required" : null;
+    var returnRequired = fixedStatus is "Suspended" or "AwaitingReadmission" ? "uas-required" : null;
+}
+<div class="mb-3">
+    <label asp-for="EffectiveDate" class="form-label"></label>
+    <input asp-for="EffectiveDate" class="form-control" />
+    <span asp-validation-for="EffectiveDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SuspendedUntil" class="form-label @untilRequired"></label>
+    <input asp-for="SuspendedUntil" class="form-control" aria-describedby="until-help" />
+    <span asp-validation-for="SuspendedUntil" class="text-danger"></span>
+    <div id="until-help" class="form-text">Only for a suspension.</div>
+</div>
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="ReturnYear" class="form-label @returnRequired"></label>
+        <input asp-for="ReturnYear" class="form-control" inputmode="numeric" aria-describedby="return-help" />
+        <span asp-validation-for="ReturnYear" class="text-danger"></span>
+        <div id="return-help" class="form-text">Only for a student who is suspended or awaits readmission.</div>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="ReturnSemester" class="form-label @returnRequired"></label>
+        <select asp-for="ReturnSemester" asp-items="StudentChoices.SemesterNumbers" class="form-select"><option value="">None</option></select>
+        <span asp-validation-for="ReturnSemester" class="text-danger"></span>
+    </div>
+</div>

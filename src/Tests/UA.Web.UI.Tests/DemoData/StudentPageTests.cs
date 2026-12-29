@@ -121,6 +121,81 @@ public sealed partial class StudentPageTests(DemoSite demo) : IClassFixture<Demo
         await AssertRefusedAsync(student, Records);
     }
 
+    [Fact]
+    public async Task FRSTU03_The_registrar_changes_corrects_and_takes_back_a_status()
+    {
+        var registrar = await demo.SignInAsync(DemoPeople.Registrar);
+        var student = Student("Tasfia Nawar");
+        var id = student.IdIn(await YearAsync(registrar));
+        var history = $"{Records}/Details/{id}?tab=history";
+        var today = new UA.Framework.Time.DhakaClock().Today;
+        var decision = await RecordAsync(registrar, "REG", "STAT", "9001", student.Name, departmentId: null);
+        (string, string)[] suspension =
+        [
+            ("Status", "Suspended"), ("EffectiveDate", Iso(today)), ("SuspendedUntil", Iso(new DateOnly(today.Year + 1, 6, 30))), ("ReturnYear", Text(today.Year + 1)),
+            ("ReturnSemester", "2"), ("ApprovalReferenceNo", decision), ("Reason", "Unfair means in a class test")
+        ];
+
+        var refused = await registrar.SubmitAsync($"{Records}/Status/{id}", [.. suspension, ("ReturnSemester", "1")]);
+        Assert.Null(Visitor.RedirectOf(refused));
+        Assert.Contains("cannot be back before", await Visitor.TextOf(refused), StringComparison.Ordinal);
+
+        Assert.Equal(history, Visitor.RedirectOf(await registrar.SubmitAsync($"{Records}/Status/{id}", suspension)));
+        Assert.Contains("Expected back", await ReadAsync(registrar, history), StringComparison.Ordinal);
+
+        Assert.Equal(history, Visitor.RedirectOf(await registrar.SubmitAsync($"{Records}/CorrectStatus/{id}", ("SuspendedUntil", Iso(new DateOnly(today.Year + 1, 12, 31))),
+            ("ReturnYear", Text(today.Year + 2)), ("ReturnSemester", "1"), ("ApprovalReferenceNo", decision), ("Reason", "The decision says December"))));
+        Assert.Contains($"until 31 Dec {today.Year + 1}", await ReadAsync(registrar, history), StringComparison.Ordinal);
+
+        Assert.Equal(history, Visitor.RedirectOf(await registrar.SubmitAsync($"{Records}/TakeBackStatus/{id}", ("ApprovalReferenceNo", decision), ("Reason", "Wrong student"))));
+        Assert.Contains(id, await FindAsync(registrar, "Status=Active&Text=tasfia"));
+        Assert.Contains("There is no status that you can take back", await ReadAsync(registrar, $"{Records}/TakeBackStatus/{id}"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FRSTU06_The_coordinator_moves_a_student_and_corrects_the_date()
+    {
+        var registrar = await demo.SignInAsync(DemoPeople.Registrar);
+        var student = Student("Rifat Mahmud");
+        var id = student.IdIn(await YearAsync(registrar));
+        await AssertRefusedAsync(registrar, $"{Records}/Section/{id}");
+
+        var coordinator = await demo.SignInAsync(DemoPeople.CoordinatorOf("ENG"));
+        await AssertRefusedAsync(coordinator, $"{Records}/Status/{id}");
+        await AssertRefusedAsync(coordinator, $"{Records}/Section/{Student(DemoStudents.Moved).IdIn(await YearAsync(registrar))}"); // of another department
+        var page = await ReadAsync(coordinator, $"{Records}/Section/{id}");
+        var section = SectionOption().Match(page);
+        var approval = await RecordAsync(registrar, "CHR", "SECT", "9001", student.Name, DepartmentOption().Match(await ReadAsync(registrar, "/Administration/Approvals/Create")).Groups[1].Value);
+        var today = new UA.Framework.Time.DhakaClock().Today;
+        var history = $"{Records}/Details/{id}?tab=history";
+
+        Assert.Equal(history, Visitor.RedirectOf(await coordinator.SubmitAsync($"{Records}/Section/{id}",
+            ("SectionId", section.Groups[1].Value), ("StartDate", Iso(today)), ("ApprovalReferenceNo", approval), ("Reason", "Laboratory group"))));
+        Assert.Contains($"section {section.Groups[2].Value}", await ReadAsync(coordinator, history), StringComparison.Ordinal);
+
+        var form = await ReadAsync(coordinator, $"{Records}/CorrectSection/{id}");
+        Assert.Equal(history, Visitor.RedirectOf(await coordinator.SubmitAsync($"{Records}/CorrectSection/{id}",
+            ("EntryId", EntryOption().Match(form).Groups[1].Value), ("StartDate", Iso(today.AddDays(-1))), ("ApprovalReferenceNo", approval), ("Reason", "One day earlier"))));
+        Assert.Contains("a later entry replaces it", await ReadAsync(coordinator, history), StringComparison.Ordinal);
+    }
+
+    /// <summary>Records a paper decision on the page of the approval records.</summary>
+    /// <returns>The reference number.</returns>
+    private static async Task<string> RecordAsync(Visitor registrar, string body, string type, string number, string subject, string? departmentId)
+    {
+        var year = new UA.Framework.Time.DhakaClock().Today.Year;
+        var referenceNo = $"{(departmentId is null ? body : "ENG")}-{type}-{year}-{number}";
+        var saved = await registrar.SubmitAsync("/Administration/Approvals/Create", ("ReferenceNo", referenceNo), ("TypeCode", type), ("BodyCode", body),
+            ("DepartmentId", departmentId ?? ""), ("DecisionDate", Iso(new UA.Framework.Time.DhakaClock().Today)), ("Subject", subject),
+            ("Scope", departmentId is null ? "University" : ""));
+        Assert.True(Visitor.RedirectOf(saved) is not null, await Visitor.TextOf(saved));
+        return referenceNo;
+    }
+
+    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Text(int number) => number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
     private static async Task AssertRefusedAsync(Visitor visitor, string page)
     {
         var response = await visitor.GetAsync(page);
@@ -146,6 +221,15 @@ public sealed partial class StudentPageTests(DemoSite demo) : IClassFixture<Demo
 
     [GeneratedRegex("/Students/Records/Details/([0-9]{8})\"")]
     private static partial Regex StudentLink();
+
+    [GeneratedRegex("<option value=\"([0-9]+)\">([A-Z]) \\(")]
+    private static partial Regex SectionOption();
+
+    [GeneratedRegex("<option value=\"([0-9]+)\">[^<]*\\(ENG\\)")]
+    private static partial Regex DepartmentOption();
+
+    [GeneratedRegex("<option value=\"([0-9]+)\">Section ")]
+    private static partial Regex EntryOption();
 
     [GeneratedRegex("<option value=\"([1-4]-[12])\"")]
     private static partial Regex SemesterOption();

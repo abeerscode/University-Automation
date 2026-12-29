@@ -33,6 +33,15 @@ public static class StudentChoices
     public static IReadOnlyList<SelectListItem> HscNames =>
         [new("HSC", "HSC"), new("Alim", "Alim"), new("Diploma", "Diploma"), new("A Level", "ALevel"), new("Foreign examination", "Foreign")];
 
+    public static IReadOnlyList<SelectListItem> SemesterNumbers => [new("Semester 1", "1"), new("Semester 2", "2")];
+
+    /// <summary>The choices for these statuses only.</summary>
+    public static IEnumerable<SelectListItem> StatusesOf(IReadOnlyCollection<string> names) => Statuses.Where(s => names.Contains(s.Value));
+
+    /// <summary>For example "B (38 of 45 seats taken)"; a full section is shown and cannot be chosen.</summary>
+    public static SelectListItem SectionText(SectionSeatsDto section) =>
+        new($"{section.Name} ({section.Students} of {section.Limit} seats taken)", section.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)) { Disabled = section.IsFull };
+
     /// <summary>The words for a stored value.</summary>
     public static string TextOf(IReadOnlyList<SelectListItem> choices, string? value) => choices.FirstOrDefault(c => c.Value == value)?.Text ?? "";
 
@@ -278,9 +287,9 @@ public sealed class AddDocumentViewModel : RecordChangeViewModel
     public IFormFile? File { get; set; }
 }
 
-public sealed class HideDocumentViewModel : RecordChangeViewModel
+/// <summary>A form that always needs the paper decision (BR-41).</summary>
+public abstract class DecisionViewModel : RecordChangeViewModel
 {
-    /// <summary>Taking something away is never the filling of a gap, so it always needs the approval (FR-STU-16).</summary>
     [Required(ErrorMessage = "Enter the reference number of the approval.")]
     [StringLength(40, ErrorMessage = "The reference number is too long. Use at most {1} characters.")]
     [Display(Name = "Reference number of the approval")]
@@ -291,8 +300,87 @@ public sealed class HideDocumentViewModel : RecordChangeViewModel
     [Display(Name = "Reason of the change")]
     public override string? Reason { get; set; }
 
+    internal StudentDecisionRequest ToDecision() => new(Id, RowVersion, ApprovalReferenceNo!, Reason!);
+}
+
+/// <summary>Taking something away is never the filling of a gap, so it always needs the approval (FR-STU-16).</summary>
+public sealed class HideDocumentViewModel : DecisionViewModel
+{
     public int DocumentId { get; set; }
 
     /// <summary>Shown only.</summary>
     public string? Title { get; set; }
+}
+
+/// <summary>A new status (FR-STU-03).</summary>
+public class StudentStatusViewModel : DecisionViewModel
+{
+    [Required(ErrorMessage = "Choose the status.")]
+    [Display(Name = "Status")]
+    public string Status { get; set; } = "";
+
+    [Required(ErrorMessage = "Enter the day the status starts.")]
+    [DataType(DataType.Date)]
+    [Display(Name = "From")]
+    public DateOnly? EffectiveDate { get; set; }
+
+    [DataType(DataType.Date)]
+    [Display(Name = "Last day of the suspension")]
+    public DateOnly? SuspendedUntil { get; set; }
+
+    [Range(2000, 2100, ErrorMessage = "Enter a year, for example 2027.")]
+    [Display(Name = "Expected back: year")]
+    public int? ReturnYear { get; set; }
+
+    [Range(1, 2, ErrorMessage = "Choose semester 1 or 2.")]
+    [Display(Name = "Expected back: semester")]
+    public int? ReturnSemester { get; set; }
+
+    internal StudentStatusRequest ToRequest() => new(ToDecision(), Status, EffectiveDate!.Value, SuspendedUntil, ReturnYear, ReturnSemester);
+}
+
+public sealed class CorrectStudentStatusViewModel : StudentStatusViewModel
+{
+    public int EntryId { get; set; }
+
+    internal static CorrectStudentStatusViewModel For(StatusEntryDto entry) => new()
+    {
+        EntryId = entry.Id, Status = entry.Status, EffectiveDate = entry.EffectiveDate, SuspendedUntil = entry.SuspendedUntil, ReturnYear = entry.ReturnYear,
+        ReturnSemester = entry.ReturnSemester
+    };
+}
+
+public sealed class TakeBackStatusViewModel : DecisionViewModel
+{
+    [Display(Name = "New section")]
+    public int? SectionId { get; set; }
+
+    [StringLength(40, ErrorMessage = "The reference number is too long. Use at most {1} characters.")]
+    [Display(Name = "Reference number of the Chairman's approval")]
+    public string? SectionApprovalReferenceNo { get; set; }
+}
+
+/// <summary>A move to another section (FR-STU-06).</summary>
+public sealed class ChangeSectionViewModel : DecisionViewModel
+{
+    [Required(ErrorMessage = "Choose the new section.")]
+    [Display(Name = "New section")]
+    public int? SectionId { get; set; }
+
+    [Required(ErrorMessage = "Enter the first day in the new section.")]
+    [DataType(DataType.Date)]
+    [Display(Name = "From")]
+    public DateOnly? StartDate { get; set; }
+}
+
+public sealed class CorrectSectionViewModel : DecisionViewModel
+{
+    [Required(ErrorMessage = "Choose the entry with the wrong date.")]
+    [Display(Name = "Entry with the wrong date")]
+    public int? EntryId { get; set; }
+
+    [Required(ErrorMessage = "Enter the right date.")]
+    [DataType(DataType.Date)]
+    [Display(Name = "Right date")]
+    public DateOnly? StartDate { get; set; }
 }

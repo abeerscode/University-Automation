@@ -13,17 +13,7 @@
         <input type="hidden" asp-for="DocumentId" />
         <input type="hidden" asp-for="Title" />
         <partial name="_RequiredNote" />
-        <div class="mb-3">
-            <label asp-for="ApprovalReferenceNo" class="form-label"></label>
-            <input asp-for="ApprovalReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="approval-help" />
-            <span asp-validation-for="ApprovalReferenceNo" class="text-danger"></span>
-            <div id="approval-help" class="form-text">The number of the approval record, of the type Student record change (RECO).</div>
-        </div>
-        <div class="mb-3">
-            <label asp-for="Reason" class="form-label"></label>
-            <textarea asp-for="Reason" class="form-control" rows="2"></textarea>
-            <span asp-validation-for="Reason" class="text-danger"></span>
-        </div>
+        <partial name="_DecisionFields" model="Model" view-data='new ViewDataDictionary(ViewData) { ["ApprovalType"] = "Student record change (RECO)" }' />
     </confirmation>
 </form>
 
