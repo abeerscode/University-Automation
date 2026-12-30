@@ -2,14 +2,14 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**█████░░░░░░░░░░░░░░░ 28% done** (52 of 180 items, 15 blocked)
+**█████░░░░░░░░░░░░░░░ 29% done** (53 of 180 items, 15 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 81% | 36 of 44 | 5 |
 | Release 2: Academics and fees | ██░░░░░░░░░░░░░░░░░░ 14% | 7 of 48 | 0 |
-| Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 48 | 0 |
+| Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 2% | 1 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
 <!-- status bar: end -->
@@ -190,7 +190,7 @@
 - [ ] **FR-EXM-07** (M) Detect each clash between a student’s regular and retake, improvement or special examinations (Q-35: when a holiday is declared on a make-up day, its papers move to the next working day and the students are told)
 - [ ] **FR-EXM-08** (M) Generate seat plans from hall rows, columns and capacity, so that side-by-side seats hold…
 - [ ] **FR-EXM-09** (M) Print an attendance sheet per sitting and hall
-- [ ] **FR-EXM-11** (M) Store mark schemes per department and course type (BR-13 to BR-15), versioned, with components…
+- [x] **FR-EXM-11** (M) Store mark schemes per department and course type (BR-13 to BR-15), versioned, with components…
 - [ ] **FR-EXM-12** (M) The course teacher shall enter in-course marks per component, by screen or Excel import, with…
 - [ ] **FR-EXM-13** (M) Each examiner shall enter whole marks per script for their own part
 - [ ] **FR-EXM-14** (M) For project, thesis, internship and viva voce courses, the system shall take marks from the…

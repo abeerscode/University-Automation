@@ -4,6 +4,7 @@ using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Examinations;
 using UA.Entities.Faculty;
 using UA.Entities.Faculty.Enums;
 using UA.Entities.Students;
@@ -59,6 +60,7 @@ public class ApprovalRecordServiceTests
     private readonly List<StudentStatusHistory> _studentStatuses = [];
     private readonly List<StudentPlacement> _placements = [];
     private readonly List<StudentRecordChange> _studentChanges = [];
+    private readonly List<MarkSchemeVersion> _markSchemes = [];
 
     public ApprovalRecordServiceTests()
     {
@@ -85,7 +87,7 @@ public class ApprovalRecordServiceTests
             new List<Role> { _chairman, _registrarRole, _teacher }.AsRepository(), _userRoles.AsRepository(),
             _curricula.AsRepository(), _equivalences.AsRepository(), _employeeStatuses.AsRepository(),
             _authorities.AsRepository(), _authorityChanges.AsRepository(), _studentStatuses.AsRepository(), _placements.AsRepository(),
-            _studentChanges.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
+            _studentChanges.AsRepository(), _markSchemes.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -290,11 +292,17 @@ public class ApprovalRecordServiceTests
             ApprovalRecordId = right.Id, StudentId = "24101042", StartDate = new DateOnly(2027, 1, 6), Section = new Section { Name = "B", Batch = new Batch { AdmissionYear = 2024 } }
         });
         _studentChanges.Add(new StudentRecordChange { ApprovalRecordId = right.Id, StudentId = "24101043", CreatedAt = _clock.Now });
+        _markSchemes.Add(new MarkSchemeVersion
+        {
+            ApprovalRecordId = right.Id, VersionNo = 2, EffectiveFrom = new DateOnly(2027, 7, 1),
+            MarkScheme = new MarkScheme { Name = "Theory", Department = new Department { Code = "BBA" } }
+        });
 
         var details = await _service.GetAsync(right.Id, Token);
 
         Assert.Equal(
-            ["Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", "Maximum duration: 8, from 1 Jan 2028", "Curriculum BSC-CSE, version 2, from the batch of 2027",
+            ["Acting Registrar: Rahim, 10 Jan 2027 to 12 Jan 2027", "Maximum duration: 8, from 1 Jan 2028",
+                "Mark scheme Theory of BBA, version 2, from 1 Jul 2027", "Curriculum BSC-CSE, version 2, from the batch of 2027",
                 "Course equivalences BSC-CSE, version 1 to version 2, table 1", "Status of Karim: On leave, from 9 Jan 2027",
                 "Status of student 24101041: Awaiting readmission, from 7 Jan 2027", "Student 24101042: batch 2024, section B, from 6 Jan 2027",
                 "Record of student 24101043 changed on 10 Jan 2027",

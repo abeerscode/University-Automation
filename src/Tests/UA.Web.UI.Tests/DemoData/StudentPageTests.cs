@@ -196,14 +196,7 @@ public sealed partial class StudentPageTests(DemoSite demo) : IClassFixture<Demo
 
     private static string Text(int number) => number.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    private static async Task AssertRefusedAsync(Visitor visitor, string page)
-    {
-        var response = await visitor.GetAsync(page);
-        if (Visitor.RedirectOf(response) is { } target)
-            Assert.StartsWith("/Account/AccessDenied", target, StringComparison.Ordinal);
-        else
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
+    private static Task AssertRefusedAsync(Visitor visitor, string page) => visitor.AssertRefusedAsync(page);
 
     /// <summary>The admission year of the demo students, from the first ID in the list.</summary>
     private static async Task<int> YearAsync(Visitor visitor) =>
@@ -212,12 +205,7 @@ public sealed partial class StudentPageTests(DemoSite demo) : IClassFixture<Demo
     private static async Task<List<string>> FindAsync(Visitor visitor, string filters) =>
         [.. StudentLink().Matches(await ReadAsync(visitor, $"{Records}?{filters}")).Select(m => m.Groups[1].Value)];
 
-    private static async Task<string> ReadAsync(Visitor visitor, string page)
-    {
-        var response = await visitor.GetAsync(page);
-        Assert.True(response.StatusCode == HttpStatusCode.OK, $"{page}: {(int)response.StatusCode} {Visitor.RedirectOf(response)}");
-        return await Visitor.TextOf(response);
-    }
+    private static Task<string> ReadAsync(Visitor visitor, string page) => visitor.ReadAsync(page);
 
     [GeneratedRegex("/Students/Records/Details/([0-9]{8})\"")]
     private static partial Regex StudentLink();

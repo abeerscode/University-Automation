@@ -1,0 +1,25 @@
+@model MarkSchemePartsForm
+@* The marks per part, and the paper decision, for a new scheme and a new version. *@
+<div class="row">
+    @for (var i = 0; i < Model.Parts.Count; i++)
+    {
+        <div class="col-12 col-md-6 mb-3">
+            <input type="hidden" asp-for="Parts[i].Type" />
+            <label asp-for="Parts[i].MaxMarks" class="form-label @(Model.Parts[i].Type == "SemesterFinal" || Model.Parts.Count == 1 ? "uas-required" : null)">@MarkSchemeText.Part(Model.Parts[i].Type)</label>
+            <input asp-for="Parts[i].MaxMarks" class="form-control" inputmode="decimal" autocomplete="off" aria-describedby="parts-help" />
+            <span asp-validation-for="Parts[i].MaxMarks" class="text-danger"></span>
+        </div>
+    }
+</div>
+<p id="parts-help" class="form-text">The parts must add up to 100 marks. Leave a part empty that the scheme does not have.</p>
+<div class="mb-3">
+    <label asp-for="ReferenceNo" class="form-label"></label>
+    <input asp-for="ReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="reference-help" />
+    <span asp-validation-for="ReferenceNo" class="text-danger"></span>
+    <div id="reference-help" class="form-text">Only when there is a decision on paper. Record it first under Approval records, with the type Parameter change.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="Reason" class="form-label"></label>
+    <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Reason" class="text-danger"></span>
+</div>

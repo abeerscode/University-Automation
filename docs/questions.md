@@ -82,6 +82,7 @@ row in the chart and a block at the end, in the same form.
 | [Q-68](#q-68) | One new course for two failed old courses                    | Open                  |
 | [Q-69](#q-69) | Merit positions when some students graduate later            | Open                  |
 | [Q-70](#q-70) | Readmission that runs past the 7-year limit                  | Open                  |
+| [Q-71](#q-71) | Which parts a mark scheme may have                           | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -1700,6 +1701,26 @@ A student asks for readmission, but the repeated semesters would end after the 7
 **Claude's proposed answer**
 
 Allowed, with a warning to the Registrar. The studentship is cancelled only when the limit is reached (BR-44). Designed this way in STU2 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-71
+
+Which parts a mark scheme may have (2026-12-30; BR-13 to BR-15, FR-EXM-11)
+
+**Question**
+
+A Chairman may change the mark schemes of the department. May they only change the marks of the parts that BR-13 to BR-15 name, or also use a part of another course type, for example a presentation in a theory course?
+
+**Claude's proposed answer**
+
+Only the parts that the rule of the course type names: theory has attendance, continuous assessment and the semester-final examination; sessional has attendance, lab performance, final lab test and viva voce; project, thesis and internship have a report and a presentation; a viva voce course has the viva. A department may leave a part out, except the semester-final examination of a theory course. Built this way in FR-EXM-11 until answered
 
 **Answer (product owner)**
 

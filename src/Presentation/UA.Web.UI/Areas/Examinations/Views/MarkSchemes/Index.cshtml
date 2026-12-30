@@ -1,0 +1,39 @@
+@model IReadOnlyList<MarkSchemeListItemDto>
+@{
+    ViewData["Title"] = "Mark schemes";
+    var top = new PageTopViewModel("Mark schemes") { ButtonText = "Add a mark scheme", ButtonUrl = Url.Action("Add") }
+        .Under("Examinations", Url.Action("Index", "Home"));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">A mark scheme says how the 100 marks of a course are made up. A change applies from the next semester; earlier semesters keep their marks.</p>
+@if (Model.Count == 0)
+{
+    <div class="uas-box"><empty-list>There is no mark scheme for your department yet. Add the first one.</empty-list></div>
+}
+@foreach (var department in Model.GroupBy(s => s.DepartmentName))
+{
+    <h2 class="h5 mt-4">@department.Key</h2>
+    <div class="uas-box table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th><th scope="col">Course type</th><th scope="col">Marks in this semester</th>
+                    <th scope="col">From the next semester</th><th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var scheme in department)
+                {
+                    <tr>
+                        <td class="text-break"><a asp-action="Details" asp-route-id="@scheme.Id">@scheme.Name</a></td>
+                        <td>@MarkSchemeText.CourseType(scheme.CourseType)</td>
+                        <td>@MarkSchemeText.Parts(scheme.InForce)</td>
+                        <td>@(scheme.Upcoming is null ? "No change" : MarkSchemeText.Parts(scheme.Upcoming))</td>
+                        <td><status-label state="@(scheme.IsActive ? LabelState.On : LabelState.Off)">@(scheme.IsActive ? "In use" : "Not for new curricula")</status-label></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

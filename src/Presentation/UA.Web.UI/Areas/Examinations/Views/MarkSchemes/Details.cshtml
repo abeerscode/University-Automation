@@ -1,0 +1,42 @@
+@model MarkSchemeDetailsDto
+@{
+    ViewData["Title"] = Model.Name;
+    var top = new PageTopViewModel(Model.Name).Under("Examinations", Url.Action("Index", "Home")).Under("Mark schemes", Url.Action("Index"));
+    var present = Model.Versions.Single(v => v.State == "In force");
+    var upcoming = Model.Versions.FirstOrDefault(v => v.State == "Upcoming");
+    // UI-60: newest first. The old marks are those of the version that the new one replaced or followed.
+    var history = Model.Versions.Select((version, index) => new HistoryRowViewModel(
+        version.ChangedAt, version.ChangedBy,
+        $"Version {version.VersionNo}, from {DisplayText.Show(version.EffectiveFrom)}, {version.State.ToLowerInvariant()}"
+            + (version.ReferenceNo is null ? "" : $". Decision {version.ReferenceNo}")
+            + (version.Reason is null ? "" : $". Reason: {version.Reason}"),
+        index + 1 < Model.Versions.Count ? MarkSchemeText.Parts(Model.Versions[index + 1].Parts) : null,
+        MarkSchemeText.Parts(version.Parts))).ToList();
+}
+
+<partial name="_PageTop" model="top" />
+<div class="uas-box mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <status-label state="@(Model.IsActive ? LabelState.On : LabelState.Off)">@(Model.IsActive ? "In use" : "Not for new curricula")</status-label>
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.CanChangeParts)
+            {
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Change" asp-route-id="@Model.Id">Change the marks</a>
+            }
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit the name and use</a>
+        </div>
+    </div>
+    <dl class="row text-break mb-0">
+        <dt class="col-sm-4 col-lg-3">Department</dt><dd class="col-sm-8 col-lg-9">@Model.DepartmentName</dd>
+        <dt class="col-sm-4 col-lg-3">Course type</dt><dd class="col-sm-8 col-lg-9">@MarkSchemeText.CourseType(Model.CourseType)</dd>
+        <dt class="col-sm-4 col-lg-3">Marks in this semester</dt><dd class="col-sm-8 col-lg-9">@MarkSchemeText.Parts(present.Parts)</dd>
+        @if (upcoming is not null)
+        {
+            <dt class="col-sm-4 col-lg-3">From @DisplayText.Show(upcoming.EffectiveFrom)</dt><dd class="col-sm-8 col-lg-9">@MarkSchemeText.Parts(upcoming.Parts)</dd>
+        }
+    </dl>
+</div>
+<section class="uas-box">
+    <h2 class="uas-box-title">Versions</h2>
+    <partial name="_History" model="history" />
+</section>

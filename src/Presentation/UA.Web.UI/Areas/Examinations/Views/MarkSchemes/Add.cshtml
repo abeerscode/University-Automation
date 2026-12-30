@@ -1,0 +1,58 @@
+@model AddMarkSchemeViewModel
+@{
+    ViewData["Title"] = "Add a mark scheme";
+    var types = new[] { "Theory", "Sessional", "ProjectThesis", "Internship", "VivaVoce" }.Select(t => new SelectListItem(MarkSchemeText.CourseType(t), t));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Add a mark scheme").Under("Examinations", Url.Action("Index", "Home")).Under("Mark schemes", Url.Action("Index"))' />
+@if (Model.Parts.Count == 0)
+{
+    <form method="get" asp-action="Add" class="uas-box uas-form">
+        <p>Add a scheme when some courses of a type are marked in another way than the rest. First choose the type.</p>
+        <partial name="_RequiredNote" />
+        <div class="mb-3">
+            <label asp-for="CourseType" class="form-label"></label>
+            <select asp-for="CourseType" asp-items="types" class="form-select" required><option value="">Choose a course type</option></select>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+            <button type="submit" class="btn btn-primary">Continue</button>
+            <a class="btn btn-link" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+}
+else
+{
+    <form asp-action="Add" method="post" class="uas-box uas-form">
+        <p>Course type: @Model.CourseTypeText. The scheme can be used from this semester on.</p>
+        <partial name="_RequiredNote" />
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        <input type="hidden" asp-for="CourseType" />
+        @if (Model.Departments.Count == 1)
+        {
+            <input type="hidden" asp-for="DepartmentId" />
+        }
+        else
+        {
+            <div class="mb-3">
+                <label asp-for="DepartmentId" class="form-label"></label>
+                <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select"><option value="">Choose a department</option></select>
+                <span asp-validation-for="DepartmentId" class="text-danger"></span>
+            </div>
+        }
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" autocomplete="off" aria-describedby="name-help" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+            <div id="name-help" class="form-text">The name is shown when a course is added to a curriculum, for example "Sessional without final test".</div>
+        </div>
+        <partial name="_Parts" model="Model" />
+        <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+            <button type="submit" class="btn btn-primary">Add the mark scheme</button>
+            <a class="btn btn-link" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

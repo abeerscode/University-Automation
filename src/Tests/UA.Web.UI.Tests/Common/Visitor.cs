@@ -48,6 +48,23 @@ public sealed partial class Visitor(HttpClient client)
     public async Task AssertSignedOutAsync() =>
         Assert.StartsWith("/Account/Login", RedirectOf(await GetAsync("/Dashboard")), StringComparison.Ordinal);
 
+    /// <summary>The text of a page that must open.</summary>
+    public async Task<string> ReadAsync(string page)
+    {
+        var response = await GetAsync(page);
+        Assert.True(response.StatusCode == HttpStatusCode.OK, $"{page}: {(int)response.StatusCode} {RedirectOf(response)}");
+        return await TextOf(response);
+    }
+
+    public async Task AssertRefusedAsync(string page)
+    {
+        var response = await GetAsync(page);
+        if (RedirectOf(response) is { } target)
+            Assert.StartsWith("/Account/AccessDenied", target, StringComparison.Ordinal);
+        else
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
     /// <summary>Where the response sends the browser: path and query inside the site, or null when it is no redirect.</summary>
     public static string? RedirectOf(HttpResponseMessage response) => response.Headers.Location switch
     {

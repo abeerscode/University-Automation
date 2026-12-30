@@ -4,6 +4,7 @@ using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Examinations;
 using UA.Entities.Faculty;
 using UA.Entities.Faculty.Enums;
 using UA.Entities.Students;
@@ -28,7 +29,8 @@ internal sealed class ApprovalRecordService(
     IRepository<CurriculumVersion> curricula, IRepository<CurriculumEquivalence> equivalences,
     IRepository<EmployeeStatusHistory> employeeStatuses, IRepository<AppointingAuthority> authorities,
     IRepository<AppointingAuthorityChange> authorityChanges, IRepository<StudentStatusHistory> studentStatuses,
-    IRepository<StudentPlacement> placements, IRepository<StudentRecordChange> studentChanges, IReferenceDataService reference, IDocumentService documents,
+    IRepository<StudentPlacement> placements, IRepository<StudentRecordChange> studentChanges,
+    IRepository<MarkSchemeVersion> markSchemes, IReferenceDataService reference, IDocumentService documents,
     IUnitOfWork unitOfWork, IAccessService access, ICurrentUser currentUser, IClock clock)
     : IApprovalRecordService, IApprovalReferenceService
 {
@@ -104,6 +106,8 @@ internal sealed class ApprovalRecordService(
             .OrderBy(p => p.Id).Select(p => new { p.StudentId, p.Section.Batch.AdmissionYear, p.Section.Name, p.StartDate }).ToListAsync(cancellationToken);
         var recordUses = await studentChanges.Query().AsNoTracking().Where(c => ids.Contains(c.ApprovalRecordId))
             .OrderBy(c => c.Id).Select(c => new { c.StudentId, c.CreatedAt }).ToListAsync(cancellationToken);
+        var schemeUses = await markSchemes.Query().AsNoTracking().Where(v => v.ApprovalRecordId != null && ids.Contains(v.ApprovalRecordId.Value))
+            .OrderBy(v => v.Id).Select(v => new { v.MarkScheme.Name, v.MarkScheme.Department.Code, v.VersionNo, v.EffectiveFrom }).ToListAsync(cancellationToken);
         var given = await userRoles.Query().AsNoTracking()
             .Where(r => r.ApprovalRecordRoleId != null && ids.Contains(r.ApprovalRecordRole!.ApprovalRecordId))
             .Select(r => new { r.ApprovalRecordRole!.UserAccountId, r.RoleId, r.DepartmentId, r.StartDate, r.RevokedAt })
@@ -114,6 +118,7 @@ internal sealed class ApprovalRecordService(
             replaces, replacedBy,
             [.. uses.Select(a => $"Acting {a.Name}: {a.DisplayName}, {Show(a.StartDate)} to {Show(a.EndDate)}"),
                 .. parameters.Select(v => $"{v.Name}: {v.Value}, from {Show(v.EffectiveFrom)}"),
+                .. schemeUses.Select(v => $"Mark scheme {v.Name} of {v.Code}, version {v.VersionNo}, from {Show(v.EffectiveFrom)}"),
                 .. curriculumUses.Select(v => $"Curriculum {v.Code}, version {v.VersionNo}, from the batch of {v.EffectiveFromYear}"),
                 .. equivalenceUses.Select(e => $"Course equivalences {e.Code}, version {e.OldVersionNo} to version {e.NewVersionNo}, table {e.VersionNo}"),
                 .. statusUses.Select(h => $"Status of {h.NameEnglish}: {StatusText(h.NewStatus)}, from {Show(h.EffectiveDate)}"),

@@ -10,11 +10,13 @@ using UA.Facade;
 using UA.Facade.DTO.Academics;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
+using UA.Facade.DTO.Examinations;
 using UA.Facade.DTO.Faculty;
 using UA.Facade.DTO.Students;
 using UA.Facade.Interface.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
+using UA.Facade.Interface.Examinations;
 using UA.Facade.Interface.Faculty;
 using UA.Facade.Interface.Integration;
 using UA.Facade.Interface.Students;
@@ -96,6 +98,7 @@ internal sealed class DemoDataFiller : IAsyncDisposable
         await AddBatchesAsync();
         await AddStudentsAsync();
         await AddOfferingsAsync();
+        await AddMarkSchemesAsync();
         await AddNoticesAsync();
         await SendMessagesAsync();
     }
@@ -623,6 +626,32 @@ internal sealed class DemoDataFiller : IAsyncDisposable
                     await GetAsync<IOfferingService, int>(coordinator, s => s.GenerateAsync(term.Id, _cancellation));
         }
     }
+
+    // ---- Mark schemes (FR-EXM-11) ----
+
+    /// <summary>English adds a second scheme, for language laboratories; BBA gives class work more marks from the next semester on.</summary>
+    private async Task AddMarkSchemesAsync()
+    {
+        const string language = "Sessional without final test";
+        var english = await AsAsync(DemoPeople.ChairmanOf("ENG"));
+        if ((await SchemesAsync(english)).All(s => s.Name != language))
+            await GetAsync<IMarkSchemeService, int>(english, s => s.AddAsync(new AddMarkSchemeRequest(_departments["ENG"], "Sessional", language,
+                [new("Attendance", 10), new("LabPerformance", 60), new("VivaVoce", 30)], null, "Language laboratories are marked during the semester"), _cancellation));
+
+        var business = await AsAsync(DemoPeople.ChairmanOf("BBA"));
+        var theoryId = (await SchemesAsync(business)).Single(s => s is { CourseType: "Theory", Name: "Theory" }).Id;
+        var theory = await GetAsync<IMarkSchemeService, MarkSchemeDetailsDto>(business, s => s.GetAsync(theoryId, _cancellation));
+        if (theory.Versions.Count > 1)
+            return;
+        var referenceNo = await RecordDecisionAsync(business, ApprovingBodyCodes.DepartmentChairman, ApprovalTypeCodes.ParameterChange,
+            "Marks of theory courses: 40 for continuous assessment and 50 for the semester-final examination", ownDepartment: "BBA");
+        await GetAsync<IMarkSchemeService, DateOnly>(business, s => s.ChangeAsync(new ChangeMarkSchemeRequest(theoryId, 1,
+            [new("Attendance", 10), new("ContinuousAssessment", 40), new("SemesterFinal", 50)], referenceNo,
+            "Case studies and presentations get more weight"), _cancellation));
+    }
+
+    private Task<IReadOnlyList<MarkSchemeListItemDto>> SchemesAsync(Actor chairman) =>
+        GetAsync<IMarkSchemeService, IReadOnlyList<MarkSchemeListItemDto>>(chairman, s => s.ListAsync(_cancellation));
 
     // ---- Notices (FR-SEC-10, BR-43) ----
 
