@@ -1,5 +1,12 @@
-@* UI-41, UI-67: the end of the filter line, a black Search button and "Clear", which removes every filter. *@
+@* UI-41, UI-67: the end of the filter line, a black Search button and "Clear", which removes every filter. A search keeps the order of UI-40. *@
+@{
+    var order = Context.Request.Query.Where(q => q.Key is SortHeadingTagHelper.ColumnParameter or SortHeadingTagHelper.DirectionParameter);
+}
 <div class="col-12 col-md-auto d-flex align-items-end gap-2">
+    @foreach (var (name, value) in order)
+    {
+        <input type="hidden" name="@name" value="@value" />
+    }
     <button type="submit" class="btn btn-sm btn-primary">Search</button>
     <a class="btn btn-sm btn-link" href="@(Context.Request.PathBase + Context.Request.Path)">Clear</a>
 </div>

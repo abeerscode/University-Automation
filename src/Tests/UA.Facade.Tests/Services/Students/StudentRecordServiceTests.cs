@@ -15,6 +15,7 @@ using UA.Facade.Implementation.Students;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Integration;
 using UA.Facade.Tests.Fakes;
+using UA.Framework.Common;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
 using UA.Framework.Security;
@@ -94,6 +95,24 @@ public class StudentRecordServiceTests
         return new StudentRecordService(_repository, _statuses.AsRepository(), _placements.AsRepository(), _exams.AsRepository(), _subjects.AsRepository(),
             _files.AsRepository(), _changes.AsRepository(), _accounts.AsRepository(), _batches.AsRepository(), _sections.AsRepository(), _reference, _parameters,
             new StudentRecordApproval(_changes.AsRepository(), _approvals, _context), _documents, _cipher, _auditLog, _entries.AsRepository(), new Exporter(access, _writer, _auditLog, _unitOfWork, _clock), access, _clock, _unitOfWork);
+    }
+
+    [Theory]
+    [InlineData(null, false, "24101041 24102001 27101001")]
+    [InlineData("nothing", true, "24101041 24102001 27101001")] // a column that the list does not know
+    [InlineData(StudentSort.Id, true, "27101001 24102001 24101041")]
+    [InlineData(StudentSort.Name, false, "27101001 24102001 24101041")]
+    [InlineData(StudentSort.Batch, true, "27101001 24101041 24102001")]
+    [InlineData(StudentSort.Status, true, "24102001 24101041 27101001")]
+    public async Task UI40_The_list_is_sorted_by_the_chosen_column(string? column, bool isDescending, string expected)
+    {
+        foreach (var (student, name) in _students.Zip(["Zahid", "Anika", "Karim"]))
+            student.NameEnglish = name;
+        _students.Single(s => s.StudentId == OfBba).Status = StudentStatus.Suspended;
+
+        var list = await _service.SearchAsync(new StudentSearchRequest(Sort: new SortOrder(column, isDescending)), Token);
+
+        Assert.Equal(expected.Split(' '), list.Items.Select(s => s.StudentId));
     }
 
     [Fact]

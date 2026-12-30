@@ -56,12 +56,12 @@
             <table class="table mb-2">
                 <thead>
                     <tr>
-                        <th scope="col">Name</th>
-                        <th scope="col">Reference</th>
+                        <th scope="col" uas-sort="@EmployeeSort.Name" uas-sort-default="true">Name</th>
+                        <th scope="col" uas-sort="@EmployeeSort.Reference">Reference</th>
                         <th scope="col">Teacher</th>
                         <th scope="col">Staff post</th>
                         <th scope="col">Department or office</th>
-                        <th scope="col">Status</th>
+                        <th scope="col" uas-sort="@EmployeeSort.Status">Status</th>
                         @if (hasActions)
                         {
                             <th scope="col" class="text-end">Actions</th>

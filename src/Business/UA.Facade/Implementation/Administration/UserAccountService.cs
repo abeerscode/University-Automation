@@ -6,6 +6,7 @@ using UA.Entities.Administration.Enums;
 using UA.Entities.Faculty;
 using UA.Entities.Students;
 using UA.Facade.DTO.Administration;
+using UA.Facade.Implementation.Common;
 using UA.Facade.Implementation.Students;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
@@ -47,7 +48,7 @@ internal sealed class UserAccountService(
 
         var total = await query.CountAsync(cancellationToken);
         var pageNumber = ListPaging.PageFor(request.PageNumber, total);
-        var page = await query.OrderBy(a => a.DisplayName).ThenBy(a => a.Id)
+        var page = await Sort(query, request.Sort)
             .Skip((pageNumber - 1) * PageSize).Take(PageSize)
             .Select(a => new { a.Id, a.UserName, a.DisplayName, a.Status })
             .ToListAsync(cancellationToken);
@@ -271,6 +272,14 @@ internal sealed class UserAccountService(
     private async Task<UserAccount> FindAsync(int id, CancellationToken cancellationToken) =>
         await accounts.Query().Include(a => a.Roles).ThenInclude(r => r.Role).SingleOrDefaultAsync(a => a.Id == id, cancellationToken)
         ?? throw AccountNotFound();
+
+    private static IQueryable<UserAccount> Sort(IQueryable<UserAccount> query, SortOrder? sort) => sort?.Column switch
+    {
+        UserSort.Name => query.SortBy(a => a.DisplayName, sort).ThenBy(a => a.Id),
+        UserSort.UserName => query.SortBy(a => a.UserName, sort),
+        UserSort.Status => query.SortBy(a => a.Status, sort).ThenBy(a => a.DisplayName).ThenBy(a => a.Id),
+        _ => query.OrderBy(a => a.DisplayName).ThenBy(a => a.Id)
+    };
 
     private static NotFoundException AccountNotFound() => new("This account does not exist. Search for it in the list of users.");
 

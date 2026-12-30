@@ -2,16 +2,32 @@
 @model DashboardDto
 @{
     ViewData["Title"] = "Dashboard";
+    // An empty list is not shown next to the task of the System Administrator (UI-23).
+    var isEmpty = Model.ToDo is { Notices: null or { Count: 0 }, RecordsWithGaps: null or 0 };
+    var toDo = isEmpty && Model.Administrator?.Backup is { IsSetUp: false } ? null : Model.ToDo;
 }
 
 <partial name="_PageTop" model='new PageTopViewModel("Dashboard")' />
 
-@if (Model.Administrator is { } administrator)
+@if (Model.Administrator is not null)
 {
-    <partial name="_AdministratorDashboard" model="administrator" />
+    <partial name="_AdministratorDashboard" model="Model" />
 }
 
-@* The parts of the other roles come with their modules (UI-27 to UI-35, FR-SEC-11). *@
+@if (Model.University is { } university)
+{
+    <partial name="_StudentCounts" model='new StudentCountsViewModel("Students of the university", university, IsByBatch: false, toDo)' />
+}
+@if (Model.Department is { } department)
+{
+    <partial name="_StudentCounts" model='new StudentCountsViewModel("Students of the department", department, IsByBatch: true, Model.University is null ? toDo : null)' />
+}
+@if (Model is { University: null, Department: null } && toDo is not null)
+{
+    <div class="mb-3"><partial name="_ToDo" model="toDo" /></div>
+}
+
+@* The other boxes of UI-27 to UI-35 come with their modules (FR-SEC-11). *@
 
 <div class="uas-box mb-3">
     <h2 class="uas-box-title">Latest notices</h2>

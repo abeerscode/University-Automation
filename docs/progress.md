@@ -60,7 +60,7 @@
 - [x] **Q-12, Q-19 to Q-23** (after SEC1c) Check who ordered an appointment against the list, and change the list only with a Syndicate decision and a second System Administrator (page Administration → Who may order appointments)
 - [ ] **SCHEMA SEC1d** Let an authorised role reassign or discard the notice draft of somebody else, with the new status Discarded (Q-14) in `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1d` in `docs/database/approvals.md` (design ready, waiting for approval)
 - [ ] **SCHEMA SEC1e** Add approved and versioned changes of the permission matrix, with a way to give back a permission (Q-15) in `docs/database/schema/07-administration-security.md` → **stop and wait for approval** of `SEC1e` in `docs/database/approvals.md` (design ready, waiting for approval)
-- [ ] **FR-SEC-11** (S) Show dashboards of counts and trends for the Registrar, Controller, Chairmen and Accountant BLOCKED: there is nothing to count before the tables of STU1, ACA2, FIN1 and EXM1
+- [ ] **FR-SEC-11** (S) Show dashboards of counts and trends for the Registrar, Controller, Chairmen and Accountant (the students are counted for the Registrar, Chairmen and Coordinators) BLOCKED: the rest needs the tables of ACA2, FIN1 and EXM1, and trends need a chart library (UI-36, an ADR)
 - [x] **FR-SEC-15** (S) The System Administrator shall maintain the notification templates of Section 12 per channel
 - [ ] **FR-SEC-16** (C) Archive the records of graduated batches without deleting any history BLOCKED: needs the batches of ACA1 and the graduates of STU2
 
@@ -68,9 +68,9 @@
 
 - [x] **UI-04 to UI-09, UI-65, UI-66, UI-69** Theme: CSS files with the colours as variables, the old site.css rules moved, and the development page with every part (`/Development/Parts`, development only)
 - [x] **UI-10 to UI-25** Shared layouts: portal with the side menu and submenus, sign-in box, public top menu and footer (the public pages About, Departments, Admission, Results and Contact are placeholders until FR-WEB-01, FR-WEB-04, FR-WEB-05)
-- [x] **UI-37 to UI-64, UI-67, UI-68** Shared parts: table, filter line, page numbers, labels, buttons, form fields, boxes, messages, confirmation, formats, error pages, printing, session warning (only the CSS exists for the sort links of UI-40 and the entry tables of UI-45, and nothing for the steps of UI-55: the first list, the marks or attendance pages and the admission form build them)
+- [x] **UI-37 to UI-64, UI-67, UI-68** Shared parts: table, filter line, page numbers, labels, buttons, form fields, boxes, messages, confirmation, formats, error pages, printing, session warning (sorting of UI-40: `uas-sort` on a heading, used by the lists of students, accounts and employees; entry tables of UI-45: `<entry-cell>` with `entry-table.js`, for the marks and attendance pages; steps of UI-55: `_Steps`, used by the student profile, for the admission form)
 - [x] **UI-01 to UI-03** Move the existing pages (sign-in, notices, Administration) to the new layouts and parts (the sign-in pages were already in the sign-in layout; status colours in `StatusLabels`)
-- [x] **UI-26, UI-34** Dashboard frame, with the System Administrator's boxes (the other dashboards come with their modules and FR-SEC-11; which messages and audit entries count: questions.md Q-30)
+- [x] **UI-26, UI-34** Dashboard frame, with the System Administrator's boxes (which messages and audit entries count: questions.md Q-30), and the first boxes of UI-30 and UI-31: students per batch or department by status, notices to approve and records with missing data. The other boxes and dashboards come with their modules and FR-SEC-11
 
 ### Academic Management: core — `docs/requirements/03-academic-management.md`
 

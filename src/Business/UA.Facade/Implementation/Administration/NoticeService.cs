@@ -25,11 +25,7 @@ internal sealed class NoticeService(
     public async Task<PagedResult<NoticeListItemDto>> ListAsync(string? status, int pageNumber, CancellationToken cancellationToken = default)
     {
         var scope = await access.RequireAsync(Permissions.NoticeEdit, cancellationToken);
-        var query = versions.Query().AsNoTracking().Where(v => v.VersionNo == v.Notice.Versions.Max(other => other.VersionNo));
-        if (!scope.IsUniversityWide)
-            query = query.Where(v => v.DepartmentId != null && scope.DepartmentIds.Contains(v.DepartmentId.Value)
-                && !v.Notice.Versions.Any(other => other.Status == NoticeStatus.Published
-                    && (other.DepartmentId == null || !scope.DepartmentIds.Contains(other.DepartmentId.Value))));
+        var query = Within(Newest(), scope);
         if (status == Withdrawn)
             query = query.Where(v => v.Notice.WithdrawnAt != null);
         else if (Enum.TryParse<NoticeStatus>(status, out var wanted))
@@ -40,11 +36,42 @@ internal sealed class NoticeService(
         var page = await query.OrderByDescending(v => v.CreatedAt).ThenByDescending(v => v.Id)
             .Skip((pageNumber - 1) * PageSize).Take(PageSize)
             .Include(v => v.Department).Include(v => v.Notice).ToListAsync(cancellationToken);
-        var names = await NamesAsync(page.Select(v => v.CreatedBy), cancellationToken);
-        return new PagedResult<NoticeListItemDto>([.. page.Select(v => new NoticeListItemDto(
-            v.NoticeId, v.Title, v.Department?.Name, v.IsPublic, v.Notice.WithdrawnAt is null ? v.Status.ToString() : Withdrawn,
-            NameOf(names, v.CreatedBy), v.CreatedAt, v.ExpiresOn,
-            NoticeRule.FindChangeProblem(v.Notice, v, currentUser.UserId) is null))], pageNumber, PageSize, total);
+        return new PagedResult<NoticeListItemDto>(await ToItemsAsync(page, cancellationToken), pageNumber, PageSize, total);
+    }
+
+    public async Task<IReadOnlyList<NoticeListItemDto>?> ListWaitingAsync(CancellationToken cancellationToken = default)
+    {
+        var approve = await access.FindScopeAsync(Permissions.NoticeApprove, cancellationToken);
+        var open = await access.FindScopeAsync(Permissions.NoticeEdit, cancellationToken); // the page of the notice asks for it
+        if (!Reaches(approve) || !Reaches(open))
+            return null;
+
+        var waiting = await Within(Within(Newest(), approve), open).Where(v => v.Status == NoticeStatus.PendingApproval && v.Notice.WithdrawnAt == null)
+            .OrderBy(v => v.CreatedAt).ThenBy(v => v.Id).Include(v => v.Department).Include(v => v.Notice).ToListAsync(cancellationToken);
+        return await ToItemsAsync([.. waiting.Where(v => SeparationOfDuties.FindApprovalProblem(currentUser.UserId, v.CreatedBy) is null)], cancellationToken);
+
+        static bool Reaches(AccessScopeDto scope) => scope.IsUniversityWide || scope.DepartmentIds.Count > 0;
+    }
+
+    private IQueryable<NoticeVersion> Newest() =>
+        versions.Query().AsNoTracking().Where(v => v.VersionNo == v.Notice.Versions.Max(other => other.VersionNo));
+
+    /// <summary>As <see cref="RequireForNoticeAsync"/>: the readers of the newest and of the published version.</summary>
+    private static IQueryable<NoticeVersion> Within(IQueryable<NoticeVersion> query, AccessScopeDto scope) => scope.IsUniversityWide
+        ? query
+        : query.Where(v => v.DepartmentId != null && scope.DepartmentIds.Contains(v.DepartmentId.Value)
+            && !v.Notice.Versions.Any(other => other.Status == NoticeStatus.Published
+                && (other.DepartmentId == null || !scope.DepartmentIds.Contains(other.DepartmentId.Value))));
+
+    private async Task<IReadOnlyList<NoticeListItemDto>> ToItemsAsync(List<NoticeVersion> newest, CancellationToken cancellationToken)
+    {
+        var names = await NamesAsync(newest.Select(v => v.CreatedBy), cancellationToken);
+        return
+        [
+            .. newest.Select(v => new NoticeListItemDto(
+                v.NoticeId, v.Title, v.Department?.Name, v.IsPublic, v.Notice.WithdrawnAt is null ? v.Status.ToString() : Withdrawn,
+                NameOf(names, v.CreatedBy), v.CreatedAt, v.ExpiresOn, NoticeRule.FindChangeProblem(v.Notice, v, currentUser.UserId) is null))
+        ];
     }
 
     public async Task<NoticeDetailsDto> GetAsync(int id, CancellationToken cancellationToken = default)

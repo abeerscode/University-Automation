@@ -1,0 +1,7 @@
+@model RecordChangeViewModel
+@{
+    var current = (string)ViewContext.RouteData.Values["action"]!;
+    StepViewModel Step(string text, string action) => new(text, Url.Action(action, new { id = Model.Id }), action == current);
+    IReadOnlyList<StepViewModel> steps = [Step("Person", "Edit"), Step("Addresses", "Addresses"), Step("Contacts", "Contacts")];
+}
+<partial name="_Steps" model="steps" />

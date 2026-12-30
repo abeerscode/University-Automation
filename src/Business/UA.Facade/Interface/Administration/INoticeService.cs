@@ -13,6 +13,9 @@ public interface INoticeService
     /// <param name="status">The status of the newest version; null for all.</param>
     Task<PagedResult<NoticeListItemDto>> ListAsync(string? status, int pageNumber, CancellationToken cancellationToken = default);
 
+    /// <summary>For the dashboard: what this user can decide now, the oldest first; null for a user who approves no notices.</summary>
+    Task<IReadOnlyList<NoticeListItemDto>?> ListWaitingAsync(CancellationToken cancellationToken = default);
+
     Task<NoticeDetailsDto> GetAsync(int id, CancellationToken cancellationToken = default);
 
     Task<NoticeAudienceDto> GetAudienceAsync(CancellationToken cancellationToken = default);

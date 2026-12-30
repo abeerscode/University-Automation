@@ -48,7 +48,7 @@ internal sealed class StudentRecordService(
         var see = await access.FindScopeAsync(Permissions.StudentPersonalDataView, cancellationToken); // the forms show the personal data
         var change = await access.FindScopeAsync(Permissions.StudentStatusChange, Roles.Registrar, cancellationToken);
         var move = await access.FindScopeAsync(Permissions.StudentSectionChange, Roles.DepartmentCoordinator, cancellationToken);
-        var items = await ToItemsAsync(query.OrderBy(s => s.StudentId).Skip((page - 1) * ListPaging.PageSize).Take(ListPaging.PageSize),
+        var items = await ToItemsAsync(Sort(query, request.Sort).Skip((page - 1) * ListPaging.PageSize).Take(ListPaging.PageSize),
             mayEdit: id => edit.Covers(id) && see.Covers(id), mayChangeStatus: id => change.Covers(id), mayMove: id => move.Covers(id), cancellationToken);
         return new PagedResult<StudentListItemDto>(items, page, ListPaging.PageSize, total);
     }
@@ -394,6 +394,15 @@ internal sealed class StudentRecordService(
             query = Within(query, await access.RequireAsync(Permissions.StudentPersonalDataView, cancellationToken)).Where(StudentRecordGaps.Any);
         return query;
     }
+
+    private static IQueryable<Student> Sort(IQueryable<Student> query, SortOrder? sort) => sort?.Column switch
+    {
+        StudentSort.Id => query.SortBy(s => s.StudentId, sort),
+        StudentSort.Name => query.SortBy(s => s.NameEnglish, sort).ThenBy(s => s.StudentId),
+        StudentSort.Batch => query.SortBy(s => s.Section.Batch.AdmissionYear, sort).ThenBy(s => s.StudentId),
+        StudentSort.Status => query.SortBy(s => s.Status, sort).ThenBy(s => s.StudentId),
+        _ => query.OrderBy(s => s.StudentId)
+    };
 
     private static IQueryable<Student> Within(IQueryable<Student> query, AccessScopeDto scope)
     {

@@ -7,6 +7,7 @@ using UA.Entities.Faculty;
 using UA.Entities.Faculty.Enums;
 using UA.Facade.DTO.Common;
 using UA.Facade.DTO.Faculty;
+using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Faculty;
@@ -43,6 +44,14 @@ internal sealed class EmployeeService(
     private const int MaxAccounts = 20;
     private const int FirstYear = 1950; // CK_FacultyQualification_AwardedYear
 
+    private static IQueryable<Employee> Sort(IQueryable<Employee> query, SortOrder? sort) => sort?.Column switch
+    {
+        EmployeeSort.Name => query.SortBy(e => e.NameEnglish, sort).ThenBy(e => e.Id),
+        EmployeeSort.Reference => query.SortBy(e => e.EmployeeReference, sort),
+        EmployeeSort.Status => query.SortBy(e => e.Status, sort).ThenBy(e => e.NameEnglish).ThenBy(e => e.Id),
+        _ => query.OrderBy(e => e.NameEnglish).ThenBy(e => e.Id)
+    };
+
     public async Task<PagedResult<EmployeeListItemDto>> SearchAsync(EmployeeSearchRequest request, CancellationToken cancellationToken = default)
     {
         var scope = await access.RequireAsync(Permissions.ProfileView, cancellationToken);
@@ -72,7 +81,7 @@ internal sealed class EmployeeService(
 
         var total = await query.CountAsync(cancellationToken);
         var page = ListPaging.PageFor(request.PageNumber, total);
-        var rows = await query.OrderBy(e => e.NameEnglish).ThenBy(e => e.Id)
+        var rows = await Sort(query, request.Sort)
             .Skip((page - 1) * ListPaging.PageSize).Take(ListPaging.PageSize)
             .Select(e => new { e.Id, e.EmployeeReference, e.NameEnglish, e.Status }).ToListAsync(cancellationToken);
 

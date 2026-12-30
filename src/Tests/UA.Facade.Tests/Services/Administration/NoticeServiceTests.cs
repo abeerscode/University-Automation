@@ -97,6 +97,48 @@ public class NoticeServiceTests
 
     private static async Task<BusinessRuleException> RefusalAsync(Func<Task> action) => await Assert.ThrowsAsync<BusinessRuleException>(action);
 
+    [Fact]
+    public async Task UI26_The_dashboard_lists_only_what_this_user_can_decide()
+    {
+        var university = new AccessScopeDto(true, [], []);
+        var ownDepartment = new AccessScopeDto(false, [2], []);
+        _user.UserId = Approver;
+        AddWaiting(1, Author, departmentId: null);
+        AddWaiting(2, Author, departmentId: 2);
+        AddWaiting(3, Approver, departmentId: 2); // the own text (BR-43)
+        AddWaiting(4, Author, departmentId: 2, NoticeStatus.Draft);
+        AddWaiting(5, Author, departmentId: 2).WithdrawnAt = _clock.Now;
+        AddWaiting(6, Author, departmentId: 3);
+        var wider = AddWaiting(7, Author, departmentId: 2).Versions.Single(); // it would replace a notice for the whole university
+        wider.VersionNo = 2;
+        wider.Notice.Versions.Add(new NoticeVersion { Id = 70, NoticeId = 7, Notice = wider.Notice, VersionNo = 1, Status = NoticeStatus.Published });
+
+        Assert.Equal([1, 2, 6, 7], await WaitingAsync(approve: university, open: university));
+        Assert.Equal([2], await WaitingAsync(approve: ownDepartment, open: university));
+        Assert.Equal([2], await WaitingAsync(approve: university, open: ownDepartment));
+        Assert.Null(await WaitingAsync(approve: new AccessScopeDto(false, [], []), open: university)); // approves no notices
+
+        async Task<IEnumerable<int>?> WaitingAsync(AccessScopeDto approve, AccessScopeDto open)
+        {
+            _access.FindScopeAsync(Permissions.NoticeApprove, Arg.Any<CancellationToken>()).Returns(approve);
+            _access.FindScopeAsync(Permissions.NoticeEdit, Arg.Any<CancellationToken>()).Returns(open);
+            return (await _service.ListWaitingAsync(Token))?.Select(n => n.Id);
+        }
+    }
+
+    private Notice AddWaiting(int id, int author, int? departmentId, NoticeStatus status = NoticeStatus.PendingApproval)
+    {
+        var notice = new Notice { Id = id };
+        var version = new NoticeVersion
+        {
+            Id = id, NoticeId = id, Notice = notice, VersionNo = 1, Title = $"Notice {id}", DepartmentId = departmentId, Status = status, CreatedBy = author, CreatedAt = _clock.Now
+        };
+        notice.Versions.Add(version);
+        _notices.Add(notice);
+        _versions.Add(version);
+        return notice;
+    }
+
     [Theory]
     [InlineData(false, true, NoticeStatus.Published)]
     [InlineData(true, true, NoticeStatus.PendingApproval)]

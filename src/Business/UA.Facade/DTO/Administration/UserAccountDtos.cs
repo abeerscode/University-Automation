@@ -1,10 +1,20 @@
+using UA.Framework.Common;
+
 namespace UA.Facade.DTO.Administration;
 
 /// <param name="Text">Part of the user name, name, email or mobile number.</param>
 /// <param name="RoleCode">Only people who hold this role today.</param>
 /// <param name="Status">A value of the account status; null for all.</param>
 /// <param name="PageNumber">1 for the first page.</param>
-public sealed record UserSearchRequest(string? Text, string? RoleCode, string? Status, int PageNumber);
+public sealed record UserSearchRequest(string? Text, string? RoleCode, string? Status, int PageNumber, SortOrder? Sort = null);
+
+/// <summary>The columns that sort the list of accounts (UI-40); by name when nothing is chosen.</summary>
+public static class UserSort
+{
+    public const string Name = "name";
+    public const string UserName = "user";
+    public const string Status = "status";
+}
 
 public sealed record UserListItemDto(int Id, string UserName, string DisplayName, string Status, IReadOnlyList<string> RoleNames);
 

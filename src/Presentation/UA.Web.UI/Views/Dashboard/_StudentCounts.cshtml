@@ -1,0 +1,65 @@
+@using UA.Facade.DTO.Common
+@model StudentCountsViewModel
+@{
+    // UI-30, UI-31, FR-SEC-11. A number links to the list behind it.
+    var counts = Model.Counts;
+    var isByBatch = Model.IsByBatch;
+    var hasManyDepartments = counts.Rows.Select(r => r.DepartmentId).Distinct().Count() > 1;
+    var isWide = Model.ToDo is null || counts.Statuses.Count > 4; // a longer table does not fit next to the list
+    string? List(string? status, int? departmentId, int? batch = null) =>
+        Url.Action("Index", "Records", new { area = "Students", Status = status, DepartmentId = departmentId, Batch = batch });
+    // Another role may open the list for more departments than are counted here, and the list filters by one department only (UI-23).
+    int? ownDepartment = isByBatch && counts.Rows.Count > 0 ? counts.Rows[0].DepartmentId : null;
+    string? BoxLink(string status) => isByBatch && (hasManyDepartments || ownDepartment is null) ? null : List(status, ownDepartment);
+    string NameOf(StudentCountRowDto row) => row.Batch is not { } batch ? row.DepartmentCode : hasManyDepartments ? $"{row.DepartmentCode} {batch}" : $"{batch}";
+}
+
+<h2 class="h5 mb-3">@Model.Title</h2>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3"><number-box label="Active students" value="@DisplayText.Count(counts.Total("Active"))" href="@BoxLink("Active")" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Awaiting readmission" value="@DisplayText.Count(counts.Total("AwaitingReadmission"))" href="@BoxLink("AwaitingReadmission")" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Suspended" value="@DisplayText.Count(counts.Total("Suspended"))" href="@BoxLink("Suspended")" /></div>
+</div>
+<div class="row g-3 mb-3">
+    @if (Model.ToDo is { } toDo)
+    {
+        <div class="@(isWide ? "col-12" : "col-lg-5")"><partial name="_ToDo" model="toDo" /></div>
+    }
+    <div class="@(isWide ? "col-12" : "col-lg-7")">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">@(isByBatch ? "Students per batch" : "Students per department")</h2>
+            @if (counts.Rows.Count == 0)
+            {
+                <empty-list>No student yet. The students of the running batches come with the data import.</empty-list>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th scope="col">@(isByBatch ? "Batch" : "Department")</th>
+                                @foreach (var status in counts.Statuses)
+                                {
+                                    <th scope="col" class="text-end">@DisplayText.Words(status)</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in counts.Rows)
+                            {
+                                <tr>
+                                    <td class="text-nowrap"><a href="@List(null, row.DepartmentId, row.Batch)">@NameOf(row)</a></td>
+                                    @foreach (var count in row.Counts)
+                                    {
+                                        <td class="text-end">@DisplayText.Count(count)</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

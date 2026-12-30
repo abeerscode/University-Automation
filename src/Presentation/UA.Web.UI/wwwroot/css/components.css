@@ -225,6 +225,7 @@ th[aria-sort="descending"] .uas-sort::after {
 .uas-entry-table {
   max-height: 70vh;
   overflow: auto;
+  scroll-padding: 3rem 0 0 10rem; /* a field reached with the keys is not hidden under the heading row or the name */
 }
 
 .uas-entry-table thead th {
@@ -244,6 +245,18 @@ th[aria-sort="descending"] .uas-sort::after {
 .uas-entry-table thead th:first-child {
   z-index: 3;
   background-color: var(--uas-gray-50);
+}
+
+.uas-entry-cell {
+  min-width: 6rem;
+  max-width: 10rem;
+  margin-left: auto;
+}
+
+.uas-entry-cell .field-validation-error {
+  display: block;
+  font-size: 0.8125rem;
+  white-space: normal;
 }
 
 /* Compact tables in dashboard boxes. */

@@ -1,0 +1,20 @@
+@model IReadOnlyList<StepViewModel>
+@* UI-55, UI-67: the names of the steps at the top of a long form. Each step is a page that is saved on its own. *@
+<nav aria-label="Steps of the form">
+    <ol class="nav nav-tabs mb-3 ps-0">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var step = Model[i];
+            <li class="nav-item">
+                @if (step.Url is null)
+                {
+                    <span class="nav-link disabled" aria-disabled="true">@(i + 1). @step.Text</span>
+                }
+                else
+                {
+                    <a class="nav-link @(step.IsCurrent ? "active" : null)" aria-current="@(step.IsCurrent ? "step" : null)" href="@step.Url">@(i + 1). @step.Text</a>
+                }
+            </li>
+        }
+    </ol>
+</nav>

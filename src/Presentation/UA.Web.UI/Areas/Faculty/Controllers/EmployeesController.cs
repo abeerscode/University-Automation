@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using UA.Facade.DTO.Common;
 using UA.Facade.DTO.Faculty;
 using UA.Facade.Interface.Faculty;
+using UA.Framework.Common;
 using UA.Framework.Security;
 using UA.Framework.Time;
 using UA.Web.UI.Areas.Faculty.Models;
@@ -22,7 +23,7 @@ public class EmployeesController(IEmployeeService employees, IClock clock) : Con
     public async Task<IActionResult> Index(EmployeeListViewModel model, CancellationToken cancellationToken)
     {
         model.Result = await employees.SearchAsync(new EmployeeSearchRequest(
-            model.Text, model.Post, model.DepartmentId, model.FacultyType, model.Status, model.Page), cancellationToken);
+            model.Text, model.Post, model.DepartmentId, model.FacultyType, model.Status, model.Page, SortOrder.From(model.Sort, model.Dir)), cancellationToken);
         return View(model);
     }
 

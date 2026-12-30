@@ -9,6 +9,8 @@
 @{
     var top = new PageTopViewModel("Parts") { ButtonText = "Main button", ButtonUrl = "#" }.Under("Development", null);
     var now = new DateTimeOffset(2026, 12, 21, 9, 14, 0, TimeSpan.FromHours(6));
+    string[] names = ["Rahim Uddin", "Nusaiba Karim", "সালমা বেগম", "Tonmoy Das"];
+    IReadOnlyList<StepViewModel> steps = [new("Person", "#", false), new("Earlier examinations", "#", true), new("Photo and signature", null, false)];
     IReadOnlyList<HistoryRowViewModel> History =
     [
         new(now.AddDays(-1), "admin", "Role Registrar given", null, "karim.hossain"),
@@ -109,8 +111,8 @@
         <table class="table mb-2">
             <thead>
                 <tr>
-                    <th scope="col" aria-sort="ascending"><a href="#" class="uas-sort">User name</a></th>
-                    <th scope="col">Name</th>
+                    <th scope="col" uas-sort="user" uas-sort-default="true">User name</th>
+                    <th scope="col" uas-sort="name">Name</th>
                     <th scope="col">Status</th>
                     <th scope="col" class="text-end">Fee due</th>
                     <th scope="col" class="text-end">Last sign-in</th>
@@ -143,6 +145,33 @@
         <tr><td data-label="Course">MAT 1103 Calculus</td><td data-label="Credits" class="text-end">3.00</td><td data-label="Status"><status-label state="Wait">Waiting</status-label></td></tr>
     </tbody>
 </table>
+
+<h2 class="h5 mt-4">Entry table (marks, attendance)</h2>
+<p class="uas-muted small">Enter, the arrow keys and Tab move from field to field. The heading row and the names stay in view. A wrong value is marked at once.</p>
+<form method="post" class="uas-box mb-3">
+    <div class="uas-entry-table">
+        <table class="table mb-2">
+            <thead><tr><th scope="col">Student</th><th scope="col" class="text-end">Attendance (10)</th><th scope="col" class="text-end">Assessment (30)</th><th scope="col" class="text-end">Paper (60)</th></tr></thead>
+            <tbody>
+                @for (var i = 0; i < names.Length; i++)
+                {
+                    <tr>
+                        <th scope="row">@names[i]</th>
+                        <td><entry-cell name="@($"Rows[{i}].Attendance")" value="i == 0 ? 9.5m : null" max="10" decimals="2" label="@($"Attendance of {names[i]}")" /></td>
+                        <td><entry-cell name="@($"Rows[{i}].Assessment")" value="i == 0 ? 24.25m : null" max="30" decimals="2" label="@($"Assessment of {names[i]}")" /></td>
+                        <td><entry-cell name="@($"Rows[{i}].Paper")" max="60" label="@($"Paper of {names[i]}")" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the marks</button>
+    </div>
+</form>
+
+<h2 class="h5 mt-4">Steps of a long form</h2>
+<partial name="_Steps" model="steps" />
 
 <h2 class="h5 mt-4">Form</h2>
 <div class="uas-box uas-form mb-3">
@@ -217,3 +246,7 @@
     <dt class="col-sm-3">GPA</dt><dd class="col-sm-9">@DisplayText.Gpa(3.75m)</dd>
     <dt class="col-sm-3">Bangla text</dt><dd class="col-sm-9">ঢাকা বিশ্ববিদ্যালয় – <strong>পরীক্ষার ফলাফল</strong></dd>
 </dl>
+
+@section Scripts {
+    <script src="~/js/entry-table.js" asp-append-version="true"></script>
+}

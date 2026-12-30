@@ -43,6 +43,10 @@ public sealed class EmployeeListViewModel
 
     public int Page { get; set; } = 1;
 
+    public string? Sort { get; set; }
+
+    public string? Dir { get; set; }
+
     public PagedResult<EmployeeListItemDto>? Result { get; set; }
 }
 

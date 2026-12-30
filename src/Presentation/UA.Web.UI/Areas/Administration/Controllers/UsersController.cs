@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Interface.Administration;
+using UA.Framework.Common;
 using UA.Framework.Exceptions;
 using UA.Framework.Security;
 using UA.Framework.Time;
@@ -19,7 +20,7 @@ public class UsersController(IUserAccountService users, IClock clock) : Controll
     public async Task<IActionResult> Index(UserListViewModel model, CancellationToken cancellationToken)
     {
         model.Result = await users.SearchAsync(
-            new UserSearchRequest(model.Text, model.Role, model.Status, model.Page), cancellationToken);
+            new UserSearchRequest(model.Text, model.Role, model.Status, model.Page, SortOrder.From(model.Sort, model.Dir)), cancellationToken);
         return View(model);
     }
 

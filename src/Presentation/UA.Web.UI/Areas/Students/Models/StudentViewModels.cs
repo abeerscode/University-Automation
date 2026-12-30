@@ -78,11 +78,15 @@ public sealed class StudentListViewModel
 
     public int Page { get; set; } = 1;
 
+    public string? Sort { get; set; }
+
+    public string? Dir { get; set; }
+
     public PagedResult<StudentListItemDto>? Result { get; set; }
 
     public StudentFilterChoicesDto? Choices { get; set; }
 
-    internal StudentSearchRequest ToRequest() => new(Text, DepartmentId, Batch, Section, YearSemester, Status, OnlyWithGaps, Page);
+    internal StudentSearchRequest ToRequest() => new(Text, DepartmentId, Batch, Section, YearSemester, Status, OnlyWithGaps, Page, SortOrder.From(Sort, Dir));
 }
 
 /// <param name="Student">The record.</param>

@@ -72,13 +72,13 @@
             <table class="table mb-2">
                 <thead>
                     <tr>
-                        <th scope="col">Student ID</th>
-                        <th scope="col">Name</th>
+                        <th scope="col" uas-sort="@StudentSort.Id" uas-sort-default="true">Student ID</th>
+                        <th scope="col" uas-sort="@StudentSort.Name">Name</th>
                         <th scope="col">Program</th>
-                        <th scope="col">Batch</th>
+                        <th scope="col" uas-sort="@StudentSort.Batch">Batch</th>
                         <th scope="col">Section</th>
                         <th scope="col">Year and semester</th>
-                        <th scope="col">Status</th>
+                        <th scope="col" uas-sort="@StudentSort.Status">Status</th>
                         @if (hasActions)
                         {
                             <th scope="col" class="text-end">Actions</th>

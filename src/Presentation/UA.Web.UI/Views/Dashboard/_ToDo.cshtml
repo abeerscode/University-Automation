@@ -1,0 +1,36 @@
+@using UA.Facade.DTO.Common
+@model DashboardToDoDto
+@{
+    var notices = Model.Notices ?? [];
+    var more = notices.Count - DashboardDefaults.LatestCount;
+}
+<div class="uas-box h-100">
+    <h2 class="uas-box-title">To do</h2>
+    @if (notices.Count == 0 && Model.RecordsWithGaps is null or 0)
+    {
+        <empty-list>Nothing waits for you.</empty-list>
+    }
+    else
+    {
+        <ul class="uas-todo">
+            @foreach (var notice in notices.Take(DashboardDefaults.LatestCount))
+            {
+                <li>
+                    <a asp-area="Administration" asp-controller="Notices" asp-action="Details" asp-route-id="@notice.Id">Approve notice – @notice.Title</a>
+                    <status-label state="Wait">Waiting</status-label>
+                </li>
+            }
+            @if (more > 0)
+            {
+                <li><a asp-area="Administration" asp-controller="Notices" asp-action="Index" asp-route-Status="PendingApproval">All waiting notices (@DisplayText.Count(more) more for you)</a></li>
+            }
+            @if (Model.RecordsWithGaps is > 0 and var gaps)
+            {
+                <li>
+                    <a asp-area="Students" asp-controller="Records" asp-action="Index" asp-route-OnlyWithGaps="true">Fill in the missing data of @DisplayText.Count(gaps) student @(gaps == 1 ? "record" : "records")</a>
+                    <status-label state="Wait">Incomplete</status-label>
+                </li>
+            }
+        </ul>
+    }
+</div>

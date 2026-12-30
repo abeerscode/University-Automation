@@ -4,9 +4,28 @@ namespace UA.Facade.DTO.Common;
 
 /// <summary>
 /// One dashboard for everybody (UI-22, UI-23): the part of each role the user holds, then the latest notices (UI-26). A part is
-/// null when the user does not hold its role. The parts of the other roles come with their modules (UI-27 to UI-35, FR-SEC-11).
+/// null when the user does not hold its role. The other boxes of UI-27 to UI-35 come with their modules (FR-SEC-11).
 /// </summary>
-public sealed record DashboardDto(AdministratorDashboardDto? Administrator, IReadOnlyList<PublishedNoticeDto> LatestNotices);
+/// <param name="University">UI-31, FR-SEC-11: for the Registrar, the students of each department by status.</param>
+/// <param name="Department">UI-30, FR-SEC-11: for a Chairman or Coordinator, the students of each batch by status.</param>
+/// <param name="ToDo">UI-26: what waits for the user; null for a user who has nothing of this kind to do.</param>
+public sealed record DashboardDto(
+    AdministratorDashboardDto? Administrator, StudentCountsDto? University, StudentCountsDto? Department, DashboardToDoDto? ToDo,
+    IReadOnlyList<PublishedNoticeDto> LatestNotices);
+
+/// <param name="Statuses">The statuses that occur, always with Active; the columns of the table.</param>
+/// <param name="Rows">One row per department or batch, each with a count for every status.</param>
+public sealed record StudentCountsDto(IReadOnlyList<string> Statuses, IReadOnlyList<StudentCountRowDto> Rows)
+{
+    public int Total(string status) => Statuses.ToList().IndexOf(status) is >= 0 and var column ? Rows.Sum(r => r.Counts[column]) : 0;
+}
+
+/// <param name="Batch">The year of the batch; null for a whole department.</param>
+public sealed record StudentCountRowDto(int DepartmentId, string DepartmentCode, int? Batch, IReadOnlyList<int> Counts);
+
+/// <param name="Notices">Notices that the user can decide, the oldest first; null when the user approves none.</param>
+/// <param name="RecordsWithGaps">Student records with missing data, for the office that fills them in; null for everybody else.</param>
+public sealed record DashboardToDoDto(IReadOnlyList<NoticeListItemDto>? Notices, int? RecordsWithGaps);
 
 /// <summary>
 /// UI-34. Each value is null when no role of the user allows the page it comes from, and the box is then left out.

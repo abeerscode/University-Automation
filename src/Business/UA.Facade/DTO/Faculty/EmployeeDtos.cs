@@ -1,4 +1,5 @@
 using UA.Facade.DTO.Common;
+using UA.Framework.Common;
 
 namespace UA.Facade.DTO.Faculty;
 
@@ -8,7 +9,15 @@ namespace UA.Facade.DTO.Faculty;
 /// <param name="FacultyType">FullTime, PartTime or Guest; null for all.</param>
 /// <param name="Status">Active, OnLeave or Left; null for all.</param>
 public sealed record EmployeeSearchRequest(
-    string? Text, string? Post, int? DepartmentId, string? FacultyType, string? Status, int PageNumber);
+    string? Text, string? Post, int? DepartmentId, string? FacultyType, string? Status, int PageNumber, SortOrder? Sort = null);
+
+/// <summary>The columns that sort the list of faculty and staff (UI-40); by name when nothing is chosen.</summary>
+public static class EmployeeSort
+{
+    public const string Name = "name";
+    public const string Reference = "reference";
+    public const string Status = "status";
+}
 
 /// <param name="Teaching">The designation as a teacher; null for a person who does not teach.</param>
 /// <param name="StaffPost">The designation in an office or department; null without such a post.</param>

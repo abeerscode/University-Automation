@@ -2,10 +2,13 @@ using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Students;
+using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
+using UA.Facade.Rules.Students;
 using UA.Framework.Constants;
 using UA.Framework.Security;
 using UA.Framework.Time;
@@ -13,18 +16,78 @@ using UA.Framework.Time;
 namespace UA.Facade.Implementation.Common;
 
 /// <summary>
-/// UI-26, UI-34. Each box reads only what the user may open on its own page (SR-04): the part of a role needs that role, and each
+/// UI-26, UI-30, UI-31, UI-34, FR-SEC-11. Each box reads only what the user may open on its own page (SR-04): the part of a role needs that role, and each
 /// box also that this role allows the page it comes from, as widely as the page asks.
 /// </summary>
 internal sealed class DashboardService(
     ICurrentUser currentUser, IAccessService access, IRepository<UserAccount> accounts, IRepository<NotificationDelivery> deliveries,
-    IBackupService backups, IAuditLogService auditLog, INoticeBoardService noticeBoard, IClock clock) : IDashboardService
+    IRepository<Student> students, IReferenceDataService reference, IBackupService backups, IAuditLogService auditLog, INoticeService notices,
+    INoticeBoardService noticeBoard, IClock clock) : IDashboardService
 {
     public async Task<DashboardDto> GetAsync(CancellationToken cancellationToken = default)
     {
         var administrator = currentUser.IsInRole(Roles.SystemAdministrator) ? await GetAdministratorAsync(cancellationToken) : null;
-        var notices = await noticeBoard.ListAsync(1, cancellationToken);
-        return new DashboardDto(administrator, [.. notices.Items.Take(DashboardDefaults.LatestCount)]);
+        var published = await noticeBoard.ListAsync(1, cancellationToken);
+        return new DashboardDto(administrator, await CountPerDepartmentAsync(cancellationToken), await CountPerBatchAsync(cancellationToken),
+            await FindToDoAsync(cancellationToken), [.. published.Items.Take(DashboardDefaults.LatestCount)]);
+    }
+
+    /// <summary>UI-31. The registrations of the semester and the admissions come with FR-ACA-08 and FR-ADM-16.</summary>
+    private async Task<StudentCountsDto?> CountPerDepartmentAsync(CancellationToken cancellationToken)
+    {
+        if (!currentUser.IsInRole(Roles.Registrar) || !await ReachesUniversityAsync(Permissions.DashboardView, Roles.Registrar, cancellationToken)
+            || !await ReachesUniversityAsync(Permissions.StudentView, Roles.Registrar, cancellationToken))
+            return null;
+
+        var counts = await students.Query().GroupBy(s => new { s.Section.Batch.Program.DepartmentId, s.Status })
+            .Select(g => new StudentCount(g.Key.DepartmentId, null, g.Key.Status, g.Count())).ToListAsync(cancellationToken);
+        var departments = await reference.GetDepartmentsAsync(cancellationToken);
+        return ToTable(counts, departments.Select(d => (d.Id, d.Code, (int?)null)));
+    }
+
+    /// <summary>UI-30. Offerings without a teacher come with FR-FAC-05, attendance with FR-ACA-14 and results with FR-EXM-17.</summary>
+    private async Task<StudentCountsDto?> CountPerBatchAsync(CancellationToken cancellationToken)
+    {
+        var own = new HashSet<int>();
+        if (currentUser.IsInRole(Roles.DepartmentChairman))
+        {
+            var dashboard = await access.FindScopeAsync(Permissions.DashboardView, Roles.DepartmentChairman, cancellationToken);
+            own.UnionWith((await access.FindScopeAsync(Permissions.StudentView, Roles.DepartmentChairman, cancellationToken)).DepartmentIds.Where(id => dashboard.Covers(id)));
+        }
+        if (currentUser.IsInRole(Roles.DepartmentCoordinator))
+            own.UnionWith((await access.FindScopeAsync(Permissions.StudentView, Roles.DepartmentCoordinator, cancellationToken)).DepartmentIds);
+        if (own.Count == 0)
+            return null;
+
+        var ids = own.ToList();
+        var counts = await students.Query().Where(s => ids.Contains(s.Section.Batch.Program.DepartmentId) && s.Section.Batch.ArchivedAt == null)
+            .GroupBy(s => new { s.Section.Batch.Program.DepartmentId, s.Section.Batch.AdmissionYear, s.Status })
+            .Select(g => new StudentCount(g.Key.DepartmentId, g.Key.AdmissionYear, g.Key.Status, g.Count())).ToListAsync(cancellationToken);
+        var codes = (await reference.GetDepartmentsAsync(cancellationToken)).ToDictionary(d => d.Id, d => d.Code);
+        return ToTable(counts, counts.Select(c => (c.DepartmentId, Code: codes.GetValueOrDefault(c.DepartmentId, ""), c.Batch)).Distinct()
+            .OrderBy(r => r.Code, StringComparer.Ordinal).ThenByDescending(r => r.Batch));
+    }
+
+    private static StudentCountsDto ToTable(List<StudentCount> counts, IEnumerable<(int DepartmentId, string Code, int? Batch)> rows)
+    {
+        List<StudentStatus> statuses = [.. counts.Select(c => c.Status).Append(StudentStatus.Active).Distinct().Order()];
+        return new StudentCountsDto([.. statuses.Select(s => s.ToString())],
+            [
+                .. rows.Select(r => new StudentCountRowDto(r.DepartmentId, r.Code, r.Batch,
+                    [.. statuses.Select(s => counts.Where(c => c.DepartmentId == r.DepartmentId && c.Batch == r.Batch && c.Status == s).Sum(c => c.Count))]))
+            ]);
+    }
+
+    private async Task<DashboardToDoDto?> FindToDoAsync(CancellationToken cancellationToken)
+    {
+        var waiting = await notices.ListWaitingAsync(cancellationToken);
+        int? gaps = null;
+        // STU1, open point 3: the Registrar's office fills in what the old records lack.
+        if (currentUser.IsInRole(Roles.Registrar) && await ReachesUniversityAsync(Permissions.StudentEdit, Roles.Registrar, cancellationToken)
+            && await ReachesUniversityAsync(Permissions.StudentPersonalDataView, Roles.Registrar, cancellationToken)
+            && await ReachesUniversityAsync(Permissions.StudentView, Roles.Registrar, cancellationToken))
+            gaps = await students.Query().CountAsync(StudentRecordGaps.Any, cancellationToken);
+        return waiting is null && gaps is null ? null : new DashboardToDoDto(waiting, gaps);
     }
 
     private async Task<AdministratorDashboardDto> GetAdministratorAsync(CancellationToken cancellationToken)
@@ -70,6 +133,11 @@ internal sealed class DashboardService(
     /// The pages behind these boxes need the whole university (they call RequireForAsync with no department), and the boxes are
     /// the System Administrator's: so that role itself must allow the page university-wide (SR-04). Nothing is refused here.
     /// </summary>
-    private async Task<bool> IsAllowedAsync(string permission, CancellationToken cancellationToken) =>
-        (await access.FindScopeAsync(permission, Roles.SystemAdministrator, cancellationToken)).IsUniversityWide;
+    private Task<bool> IsAllowedAsync(string permission, CancellationToken cancellationToken) =>
+        ReachesUniversityAsync(permission, Roles.SystemAdministrator, cancellationToken);
+
+    private async Task<bool> ReachesUniversityAsync(string permission, string role, CancellationToken cancellationToken) =>
+        (await access.FindScopeAsync(permission, role, cancellationToken)).IsUniversityWide;
+
+    private sealed record StudentCount(int DepartmentId, int? Batch, StudentStatus Status, int Count);
 }

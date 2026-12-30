@@ -1,10 +1,13 @@
 @using UA.Facade.DTO.Common
-@model AdministratorDashboardDto
+@model DashboardDto
 @{
+    var administrator = Model.Administrator!;
     // UI-34. A box is left out when no role of the user allows the page it comes from.
+    // "Nothing waits for you" would be wrong when another role has something to do (UI-23).
+    var hasToDo = Model.ToDo is null || administrator.Backup is { IsSetUp: false };
     var usersUrl = Url.Action("Index", "Users", new { area = "Administration" });
     var backupsUrl = Url.Action("Index", "Backups", new { area = "Administration" });
-    var backupValue = Model.Backup switch
+    var backupValue = administrator.Backup switch
     {
         null => null,
         { IsSetUp: false } => "Not set up",
@@ -15,15 +18,15 @@
 
 <h2 class="h5 mb-3">System administration</h2>
 <div class="row g-3 mb-3">
-    @if (Model.ActiveUsers is { } active)
+    @if (administrator.ActiveUsers is { } active)
     {
         <div class="col-6 col-xl-3"><number-box label="Active users" value="@DisplayText.Count(active)" href="@usersUrl" /></div>
     }
-    @if (Model.LockedAccounts is { } locked)
+    @if (administrator.LockedAccounts is { } locked)
     {
         <div class="col-6 col-xl-3"><number-box label="Locked accounts" value="@DisplayText.Count(locked)" href="@usersUrl" /></div>
     }
-    @if (Model.FailedMessages is { } failed)
+    @if (administrator.FailedMessages is { } failed)
     {
         <div class="col-6 col-xl-3"><number-box label="Failed messages, last @DashboardDefaults.FailedMessageDays days" value="@DisplayText.Count(failed)" /></div>
     }
@@ -34,28 +37,31 @@
 </div>
 
 <div class="row g-3 mb-3">
-    <div class="col-lg-5">
-        <div class="uas-box h-100">
-            <h2 class="uas-box-title">To do</h2>
-            @* A lock ends by itself (FR-SEC-01), so it is a number and not a task. *@
-            @if (Model.Backup is not { IsSetUp: false })
-            {
-                <empty-list>Nothing waits for you.</empty-list>
-            }
-            else
-            {
-                <ul class="uas-todo">
-                    <li>
-                        <a href="@backupsUrl">Backups are not set up yet: nothing is backed up</a>
-                        <status-label state="Wait">Pending deployment</status-label>
-                    </li>
-                </ul>
-            }
-        </div>
-    </div>
-    @if (Model.LatestAudit is { } entries)
+    @if (hasToDo)
     {
-        <div class="col-lg-7">
+        <div class="col-lg-5">
+            <div class="uas-box h-100">
+                <h2 class="uas-box-title">To do</h2>
+                @* A lock ends by itself (FR-SEC-01), so it is a number and not a task. *@
+                @if (administrator.Backup is not { IsSetUp: false })
+                {
+                    <empty-list>Nothing waits for you.</empty-list>
+                }
+                else
+                {
+                    <ul class="uas-todo">
+                        <li>
+                            <a href="@backupsUrl">Backups are not set up yet: nothing is backed up</a>
+                            <status-label state="Wait">Pending deployment</status-label>
+                        </li>
+                    </ul>
+                }
+            </div>
+        </div>
+    }
+    @if (administrator.LatestAudit is { } entries)
+    {
+        <div class="@(hasToDo ? "col-lg-7" : "col-12")">
             <div class="uas-box h-100">
                 <h2 class="uas-box-title">Latest changes in the administration</h2>
                 @if (entries.Count == 0)

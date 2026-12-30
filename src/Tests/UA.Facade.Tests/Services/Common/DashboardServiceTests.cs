@@ -1,9 +1,14 @@
 using NSubstitute;
+using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Students;
+using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Administration;
+using UA.Facade.DTO.Common;
 using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Administration;
+using UA.Facade.Interface.Common;
 using UA.Facade.Tests.Fakes;
 using UA.Framework.Common;
 using UA.Framework.Security;
@@ -18,6 +23,9 @@ public class DashboardServiceTests
     private readonly IBackupService _backups = Substitute.For<IBackupService>();
     private readonly IAuditLogService _auditLog = Substitute.For<IAuditLogService>();
     private readonly INoticeBoardService _noticeBoard = Substitute.For<INoticeBoardService>();
+    private readonly INoticeService _notices = Substitute.For<INoticeService>();
+    private readonly List<Student> _students = [];
+    private readonly Dictionary<(string Permission, string Role), AccessScopeDto> _scopes = [];
     private readonly List<UserAccount> _accounts = [];
     private readonly List<NotificationDelivery> _deliveries = [];
     private readonly HashSet<string> _allowed = [Permissions.UserView, Permissions.JobView, Permissions.BackupView, Permissions.AuditView];
@@ -26,6 +34,11 @@ public class DashboardServiceTests
 
     public DashboardServiceTests()
     {
+        _access.FindScopeAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => _scopes.GetValueOrDefault((call.ArgAt<string>(0), call.ArgAt<string>(1)), Nowhere));
+        _notices.ListWaitingAsync(Arg.Any<CancellationToken>()).Returns((IReadOnlyList<NoticeListItemDto>?)null);
+        var reference = Substitute.For<IReferenceDataService>();
+        reference.GetDepartmentsAsync(Arg.Any<CancellationToken>()).Returns([new DepartmentDto(1, "CSE", "Computer Science"), new DepartmentDto(2, "BBA", "Business"), new DepartmentDto(3, "ENG", "English")]);
         _access.FindScopeAsync(Arg.Any<string>(), Roles.SystemAdministrator, Arg.Any<CancellationToken>())
             .Returns(call => new AccessScopeDto(_allowed.Contains(call.ArgAt<string>(0)) && !_departmentOnly, _departmentOnly ? [1] : [], []));
         _backups.GetStatusAsync(Arg.Any<CancellationToken>())
@@ -34,8 +47,8 @@ public class DashboardServiceTests
             [.. Enumerable.Range(1, 7).Select(i => new PublishedNoticeDto(i, $"Notice {i}", "", null, _clock.Now))], 1, 20, 7));
         _auditLog.SearchAsync(Arg.Any<AuditSearchRequest>(), Arg.Any<CancellationToken>()).Returns(new PagedResult<AuditListItemDto>(
             [Audit(2, nameof(AuditAction.Updated)), Audit(3, nameof(AuditAction.Exported))], 1, 20, 2));
-        _service = new DashboardService(_user, _access, _accounts.AsRepository(), _deliveries.AsRepository(), _backups, _auditLog,
-            _noticeBoard, _clock);
+        _service = new DashboardService(_user, _access, _accounts.AsRepository(), _deliveries.AsRepository(), _students.AsRepository(), reference,
+            _backups, _auditLog, _notices, _noticeBoard, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -102,8 +115,85 @@ public class DashboardServiceTests
         var dashboard = await _service.GetAsync(Token);
 
         Assert.Null(dashboard.Administrator);
-        await _access.DidNotReceiveWithAnyArgs().FindScopeAsync(default!, default!, Token);
+        await _access.DidNotReceive().FindScopeAsync(Arg.Any<string>(), Roles.SystemAdministrator, Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task UI31_The_registrar_sees_the_students_of_every_department_by_status()
+    {
+        _user.HeldRoles = [new HeldRole(Roles.Registrar)];
+        Allow(Roles.Registrar, University, Permissions.DashboardView, Permissions.StudentView);
+        AddStudents((1, 2025, StudentStatus.Active), (1, 2026, StudentStatus.Active), (1, 2026, StudentStatus.Expelled), (2, 2026, StudentStatus.Suspended));
+
+        var dashboard = await _service.GetAsync(Token);
+
+        var counts = dashboard.University!;
+        Assert.Equal(["Active", "Suspended", "Expelled"], counts.Statuses);
+        Assert.Equal(["CSE 2,0,1", "BBA 0,1,0", "ENG 0,0,0"], counts.Rows.Select(r => $"{r.DepartmentCode} {string.Join(',', r.Counts)}"));
+        Assert.Equal((2, 1, 0), (counts.Total("Active"), counts.Total("Suspended"), counts.Total("AwaitingReadmission")));
+        Assert.Null(dashboard.Department);
+        Assert.Null(dashboard.ToDo); // the role may not fill in the records here
+    }
+
+    [Theory]
+    [InlineData(Permissions.DashboardView)]
+    [InlineData(Permissions.StudentView)]
+    public async Task FRSEC11_The_counts_of_the_registrar_need_both_permissions(string only)
+    {
+        _user.HeldRoles = [new HeldRole(Roles.Registrar)];
+        Allow(Roles.Registrar, University, only);
+
+        Assert.Null((await _service.GetAsync(Token)).University);
+    }
+
+    [Theory]
+    [InlineData(Roles.DepartmentChairman, true)]
+    [InlineData(Roles.DepartmentChairman, false)]
+    [InlineData(Roles.DepartmentCoordinator, false)] // the matrix gives the Coordinator the list, which is all that these counts show
+    public async Task UI30_A_chairman_or_coordinator_sees_the_batches_of_the_own_department_only(string role, bool hasDashboard)
+    {
+        _user.HeldRoles = [new HeldRole(role, 1)];
+        Allow(role, new AccessScopeDto(false, [1], []), hasDashboard ? [Permissions.StudentView, Permissions.DashboardView] : [Permissions.StudentView]);
+        AddStudents((1, 2025, StudentStatus.Active), (1, 2026, StudentStatus.Active), (1, 2026, StudentStatus.Active), (2, 2026, StudentStatus.Active));
+        AddStudents((1, 2018, StudentStatus.Graduated));
+        _students[^1].Section.Batch.ArchivedAt = _clock.Now;
+
+        var dashboard = await _service.GetAsync(Token);
+
+        Assert.Null(dashboard.University);
+        if (role == Roles.DepartmentChairman && !hasDashboard)
+            Assert.Null(dashboard.Department);
+        else
+            Assert.Equal([(1, 2026, 2), (1, 2025, 1)], dashboard.Department!.Rows.Select(r => (r.DepartmentId, r.Batch!.Value, r.Counts.Single())));
+    }
+
+    [Fact]
+    public async Task UI26_To_do_shows_the_notices_to_decide_and_the_records_to_complete()
+    {
+        _user.HeldRoles = [new HeldRole(Roles.Registrar)];
+        Allow(Roles.Registrar, University, Permissions.StudentView, Permissions.StudentEdit, Permissions.StudentPersonalDataView);
+        AddStudents((1, 2025, StudentStatus.Active), (2, 2026, StudentStatus.Active));
+        _notices.ListWaitingAsync(Arg.Any<CancellationToken>()).Returns([new NoticeListItemDto(4, "Winter vacation", null, true, "PendingApproval", "Rahim", _clock.Now, null, false)]);
+
+        var toDo = (await _service.GetAsync(Token)).ToDo!;
+
+        Assert.Equal((4, 2), (Assert.Single(toDo.Notices!).Id, toDo.RecordsWithGaps));
+    }
+
+    private static readonly AccessScopeDto University = new(true, [], []);
+    private static readonly AccessScopeDto Nowhere = new(false, [], []);
+
+    private void Allow(string role, AccessScopeDto scope, params string[] permissions)
+    {
+        foreach (var permission in permissions)
+            _scopes[(permission, role)] = scope;
+    }
+
+    private void AddStudents(params (int DepartmentId, int Year, StudentStatus Status)[] students) => _students.AddRange(students.Select(s => new Student
+    {
+        StudentId = $"{_students.Count}", Status = s.Status, EarlierReadmissions = 0, Gender = Gender.Female, UserAccount = new UserAccount(),
+        Section = new Section { Batch = new Batch { AdmissionYear = (short)s.Year, Program = new UA.Entities.Academics.Program { DepartmentId = s.DepartmentId } } }
+    }));
 
     [Fact]
     public async Task UI26_Dashboard_shows_the_five_latest_notices() =>

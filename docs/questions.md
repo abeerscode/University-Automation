@@ -84,6 +84,7 @@ row in the chart and a block at the end, in the same form.
 | [Q-70](#q-70) | Readmission that runs past the 7-year limit                  | Open                  |
 | [Q-71](#q-71) | Which parts a mark scheme may have                           | Open                  |
 | [Q-72](#q-72) | Phone of a student changed by the System Administrator       | Open                  |
+| [Q-73](#q-73) | Student counts on the Coordinator's dashboard                | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -1742,6 +1743,26 @@ Students change their own phone. The System Administrator can also change it in 
 **Claude's proposed answer**
 
 No approval while there is no SMS (Q-02), because nothing is sent to the phone. Before SMS is switched on: the same approval as for the email address, and the codes that verify a new phone and a new email address are built then. Built this way in FR-STU-16 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-73
+
+Student counts on the Coordinator's dashboard (2026-12-30; UI-30, FR-SEC-11, FR-SEC-03)
+
+**Question**
+
+UI-30 gives the Department Coordinator a dashboard with the students per batch. FR-SEC-11 and the permission "See the dashboards" name the Registrar, the Controller, the Chairmen and the Accountant, but not the Coordinator. May the Coordinator see the counts?
+
+**Claude's proposed answer**
+
+Yes, for the own department. The Coordinator may already open the list of these students, so the counts show nothing new, and they depend on the permission for that list. Built this way until answered
 
 **Answer (product owner)**
 

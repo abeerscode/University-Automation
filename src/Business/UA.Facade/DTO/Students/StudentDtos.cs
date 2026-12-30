@@ -1,4 +1,5 @@
 using UA.Facade.DTO.Common;
+using UA.Framework.Common;
 
 namespace UA.Facade.DTO.Students;
 
@@ -10,7 +11,16 @@ namespace UA.Facade.DTO.Students;
 /// <param name="OnlyWithGaps">Only the records that lack something Section 11.2 asks for.</param>
 public sealed record StudentSearchRequest(
     string? Text = null, int? DepartmentId = null, int? Batch = null, string? Section = null, string? YearSemester = null, string? Status = null,
-    bool OnlyWithGaps = false, int PageNumber = 1);
+    bool OnlyWithGaps = false, int PageNumber = 1, SortOrder? Sort = null);
+
+/// <summary>The columns that sort the list of students (UI-40); by student ID when nothing is chosen.</summary>
+public static class StudentSort
+{
+    public const string Id = "id";
+    public const string Name = "name";
+    public const string Batch = "batch";
+    public const string Status = "status";
+}
 
 /// <param name="YearSemester">For example "3-1"; null when the student is not enrolled or has finished the last semester.</param>
 /// <param name="ExpectedReturn">For example "2027, semester 1", for a student who awaits readmission or is suspended (FR-STU-04).</param>

@@ -46,10 +46,10 @@
             <table class="table mb-2">
                 <thead>
                     <tr>
-                        <th scope="col">Name</th>
-                        <th scope="col">User name</th>
+                        <th scope="col" uas-sort="@UserSort.Name" uas-sort-default="true">Name</th>
+                        <th scope="col" uas-sort="@UserSort.UserName">User name</th>
                         <th scope="col">Roles today</th>
-                        <th scope="col">Status</th>
+                        <th scope="col" uas-sort="@UserSort.Status">Status</th>
                         @if (mayManage)
                         {
                             <th scope="col" class="text-end">Actions</th>
