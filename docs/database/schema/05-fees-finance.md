@@ -1,6 +1,6 @@
 # Schema: Fees and Finance (FIN1)
 
-- Status: Draft, waiting for approval in `../approvals.md`
+- Status: Approved on 2026-12-30; built by the migrations `FIN1_FeesFinance` and `FIN1_FeeTypeChecks` (two checks of `fin.FeeType`)
 - Requirements covered: FR-FIN-01 to FR-FIN-17; BR-37 to BR-43; the opening balances of FR-SEC-14; the "Fee types and amounts" of Section 13; SR-12,
   SR-19; NFR-INT-01 to NFR-INT-06; UR-08, UR-12, UR-35, UR-36; the finance reports of Section 12.1; the fee schedule of Q-03
 - Depends on approved keys: SEC1, ACA1, STU1

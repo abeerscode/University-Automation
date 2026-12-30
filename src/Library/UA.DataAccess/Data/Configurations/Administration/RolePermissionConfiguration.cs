@@ -25,5 +25,6 @@ internal sealed class RolePermissionConfiguration : AuditableEntityConfiguration
         builder.HasData(AcademicsSeed.RolePermissions);
         builder.HasData(FacultySeed.RolePermissions);
         builder.HasData(StudentsSeed.RolePermissions);
+        builder.HasData(FinanceSeed.RolePermissions);
     }
 }

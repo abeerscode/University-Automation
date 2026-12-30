@@ -1,5 +1,6 @@
 using UA.Entities.Academics.Enums;
 using UA.Entities.Common;
+using UA.Entities.Finance;
 
 namespace UA.Entities.Academics;
 
@@ -28,6 +29,11 @@ public class AttendanceStanding : AuditableEntity
     public decimal DisCollegiateThreshold { get; set; }
 
     public DateTimeOffset FixedAt { get; set; }
+
+    /// <summary>FIN1: the non-collegiate fine.</summary>
+    public int? FineDueId { get; set; }
+
+    public Due? FineDue { get; set; }
 
     public ICollection<CourseAttendance> Courses { get; } = [];
 }

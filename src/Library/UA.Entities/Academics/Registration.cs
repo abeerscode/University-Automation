@@ -1,5 +1,6 @@
 using UA.Entities.Academics.Enums;
 using UA.Entities.Common;
+using UA.Entities.Finance;
 using UA.Entities.Students;
 
 namespace UA.Entities.Academics;
@@ -42,6 +43,16 @@ public class Registration : AuditableEntity
     public DateTimeOffset? CancelledAt { get; set; }
 
     public string? CancellationReason { get; set; }
+
+    /// <summary>FIN1: the semester fee. Null when the rate is 0.</summary>
+    public int? SemesterFeeDueId { get; set; }
+
+    public Due? SemesterFeeDue { get; set; }
+
+    /// <summary>FIN1: set when late.</summary>
+    public int? LateFineDueId { get; set; }
+
+    public Due? LateFineDue { get; set; }
 
     public ICollection<RegistrationCourse> Courses { get; } = [];
 

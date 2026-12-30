@@ -18,6 +18,7 @@ internal sealed class AttendanceStandingConfiguration : AuditableEntityConfigura
                 "[CollegiateThreshold] >= 75 AND [CollegiateThreshold] <= 100 AND [DisCollegiateThreshold] >= 0 AND [DisCollegiateThreshold] < [CollegiateThreshold]");
             table.HasCheckConstraint("CK_AttendanceStanding_Standing",
                 "([Standing] = N'NotApplicable' AND [AveragePercent] IS NULL) OR ([AveragePercent] IS NOT NULL AND (([Standing] = N'Collegiate' AND [AveragePercent] >= [CollegiateThreshold]) OR ([Standing] = N'NonCollegiate' AND [AveragePercent] >= [DisCollegiateThreshold] AND [AveragePercent] < [CollegiateThreshold]) OR ([Standing] = N'DisCollegiate' AND [AveragePercent] < [DisCollegiateThreshold])))");
+            table.HasCheckConstraint("CK_AttendanceStanding_Fine", "[FineDueId] IS NULL OR [Standing] = N'NonCollegiate'");
         });
         builder.Property(e => e.AveragePercent).HasPrecision(5, 2);
         builder.Property(e => e.CollegiateThreshold).HasPrecision(5, 2);
@@ -27,5 +28,9 @@ internal sealed class AttendanceStandingConfiguration : AuditableEntityConfigura
         builder.HasIndex(e => e.Standing);
 
         builder.HasOne(e => e.Registration).WithOne().HasForeignKey<AttendanceStanding>(e => e.RegistrationId).OnDelete(DeleteBehavior.NoAction);
+
+        // FIN1
+        builder.HasIndex(e => e.FineDueId).IsUnique().HasFilter("[FineDueId] IS NOT NULL");
+        builder.HasOne(e => e.FineDue).WithOne().HasForeignKey<AttendanceStanding>(e => e.FineDueId).OnDelete(DeleteBehavior.NoAction);
     }
 }

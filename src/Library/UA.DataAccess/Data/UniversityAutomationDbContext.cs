@@ -6,6 +6,7 @@ using UA.Entities.Administration;
 using UA.Entities.Common;
 using UA.Entities.Examinations;
 using UA.Entities.Faculty;
+using UA.Entities.Finance;
 using UA.Entities.Students;
 using FacultyMember = UA.Entities.Faculty.Faculty;
 
@@ -110,6 +111,24 @@ public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomation
     public DbSet<StudentPriorExamSubject> StudentPriorExamSubjects => Set<StudentPriorExamSubject>();
     public DbSet<StudentDocument> StudentDocuments => Set<StudentDocument>();
     public DbSet<StudentRecordChange> StudentRecordChanges => Set<StudentRecordChange>();
+
+    // FIN1
+    public DbSet<FeeType> FeeTypes => Set<FeeType>();
+    public DbSet<FeeRate> FeeRates => Set<FeeRate>();
+    public DbSet<LedgerAccount> LedgerAccounts => Set<LedgerAccount>();
+    public DbSet<Due> Dues => Set<Due>();
+    public DbSet<DueLine> DueLines => Set<DueLine>();
+    public DbSet<Waiver> Waivers => Set<Waiver>();
+    public DbSet<GatewayPayment> GatewayPayments => Set<GatewayPayment>();
+    public DbSet<GatewayPaymentDue> GatewayPaymentDues => Set<GatewayPaymentDue>();
+    public DbSet<GatewayCallback> GatewayCallbacks => Set<GatewayCallback>();
+    public DbSet<GatewaySettlementLine> GatewaySettlementLines => Set<GatewaySettlementLine>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
+    public DbSet<Receipt> Receipts => Set<Receipt>();
+    public DbSet<ReceiptLine> ReceiptLines => Set<ReceiptLine>();
+    public DbSet<Refund> Refunds => Set<Refund>();
+    public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

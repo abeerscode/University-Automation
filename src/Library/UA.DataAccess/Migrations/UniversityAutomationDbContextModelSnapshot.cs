@@ -598,6 +598,9 @@ namespace UA.DataAccess.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 
+                    b.Property<int?>("FineDueId")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset>("FixedAt")
                         .HasPrecision(0)
                         .HasColumnType("datetimeoffset(0)");
@@ -625,6 +628,11 @@ namespace UA.DataAccess.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FineDueId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AttendanceStanding_FineDueId")
+                        .HasFilter("[FineDueId] IS NOT NULL");
+
                     b.HasIndex("RegistrationId")
                         .IsUnique()
                         .HasDatabaseName("UX_AttendanceStanding_RegistrationId");
@@ -634,6 +642,8 @@ namespace UA.DataAccess.Migrations
                     b.ToTable("AttendanceStanding", "aca", t =>
                         {
                             t.HasCheckConstraint("CK_AttendanceStanding_AveragePercent", "[AveragePercent] IS NULL OR [AveragePercent] BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_AttendanceStanding_Fine", "[FineDueId] IS NULL OR [Standing] = N'NonCollegiate'");
 
                             t.HasCheckConstraint("CK_AttendanceStanding_Standing", "([Standing] = N'NotApplicable' AND [AveragePercent] IS NULL) OR ([AveragePercent] IS NOT NULL AND (([Standing] = N'Collegiate' AND [AveragePercent] >= [CollegiateThreshold]) OR ([Standing] = N'NonCollegiate' AND [AveragePercent] >= [DisCollegiateThreshold] AND [AveragePercent] < [CollegiateThreshold]) OR ([Standing] = N'DisCollegiate' AND [AveragePercent] < [DisCollegiateThreshold])))");
 
@@ -2858,6 +2868,9 @@ namespace UA.DataAccess.Migrations
                     b.Property<bool>("IsLate")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("LateFineDueId")
+                        .HasColumnType("int");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -2865,6 +2878,9 @@ namespace UA.DataAccess.Migrations
                         .HasColumnType("rowversion");
 
                     b.Property<int>("SectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SemesterFeeDueId")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
@@ -2892,6 +2908,16 @@ namespace UA.DataAccess.Migrations
                     b.HasAlternateKey("Id", "AcademicTermId")
                         .HasName("UX_Registration_Id_AcademicTermId");
 
+                    b.HasIndex("LateFineDueId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Registration_LateFineDueId")
+                        .HasFilter("[LateFineDueId] IS NOT NULL");
+
+                    b.HasIndex("SemesterFeeDueId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Registration_SemesterFeeDueId")
+                        .HasFilter("[SemesterFeeDueId] IS NOT NULL");
+
                     b.HasIndex("StudentId");
 
                     b.HasIndex("AcademicTermId", "Status");
@@ -2910,6 +2936,8 @@ namespace UA.DataAccess.Migrations
                             t.HasCheckConstraint("CK_Registration_Confirmed", "([Status] <> N'Confirmed' OR [ConfirmedAt] IS NOT NULL) AND ([Status] NOT IN (N'Provisional', N'Submitted') OR [ConfirmedAt] IS NULL)");
 
                             t.HasCheckConstraint("CK_Registration_Late", "[IsLate] = 0 OR [SubmittedAt] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_Registration_LateFine", "[LateFineDueId] IS NULL OR [IsLate] = 1");
 
                             t.HasCheckConstraint("CK_Registration_Status", "[Status] IN (N'Provisional', N'Submitted', N'Confirmed', N'Cancelled')");
 
@@ -6121,7 +6149,7 @@ namespace UA.DataAccess.Migrations
 
                     b.ToTable("ImportBatch", "sec", t =>
                         {
-                            t.HasCheckConstraint("CK_ImportBatch_ImportType", "[ImportType] IN (N'Curriculum', N'Batch', N'Section', N'Student', N'CourseResult', N'OpeningBalance', N'AdmissionTestMark', N'InCourseMark')");
+                            t.HasCheckConstraint("CK_ImportBatch_ImportType", "[ImportType] IN (N'Curriculum', N'Batch', N'Section', N'Student', N'CourseResult', N'OpeningBalance', N'AdmissionTestMark', N'InCourseMark', N'GatewaySettlement')");
 
                             t.HasCheckConstraint("CK_ImportBatch_Imported", "[Status] <> N'Imported' OR [ImportedAt] IS NOT NULL");
 
@@ -8940,6 +8968,110 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsExport = false,
                             Name = "Move students to another section"
+                        },
+                        new
+                        {
+                            Id = 401,
+                            Code = "FIN.FeeRate.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See the fees"
+                        },
+                        new
+                        {
+                            Id = 402,
+                            Code = "FIN.FeeRate.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Set the fees"
+                        },
+                        new
+                        {
+                            Id = 403,
+                            Code = "FIN.Ledger.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See the ledger of a student"
+                        },
+                        new
+                        {
+                            Id = 404,
+                            Code = "FIN.Due.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See dues and defaulters"
+                        },
+                        new
+                        {
+                            Id = 405,
+                            Code = "FIN.Due.Export",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = true,
+                            Name = "Export dues and defaulters"
+                        },
+                        new
+                        {
+                            Id = 406,
+                            Code = "FIN.BankDeposit.Record",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Record bank deposits"
+                        },
+                        new
+                        {
+                            Id = 407,
+                            Code = "FIN.Payment.Reverse",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Reverse a wrong bank entry"
+                        },
+                        new
+                        {
+                            Id = 408,
+                            Code = "FIN.Gateway.Reconcile",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Import settlements and end mismatches"
+                        },
+                        new
+                        {
+                            Id = 409,
+                            Code = "FIN.Refund.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Record refunds"
+                        },
+                        new
+                        {
+                            Id = 410,
+                            Code = "FIN.Waiver.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See waivers"
+                        },
+                        new
+                        {
+                            Id = 411,
+                            Code = "FIN.Waiver.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Record waivers"
+                        },
+                        new
+                        {
+                            Id = 412,
+                            Code = "FIN.Report.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See finance reports"
+                        },
+                        new
+                        {
+                            Id = 413,
+                            Code = "FIN.Report.Export",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = true,
+                            Name = "Export finance reports"
                         });
                 });
 
@@ -10580,6 +10712,142 @@ namespace UA.DataAccess.Migrations
                             IsAllowed = true,
                             PermissionId = 307,
                             RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 40115,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 401,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 40113,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 401,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 40215,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 402,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 40315,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 403,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 40415,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 404,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 40405,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 404,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 40515,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 405,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 40505,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 405,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 40615,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 406,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 40715,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 407,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 40815,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 408,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 40915,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 409,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 41015,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 410,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 41013,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 410,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 41115,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 411,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 41215,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 412,
+                            RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 41315,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 413,
+                            RoleId = 15
                         });
                 });
 
@@ -12737,6 +13005,2192 @@ namespace UA.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("UA.Entities.Finance.Due", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("FeeTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ImportBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LedgerAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "LedgerAccountId")
+                        .HasName("UX_Due_Id_LedgerAccountId");
+
+                    b.HasIndex("AcademicTermId");
+
+                    b.HasIndex("FeeTypeId");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("Status", "DueDate");
+
+                    b.HasIndex("LedgerAccountId", "Status", "DueDate");
+
+                    b.HasIndex(new[] { "LedgerAccountId" }, "UX_Due_OpeningBalance")
+                        .IsUnique()
+                        .HasFilter("[ImportBatchId] IS NOT NULL AND [Status] <> N'Cancelled'");
+
+                    b.ToTable("Due", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_Due_Amount", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_Due_Cancelled", "([Status] = N'Cancelled' AND [CancelledAt] IS NOT NULL AND [CancellationReason] IS NOT NULL) OR ([Status] <> N'Cancelled' AND [CancelledAt] IS NULL AND [CancellationReason] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Due_Status", "[Status] IN (N'Open', N'Settled', N'Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.DueLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DueId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FeeRateId")
+                        .HasColumnType("int");
+
+                    b.Property<short>("Quantity")
+                        .HasColumnType("smallint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FeeRateId");
+
+                    b.HasIndex("DueId", "FeeRateId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_DueLine_DueId_FeeRateId");
+
+                    b.ToTable("DueLine", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_DueLine_Quantity", "[Quantity] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.FeeRate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CourseType")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<int>("FeeTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<short>("FromAdmissionYear")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsProvisional")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("FeeTypeId");
+
+                    b.HasIndex("SupersedesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_FeeRate_SupersedesId")
+                        .HasFilter("[SupersedesId] IS NOT NULL");
+
+                    b.HasIndex(new[] { "FeeTypeId", "DepartmentId", "CourseType", "FromAdmissionYear", "EffectiveFrom" }, "UX_FeeRate_Current")
+                        .IsUnique()
+                        .HasFilter("[IsCurrent] = 1");
+
+                    b.ToTable("FeeRate", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_FeeRate_Amount", "[Amount] >= 0");
+
+                            t.HasCheckConstraint("CK_FeeRate_Approval", "[IsProvisional] = 1 OR [ApprovalRecordId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_FeeRate_CourseType", "[CourseType] IN (N'Theory', N'Sessional', N'ProjectThesis', N'Internship', N'VivaVoce')");
+
+                            t.HasCheckConstraint("CK_FeeRate_EffectiveFrom", "DAY([EffectiveFrom]) = 1 AND MONTH([EffectiveFrom]) IN (1, 7)");
+
+                            t.HasCheckConstraint("CK_FeeRate_FromAdmissionYear", "[FromAdmissionYear] BETWEEN 2000 AND 2100");
+
+                            t.HasCheckConstraint("CK_FeeRate_VersionNo", "[VersionNo] >= 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 11,
+                            Amount = 1200m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 1,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Amount = 6000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 2,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Amount = 6000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 2,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Amount = 6000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 2,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Amount = 6000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 2,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 31,
+                            Amount = 2000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 3,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 32,
+                            Amount = 2000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 3,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 33,
+                            Amount = 2000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 3,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 34,
+                            Amount = 2000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 3,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 41,
+                            Amount = 3000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 4,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 42,
+                            Amount = 3000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 4,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 43,
+                            Amount = 3000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 4,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 44,
+                            Amount = 3000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 4,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 51,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 5,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 52,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 5,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 53,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 5,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 54,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 5,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 61,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 6,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 62,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 6,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 63,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 6,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 64,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 6,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 71,
+                            Amount = 1500m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 7,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 72,
+                            Amount = 1500m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 7,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 73,
+                            Amount = 1500m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 7,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 74,
+                            Amount = 1500m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 7,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 81,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 8,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 82,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 8,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 83,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 8,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 84,
+                            Amount = 1000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 8,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 91,
+                            Amount = 3000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 9,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 92,
+                            Amount = 3000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 9,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 93,
+                            Amount = 3000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 9,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 94,
+                            Amount = 3000m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 9,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 101,
+                            Amount = 500m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 10,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 102,
+                            Amount = 500m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 10,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 103,
+                            Amount = 500m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 10,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 104,
+                            Amount = 500m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 10,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 111,
+                            Amount = 800m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 11,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 112,
+                            Amount = 800m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 11,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 113,
+                            Amount = 800m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 11,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 114,
+                            Amount = 800m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 11,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 121,
+                            Amount = 700m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 12,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 122,
+                            Amount = 700m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 12,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 123,
+                            Amount = 700m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 12,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 124,
+                            Amount = 700m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 12,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 131,
+                            Amount = 315m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 13,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 132,
+                            Amount = 315m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 13,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 133,
+                            Amount = 315m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 13,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 134,
+                            Amount = 315m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 13,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 141,
+                            Amount = 415m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 14,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 142,
+                            Amount = 415m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 14,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 143,
+                            Amount = 415m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 14,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 144,
+                            Amount = 415m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 14,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 151,
+                            Amount = 200m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 15,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 152,
+                            Amount = 200m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 15,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 153,
+                            Amount = 200m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 15,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 154,
+                            Amount = 200m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            FeeTypeId = 15,
+                            FromAdmissionYear = (short)2000,
+                            IsCurrent = true,
+                            IsProvisional = true,
+                            VersionNo = 1
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.FeeType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<string>("ChargeUnit")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<short?>("DueDays")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("LapsesUnpaid")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_FeeType_Code");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("UX_FeeType_Name");
+
+                    b.ToTable("FeeType", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_FeeType_ChargeUnit", "[ChargeUnit] IN (N'PerSemester', N'PerCourse', N'PerApplication', N'PerRequest', N'PerEvent')");
+
+                            t.HasCheckConstraint("CK_FeeType_DueDays", "[DueDays] IS NULL OR [DueDays] BETWEEN 0 AND 365");
+
+                            t.HasCheckConstraint("CK_FeeType_Lapses", "[LapsesUnpaid] = 0 OR ([ChargeUnit] = N'PerRequest' AND [DueDays] IS NOT NULL)");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ChargeUnit = "PerApplication",
+                            Code = "Application",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Application fee"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ChargeUnit = "PerEvent",
+                            Code = "Admission",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Admission fee"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ChargeUnit = "PerSemester",
+                            Code = "Semester",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Semester fee"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ChargeUnit = "PerSemester",
+                            Code = "Examination",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Examination fee"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ChargeUnit = "PerCourse",
+                            Code = "Retake",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Retake fee"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ChargeUnit = "PerCourse",
+                            Code = "Improvement",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Improvement fee"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ChargeUnit = "PerCourse",
+                            Code = "SpecialExamination",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DueDays = (short)7,
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Special examination fee"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            ChargeUnit = "PerEvent",
+                            Code = "NonCollegiateFine",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DueDays = (short)7,
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Non-collegiate fine"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            ChargeUnit = "PerEvent",
+                            Code = "Readmission",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DueDays = (short)15,
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Readmission fee"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            ChargeUnit = "PerEvent",
+                            Code = "LateFine",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DueDays = (short)7,
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Late fine"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            ChargeUnit = "PerRequest",
+                            Code = "Rescrutiny",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DueDays = (short)7,
+                            IsActive = true,
+                            LapsesUnpaid = true,
+                            Name = "Re-scrutiny fee"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            ChargeUnit = "PerRequest",
+                            Code = "Transcript",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DueDays = (short)15,
+                            IsActive = true,
+                            LapsesUnpaid = true,
+                            Name = "Transcript fee"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            ChargeUnit = "PerRequest",
+                            Code = "Certificate",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DueDays = (short)15,
+                            IsActive = true,
+                            LapsesUnpaid = true,
+                            Name = "Certificate fee"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            ChargeUnit = "PerRequest",
+                            Code = "DuplicateCertificate",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DueDays = (short)15,
+                            IsActive = true,
+                            LapsesUnpaid = true,
+                            Name = "Duplicate certificate fee"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            ChargeUnit = "PerRequest",
+                            Code = "IdCard",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DueDays = (short)15,
+                            IsActive = true,
+                            LapsesUnpaid = true,
+                            Name = "ID card fee"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            ChargeUnit = "PerEvent",
+                            Code = "OpeningBalance",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsActive = true,
+                            LapsesUnpaid = false,
+                            Name = "Opening balance"
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.GatewayCallback", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Gateway")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("GatewayPaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OrderNo")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Payload")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("SourceAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("nvarchar(45)");
+
+                    b.Property<string>("TransactionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GatewayPaymentId");
+
+                    b.HasIndex("ReceivedAt");
+
+                    b.HasIndex("Outcome", "ReceivedAt");
+
+                    b.ToTable("GatewayCallback", "fin", t =>
+                        {
+                            t.HasTrigger("TR_GatewayCallback_AppendOnly");
+
+                            t.HasCheckConstraint("CK_GatewayCallback_Gateway", "[Gateway] IN (N'Fake', N'Bkash')");
+
+                            t.HasCheckConstraint("CK_GatewayCallback_Outcome", "[Outcome] IN (N'Applied', N'Repeated', N'Rejected', N'Unknown')");
+
+                            t.HasCheckConstraint("CK_GatewayCallback_Verified", "[IsVerified] = 1 OR [Outcome] = N'Rejected'");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.GatewayPayment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Gateway")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("LedgerAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("NextCheckAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("OrderNo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<decimal?>("ReceivedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Resolution")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("ResolvedBy")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal>("ServiceCharge")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("TransactionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "LedgerAccountId")
+                        .HasName("UX_GatewayPayment_Id_LedgerAccountId");
+
+                    b.HasIndex("LedgerAccountId");
+
+                    b.HasIndex("NextCheckAt")
+                        .HasFilter("[NextCheckAt] IS NOT NULL");
+
+                    b.HasIndex("OrderNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GatewayPayment_OrderNo");
+
+                    b.HasIndex("ResolvedBy");
+
+                    b.HasIndex("Gateway", "TransactionId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GatewayPayment_Gateway_TransactionId")
+                        .HasFilter("[TransactionId] IS NOT NULL");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("GatewayPayment", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_GatewayPayment_Amount", "[Amount] > 0 AND [ServiceCharge] >= 0");
+
+                            t.HasCheckConstraint("CK_GatewayPayment_Gateway", "[Gateway] IN (N'Fake', N'Bkash')");
+
+                            t.HasCheckConstraint("CK_GatewayPayment_Match", "([Status] <> N'Successful' OR [ReceivedAmount] = [Amount]) AND ([Status] <> N'Mismatch' OR [ReceivedAmount] <> [Amount])");
+
+                            t.HasCheckConstraint("CK_GatewayPayment_Resolved", "([ResolvedAt] IS NULL AND [ResolvedBy] IS NULL AND [Resolution] IS NULL) OR ([ResolvedAt] IS NOT NULL AND [ResolvedBy] IS NOT NULL AND [Resolution] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_GatewayPayment_Status", "[Status] IN (N'Pending', N'Successful', N'Failed', N'Unconfirmed', N'Mismatch')");
+
+                            t.HasCheckConstraint("CK_GatewayPayment_Successful", "[Status] NOT IN (N'Successful', N'Mismatch') OR ([TransactionId] IS NOT NULL AND [ReceivedAmount] IS NOT NULL AND [CompletedAt] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.GatewayPaymentDue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DueId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GatewayPaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LedgerAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DueId", "LedgerAccountId");
+
+                    b.HasIndex("GatewayPaymentId", "DueId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GatewayPaymentDue_GatewayPaymentId_DueId");
+
+                    b.HasIndex("GatewayPaymentId", "LedgerAccountId");
+
+                    b.ToTable("GatewayPaymentDue", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_GatewayPaymentDue_Amount", "[Amount] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.GatewaySettlementLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Gateway")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("ImportBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LineReference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateOnly>("SettledOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("TransactionId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("SettledOn");
+
+                    b.HasIndex("Gateway", "TransactionId", "LineReference")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GatewaySettlementLine_Gateway_TransactionId_LineReference");
+
+                    b.ToTable("GatewaySettlementLine", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_GatewaySettlementLine_Amount", "[Amount] <> 0");
+
+                            t.HasCheckConstraint("CK_GatewaySettlementLine_Gateway", "[Gateway] IN (N'Fake', N'Bkash')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.LedgerAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StudentId")
+                        .HasColumnType("char(8)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LedgerAccount_StudentId")
+                        .HasFilter("[StudentId] IS NOT NULL");
+
+                    b.ToTable("LedgerAccount", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_LedgerAccount_Owner", "[StudentId] IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.LedgerEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DueId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("EntryDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("EntryType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("LedgerAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("RefundId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ReversesId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("WaiverId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "LedgerAccountId")
+                        .HasName("UX_LedgerEntry_Id_LedgerAccountId");
+
+                    b.HasIndex("EntryDate");
+
+                    b.HasIndex("ReversesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LedgerEntry_ReversesId")
+                        .HasFilter("[ReversesId] IS NOT NULL AND [EntryType] <> N'Refund'");
+
+                    b.HasIndex("DueId", "EntryType")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LedgerEntry_DueId_EntryType")
+                        .HasFilter("[DueId] IS NOT NULL");
+
+                    b.HasIndex("LedgerAccountId", "Id");
+
+                    b.HasIndex("PaymentId", "EntryType")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LedgerEntry_PaymentId_EntryType")
+                        .HasFilter("[PaymentId] IS NOT NULL");
+
+                    b.HasIndex("RefundId", "EntryType")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LedgerEntry_RefundId_EntryType")
+                        .HasFilter("[RefundId] IS NOT NULL");
+
+                    b.HasIndex("ReversesId", "LedgerAccountId");
+
+                    b.HasIndex("WaiverId", "EntryType")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LedgerEntry_WaiverId_EntryType")
+                        .HasFilter("[WaiverId] IS NOT NULL");
+
+                    b.ToTable("LedgerEntry", "fin", t =>
+                        {
+                            t.HasTrigger("TR_LedgerEntry_AppendOnly");
+
+                            t.HasCheckConstraint("CK_LedgerEntry_EntryType", "[EntryType] IN (N'Due', N'Payment', N'Waiver', N'DueCancellation', N'PaymentReversal', N'WaiverReversal', N'Refund', N'RefundReversal')");
+
+                            t.HasCheckConstraint("CK_LedgerEntry_Reverses", "([EntryType] IN (N'DueCancellation', N'PaymentReversal', N'WaiverReversal', N'Refund', N'RefundReversal') AND [ReversesId] IS NOT NULL AND [Reason] IS NOT NULL) OR ([EntryType] NOT IN (N'DueCancellation', N'PaymentReversal', N'WaiverReversal', N'Refund', N'RefundReversal') AND [ReversesId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_LedgerEntry_Sign", "([EntryType] IN (N'Due', N'PaymentReversal', N'WaiverReversal', N'Refund') AND [Amount] > 0) OR ([EntryType] IN (N'Payment', N'Waiver', N'DueCancellation', N'RefundReversal') AND [Amount] < 0)");
+
+                            t.HasCheckConstraint("CK_LedgerEntry_Source", "([EntryType] IN (N'Due', N'DueCancellation') AND [DueId] IS NOT NULL AND [PaymentId] IS NULL AND [WaiverId] IS NULL AND [RefundId] IS NULL) OR ([EntryType] IN (N'Payment', N'PaymentReversal') AND [PaymentId] IS NOT NULL AND [DueId] IS NULL AND [WaiverId] IS NULL AND [RefundId] IS NULL) OR ([EntryType] IN (N'Waiver', N'WaiverReversal') AND [WaiverId] IS NOT NULL AND [DueId] IS NULL AND [PaymentId] IS NULL AND [RefundId] IS NULL) OR ([EntryType] IN (N'Refund', N'RefundReversal') AND [RefundId] IS NOT NULL AND [DueId] IS NULL AND [PaymentId] IS NULL AND [WaiverId] IS NULL)");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BankSlipNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("GatewayPaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LedgerAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("PaidOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ReversalReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("ReversedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "LedgerAccountId")
+                        .HasName("UX_Payment_Id_LedgerAccountId");
+
+                    b.HasIndex("BankSlipNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Payment_BankSlipNumber")
+                        .HasFilter("[BankSlipNumber] IS NOT NULL AND [ReversedAt] IS NULL");
+
+                    b.HasIndex("GatewayPaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Payment_GatewayPaymentId")
+                        .HasFilter("[GatewayPaymentId] IS NOT NULL");
+
+                    b.HasIndex("LedgerAccountId");
+
+                    b.HasIndex("GatewayPaymentId", "LedgerAccountId");
+
+                    b.HasIndex("PaidOn", "Channel");
+
+                    b.ToTable("Payment", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_Payment_Amount", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_Payment_Channel", "[Channel] IN (N'Online', N'BankBooth')");
+
+                            t.HasCheckConstraint("CK_Payment_OnlineStays", "[Channel] = N'BankBooth' OR [ReversedAt] IS NULL");
+
+                            t.HasCheckConstraint("CK_Payment_Reversed", "([ReversedAt] IS NULL AND [ReversalReason] IS NULL) OR ([ReversedAt] IS NOT NULL AND [ReversalReason] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Payment_Source", "([Channel] = N'Online' AND [GatewayPaymentId] IS NOT NULL AND [BankSlipNumber] IS NULL) OR ([Channel] = N'BankBooth' AND [BankSlipNumber] IS NOT NULL AND [GatewayPaymentId] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.PaymentAllocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DueId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LedgerAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReleaseReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("ReleasedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DueId", "LedgerAccountId");
+
+                    b.HasIndex("PaymentId", "DueId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PaymentAllocation_PaymentId_DueId")
+                        .HasFilter("[ReleasedAt] IS NULL");
+
+                    b.HasIndex("PaymentId", "LedgerAccountId");
+
+                    b.ToTable("PaymentAllocation", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_PaymentAllocation_Amount", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_PaymentAllocation_Released", "([ReleasedAt] IS NULL AND [ReleaseReason] IS NULL) OR ([ReleasedAt] IS NOT NULL AND [ReleaseReason] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Receipt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PayerName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("PayerReference")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReceiptNo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Receipt_PaymentId");
+
+                    b.HasIndex("ReceiptNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Receipt_ReceiptNo");
+
+                    b.ToTable("Receipt", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_Receipt_ReceiptNo", "[ReceiptNo] LIKE N'R-[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]'");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.ReceiptLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte>("LineNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("ReceiptId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReceiptId", "LineNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ReceiptLine_ReceiptId_LineNo");
+
+                    b.ToTable("ReceiptLine", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_ReceiptLine_Amount", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_ReceiptLine_LineNo", "[LineNo] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Refund", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccountReference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LedgerAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly?>("RefundedOn")
+                        .HasColumnType("date");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("TransferReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "LedgerAccountId")
+                        .HasName("UX_Refund_Id_LedgerAccountId");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("LedgerAccountId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("PaymentId", "LedgerAccountId");
+
+                    b.ToTable("Refund", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_Refund_Amount", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_Refund_Cancelled", "([Status] = N'Cancelled' AND [CancellationReason] IS NOT NULL) OR ([Status] <> N'Cancelled' AND [CancellationReason] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Refund_Method", "[Method] IN (N'BankTransfer', N'MobileBanking', N'Cheque', N'Gateway')");
+
+                            t.HasCheckConstraint("CK_Refund_Refunded", "([Status] = N'Refunded' AND [TransferReference] IS NOT NULL AND [RefundedOn] IS NOT NULL) OR ([Status] <> N'Refunded' AND [TransferReference] IS NULL AND [RefundedOn] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Refund_Status", "[Status] IN (N'RefundPending', N'Refunded', N'Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Waiver", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DueId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LedgerAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RevocationApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RevocationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Share")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "LedgerAccountId")
+                        .HasName("UX_Waiver_Id_LedgerAccountId");
+
+                    b.HasIndex("AcademicTermId");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("DueId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Waiver_DueId")
+                        .HasFilter("[DueId] IS NOT NULL AND [RevokedAt] IS NULL");
+
+                    b.HasIndex("RevocationApprovalRecordId");
+
+                    b.HasIndex("DueId", "LedgerAccountId");
+
+                    b.HasIndex("LedgerAccountId", "AcademicTermId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Waiver_LedgerAccountId_AcademicTermId")
+                        .HasFilter("[RevokedAt] IS NULL");
+
+                    b.ToTable("Waiver", "fin", t =>
+                        {
+                            t.HasCheckConstraint("CK_Waiver_Amount", "[Amount] IS NULL OR [Amount] > 0");
+
+                            t.HasCheckConstraint("CK_Waiver_Applied", "([DueId] IS NULL AND [Amount] IS NULL) OR ([DueId] IS NOT NULL AND [Amount] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Waiver_Revoked", "([RevokedAt] IS NULL AND [RevocationReason] IS NULL AND [RevocationApprovalRecordId] IS NULL) OR ([RevokedAt] IS NOT NULL AND [RevocationReason] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Waiver_Share", "[Share] IN (N'Full', N'Half')");
+                        });
+                });
+
             modelBuilder.Entity("UA.Entities.Students.Student", b =>
                 {
                     b.Property<string>("StudentId")
@@ -13464,6 +15918,12 @@ namespace UA.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("FK_AttendanceStanding_UserAccount_CreatedBy");
 
+                    b.HasOne("UA.Entities.Finance.Due", "FineDue")
+                        .WithOne()
+                        .HasForeignKey("UA.Entities.Academics.AttendanceStanding", "FineDueId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceStanding_Due_FineDueId");
+
                     b.HasOne("UA.Entities.Academics.Registration", "Registration")
                         .WithOne()
                         .HasForeignKey("UA.Entities.Academics.AttendanceStanding", "RegistrationId")
@@ -13476,6 +15936,8 @@ namespace UA.DataAccess.Migrations
                         .HasForeignKey("UpdatedBy")
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("FK_AttendanceStanding_UserAccount_UpdatedBy");
+
+                    b.Navigation("FineDue");
 
                     b.Navigation("Registration");
                 });
@@ -14288,12 +16750,24 @@ namespace UA.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("FK_Registration_UserAccount_CreatedBy");
 
+                    b.HasOne("UA.Entities.Finance.Due", "LateFineDue")
+                        .WithOne()
+                        .HasForeignKey("UA.Entities.Academics.Registration", "LateFineDueId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Registration_Due_LateFineDueId");
+
                     b.HasOne("UA.Entities.Academics.Section", "Section")
                         .WithMany()
                         .HasForeignKey("SectionId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("FK_Registration_Section");
+
+                    b.HasOne("UA.Entities.Finance.Due", "SemesterFeeDue")
+                        .WithOne()
+                        .HasForeignKey("UA.Entities.Academics.Registration", "SemesterFeeDueId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Registration_Due_SemesterFeeDueId");
 
                     b.HasOne("UA.Entities.Students.Student", "Student")
                         .WithMany()
@@ -14310,7 +16784,11 @@ namespace UA.DataAccess.Migrations
 
                     b.Navigation("AcademicTerm");
 
+                    b.Navigation("LateFineDue");
+
                     b.Navigation("Section");
+
+                    b.Navigation("SemesterFeeDue");
 
                     b.Navigation("Student");
                 });
@@ -15820,6 +18298,554 @@ namespace UA.DataAccess.Migrations
                     b.Navigation("Office");
                 });
 
+            modelBuilder.Entity("UA.Entities.Finance.Due", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
+                        .WithMany()
+                        .HasForeignKey("AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Due_AcademicTerm");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Due_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Finance.FeeType", "FeeType")
+                        .WithMany()
+                        .HasForeignKey("FeeTypeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Due_FeeType");
+
+                    b.HasOne("UA.Entities.Administration.ImportBatch", "ImportBatch")
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Due_ImportBatch");
+
+                    b.HasOne("UA.Entities.Finance.LedgerAccount", "LedgerAccount")
+                        .WithMany("Dues")
+                        .HasForeignKey("LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Due_LedgerAccount");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Due_UserAccount_UpdatedBy");
+
+                    b.Navigation("AcademicTerm");
+
+                    b.Navigation("FeeType");
+
+                    b.Navigation("ImportBatch");
+
+                    b.Navigation("LedgerAccount");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.DueLine", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_DueLine_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Finance.Due", "Due")
+                        .WithMany("Lines")
+                        .HasForeignKey("DueId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_DueLine_Due");
+
+                    b.HasOne("UA.Entities.Finance.FeeRate", "FeeRate")
+                        .WithMany()
+                        .HasForeignKey("FeeRateId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_DueLine_FeeRate");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_DueLine_UserAccount_UpdatedBy");
+
+                    b.Navigation("Due");
+
+                    b.Navigation("FeeRate");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.FeeRate", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_FeeRate_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_FeeRate_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_FeeRate_Department");
+
+                    b.HasOne("UA.Entities.Finance.FeeType", "FeeType")
+                        .WithMany("Rates")
+                        .HasForeignKey("FeeTypeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_FeeRate_FeeType");
+
+                    b.HasOne("UA.Entities.Finance.FeeRate", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_FeeRate_FeeRate_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_FeeRate_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("FeeType");
+
+                    b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.FeeType", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_FeeType_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_FeeType_UserAccount_UpdatedBy");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.GatewayCallback", b =>
+                {
+                    b.HasOne("UA.Entities.Finance.GatewayPayment", "GatewayPayment")
+                        .WithMany()
+                        .HasForeignKey("GatewayPaymentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GatewayCallback_GatewayPayment");
+
+                    b.Navigation("GatewayPayment");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.GatewayPayment", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GatewayPayment_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Finance.LedgerAccount", "LedgerAccount")
+                        .WithMany()
+                        .HasForeignKey("LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_GatewayPayment_LedgerAccount");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "ResolvedByUser")
+                        .WithMany()
+                        .HasForeignKey("ResolvedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GatewayPayment_UserAccount_ResolvedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GatewayPayment_UserAccount_UpdatedBy");
+
+                    b.Navigation("LedgerAccount");
+
+                    b.Navigation("ResolvedByUser");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.GatewayPaymentDue", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GatewayPaymentDue_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GatewayPaymentDue_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Finance.Due", "Due")
+                        .WithMany()
+                        .HasForeignKey("DueId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_GatewayPaymentDue_Due");
+
+                    b.HasOne("UA.Entities.Finance.GatewayPayment", "GatewayPayment")
+                        .WithMany("Dues")
+                        .HasForeignKey("GatewayPaymentId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_GatewayPaymentDue_GatewayPayment");
+
+                    b.Navigation("Due");
+
+                    b.Navigation("GatewayPayment");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.GatewaySettlementLine", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GatewaySettlementLine_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.ImportBatch", "ImportBatch")
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_GatewaySettlementLine_ImportBatch");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GatewaySettlementLine_UserAccount_UpdatedBy");
+
+                    b.Navigation("ImportBatch");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.LedgerAccount", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_LedgerAccount_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_LedgerAccount_Student");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_LedgerAccount_UserAccount_UpdatedBy");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.LedgerEntry", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_LedgerEntry_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Finance.LedgerAccount", "LedgerAccount")
+                        .WithMany("Entries")
+                        .HasForeignKey("LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_LedgerEntry_LedgerAccount");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_LedgerEntry_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Finance.Due", "Due")
+                        .WithMany()
+                        .HasForeignKey("DueId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_LedgerEntry_Due");
+
+                    b.HasOne("UA.Entities.Finance.Payment", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_LedgerEntry_Payment");
+
+                    b.HasOne("UA.Entities.Finance.Refund", "Refund")
+                        .WithMany()
+                        .HasForeignKey("RefundId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_LedgerEntry_Refund");
+
+                    b.HasOne("UA.Entities.Finance.LedgerEntry", "Reverses")
+                        .WithMany()
+                        .HasForeignKey("ReversesId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_LedgerEntry_LedgerEntry");
+
+                    b.HasOne("UA.Entities.Finance.Waiver", "Waiver")
+                        .WithMany()
+                        .HasForeignKey("WaiverId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_LedgerEntry_Waiver");
+
+                    b.Navigation("Due");
+
+                    b.Navigation("LedgerAccount");
+
+                    b.Navigation("Payment");
+
+                    b.Navigation("Refund");
+
+                    b.Navigation("Reverses");
+
+                    b.Navigation("Waiver");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Payment", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Payment_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Finance.LedgerAccount", "LedgerAccount")
+                        .WithMany("Payments")
+                        .HasForeignKey("LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Payment_LedgerAccount");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Payment_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Finance.GatewayPayment", "GatewayPayment")
+                        .WithMany()
+                        .HasForeignKey("GatewayPaymentId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Payment_GatewayPayment");
+
+                    b.Navigation("GatewayPayment");
+
+                    b.Navigation("LedgerAccount");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.PaymentAllocation", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_PaymentAllocation_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_PaymentAllocation_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Finance.Due", "Due")
+                        .WithMany("Allocations")
+                        .HasForeignKey("DueId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_PaymentAllocation_Due");
+
+                    b.HasOne("UA.Entities.Finance.Payment", "Payment")
+                        .WithMany("Allocations")
+                        .HasForeignKey("PaymentId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_PaymentAllocation_Payment");
+
+                    b.Navigation("Due");
+
+                    b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Receipt", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Receipt_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Finance.Payment", "Payment")
+                        .WithOne()
+                        .HasForeignKey("UA.Entities.Finance.Receipt", "PaymentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Receipt_Payment");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Receipt_UserAccount_UpdatedBy");
+
+                    b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.ReceiptLine", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ReceiptLine_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Finance.Receipt", "Receipt")
+                        .WithMany("Lines")
+                        .HasForeignKey("ReceiptId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ReceiptLine_Receipt");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ReceiptLine_UserAccount_UpdatedBy");
+
+                    b.Navigation("Receipt");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Refund", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Refund_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Refund_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Refund_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Finance.Payment", "Payment")
+                        .WithMany("Refunds")
+                        .HasForeignKey("PaymentId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Refund_Payment");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Waiver", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
+                        .WithMany()
+                        .HasForeignKey("AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Waiver_AcademicTerm");
+
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Waiver_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Waiver_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Finance.LedgerAccount", "LedgerAccount")
+                        .WithMany()
+                        .HasForeignKey("LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Waiver_LedgerAccount");
+
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "RevocationApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("RevocationApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Waiver_ApprovalRecord_RevocationApprovalRecordId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Waiver_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Finance.Due", "Due")
+                        .WithMany("Waivers")
+                        .HasForeignKey("DueId", "LedgerAccountId")
+                        .HasPrincipalKey("Id", "LedgerAccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Waiver_Due");
+
+                    b.Navigation("AcademicTerm");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("Due");
+
+                    b.Navigation("LedgerAccount");
+
+                    b.Navigation("RevocationApprovalRecord");
+                });
+
             modelBuilder.Entity("UA.Entities.Students.Student", b =>
                 {
                     b.HasOne("UA.Entities.Academics.Batch", "AdmissionBatch")
@@ -16251,6 +19277,46 @@ namespace UA.DataAccess.Migrations
             modelBuilder.Entity("UA.Entities.Faculty.OfferingTeacher", b =>
                 {
                     b.Navigation("Duties");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Due", b =>
+                {
+                    b.Navigation("Allocations");
+
+                    b.Navigation("Lines");
+
+                    b.Navigation("Waivers");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.FeeType", b =>
+                {
+                    b.Navigation("Rates");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.GatewayPayment", b =>
+                {
+                    b.Navigation("Dues");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.LedgerAccount", b =>
+                {
+                    b.Navigation("Dues");
+
+                    b.Navigation("Entries");
+
+                    b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Payment", b =>
+                {
+                    b.Navigation("Allocations");
+
+                    b.Navigation("Refunds");
+                });
+
+            modelBuilder.Entity("UA.Entities.Finance.Receipt", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("UA.Entities.Students.Student", b =>

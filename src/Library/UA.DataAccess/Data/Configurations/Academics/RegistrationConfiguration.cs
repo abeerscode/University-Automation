@@ -20,6 +20,7 @@ internal sealed class RegistrationConfiguration : AuditableEntityConfiguration<R
             table.HasCheckConstraint("CK_Registration_Late", "[IsLate] = 0 OR [SubmittedAt] IS NOT NULL");
             table.HasCheckConstraint("CK_Registration_Cancelled",
                 "([Status] = N'Cancelled' AND [CancelledAt] IS NOT NULL AND [CancellationReason] IS NOT NULL) OR ([Status] <> N'Cancelled' AND [CancelledAt] IS NULL AND [CancellationReason] IS NULL)");
+            table.HasCheckConstraint("CK_Registration_LateFine", "[LateFineDueId] IS NULL OR [IsLate] = 1");
         });
         builder.Property(e => e.StudentId).HasColumnType("char(8)");
         builder.Property(e => e.CancellationReason).HasMaxLength(500);
@@ -34,5 +35,11 @@ internal sealed class RegistrationConfiguration : AuditableEntityConfiguration<R
         builder.HasOne(e => e.Student).WithMany().HasForeignKey(e => e.StudentId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(e => e.AcademicTerm).WithMany().HasForeignKey(e => e.AcademicTermId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(e => e.Section).WithMany().HasForeignKey(e => e.SectionId).OnDelete(DeleteBehavior.NoAction);
+
+        // FIN1
+        builder.HasIndex(e => e.SemesterFeeDueId).IsUnique().HasFilter("[SemesterFeeDueId] IS NOT NULL");
+        builder.HasOne(e => e.SemesterFeeDue).WithOne().HasForeignKey<Registration>(e => e.SemesterFeeDueId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasIndex(e => e.LateFineDueId).IsUnique().HasFilter("[LateFineDueId] IS NOT NULL");
+        builder.HasOne(e => e.LateFineDue).WithOne().HasForeignKey<Registration>(e => e.LateFineDueId).OnDelete(DeleteBehavior.NoAction);
     }
 }

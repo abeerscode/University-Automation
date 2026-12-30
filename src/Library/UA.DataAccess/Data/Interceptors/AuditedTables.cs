@@ -2,6 +2,7 @@ using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Examinations;
 using UA.Entities.Faculty;
+using UA.Entities.Finance;
 using UA.Entities.Students;
 using FacultyMember = UA.Entities.Faculty.Faculty;
 using UA.Framework.Constants;
@@ -149,7 +150,24 @@ internal static class AuditedTables
         [typeof(StudentPriorExam)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentPriorExam.StudentId)] },
         [typeof(StudentPriorExamSubject)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentPriorExamSubject.StudentPriorExamId)] },
         [typeof(StudentDocument)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentDocument.StudentId)] },
-        [typeof(StudentRecordChange)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentRecordChange.StudentId)] }
+        [typeof(StudentRecordChange)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentRecordChange.StudentId)] },
+
+        // FIN1, "Audit log". GatewayCallback is a log itself; an account number is never written here.
+        [typeof(FeeType)] = new(ModuleCodes.Finance),
+        [typeof(FeeRate)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(FeeRate.FeeTypeId), nameof(FeeRate.DepartmentId)] },
+        [typeof(LedgerAccount)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(LedgerAccount.StudentId)] },
+        [typeof(Due)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(Due.LedgerAccountId), nameof(Due.FeeTypeId)] },
+        [typeof(DueLine)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(DueLine.DueId)] },
+        [typeof(Waiver)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(Waiver.LedgerAccountId), nameof(Waiver.AcademicTermId)] },
+        [typeof(GatewayPayment)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(GatewayPayment.LedgerAccountId), nameof(GatewayPayment.OrderNo)] },
+        [typeof(GatewayPaymentDue)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(GatewayPaymentDue.GatewayPaymentId), nameof(GatewayPaymentDue.DueId)] },
+        [typeof(GatewaySettlementLine)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(GatewaySettlementLine.ImportBatchId), nameof(GatewaySettlementLine.TransactionId)] },
+        [typeof(Payment)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(Payment.LedgerAccountId)] },
+        [typeof(PaymentAllocation)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(PaymentAllocation.PaymentId), nameof(PaymentAllocation.DueId)] },
+        [typeof(Receipt)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(Receipt.PaymentId), nameof(Receipt.ReceiptNo)] },
+        [typeof(ReceiptLine)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(ReceiptLine.ReceiptId)] },
+        [typeof(Refund)] = new(ModuleCodes.Finance) { WithoutValue = [nameof(Refund.AccountReference)], AlwaysLogged = [nameof(Refund.PaymentId)] },
+        [typeof(LedgerEntry)] = new(ModuleCodes.Finance) { AlwaysLogged = [nameof(LedgerEntry.LedgerAccountId), nameof(LedgerEntry.EntryType)] }
     };
 
     public static AuditedTable? Find(Type entityType) => Tables.GetValueOrDefault(entityType);

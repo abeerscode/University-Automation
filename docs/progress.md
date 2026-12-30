@@ -2,13 +2,13 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**██████░░░░░░░░░░░░░░ 31% done** (57 of 180 items, 14 blocked)
+**██████░░░░░░░░░░░░░░ 32% done** (58 of 180 items, 14 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 84% | 37 of 44 | 4 |
-| Release 2: Academics and fees | ████░░░░░░░░░░░░░░░░ 20% | 10 of 48 | 0 |
+| Release 2: Academics and fees | ████░░░░░░░░░░░░░░░░ 22% | 11 of 48 | 0 |
 | Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 2% | 1 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
@@ -150,7 +150,7 @@
 
 ### Fees and Finance — `docs/requirements/05-fees-finance.md`
 
-- [ ] **SCHEMA FIN1** Design the tables for fee types, dues, payments, receipts, callbacks, refunds, waivers in `docs/database/schema/05-fees-finance.md` → **stop and wait for approval** of `FIN1` in `docs/database/approvals.md` (design ready, waiting for approval)
+- [x] **SCHEMA FIN1** Design the tables for fee types, dues, payments, receipts, callbacks, refunds, waivers in `docs/database/schema/05-fees-finance.md` → **stop and wait for approval** of `FIN1` in `docs/database/approvals.md` (migrations `FIN1_FeesFinance`, `FIN1_FeeTypeChecks`; new tests owed until 50%)
 - [ ] **FR-FIN-01** (M) The Accountant shall configure the fee types of BR-37 per department, with amount, unit (per…
 - [ ] **FR-FIN-02** (M) A student pays the rates of the batch they currently belong to
 - [ ] **FR-FIN-03** (M) Create dues automatically

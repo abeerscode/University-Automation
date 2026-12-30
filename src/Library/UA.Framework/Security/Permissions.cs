@@ -79,6 +79,21 @@ public static class Permissions
     public const string StudentStatusChange = "STU.Status.Change";
     public const string StudentSectionChange = "STU.Section.Change";
 
+    // FIN1
+    public const string FeeRateView = "FIN.FeeRate.View";
+    public const string FeeRateManage = "FIN.FeeRate.Manage";
+    public const string LedgerView = "FIN.Ledger.View";
+    public const string DueView = "FIN.Due.View";
+    public const string DueExport = "FIN.Due.Export";
+    public const string BankDepositRecord = "FIN.BankDeposit.Record";
+    public const string PaymentReverse = "FIN.Payment.Reverse";
+    public const string GatewayReconcile = "FIN.Gateway.Reconcile";
+    public const string RefundManage = "FIN.Refund.Manage";
+    public const string WaiverView = "FIN.Waiver.View";
+    public const string WaiverManage = "FIN.Waiver.Manage";
+    public const string FinanceReportView = "FIN.Report.View";
+    public const string FinanceReportExport = "FIN.Report.Export";
+
     public static IReadOnlyList<string> All { get; } =
     [
         UserView, UserManage, PermissionManage, ActingAppointmentManage, AppointingAuthorityManage, AuditView, AuditExport,
@@ -92,6 +107,8 @@ public static class Permissions
         ProfileView, FacultyManage, StaffManage, OfficeManage, ExternalManage,
         OfferingTeacherManage, MentorManage, OwnOfferingView, OwnSectionView, LoadView, LoadExport,
         StudentView, StudentPersonalDataView, StudentExport, StudentEdit, StudentIdentityNumberView, StudentStatusChange,
-        StudentSectionChange
+        StudentSectionChange,
+        FeeRateView, FeeRateManage, LedgerView, DueView, DueExport, BankDepositRecord, PaymentReverse, GatewayReconcile, RefundManage,
+        WaiverView, WaiverManage, FinanceReportView, FinanceReportExport
     ];
 }

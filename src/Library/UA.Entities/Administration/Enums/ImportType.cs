@@ -9,5 +9,6 @@ public enum ImportType
     CourseResult,
     OpeningBalance,
     AdmissionTestMark,
-    InCourseMark
+    InCourseMark,
+    GatewaySettlement
 }
