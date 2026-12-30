@@ -87,6 +87,9 @@ public sealed record UpdatePersonRequest(
     RecordChangeRequest Change, string NameEnglish, string? NameBangla, string FatherName, string MotherName, DateOnly DateOfBirth, string Gender,
     string Nationality, string? BloodGroup);
 
+/// <param name="EarlierReadmissions">Readmissions before go-live (BR-24).</param>
+public sealed record CorrectAdmissionRequest(RecordChangeRequest Change, DateOnly AdmissionDate, int EarlierReadmissions);
+
 public sealed record UpdateAddressesRequest(RecordChangeRequest Change, string? PresentAddress, string? PermanentAddress);
 
 public sealed record UpdateContactsRequest(RecordChangeRequest Change, ContactPersonDto Guardian, ContactPersonDto EmergencyContact);
@@ -105,4 +108,20 @@ public enum StudentPicture
 {
     Photo,
     Signature
+}
+
+/// <summary>What the student sees of the own record (FR-STU-16). The Registrar's Office changes the rest.</summary>
+public sealed record MyStudentRecordDto(
+    string StudentId, string RowVersion, string NameEnglish, string? NameBangla, string DepartmentName, string Program, int Batch, string Section,
+    string FatherName, string MotherName, DateOnly DateOfBirth, string? BloodGroup, string? Email, string? MobileNumber, string? PresentAddress,
+    string? PermanentAddress, ContactPersonDto Guardian, ContactPersonDto EmergencyContact, bool HasPhoto);
+
+/// <param name="RowVersion">The version that the student saw, so that a change by the office is not overwritten (SR-12).</param>
+public sealed record MyAddressesRequest(string RowVersion, string? PresentAddress, string? PermanentAddress);
+
+/// <param name="Password">The present password: the number may later receive the link for a new one (STU1, open point 9).</param>
+public sealed record MyMobileNumberRequest(string MobileNumber, string Password)
+{
+    /// <summary>The password must not reach a log.</summary>
+    public override string ToString() => nameof(MyMobileNumberRequest);
 }

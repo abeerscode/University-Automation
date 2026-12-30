@@ -35,7 +35,7 @@ internal sealed class SignInService(
         }
 
         if (SignInLockout.IsLocked(account.LockedUntil, clock.Now))
-            throw Locked(account.LockedUntil!.Value);
+            throw FailedSignIn.Locked(account.LockedUntil!.Value);
 
         // Read before the save, so that a failure here leaves no recorded sign-in without a session.
         var timeout = await GetSessionTimeoutAsync(cancellationToken);
@@ -66,7 +66,7 @@ internal sealed class SignInService(
         {
             var account = await FindPendingAsync(pending, cancellationToken);
             if (SignInLockout.IsLocked(account.LockedUntil, clock.Now))
-                return Locked(account.LockedUntil!.Value);
+                return FailedSignIn.Locked(account.LockedUntil!.Value);
 
             await SendCodeAsync(account, cancellationToken);
             return null;
@@ -126,7 +126,7 @@ internal sealed class SignInService(
     {
         var account = await accounts.Query().SingleAsync(a => a.Id == checkedAccount.Id, cancellationToken);
         if (SignInLockout.IsLocked(account.LockedUntil, clock.Now))
-            return Locked(account.LockedUntil!.Value);
+            return FailedSignIn.Locked(account.LockedUntil!.Value);
 
         // The password was changed after it was checked.
         if (account.PasswordHash != checkedAccount.PasswordHash)
@@ -154,7 +154,7 @@ internal sealed class SignInService(
         var account = await FindPendingAsync(pending, cancellationToken);
         var now = clock.Now;
         if (SignInLockout.IsLocked(account.LockedUntil, now))
-            return Locked(account.LockedUntil!.Value);
+            return FailedSignIn.Locked(account.LockedUntil!.Value);
 
         // The email and the SMS each carry a code of their own; either one will do.
         var codes = (await tokens.Query()
@@ -196,15 +196,9 @@ internal sealed class SignInService(
                 "Your role needs a code at sign-in, but the account has no email address or mobile number to send it to. Ask the System Administrator to add one.");
     }
 
-    private async Task<BusinessRuleException> RegisterFailureAsync(
-        UserAccount account, BusinessRuleException refusal, CancellationToken cancellationToken)
-    {
-        var limit = await parameters.GetIntAsync(ParameterCodes.LockoutFailedAttempts, cancellationToken: cancellationToken);
-        var lockMinutes = await parameters.GetIntAsync(ParameterCodes.LockoutMinutes, cancellationToken: cancellationToken);
-        (account.FailedSignInCount, account.LockedUntil) =
-            SignInLockout.RegisterFailure(account.FailedSignInCount, limit, lockMinutes, clock.Now);
-        return account.LockedUntil is { } lockedUntil ? Locked(lockedUntil) : refusal;
-    }
+    private Task<BusinessRuleException> RegisterFailureAsync(
+        UserAccount account, BusinessRuleException refusal, CancellationToken cancellationToken) =>
+        FailedSignIn.RegisterAsync(account, refusal, parameters, clock.Now, cancellationToken);
 
     private void RegisterSuccess(UserAccount account)
     {
@@ -235,9 +229,6 @@ internal sealed class SignInService(
 
     private static BusinessRuleException WrongCredentials() => new(RuleId,
         "The user name or password is wrong. Check both and try again, or use \"Forgot your password?\".");
-
-    private static BusinessRuleException Locked(DateTimeOffset until) => new(RuleId,
-        $"This account is locked after too many failed sign-ins. Try again after {until:HH:mm}.");
 
     private sealed record RoleToday(HeldRole Held, bool RequiresMfa);
 }

@@ -4,6 +4,8 @@ using NSubstitute.ExceptionExtensions;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Students;
+using UA.Entities.Students.Enums;
 using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Integration;
 using UA.Facade.Tests.Fakes;
@@ -16,6 +18,7 @@ public class NotificationTests
     private readonly FixedClock _clock = new();
     private readonly List<Notification> _notifications = [];
     private readonly List<NotificationDelivery> _deliveries = [];
+    private readonly List<Student> _students = [];
     private readonly IEmailSender _email = Substitute.For<IEmailSender>();
     private readonly ISmsSender _sms = Substitute.For<ISmsSender>();
     private readonly UserAccount _user = new() { Id = 7, DisplayName = "Rahim", Email = "rahim@example.edu", MobileNumber = "01700000000" };
@@ -30,7 +33,7 @@ public class NotificationTests
         resetEvent.Templates.Add(new() { Channel = NotificationChannel.InApp, Subject = "Reset", Body = "A link was sent.", IsEnabled = true });
         resetEvent.Templates.Add(new() { Channel = NotificationChannel.Email, Subject = "Reset", Body = "Dear {{RecipientName}}, {{Link}}", IsEnabled = true });
         resetEvent.Templates.Add(_smsTemplate);
-        var isSent = await new NotificationQueue(new List<NotificationEvent> { resetEvent }.AsRepository(), _notifications.AsRepository(), _clock)
+        var isSent = await new NotificationQueue(new List<NotificationEvent> { resetEvent }.AsRepository(), _notifications.AsRepository(), _students.AsRepository(), _clock)
             .EnqueueAsync(_user, "SEC.Test", key, new Dictionary<string, string>(), purpose, Token);
         _deliveries.Clear();
         _deliveries.AddRange(_notifications.SelectMany(n => n.Deliveries));
@@ -60,6 +63,25 @@ public class NotificationTests
         _user.Email = null;
         await EnqueueAsync(key: "second");
         Assert.Equal(NotificationChannel.Sms, Assert.Single(_notifications[1].Deliveries).Channel);
+    }
+
+    [Theory]
+    [InlineData(true, false, true, VerificationPurpose.PasswordReset, false)] // the student may have changed the number, and nobody has checked it
+    [InlineData(true, true, true, VerificationPurpose.PasswordReset, true)]
+    [InlineData(true, false, false, VerificationPurpose.PasswordReset, true)] // the only way to the first password
+    [InlineData(true, false, true, null, true)] // a message without a link
+    [InlineData(false, false, true, VerificationPurpose.PasswordReset, true)] // only the System Administrator changes the number of the others
+    public async Task FRSTU16_No_password_link_goes_to_a_number_of_a_student_that_is_not_verified(
+        bool isStudent, bool isVerified, bool hasEmail, VerificationPurpose? purpose, bool expected)
+    {
+        _user.MobileVerifiedAt = isVerified ? _clock.Now : null;
+        _user.Email = hasEmail ? _user.Email : null;
+        if (isStudent)
+            _students.Add(new Student { StudentId = "24101041", UserAccountId = _user.Id, EarlierReadmissions = 0, Gender = Gender.Female });
+
+        Assert.True(await EnqueueAsync(purpose));
+
+        Assert.Equal(expected, _deliveries.Exists(d => d.Channel == NotificationChannel.Sms));
     }
 
     [Fact]

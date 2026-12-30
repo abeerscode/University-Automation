@@ -9,9 +9,10 @@ public sealed record UserSearchRequest(string? Text, string? RoleCode, string? S
 public sealed record UserListItemDto(int Id, string UserName, string DisplayName, string Status, IReadOnlyList<string> RoleNames);
 
 /// <param name="Version">Send it back with a change, so that an edit by someone else is noticed (SR-12).</param>
+/// <param name="IsStudent">Another email address then needs a paper approval (FR-STU-16).</param>
 public sealed record UserDetailsDto(
     int Id, string Version, string UserName, string DisplayName, string? Email, string? MobileNumber, string Status,
-    DateOnly? ExpiresOn, bool HasPassword, DateTimeOffset? LastSignInAt, DateTimeOffset CreatedAt, IReadOnlyList<UserRoleDto> Roles);
+    DateOnly? ExpiresOn, bool HasPassword, DateTimeOffset? LastSignInAt, DateTimeOffset CreatedAt, IReadOnlyList<UserRoleDto> Roles, bool IsStudent);
 
 /// <param name="State">In force, Upcoming, Ended or Revoked.</param>
 public sealed record UserRoleDto(
@@ -27,5 +28,8 @@ public sealed record CreateUserRequest(
 /// <param name="OrderReferenceNo">For a role that needs an order (Q-10): the reference number of the order of the type ROLE.</param>
 public sealed record NewRole(string RoleCode, int? DepartmentId, DateOnly StartDate, DateOnly? EndDate, string? OrderReferenceNo = null);
 
+/// <param name="ApprovalReferenceNo">For the email address of a student: the approval of the type RECO (FR-STU-16).</param>
+/// <param name="ApprovalReason">The reason of that change.</param>
 public sealed record UpdateUserRequest(
-    int Id, string Version, string DisplayName, string? Email, string? MobileNumber, DateOnly? ExpiresOn);
+    int Id, string Version, string DisplayName, string? Email, string? MobileNumber, DateOnly? ExpiresOn, string? ApprovalReferenceNo = null,
+    string? ApprovalReason = null);

@@ -29,6 +29,9 @@ public interface IStudentRecordService
     /// <summary>The name in English is also written to the account.</summary>
     Task UpdatePersonAsync(UpdatePersonRequest request, CancellationToken cancellationToken = default);
 
+    /// <summary>The date of the admission and the number of readmissions before go-live, for a student from the old records only.</summary>
+    Task CorrectAdmissionAsync(CorrectAdmissionRequest request, CancellationToken cancellationToken = default);
+
     Task UpdateAddressesAsync(UpdateAddressesRequest request, CancellationToken cancellationToken = default);
 
     Task UpdateContactsAsync(UpdateContactsRequest request, CancellationToken cancellationToken = default);

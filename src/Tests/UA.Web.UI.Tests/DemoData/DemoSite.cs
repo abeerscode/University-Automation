@@ -73,21 +73,28 @@ public sealed class DemoSite(UasSite site) : IAsyncLifetime
         var client = _factory!.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri(UasSite.Address), AllowAutoRedirect = false });
         client.DefaultRequestHeaders.Add(UasSite.AddressHeader, site.NewAddress());
         var visitor = new Visitor(client);
+        var address = $"{userName}@example.com";
+        var before = site.Outbox.CodesTo(address);
         var target = Visitor.RedirectOf(await visitor.TypePasswordAsync(userName, Password));
         if (target == "/Account/Code")
         {
-            // The database keeps the time of a message in whole seconds, so it can be due up to a second later.
-            for (var attempt = 0; attempt < 10 && !await SendMessagesAsync(); attempt++)
-                await Task.Delay(TimeSpan.FromMilliseconds(200), TestContext.Current.CancellationToken);
-            target = Visitor.RedirectOf(await visitor.SubmitAsync("/Account/Code", ("Code", site.Outbox.LastCodeTo($"{userName}@example.com"))));
+            // The database keeps the time of a message in whole seconds, so it can be due up to a second later,
+            // and messages of the sample data can go out before it.
+            for (var attempt = 0; attempt < 20 && site.Outbox.CodesTo(address) == before; attempt++)
+            {
+                if (attempt > 0)
+                    await Task.Delay(TimeSpan.FromMilliseconds(200), TestContext.Current.CancellationToken);
+                await SendMessagesAsync();
+            }
+            target = Visitor.RedirectOf(await visitor.SubmitAsync("/Account/Code", ("Code", site.Outbox.LastCodeTo(address))));
         }
         Assert.Equal("/Dashboard", target);
         return _signedIn[userName] = visitor;
     }
 
-    private async Task<bool> SendMessagesAsync()
+    private async Task SendMessagesAsync()
     {
         await using var scope = _factory!.Services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<INotificationDispatchService>().DispatchDueAsync(TestContext.Current.CancellationToken) > 0;
+        await scope.ServiceProvider.GetRequiredService<INotificationDispatchService>().DispatchDueAsync(TestContext.Current.CancellationToken);
     }
 }

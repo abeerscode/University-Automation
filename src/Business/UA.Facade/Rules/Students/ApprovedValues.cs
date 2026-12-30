@@ -1,6 +1,7 @@
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
 using UA.Entities.Students;
+using UA.Framework.Security;
 
 namespace UA.Facade.Rules.Students;
 
@@ -13,6 +14,9 @@ public sealed record ApprovedValue(string? Of, string Field, string? Old, string
 /// </summary>
 public static class ApprovedValues
 {
+    /// <summary>The email of a student is that of the account (STU1, open point 10).</summary>
+    public const string AccountTable = "sec.UserAccount";
+
     private const string AFile = "A file";
 
     /// <summary>The entries of one save get their time one after the other, so the second can turn between them.</summary>
@@ -37,8 +41,10 @@ public static class ApprovedValues
     /// <param name="of">The part of the record; null for the student.</param>
     public static IEnumerable<ApprovedValue> Read(AuditEntry entry, string? of)
     {
-        foreach (var field in entry.Changes.Where(c => c.OldValue != c.NewValue && !Links.Contains(c.FieldName)))
+        foreach (var field in entry.Changes.Where(c => IsChanged(c) && !Links.Contains(c.FieldName)))
         {
+            if (entry.EntityName == AccountTable && field.FieldName != nameof(UserAccount.Email))
+                continue; // the name is shown with the student, and the rest is not of the record
             if (field.FieldName == nameof(StudentDocument.IsActive))
             {
                 if (entry.Action == AuditAction.Updated)
@@ -57,6 +63,9 @@ public static class ApprovedValues
         ApprovedValue FileOf(string name, AuditEntryChange field) =>
             new(of, name, field.OldValue is null ? null : AFile, field.NewValue is null ? null : field.OldValue is null ? AFile : "Another file");
     }
+
+    /// <summary>The log hides an identity number and an email address, so that both values are the same text.</summary>
+    private static bool IsChanged(AuditEntryChange field) => field.OldValue != field.NewValue || field.OldValue == AuditContext.HiddenValue;
 
     private static string YesOrNo(string? value) => value == bool.TrueString ? "Yes" : "No";
 }

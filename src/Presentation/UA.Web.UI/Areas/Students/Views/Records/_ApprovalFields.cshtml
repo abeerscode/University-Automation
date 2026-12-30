@@ -5,7 +5,7 @@
     <label asp-for="ApprovalReferenceNo" class="form-label"></label>
     <input asp-for="ApprovalReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="approval-help" />
     <span asp-validation-for="ApprovalReferenceNo" class="text-danger"></span>
-    <div id="approval-help" class="form-text">The number of the approval record, of the type Student record change (RECO). Leave it empty only when you fill in missing data of a student from the old records, or enter the first emergency contact.</div>
+    <div id="approval-help" class="form-text">The number of the approval record, of the type Student record change (RECO).@(Model.AlwaysNeedsApproval ? "" : " Leave it empty only when you fill in missing data of a student from the old records, or enter the first emergency contact.")</div>
 </div>
 <div class="mb-3">
     <label asp-for="Reason" class="form-label"></label>

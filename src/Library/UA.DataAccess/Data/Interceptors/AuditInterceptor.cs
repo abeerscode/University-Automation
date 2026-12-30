@@ -18,7 +18,7 @@ namespace UA.DataAccess.Data.Interceptors;
 internal sealed class AuditInterceptor(IClock clock, ICurrentUser currentUser, AuditContext auditContext) : SaveChangesInterceptor
 {
     /// <summary>Stands for a value that is not logged.</summary>
-    public const string HiddenValue = "(not shown)";
+    public const string HiddenValue = AuditContext.HiddenValue;
 
     private static readonly HashSet<string> AuditColumns =
     [

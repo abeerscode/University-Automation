@@ -9,6 +9,7 @@ using UA.Entities.Students;
 using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Implementation.Administration;
+using UA.Facade.Implementation.Students;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Tests.Fakes;
@@ -52,6 +53,7 @@ public class UserAccountServiceTests
     private readonly List<VerificationToken> _tokens = [];
     private readonly List<Employee> _employees = [];
     private readonly List<Student> _students = [];
+    private readonly List<StudentRecordChange> _studentChanges = [];
     private readonly UserAccountService _service;
 
     public UserAccountServiceTests()
@@ -63,7 +65,8 @@ public class UserAccountServiceTests
         _service = new UserAccountService(_accounts.AsRepository(), _userRoles.AsRepository(),
             new List<Role> { _administrator, _chairman, _registrar }.AsRepository(),
             new List<Department> { new() { Id = 2 }, new() { Id = 3, IsActive = false } }.AsRepository(), _tokens.AsRepository(),
-            _employees.AsRepository(), new List<ExternalExaminer>().AsRepository(), _students.AsRepository(), _approvals,
+            _employees.AsRepository(), new List<ExternalExaminer>().AsRepository(), _students.AsRepository(),
+            new StudentRecordApproval(_studentChanges.AsRepository(), _approvals, _auditContext), _approvals,
             _unitOfWork, _access, _notifications, _auditContext, _user, _clock);
     }
 
@@ -231,6 +234,62 @@ public class UserAccountServiceTests
 
         Assert.Contains("Registrar's Office", await RefusalAsync(() => _service.UpdateAsync(request, Token)), StringComparison.Ordinal);
         Assert.Equal("Admin", _account.DisplayName);
+    }
+
+    private void BeStudent(bool isMigrated) => _students.Add(new Student
+    {
+        StudentId = "27101001", UserAccountId = 1, EarlierReadmissions = 0, Gender = Gender.Male, ImportBatchId = isMigrated ? 5 : null,
+        Section = new Section { Batch = new Batch { Program = new UA.Entities.Academics.Program { DepartmentId = 2 } } }
+    });
+
+    [Fact]
+    public async Task FRSTU16_Another_email_of_a_student_needs_a_paper_approval()
+    {
+        BeStudent(isMigrated: true);
+        _approvals.RequireAsync("REG-RECO-2027-0001", ApprovalTypeCodes.StudentRecordChange, 2, null, Token).Returns(77);
+        var request = new UpdateUserRequest(1, Convert.ToBase64String([1]), "Admin", "other@example.test", "01712345678", null);
+
+        Assert.Contains("paper approval", await RefusalAsync(() => _service.UpdateAsync(request, Token)), StringComparison.Ordinal);
+        Assert.Contains("reason", await RefusalAsync(() => _service.UpdateAsync(request with { ApprovalReferenceNo = "REG-RECO-2027-0001" }, Token)), StringComparison.Ordinal);
+        Assert.Contains("cannot be removed", await RefusalAsync(() => _service.UpdateAsync(request with { Email = null }, Token)), StringComparison.Ordinal);
+        Assert.Equal(("admin@example.test", 0), (_account.Email, _studentChanges.Count));
+
+        await _service.UpdateAsync(request with { ApprovalReferenceNo = " REG-RECO-2027-0001 ", ApprovalReason = " New mailbox " }, Token);
+
+        Assert.Equal(("other@example.test", null), (_account.Email, _account.EmailVerifiedAt));
+        var change = Assert.Single(_studentChanges);
+        Assert.Equal(("27101001", 77, "New mailbox"), (change.StudentId, change.ApprovalRecordId, change.Reason));
+        Assert.Contains("REG-RECO-2027-0001", _auditContext.Summary, StringComparison.Ordinal);
+        await _unitOfWork.Received(1).SaveChangesAsync(Token);
+        Assert.True((await _service.GetAsync(1, Token)).IsStudent);
+    }
+
+    [Theory]
+    [InlineData(true, null)] // a gap of the old records
+    [InlineData(false, "paper approval")]
+    public async Task FRSTU16_A_missing_email_of_a_migrated_student_is_filled_without_an_approval(bool isMigrated, string? expected)
+    {
+        BeStudent(isMigrated);
+        (_account.Email, _account.MobileNumber) = (null, "01712345678");
+        var request = new UpdateUserRequest(1, Convert.ToBase64String([1]), "Admin", "new@example.test", "01712345678", null);
+
+        if (expected is null)
+            await _service.UpdateAsync(request, Token);
+        else
+            Assert.Contains(expected, await RefusalAsync(() => _service.UpdateAsync(request, Token)), StringComparison.Ordinal);
+
+        Assert.Equal(isMigrated ? "new@example.test" : null, _account.Email);
+        Assert.Empty(_studentChanges);
+    }
+
+    [Fact]
+    public async Task FRSTU16_The_phone_of_a_student_needs_no_approval()
+    {
+        BeStudent(isMigrated: false);
+
+        await _service.UpdateAsync(new UpdateUserRequest(1, Convert.ToBase64String([1]), "Admin", "admin@example.test", "01812345678", null), Token);
+
+        Assert.Equal("01812345678", _account.MobileNumber);
     }
 
     [Fact]

@@ -1,0 +1,29 @@
+@model MyAddressesViewModel
+@{
+    ViewData["Title"] = "My addresses";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My addresses").Under("My account", Url.Action("Index", "MyAccount", new { area = "" })).Under("My record", Url.Action("Index"))' />
+<form asp-action="Addresses" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="PresentAddress" class="form-label"></label>
+        <textarea asp-for="PresentAddress" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="PresentAddress" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="PermanentAddress" class="form-label"></label>
+        <textarea asp-for="PermanentAddress" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="PermanentAddress" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save my addresses</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

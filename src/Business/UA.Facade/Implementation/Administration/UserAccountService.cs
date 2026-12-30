@@ -6,10 +6,12 @@ using UA.Entities.Administration.Enums;
 using UA.Entities.Faculty;
 using UA.Entities.Students;
 using UA.Facade.DTO.Administration;
+using UA.Facade.Implementation.Students;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Rules.Administration;
 using UA.Facade.Rules.Common;
+using UA.Facade.Rules.Students;
 using UA.Framework.Common;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
@@ -21,7 +23,7 @@ namespace UA.Facade.Implementation.Administration;
 internal sealed class UserAccountService(
     IRepository<UserAccount> accounts, IRepository<UserRole> userRoles, IRepository<Role> roles,
     IRepository<Department> departments, IRepository<VerificationToken> tokens,
-    IRepository<Employee> employees, IRepository<ExternalExaminer> externals, IRepository<Student> students, IApprovalReferenceService approvals, IUnitOfWork unitOfWork, IAccessService access,
+    IRepository<Employee> employees, IRepository<ExternalExaminer> externals, IRepository<Student> students, StudentRecordApproval studentApproval, IApprovalReferenceService approvals, IUnitOfWork unitOfWork, IAccessService access,
     INotificationQueue notifications, AuditContext auditContext, ICurrentUser currentUser, IClock clock) : IUserAccountService
 {
     private const string RuleId = "FR-SEC-04";
@@ -73,7 +75,8 @@ internal sealed class UserAccountService(
             account.Email, account.MobileNumber, account.Status.ToString(), account.ExpiresOn, account.PasswordHash is not null,
             account.LastSignInAt, account.CreatedAt,
             [.. account.Roles.OrderByDescending(r => r.StartDate).ThenByDescending(r => r.Id).Select(r => new UserRoleDto(
-                r.Id, r.Role.Name, r.Department?.Name, r.StartDate, r.EndDate, StateOf(r), r.RevocationReason))]);
+                r.Id, r.Role.Name, r.Department?.Name, r.StartDate, r.EndDate, StateOf(r), r.RevocationReason))],
+            await students.Query().AnyAsync(s => s.UserAccountId == account.Id, cancellationToken));
     }
 
     public async Task<int> CreateAsync(CreateUserRequest request, CancellationToken cancellationToken = default)
@@ -127,9 +130,9 @@ internal sealed class UserAccountService(
             throw new BusinessRuleException(RuleId,
                 $"The name comes from this person's profile. Keep {account.DisplayName} here, and ask the office that keeps the profile, for example the Registrar's Office, to change it there.");
 
-        // TODO FR-STU-16: the new email address of a student needs the approval reference (STU1, open point 10).
         var email = Clean(request.Email);
         var mobileNumber = Clean(request.MobileNumber);
+        await ApproveEmailOfStudentAsync(account, email, request, cancellationToken);
         if (email != account.Email)
             account.EmailVerifiedAt = null;
         if (mobileNumber != account.MobileNumber)
@@ -270,6 +273,16 @@ internal sealed class UserAccountService(
         ?? throw AccountNotFound();
 
     private static NotFoundException AccountNotFound() => new("This account does not exist. Search for it in the list of users.");
+
+    /// <summary>STU1, open point 10: the address can receive the link for a new password, and FR-STU-16 asks for a paper approval.</summary>
+    private async Task ApproveEmailOfStudentAsync(UserAccount account, string? email, UpdateUserRequest request, CancellationToken cancellationToken)
+    {
+        var student = await students.Query().Where(s => s.UserAccountId == account.Id)
+            .Select(s => new { s.StudentId, IsMigrated = s.ImportBatchId != null, s.Section.Batch.Program.DepartmentId }).SingleOrDefaultAsync(cancellationToken);
+        if (student is not null)
+            await studentApproval.ApproveAsync(new ChangedRecord(student.StudentId, student.IsMigrated, student.DepartmentId), request.ApprovalReferenceNo,
+                request.ApprovalReason, [new RecordValue("email address", account.Email, email, IsRequired: true)], cancellationToken);
+    }
 
     private static void RequireContact(UserAccount account)
     {

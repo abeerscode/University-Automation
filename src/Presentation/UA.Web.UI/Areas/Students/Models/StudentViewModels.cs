@@ -114,6 +114,9 @@ public class RecordChangeViewModel
     /// <summary>Shown only.</summary>
     public string? PersonName { get; set; }
 
+    /// <summary>Shown only: some changes fill a gap, and those need no approval.</summary>
+    internal virtual bool AlwaysNeedsApproval => false;
+
     [StringLength(40, ErrorMessage = "The reference number is too long. Use at most {1} characters.")]
     [Display(Name = "Reference number of the approval")]
     public virtual string? ApprovalReferenceNo { get; set; }
@@ -169,6 +172,28 @@ public sealed class EditPersonViewModel : RecordChangeViewModel
 
     [Display(Name = "Blood group")]
     public string? BloodGroup { get; set; }
+}
+
+/// <summary>What the import took from the old records (FR-STU-16).</summary>
+public sealed class CorrectAdmissionViewModel : RecordChangeViewModel
+{
+    internal override bool AlwaysNeedsApproval => true;
+
+    [Required(ErrorMessage = "Enter the date of the admission.")]
+    [DataType(DataType.Date)]
+    [Display(Name = "Date of the admission")]
+    public DateOnly? AdmissionDate { get; set; }
+
+    [Required(ErrorMessage = "Enter the number of earlier readmissions, or 0.")]
+    [Range(0, 9, ErrorMessage = "Enter a number from {1} to {2}.")]
+    [Display(Name = "Earlier readmissions")]
+    public int? EarlierReadmissions { get; set; }
+
+    [Required(ErrorMessage = "Enter the reference number of the approval.")]
+    public override string? ApprovalReferenceNo { get; set; }
+
+    [Required(ErrorMessage = "Enter the reason of the correction.")]
+    public override string? Reason { get; set; }
 }
 
 public sealed class EditAddressesViewModel : RecordChangeViewModel

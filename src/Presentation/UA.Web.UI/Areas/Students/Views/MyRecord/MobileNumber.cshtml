@@ -1,0 +1,29 @@
+@model MyMobileNumberViewModel
+@{
+    ViewData["Title"] = "My mobile number";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My mobile number").Under("My account", Url.Action("Index", "MyAccount", new { area = "" })).Under("My record", Url.Action("Index"))' />
+<form asp-action="MobileNumber" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="MobileNumber" class="form-label"></label>
+        <input asp-for="MobileNumber" type="tel" class="form-control" autocomplete="tel" />
+        <span asp-validation-for="MobileNumber" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="current-password" aria-describedby="password-help" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+        <div id="password-help" class="form-text">This shows that it is really you. A notice of the change goes to your email address.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save the new number</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

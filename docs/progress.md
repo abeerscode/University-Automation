@@ -2,13 +2,13 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**█████░░░░░░░░░░░░░░░ 29% done** (53 of 180 items, 15 blocked)
+**██████░░░░░░░░░░░░░░ 30% done** (54 of 180 items, 15 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 81% | 36 of 44 | 5 |
-| Release 2: Academics and fees | ██░░░░░░░░░░░░░░░░░░ 14% | 7 of 48 | 0 |
+| Release 2: Academics and fees | ███░░░░░░░░░░░░░░░░░ 16% | 8 of 48 | 0 |
 | Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 2% | 1 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
@@ -115,7 +115,7 @@
 
 *Should / Could items, after the Musts above:*
 
-- [ ] **FR-STU-16** (S) Students shall edit only phone, address and photo (also: let the Registrar correct, with an approval, the admission date and the number of earlier readmissions of an imported student; the email address of a student needs an approval, STU1 open point 10)
+- [x] **FR-STU-16** (S) Students shall edit only phone, address and photo (also: let the Registrar correct, with an approval, the admission date and the number of earlier readmissions of an imported student; the email address of a student needs an approval, STU1 open point 10). The codes that verify a new phone or email address come with SMS (Q-02, Q-72)
 
 ### Academic Management: registration, routine, attendance — `docs/requirements/03-academic-management.md`
 

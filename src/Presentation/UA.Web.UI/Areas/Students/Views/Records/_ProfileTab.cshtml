@@ -27,6 +27,10 @@
                     : $"{StudentChoices.TextOf(StudentChoices.IdentityNumberTypes, personal.IdentityNumberType)} {Model.IdentityNumber}")</dd>
             </dl>
             <div class="d-flex flex-wrap gap-2 mt-2">
+                @if (mayEdit && student.IsMigrated)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Admission" asp-route-id="@student.StudentId">Correct the admission</a>
+                }
                 @if (student.Rights.MayChangeIdentityNumber)
                 {
                     <a class="btn btn-sm btn-outline-secondary" asp-action="IdentityNumber" asp-route-id="@student.StudentId">@(personal.IdentityNumberType is null ? "Enter the number" : "Change the number")</a>
@@ -62,7 +66,7 @@
                     <a class="btn btn-sm btn-outline-secondary" asp-action="Contacts" asp-route-id="@student.StudentId">Edit guardian and emergency contact</a>
                 </div>
             }
-            <p class="uas-muted small mt-2 mb-0">Email and phone are those of the account. The System Administrator changes them.</p>
+            <p class="uas-muted small mt-2 mb-0">Email and phone are those of the account. The student changes the phone, and the System Administrator the email, with a paper approval.</p>
         </div>
     </div>
     <div class="col-12">

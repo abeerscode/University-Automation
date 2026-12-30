@@ -63,6 +63,17 @@ public sealed class EditUserViewModel : UserFieldsViewModel
 
     [Required]
     public string Version { get; set; } = "";
+
+    /// <summary>Shown only: another email address of a student needs a paper approval (FR-STU-16).</summary>
+    public bool IsStudent { get; set; }
+
+    [StringLength(40, ErrorMessage = "The reference number is too long. Use at most {1} characters.")]
+    [Display(Name = "Reference number of the approval")]
+    public string? ApprovalReferenceNo { get; set; }
+
+    [StringLength(500, ErrorMessage = "The reason is too long. Use at most {1} characters.")]
+    [Display(Name = "Reason of the change")]
+    public string? ApprovalReason { get; set; }
 }
 
 public sealed class RoleFieldsViewModel

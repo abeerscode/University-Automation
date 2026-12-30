@@ -93,7 +93,7 @@ public class StudentRecordServiceTests
         var access = new AccessService(_matrix.AsRepository(), _user, new AuditContext());
         return new StudentRecordService(_repository, _statuses.AsRepository(), _placements.AsRepository(), _exams.AsRepository(), _subjects.AsRepository(),
             _files.AsRepository(), _changes.AsRepository(), _accounts.AsRepository(), _batches.AsRepository(), _sections.AsRepository(), _reference, _parameters,
-            _approvals, _documents, _cipher, _auditLog, _entries.AsRepository(), _context, new Exporter(access, _writer, _auditLog, _unitOfWork, _clock), access, _clock, _unitOfWork);
+            new StudentRecordApproval(_changes.AsRepository(), _approvals, _context), _documents, _cipher, _auditLog, _entries.AsRepository(), new Exporter(access, _writer, _auditLog, _unitOfWork, _clock), access, _clock, _unitOfWork);
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public class StudentRecordServiceTests
         var request = Person(Migrated) with { NameEnglish = " Tahsin Ahmed " };
         await RefusedAsync("FR-STU-16", () => _service.UpdatePersonAsync(request, Token));
         await RefusedAsync("BR-41", () => _service.UpdatePersonAsync(request with { Change = Approved(Migrated) with { ApprovalReferenceNo = "WRONG" } }, Token));
-        await RefusedAsync("FR-STU-01", () => _service.UpdatePersonAsync(request with { Change = Approved(Migrated) with { Reason = " " } }, Token));
+        await RefusedAsync("FR-STU-16", () => _service.UpdatePersonAsync(request with { Change = Approved(Migrated) with { Reason = " " } }, Token));
         Assert.Equal("Name 24101041", _students[0].NameEnglish);
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
 
@@ -287,10 +287,12 @@ public class StudentRecordServiceTests
         _entries.Add(Entry(3, "stu.StudentRecordChange", "5", time.AddSeconds(1), summary, ("Reason", null, "R")));
         _entries.Add(Entry(4, "stu.Student", Migrated, time.AddMinutes(1), summary, ("FatherName", "A", "B"))); // another change on the same approval
         _entries.Add(Entry(5, "stu.Student", OfBba, time, summary, ("FatherName", "C", "D")));
+        _entries.Add(Entry(6, "sec.UserAccount", "1", time, summary, ("Email", "a@example.test", "b@example.test"), ("DisplayName", "Old", "New"))); // the name is on the student
 
         var values = (await _service.GetAsync(Migrated, Token)).Personal!.Changes.Single().Values;
 
-        Assert.Equal([new ChangedValueDto(null, "MotherName", "Rahima Khaton", "Rahima Khatun"), new ChangedValueDto(null, "Photo", "A file", "Another file")], values);
+        Assert.Equal([new ChangedValueDto(null, "MotherName", "Rahima Khaton", "Rahima Khatun"), new ChangedValueDto(null, "Photo", "A file", "Another file"),
+            new ChangedValueDto(null, "Email", "a@example.test", "b@example.test")], values);
 
         static AuditEntry Entry(int id, string table, string key, DateTimeOffset at, string? summary, params (string Field, string? Old, string? New)[] fields)
         {
@@ -299,6 +301,30 @@ public class StudentRecordServiceTests
                 entry.Changes.Add(new AuditEntryChange { FieldName = field, OldValue = old, NewValue = @new });
             return entry;
         }
+    }
+
+    [Fact]
+    public async Task FRSTU16_The_admission_from_the_old_records_is_corrected_with_an_approval()
+    {
+        _parameters.GetIntAsync(ParameterCodes.ReadmissionsAllowed, Arg.Any<int?>(), Arg.Any<DateOnly?>(), Arg.Any<CancellationToken>()).Returns(2);
+        foreach (var student in _students)
+            student.AdmissionBatchId = student.AdmissionBatch.Id;
+        _placements.Add(new StudentPlacement { Id = 1, StudentId = Migrated, Section = _students[0].Section, StartDate = new DateOnly(2024, 1, 8), Cause = PlacementCause.Migration });
+        var right = new CorrectAdmissionRequest(Approved(Migrated), new DateOnly(2024, 1, 15), 1);
+
+        await RefusedAsync("FR-STU-16", () => _service.CorrectAdmissionAsync(right with { Change = Gap(Migrated) }, Token));
+        await RefusedAsync("FR-STU-16", () => _service.CorrectAdmissionAsync(right with { EarlierReadmissions = 3 }, Token));
+        await RefusedAsync("FR-STU-16", () => _service.CorrectAdmissionAsync(right with { AdmissionDate = new DateOnly(2005, 3, 14) }, Token));
+        await RefusedAsync("FR-STU-16", () => _service.CorrectAdmissionAsync(right with { Change = Approved(Admitted) }, Token)); // admitted in the system
+        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+
+        await _service.CorrectAdmissionAsync(right, Token);
+
+        Assert.Equal((new DateOnly(2024, 1, 15), (byte)1), (_students[0].AdmissionDate, _students[0].EarlierReadmissions));
+        Assert.Equal((Migrated, 77), _changes.Select(c => (c.StudentId, c.ApprovalRecordId)).Single());
+        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+        BeChairman(Cse);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => _service.CorrectAdmissionAsync(right, Token));
     }
 
     [Fact]
@@ -323,7 +349,7 @@ public class StudentRecordServiceTests
         await RefusedAsync("FR-STU-01", () => _service.UpdatePersonAsync(update with { DateOfBirth = new DateOnly(2024, 1, 8) }, Token));
         await RefusedAsync("FR-STU-01", () => _service.UpdateContactsAsync(new UpdateContactsRequest(Gap(Migrated), None, new ContactPersonDto("Salma", null, null)), Token));
         await RefusedAsync("FR-STU-01", () => _service.UpdateContactsAsync(new UpdateContactsRequest(Gap(Migrated), new ContactPersonDto("Kamal", "Father", "none"), None), Token));
-        await RefusedAsync("FR-STU-01", () => _service.UpdatePersonAsync(update with { NameBangla = null }, Token)); // never emptied again
+        await RefusedAsync("FR-STU-16", () => _service.UpdatePersonAsync(update with { NameBangla = null }, Token)); // never emptied again
         await RefusedAsync("FR-STU-01", () => _service.SetIdentityNumberAsync(new SetIdentityNumberRequest(Gap(Migrated), "NationalId", "12"), Token));
         await RefusedAsync("FR-STU-01", () => _service.SetIdentityNumberAsync(new SetIdentityNumberRequest(Gap(Migrated), "Passport", "1234567890"), Token));
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());

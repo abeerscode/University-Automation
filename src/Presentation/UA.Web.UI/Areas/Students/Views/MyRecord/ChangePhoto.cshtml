@@ -1,0 +1,25 @@
+@model MyPhotoViewModel
+@{
+    ViewData["Title"] = "My photo";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My photo").Under("My account", Url.Action("Index", "MyAccount", new { area = "" })).Under("My record", Url.Action("Index"))' />
+<form asp-action="ChangePhoto" method="post" enctype="multipart/form-data" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="File" class="form-label"></label>
+        <input asp-for="File" class="form-control" aria-describedby="file-help" accept=".jpg,.jpeg,.png" />
+        <span asp-validation-for="File" class="text-danger"></span>
+        <div id="file-help" class="form-text">A JPEG or PNG file of at most 500 KB, with your face clearly visible. If the form comes back with an error, choose the file again.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save my photo</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

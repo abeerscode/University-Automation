@@ -1,0 +1,51 @@
+@model MyStudentRecordDto
+@{
+    ViewData["Title"] = "My record";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My record").Under("My account", Url.Action("Index", "MyAccount", new { area = "" }))' />
+<p class="uas-muted">You can change your mobile number, addresses and photo yourself. If something else is wrong, bring your papers to the Registrar's Office.</p>
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">Student</h2>
+            @if (Model.HasPhoto)
+            {
+                <img class="uas-photo mb-2" src="@Url.Action("Photo")" alt="Your photo" />
+            }
+            <dl class="row text-break mb-0">
+                <dt class="col-sm-5">Name</dt><dd class="col-sm-7">@Model.NameEnglish</dd>
+                <dt class="col-sm-5">Name in Bangla</dt><dd class="col-sm-7" lang="bn">@(Model.NameBangla ?? "–")</dd>
+                <dt class="col-sm-5">Student ID</dt><dd class="col-sm-7">@Model.StudentId</dd>
+                <dt class="col-sm-5">Department</dt><dd class="col-sm-7">@Model.DepartmentName</dd>
+                <dt class="col-sm-5">Program</dt><dd class="col-sm-7">@Model.Program, batch @Model.Batch, section @Model.Section</dd>
+                <dt class="col-sm-5">Father's name</dt><dd class="col-sm-7">@Model.FatherName</dd>
+                <dt class="col-sm-5">Mother's name</dt><dd class="col-sm-7">@Model.MotherName</dd>
+                <dt class="col-sm-5">Date of birth</dt><dd class="col-sm-7">@DisplayText.Show(Model.DateOfBirth)</dd>
+                <dt class="col-sm-5">Blood group</dt><dd class="col-sm-7">@(Model.BloodGroup ?? "–")</dd>
+            </dl>
+            <a class="btn btn-sm btn-outline-secondary mt-2" asp-action="ChangePhoto">@(Model.HasPhoto ? "Change the photo" : "Add a photo")</a>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">Contact</h2>
+            <dl class="row text-break mb-0">
+                <dt class="col-sm-5">Mobile number</dt><dd class="col-sm-7">@(Model.MobileNumber ?? "–")</dd>
+                <dt class="col-sm-5">Email</dt><dd class="col-sm-7">@(Model.Email ?? "–")</dd>
+                <dt class="col-sm-5">Present address</dt><dd class="col-sm-7">@(Model.PresentAddress ?? "–")</dd>
+                <dt class="col-sm-5">Permanent address</dt><dd class="col-sm-7">@(Model.PermanentAddress ?? "–")</dd>
+                <dt class="col-sm-5">Guardian</dt><dd class="col-sm-7">@Show(Model.Guardian)</dd>
+                <dt class="col-sm-5">Emergency contact</dt><dd class="col-sm-7">@Show(Model.EmergencyContact)</dd>
+            </dl>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="MobileNumber">Change the mobile number</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Addresses">Edit the addresses</a>
+            </div>
+        </div>
+    </div>
+</div>
+@functions {
+    private static string Show(ContactPersonDto contact) =>
+        string.Join(", ", new[] { contact.Name, contact.Relation, contact.Mobile }.OfType<string>()) is { Length: > 0 } text ? text : "–";
+}

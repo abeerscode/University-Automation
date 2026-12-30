@@ -447,6 +447,31 @@ internal sealed class DemoDataFiller : IAsyncDisposable
         await MoveStudentAsync(DemoStudents.All.Single(s => s.Name == DemoStudents.Moved), year);
         await CancelStudentshipAsync(registrar, DemoStudents.All.Single(s => s.Name == DemoStudents.Cancelled), year);
         await ExpelByMistakeAsync(registrar, DemoStudents.All.Single(s => s.Name == DemoStudents.ExpelledByMistake), year);
+        await ChangeOwnContactAsync(DemoStudents.All.Single(s => s.Name == DemoStudents.ChangedOwnContact), year);
+        await CorrectAdmissionAsync(registrar, DemoStudents.All.Single(s => s.Name == DemoStudents.AdmissionCorrected), year);
+    }
+
+    private async Task ChangeOwnContactAsync(DemoStudent student, int year)
+    {
+        const string address = "Rokeya Hall, University of Dhaka, Dhaka";
+        var self = await AsAsync(student.IdIn(year));
+        var own = (await GetAsync<IMyStudentRecordService, MyStudentRecordDto?>(self, s => s.GetAsync(_cancellation)))!;
+        if (own.PresentAddress != address)
+            await RunAsync<IMyStudentRecordService>(self, s => s.SaveAddressesAsync(new MyAddressesRequest(own.RowVersion, address, own.PermanentAddress), _cancellation));
+        if (own.MobileNumber != student.MobileOf(4))
+            await RunAsync<IMyStudentRecordService>(self, s => s.ChangeMobileNumberAsync(new MyMobileNumberRequest(student.MobileOf(4), _password), _cancellation));
+    }
+
+    private async Task CorrectAdmissionAsync(Actor registrar, DemoStudent student, int year)
+    {
+        var record = await GetAsync<IStudentRecordService, StudentDto>(registrar, s => s.GetAsync(student.IdIn(year), _cancellation));
+        if (record.Personal!.Changes.Count > 0)
+            return;
+        var referenceNo = await RecordDecisionAsync(registrar, "REG", ApprovalTypeCodes.StudentRecordChange,
+            $"Admission date of {student.Name}, {student.IdIn(year)}", departments: [_departments[student.Department]]);
+        await RunAsync<IStudentRecordService>(registrar, s => s.CorrectAdmissionAsync(new CorrectAdmissionRequest(
+            new RecordChangeRequest(record.StudentId, record.RowVersion, referenceNo, "The admission form carries an earlier day than the old list"),
+            record.Personal.AdmissionDate.AddDays(-3), record.Personal.EarlierReadmissions), _cancellation));
     }
 
     /// <summary>A section change by the Coordinator, with the approval of the Chairman (FR-STU-06).</summary>

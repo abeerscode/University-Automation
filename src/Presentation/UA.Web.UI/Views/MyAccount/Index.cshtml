@@ -1,7 +1,9 @@
 @model UA.Facade.DTO.Administration.MyAccountDto
 @inject UA.Facade.Interface.Faculty.IEmployeeService Employees
+@inject UA.Facade.Interface.Students.IMyStudentRecordService StudentRecords
 @{
     var hasProfile = await Employees.GetOwnAsync(Context.RequestAborted) is not null;
+    var isStudent = await StudentRecords.GetAsync(Context.RequestAborted) is not null;
     ViewData["Title"] = "My account";
 }
 
@@ -53,5 +55,18 @@
             </div>
         </div>
     }
-    <p class="uas-muted small">To change your @(hasProfile ? "email" : "name, email") or mobile number, ask the System Administrator.</p>
+    @if (isStudent)
+    {
+        <div class="col-12">
+            <div class="uas-box">
+                <h2 class="uas-box-title">Student record</h2>
+                <p>See what the university keeps about you, and change your mobile number, addresses and photo.</p>
+                <a class="btn btn-outline-secondary" asp-area="Students" asp-controller="MyRecord" asp-action="Index">My record</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="uas-muted small">To change your @(hasProfile ? "email" : "name, email") or mobile number, ask the System Administrator.</p>
+    }
 </div>

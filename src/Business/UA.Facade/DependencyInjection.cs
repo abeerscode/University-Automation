@@ -39,7 +39,9 @@ public static class DependencyInjection
         services.AddScoped<IImportHandler, SectionImport>();
         services.AddScoped<IImportHandler, StudentImport>();
         services.AddScoped<MigrationReconciliation>();
+        services.AddScoped<StudentRecordApproval>();
         services.AddScoped<IStudentRecordService, StudentRecordService>();
+        services.AddScoped<IMyStudentRecordService, MyStudentRecordService>();
         services.AddScoped<SectionSeatKeeper>();
         services.AddScoped<IStudentStatusService, StudentStatusService>();
         services.AddScoped<IStudentSectionService, StudentSectionService>();

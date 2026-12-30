@@ -33,8 +33,8 @@ internal sealed class StudentRecordService(
     IRepository<Student> students, IRepository<StudentStatusHistory> statuses, IRepository<StudentPlacement> placements,
     IRepository<StudentPriorExam> exams, IRepository<StudentPriorExamSubject> subjects, IRepository<StudentDocument> files, IRepository<StudentRecordChange> changes,
     IRepository<UserAccount> accounts, IRepository<Batch> batches, IRepository<Section> sections, IReferenceDataService reference,
-    IConfigurationParameterService parameters, IApprovalReferenceService approvals, IDocumentService documents, IPersonalDataCipher cipher,
-    IAuditLogWriter auditLog, IRepository<AuditEntry> auditEntries, AuditContext auditContext, Exporter exporter, IAccessService access, IClock clock, IUnitOfWork unitOfWork) : IStudentRecordService
+    IConfigurationParameterService parameters, StudentRecordApproval approval, IDocumentService documents, IPersonalDataCipher cipher,
+    IAuditLogWriter auditLog, IRepository<AuditEntry> auditEntries, Exporter exporter, IAccessService access, IClock clock, IUnitOfWork unitOfWork) : IStudentRecordService
 {
     private const string RuleId = "FR-STU-01";
     private const string Table = "stu.Student";
@@ -187,6 +187,31 @@ internal sealed class StudentRecordService(
             (await accounts.Query().SingleAsync(a => a.Id == student.UserAccountId, cancellationToken)).DisplayName = name; // SEC1, open point 3
         (student.NameEnglish, student.NameBangla, student.FatherName, student.MotherName) = (name, bangla, father, mother);
         (student.DateOfBirth, student.Gender, student.Nationality, student.BloodGroup) = (request.DateOfBirth, gender, nationality, blood);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task CorrectAdmissionAsync(CorrectAdmissionRequest request, CancellationToken cancellationToken = default)
+    {
+        var (student, departmentId) = await LoadForChangeAsync(request.Change, cancellationToken);
+        if (student.ImportBatchId is null)
+            throw new BusinessRuleException(StudentRecordRule.RuleId, "Only the admission of a student from the old records can be corrected here. This student was admitted in the system.");
+        if (request.AdmissionDate <= student.DateOfBirth)
+            throw new BusinessRuleException(StudentRecordRule.RuleId, "The admission must be after the date of birth. Correct it.");
+        var admissionYear = await batches.Query().Where(b => b.Id == student.AdmissionBatchId).Select(b => b.AdmissionYear).SingleAsync(cancellationToken);
+        var placementRows = await placements.Query().AsNoTracking().Include(p => p.Section).ThenInclude(s => s.Batch)
+            .Where(p => p.StudentId == student.StudentId).ToListAsync(cancellationToken);
+        var statusRows = await statuses.Query().AsNoTracking().Where(h => h.StudentId == student.StudentId).ToListAsync(cancellationToken);
+        var maximum = await parameters.GetIntAsync(ParameterCodes.ReadmissionsAllowed, departmentId, cancellationToken: cancellationToken);
+        if (AdmissionCorrectionRule.FindProblem(admissionYear, request.AdmissionDate, request.EarlierReadmissions,
+                placementRows, statusRows, maximum, clock.Today) is { } problem)
+            throw new BusinessRuleException(StudentRecordRule.RuleId, problem);
+
+        await ApproveAsync(student, departmentId, request.Change,
+            [
+                new("date of the admission", Show(student.AdmissionDate), Show(request.AdmissionDate), IsRequired: true),
+                new("number of earlier readmissions", Show(student.EarlierReadmissions), Show(request.EarlierReadmissions), IsRequired: true)
+            ], cancellationToken);
+        (student.AdmissionDate, student.EarlierReadmissions) = (request.AdmissionDate, (byte)request.EarlierReadmissions);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
@@ -433,29 +458,9 @@ internal sealed class StudentRecordService(
     private Task RequireRegistrarAsync(CancellationToken cancellationToken) =>
         access.RequireRoleForAsync(Permissions.StudentIdentityNumberView, Roles.Registrar, null, cancellationToken);
 
-    /// <summary>FR-STU-16, BR-41: keeps the paper approval with the change, in the same save. Refuses a change that needs one and has none.</summary>
-    private async Task ApproveAsync(Student student, int departmentId, RecordChangeRequest change, IReadOnlyList<RecordValue> values, CancellationToken cancellationToken)
-    {
-        if (StudentRecordRule.FindEmptiedProblem(values) is { } emptied)
-            throw Refuse(emptied);
-        var referenceNo = Clean(change.ApprovalReferenceNo);
-        if (referenceNo is null)
-        {
-            if (StudentRecordRule.NeedsApproval(values, student.ImportBatchId is not null))
-                throw new BusinessRuleException(StudentRecordRule.RuleId,
-                    "A change of the student record needs a paper approval. Record it under Approval records (type RECO), and enter its reference number and the reason here.");
-            return;
-        }
-        if (!values.Any(v => v.IsChanged))
-            throw new BusinessRuleException(StudentRecordRule.RuleId, "Nothing is changed, so the approval cannot be used. Change the value first.");
-        var reason = Text(change.Reason, 500, "reason of the change");
-        auditContext.Summary = ApprovedValues.SummaryFor(referenceNo);
-        await changes.AddAsync(new StudentRecordChange
-        {
-            StudentId = student.StudentId, Reason = reason,
-            ApprovalRecordId = await approvals.RequireAsync(referenceNo, ApprovalTypeCodes.StudentRecordChange, departmentId, cancellationToken: cancellationToken)
-        }, cancellationToken);
-    }
+    private Task ApproveAsync(Student student, int departmentId, RecordChangeRequest change, IReadOnlyList<RecordValue> values, CancellationToken cancellationToken) =>
+        approval.ApproveAsync(new ChangedRecord(student.StudentId, student.ImportBatchId is not null, departmentId),
+            change.ApprovalReferenceNo, change.Reason, values, cancellationToken);
 
     private async Task<StudentPersonalDto> ToPersonalAsync(
         Student student, List<StudentRecordChange> changeRows, Func<int?, string> writerOf, CancellationToken cancellationToken)
@@ -482,7 +487,7 @@ internal sealed class StudentRecordService(
         if (changeRows.Count == 0)
             return Enumerable.Empty<ChangedValueDto>().ToLookup(_ => 0);
 
-        var names = new Dictionary<(string Table, string Key), string?> { [(Table, student.StudentId)] = null };
+        var names = new Dictionary<(string Table, string Key), string?> { [(Table, student.StudentId)] = null, [(ApprovedValues.AccountTable, Show(student.UserAccountId))] = null };
         foreach (var exam in student.PriorExams)
         {
             names[("stu.StudentPriorExam", Show(exam.Id))] = exam.ExamLevel.ToString();

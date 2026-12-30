@@ -57,7 +57,8 @@ public class UsersController(IUserAccountService users, IClock clock) : Controll
             DisplayName = user.DisplayName,
             Email = user.Email,
             MobileNumber = user.MobileNumber,
-            ExpiresOn = user.ExpiresOn
+            ExpiresOn = user.ExpiresOn,
+            IsStudent = user.IsStudent
         });
     }
 
@@ -69,7 +70,8 @@ public class UsersController(IUserAccountService users, IClock clock) : Controll
             return View(model);
 
         await users.UpdateAsync(new UpdateUserRequest(
-            model.Id, model.Version, model.DisplayName, model.Email, model.MobileNumber, model.ExpiresOn), cancellationToken);
+            model.Id, model.Version, model.DisplayName, model.Email, model.MobileNumber, model.ExpiresOn,
+            model.ApprovalReferenceNo, model.ApprovalReason), cancellationToken);
         return Done(model.Id, "The account is saved.");
     }
 

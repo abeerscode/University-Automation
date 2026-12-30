@@ -94,6 +94,29 @@ public class RecordsController(IStudentRecordService records, IStudentStatusServ
 
     [HttpGet]
     [Authorize(Policy = Permissions.StudentEdit)]
+    public async Task<IActionResult> Admission(string id, CancellationToken cancellationToken)
+    {
+        var (student, personal) = await GetForEditAsync(id, cancellationToken);
+        return student.IsMigrated
+            ? View(RecordChangeViewModel.For(
+                new CorrectAdmissionViewModel { AdmissionDate = personal.AdmissionDate, EarlierReadmissions = personal.EarlierReadmissions }, student))
+            : NotFound();
+    }
+
+    [HttpPost]
+    [Authorize(Policy = Permissions.StudentEdit)]
+    public async Task<IActionResult> Admission(CorrectAdmissionViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        await records.CorrectAdmissionAsync(
+            new CorrectAdmissionRequest(model.ToChange(), model.AdmissionDate!.Value, model.EarlierReadmissions!.Value), cancellationToken);
+        return Done(model.Id, "The admission is corrected.");
+    }
+
+    [HttpGet]
+    [Authorize(Policy = Permissions.StudentEdit)]
     public async Task<IActionResult> Addresses(string id, CancellationToken cancellationToken)
     {
         var (student, personal) = await GetForEditAsync(id, cancellationToken);

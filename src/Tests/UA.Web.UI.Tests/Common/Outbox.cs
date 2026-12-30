@@ -13,6 +13,8 @@ public sealed partial class Outbox : IEmailSender, ISmsSender
 
     Task<string?> ISmsSender.SendAsync(string mobileNumber, string body, CancellationToken cancellationToken) => Keep(mobileNumber, body);
 
+    public int CodesTo(string address) => _messages.Count(message => message.To == address && Code().IsMatch(message.Body));
+
     public string LastCodeTo(string address) => LastMatch(address, Code());
 
     /// <summary>The path and query of the newest link to set a password.</summary>

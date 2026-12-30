@@ -122,6 +122,52 @@ public sealed partial class StudentPageTests(DemoSite demo) : IClassFixture<Demo
     }
 
     [Fact]
+    public async Task FRSTU16_A_student_changes_the_own_phone_and_addresses_only()
+    {
+        var own = Student("Tonmoy Das");
+        var student = await demo.SignInAsync(own.IdIn(await YearAsync(await demo.SignInAsync(DemoPeople.Registrar))));
+        const string page = "/Students/MyRecord";
+        Assert.Contains(page, await ReadAsync(student, "/MyAccount"), StringComparison.Ordinal);
+        Assert.Contains(own.Bangla, await ReadAsync(student, page), StringComparison.Ordinal);
+        await ReadAsync(student, $"{page}/ChangePhoto");
+
+        Assert.Equal(page, Visitor.RedirectOf(await student.SubmitAsync($"{page}/Addresses",
+            ("PresentAddress", "House 12, Road 5, Sreemangal"), ("PermanentAddress", own.Home))));
+        var refused = await student.SubmitAsync($"{page}/MobileNumber", ("MobileNumber", own.MobileOf(5)), ("Password", "not the password"));
+        Assert.Contains("password is wrong", await Visitor.TextOf(refused), StringComparison.Ordinal);
+        Assert.Equal(page, Visitor.RedirectOf(await student.SubmitAsync($"{page}/MobileNumber", ("MobileNumber", own.MobileOf(5)), ("Password", DemoSite.Password))));
+
+        var after = await ReadAsync(student, page);
+        Assert.Contains("House 12, Road 5, Sreemangal", after, StringComparison.Ordinal);
+        Assert.Contains(own.MobileOf(5), after, StringComparison.Ordinal);
+        await AssertRefusedAsync(await demo.SignInAsync(DemoPeople.Registrar), page); // no student
+    }
+
+    [Fact]
+    public async Task FRSTU16_The_email_and_the_admission_change_only_on_an_approval()
+    {
+        var registrar = await demo.SignInAsync(DemoPeople.Registrar);
+        var student = Student("Rakib Uddin");
+        var id = student.IdIn(await YearAsync(registrar));
+        var approval = await RecordAsync(registrar, "REG", "RECO", "9003", student.Name, departmentId: null);
+
+        Assert.Equal($"{Records}/Details/{id}", Visitor.RedirectOf(await registrar.SubmitAsync($"{Records}/Admission/{id}",
+            ("EarlierReadmissions", "1"), ("ApprovalReferenceNo", approval), ("Reason", "Readmitted once before this system"))));
+
+        var administrator = await demo.SignInAsync(DemoPeople.Administrator);
+        var account = AccountLink().Match(await ReadAsync(administrator, $"/Administration/Users?Text={id}")).Groups[1].Value;
+        var form = $"/Administration/Users/Edit/{account}";
+        var refused = await administrator.SubmitAsync(form, ("Email", "rakib.uddin@example.com"));
+        Assert.Null(Visitor.RedirectOf(refused));
+        Assert.Contains("needs a paper approval", await Visitor.TextOf(refused), StringComparison.Ordinal);
+        Assert.NotNull(Visitor.RedirectOf(await administrator.SubmitAsync(form,
+            ("Email", "rakib.uddin@example.com"), ("ApprovalReferenceNo", approval), ("ApprovalReason", "New mailbox"))));
+
+        var changes = await ReadAsync(registrar, $"{Records}/Details/{id}?tab=changes");
+        Assert.All(["Earlier readmissions", "Email", "New mailbox", approval], text => Assert.Contains(text, changes, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task FRSTU03_The_registrar_changes_corrects_and_takes_back_a_status()
     {
         var registrar = await demo.SignInAsync(DemoPeople.Registrar);
@@ -209,6 +255,9 @@ public sealed partial class StudentPageTests(DemoSite demo) : IClassFixture<Demo
 
     [GeneratedRegex("/Students/Records/Details/([0-9]{8})\"")]
     private static partial Regex StudentLink();
+
+    [GeneratedRegex("/Administration/Users/Details/([0-9]+)\"")]
+    private static partial Regex AccountLink();
 
     [GeneratedRegex("<option value=\"([0-9]+)\">([A-Z]) \\(")]
     private static partial Regex SectionOption();

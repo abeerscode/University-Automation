@@ -6,6 +6,9 @@ namespace UA.Framework.Security;
 /// </summary>
 public sealed class AuditContext
 {
+    /// <summary>Stands in the audit log for a personal or secret value. The same text as the old and the new value still means a change.</summary>
+    public const string HiddenValue = "(not shown)";
+
     /// <summary>The module of the page in use; null lets each table name its own.</summary>
     public string? ModuleCode { get; set; }
 

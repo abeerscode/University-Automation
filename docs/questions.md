@@ -83,6 +83,7 @@ row in the chart and a block at the end, in the same form.
 | [Q-69](#q-69) | Merit positions when some students graduate later            | Open                  |
 | [Q-70](#q-70) | Readmission that runs past the 7-year limit                  | Open                  |
 | [Q-71](#q-71) | Which parts a mark scheme may have                           | Open                  |
+| [Q-72](#q-72) | Phone of a student changed by the System Administrator       | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -1721,6 +1722,26 @@ A Chairman may change the mark schemes of the department. May they only change t
 **Claude's proposed answer**
 
 Only the parts that the rule of the course type names: theory has attendance, continuous assessment and the semester-final examination; sessional has attendance, lab performance, final lab test and viva voce; project, thesis and internship have a report and a presentation; a viva voce course has the viva. A department may leave a part out, except the semester-final examination of a theory course. Built this way in FR-EXM-11 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-72
+
+Phone of a student changed by the System Administrator (2026-12-30; FR-STU-16, Q-10, STU1)
+
+**Question**
+
+Students change their own phone. The System Administrator can also change it in the account, for example when a student has no email address and so cannot do it. Does that need a paper approval, as for the email address?
+
+**Claude's proposed answer**
+
+No approval while there is no SMS (Q-02), because nothing is sent to the phone. Before SMS is switched on: the same approval as for the email address, and the codes that verify a new phone and a new email address are built then. Built this way in FR-STU-16 until answered
 
 **Answer (product owner)**
 

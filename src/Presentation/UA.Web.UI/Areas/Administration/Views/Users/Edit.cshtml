@@ -11,7 +11,24 @@
     <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
     <input type="hidden" asp-for="Id" />
     <input type="hidden" asp-for="Version" />
+    <input type="hidden" asp-for="IsStudent" />
     <partial name="_UserFields" />
+    @if (Model.IsStudent)
+    {
+        <h2 class="h6 mt-4">Approval of another email address</h2>
+        <div class="mb-3">
+            <label asp-for="ApprovalReferenceNo" class="form-label"></label>
+            <input asp-for="ApprovalReferenceNo" class="form-control" autocomplete="off" autocapitalize="characters" aria-describedby="approval-help" />
+            <span asp-validation-for="ApprovalReferenceNo" class="text-danger"></span>
+            <div id="approval-help" class="form-text">This account belongs to a student. Another email address needs a paper approval of the type Student record change (RECO). Leave it empty when the email address stays as it is.</div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ApprovalReason" class="form-label"></label>
+            <textarea asp-for="ApprovalReason" class="form-control" rows="2" aria-describedby="reason-help"></textarea>
+            <span asp-validation-for="ApprovalReason" class="text-danger"></span>
+            <div id="reason-help" class="form-text">Needed with an approval.</div>
+        </div>
+    }
     <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
         <button type="submit" class="btn btn-primary">Save</button>
         <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>

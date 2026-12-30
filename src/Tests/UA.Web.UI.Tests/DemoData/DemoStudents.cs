@@ -55,6 +55,12 @@ internal static class DemoStudents
     /// <summary>Expelled by mistake, and taken back (BR-42).</summary>
     public const string ExpelledByMistake = "Fariha Zaman";
 
+    /// <summary>Moved to a hostel, and changed the address and the phone in the portal (FR-STU-16).</summary>
+    public const string ChangedOwnContact = "Maliha Chowdhury";
+
+    /// <summary>The old list had the wrong day of the admission (FR-STU-16).</summary>
+    public const string AdmissionCorrected = "Nusaiba Karim";
+
     public static IReadOnlyList<DemoStudent> All { get; } =
     [
         new("CSE", 1, "Tahsin Rahman", "তাহসিন রহমান", "Md. Lutfor Rahman", "Shahnaz Parvin", "Male", "B+", "Savar, Dhaka", "Active", true, General),
