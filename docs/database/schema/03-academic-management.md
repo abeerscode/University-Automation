@@ -1172,3 +1172,44 @@ Approving ACA2 accepts the proposed answers below, unless you write otherwise in
 13. **Which classes count.** Proposed: after a section change the classes of the old section count for the same course; a student who joins later is counted from the first class on the new list; a make-up class may be on a Friday or Saturday, but not on
     a declared holiday.
 14. **No standing at all.** A semester with only a project, an internship or a viva voce course has no attendance to average. Proposed: the standing is "not applicable", and the student may sit.
+
+## ACA3: attainment of program outcomes (Draft)
+
+- Status: Draft, waiting for approval in `../approvals.md`
+- Requirements covered: FR-ACA-19; the report "PO attainment by batch" of Section 12.1
+- Depends on approved keys: SEC1, ACA1. **Needs before its migration:** EXM1 (`exm.OutcomeAttainment`)
+- Size: **no new table and no changed table**, only 2 permissions with their matrix rows
+
+The report is computed from what is stored already, so a stored copy could only go out of step:
+
+1. `exm.OutcomeAttainment` holds, per offering and course outcome, how many students were counted and how many reached the target. It is kept as it was at the publication (FR-EXM-28).
+2. `aca.CourseOutcomeMap` says how strongly a course outcome supports a program outcome (1 to 3).
+3. The attainment of a course outcome for a batch is the sum of the students who reached it over all sections, divided by the sum of the students counted.
+4. The attainment of a program outcome for a batch is the average of the attainments of its course outcomes, weighted with the strength: sum(attainment × strength) ÷ sum(strength). Only active outcomes and
+   active lines of the map take part, and an outcome for which no student was counted is left out.
+5. The report shows each program outcome with the courses behind it, so that every number can be traced (NFR-DAT-02). Courses without a computed attainment are listed as missing and are not counted as 0.
+
+A line of the map can no longer be changed once an attainment was computed with its course outcome (ACA1, FR-ACA-03), so the report of an earlier year does not move when later courses are mapped. Only a corrected result changes it, because EXM1 then computes the attainment again.
+
+### New seed rows of ACA3 (sec.Permission and sec.RolePermission)
+
+| Permission | Allowed roles |
+|---|---|
+| ACA.Attainment.View | DepartmentChairman, Registrar |
+| ACA.Attainment.Export (export) | DepartmentChairman |
+
+A Chairman sees only the own department (SR-04).
+
+### Coverage of ACA3
+
+| Requirement | Served by |
+|---|---|
+| FR-ACA-19 | OutcomeAttainment (EXM1), CourseOutcomeMap and ProgramOutcome (ACA1); computed |
+| Section 12.1, PO attainment by batch | the same, with the export |
+
+### Open points of ACA3 for the product owner
+
+Approving ACA3 accepts the proposed answers below, unless you write otherwise in the Notes column.
+
+1. **How the attainment of a program outcome is computed** is not stated. Proposed: the average weighted with the strength, as in point 4.
+2. **Quality assurance** is named as a user of the report, but there is no such role (FR-SEC-03). Proposed: the Chairman exports the report for them, and the Registrar may see it.

@@ -377,8 +377,7 @@ Approving STU1 accepts the proposed answers below, unless you write otherwise in
 - Requirements covered: FR-STU-07 to FR-STU-14, FR-STU-18 to FR-STU-22; BR-02, BR-23 to BR-26, BR-38, BR-41 to BR-44; the "Clearance offices" of
   Section 13; UR-13, UR-20, UR-29, UR-31, UR-37; the other student reports of Section 12.1
 - Depends on approved keys: SEC1, ACA1, FAC1, STU1
-- **Needs before its migration:** ACA2 (registrations), FIN1 (`fin.Due`) and EXM1 (`exm.SemesterResult`, `exm.IssuedDocument`). ACA2 and FIN1 are not
-  designed yet; `fin.Due` is the name that this design expects, and only the foreign keys marked "FIN1" change if it gets another one
+- **Needs before its migration:** ACA2 (registrations), FIN1 (`fin.Due`) and EXM1 (`exm.SemesterResult`, `exm.IssuedDocument`). ACA2 and FIN1 are designed and wait for approval; `fin.Due` is the name that this design expects, and only the foreign keys marked "FIN1" change if it gets another one
 - Size: 13 new tables, new seed rows (14 permissions with their matrix rows, 1 approval type, 1 clearance list with 5 entries). One existing
   table changes: `stu.StudentPlacement` gets one more cause (see "A wrong readmission")
 

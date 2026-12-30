@@ -237,7 +237,7 @@
 
 ### Academic Management: PO attainment — `docs/requirements/03-academic-management.md`
 
-- [ ] **SCHEMA ACA3** Design the tables for attainment results (if new tables are needed) in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA3` in `docs/database/approvals.md`
+- [ ] **SCHEMA ACA3** Design the tables for attainment results (if new tables are needed) in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA3` in `docs/database/approvals.md` (design ready, waiting for approval)
 
 *Should / Could items, after the Musts above:*
 
@@ -251,7 +251,7 @@
 
 ### Admission — `docs/requirements/01-admission.md`
 
-- [ ] **SCHEMA ADM1** Design the tables for circulars, units, eligibility rules, applicants, applications, results, choices, allocations in `docs/database/schema/01-admission.md` → **stop and wait for approval** of `ADM1` in `docs/database/approvals.md`
+- [ ] **SCHEMA ADM1** Design the tables for circulars, units, eligibility rules, applicants, applications, results, choices, allocations in `docs/database/schema/01-admission.md` → **stop and wait for approval** of `ADM1` in `docs/database/approvals.md` (design ready, waiting for approval)
 - [ ] **FR-ADM-01** (M) Let the Admission Committee create a circular per intake
 - [ ] **FR-ADM-02** (M) Let applicants register and sign in with a verified mobile number or email (NFR-INT-10)
 - [ ] **FR-ADM-03** (M) Provide an online application with the fields of Section 11.2, photo and signature

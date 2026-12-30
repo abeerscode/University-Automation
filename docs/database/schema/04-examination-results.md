@@ -5,7 +5,7 @@
   to BR-43; the results of FR-SEC-14 (IMPORT-3)
 - Depends on approved keys: SEC1, SEC1a, ACA1, FAC1, STU1
 - **Needs before its migration:** FAC2 (the teachers of an offering), ACA2 (registrations, attendance, `aca.AttendanceScale`) and
-  FIN1 (`fin.Due`). ACA2 and FIN1 are not designed yet; the two names are those that this design expects. If they get another
+  FIN1 (`fin.Due`). ACA2 and FIN1 are designed and wait for approval; the two names are those that this design expects. If they get another
   name, only the foreign keys marked "ACA2" and "FIN1" below change
 - Size: 36 new tables in `exm`. The three tables of the mark schemes exist already (ACA1). One existing table changes: `aca.CalendarEvent` gets two event
   types (see "The calendar")

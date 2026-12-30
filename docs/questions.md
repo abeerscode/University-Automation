@@ -92,6 +92,10 @@ row in the chart and a block at the end, in the same form.
 | [Q-78](#q-78) | Examination fee that differs by course type                  | Open                  |
 | [Q-79](#q-79) | Due dates outside the calendar, and unpaid requests          | Open                  |
 | [Q-80](#q-80) | More money received than owed                                | Open                  |
+| [Q-81](#q-81) | Who is selected after the admission test                     | Open                  |
+| [Q-82](#q-82) | A wrong admission test mark after the publication            | Open                  |
+| [Q-83](#q-83) | Quota seats that nobody fills                                | Open                  |
+| [Q-84](#q-84) | Subject conditions for A Level applicants                    | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -1910,6 +1914,86 @@ What happens to money that no longer fits a due, for example when a student pays
 **Claude's proposed answer**
 
 It is recorded and stays as a credit in the ledger. The Accountant uses it for an open due that it covers in full, or refunds it with an approval reference. The system never uses it by itself. Designed this way in FIN1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-81
+
+Who is selected after the admission test (2026-12-30; FR-ADM-11, FR-ADM-12, BR-28)
+
+**Question**
+
+"Each selected applicant shall rank the departments", but nothing says who is selected from the merit list. Is there a pass mark, a number of positions, or both?
+
+**Claude's proposed answer**
+
+Both are possible: the committee may set a pass mark per unit, and names with the publication the last merit position that may rank departments. It can raise that position while seats are vacant. Designed this way in ADM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-82
+
+A wrong admission test mark after the publication (2026-12-30; FR-ADM-10, FR-ADM-11)
+
+**Question**
+
+May a test mark still be corrected after the merit list is published? It would move the positions of other applicants
+
+**Claude's proposed answer**
+
+No: from the publication on, marks and positions are fixed, so the committee checks them before. Designed this way in ADM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-83
+
+Quota seats that nobody fills (2026-12-30; FR-ADM-13, BR-28)
+
+**Question**
+
+Are quota seats part of the department's seats or extra? And what happens to a quota seat for which there is no applicant?
+
+**Claude's proposed answer**
+
+They are part of the seats of the department, and a quota seat that nobody fills becomes a merit seat in the last round. Designed this way in ADM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-84
+
+Subject conditions for A Level applicants (2026-12-30; FR-ADM-04, FR-ADM-05, BR-27)
+
+**Question**
+
+CSE and Civil Engineering ask for HSC Physics, Chemistry and Higher Mathematics, and English asks for HSC English. An A Level certificate has "Mathematics", and often no English. How do these conditions apply to an A Level applicant?
+
+**Claude's proposed answer**
+
+With the equivalence, the Admission Committee names the subject of the list that each A Level subject counts as, for example Mathematics as Higher Mathematics. A condition without a matching subject is not met. Designed this way in ADM1 until answered
 
 **Answer (product owner)**
 
