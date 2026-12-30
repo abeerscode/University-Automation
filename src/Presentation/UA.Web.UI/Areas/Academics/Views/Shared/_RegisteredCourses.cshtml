@@ -1,0 +1,46 @@
+@model IReadOnlyList<RegisteredCourseDto>
+@{
+    var current = Model.Where(c => c.RemovedAt is null).ToList();
+}
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Courses</h2>
+    @if (Model.Count == 0)
+    {
+        <empty-list>The department has not made the courses of this section yet. They appear here by themselves.</empty-list>
+    }
+    else
+    {
+        <table class="table uas-table-cards mb-2">
+            <thead>
+                <tr>
+                    <th scope="col">Course</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" class="text-end">Credits</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var course in Model)
+                {
+                    <tr>
+                        <td class="text-break">
+                            <span class="fw-semibold">@course.Code</span> @course.Title
+                            @if (course.RemovedAt is { } ended)
+                            {
+                                <br /><span class="small uas-muted">Ended on @DisplayText.Show(DateOnly.FromDateTime(ended.DateTime)). @course.RemovalReason</span>
+                            }
+                        </td>
+                        <td data-label="Type">@DisplayText.Words(course.Type)</td>
+                        <td data-label="Credits" class="text-end">@course.Credits.ToString("0.0", CultureInfo.InvariantCulture)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row">@(current.Count == 1 ? "1 course" : $"{current.Count} courses")</th>
+                    <td></td>
+                    <td data-label="Credits in all" class="text-end fw-semibold">@current.Sum(c => c.Credits).ToString("0.0", CultureInfo.InvariantCulture)</td>
+                </tr>
+            </tfoot>
+        </table>
+    }
+</div>

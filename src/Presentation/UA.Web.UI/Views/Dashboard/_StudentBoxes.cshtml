@@ -1,0 +1,39 @@
+@using UA.Facade.DTO.Common
+@using UA.Web.UI.Areas.Academics.Models
+@using UA.Web.UI.Infrastructure.TagHelpers
+@model StudentBoxesDto
+@{
+    // UI-27.
+    var feesUrl = Url.Action("Index", "MyFees", new { area = "Finance" });
+    var registrationUrl = Url.Action("Index", "MyRegistration", new { area = "Academics" });
+}
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3"><number-box label="To pay" value="@DisplayText.Money(Model.ToPay)" href="@feesUrl" /></div>
+    @if (Model.RegistrationState is { } state)
+    {
+        <div class="col-6 col-xl-3"><number-box label="Registration" value="@RegistrationText.State(state)" href="@registrationUrl" /></div>
+    }
+</div>
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">To do</h2>
+    @if (Model is { SubmitUntil: null, ToPay: 0 })
+    {
+        <empty-list>Nothing waits for you.</empty-list>
+    }
+    else
+    {
+        <ul class="uas-todo">
+            @if (Model.SubmitUntil is { } until)
+            {
+                <li><a href="@registrationUrl">Submit your registration by @DisplayText.Show(until)</a> <status-label state="Wait">Waiting</status-label></li>
+            }
+            @if (Model.ToPay > 0)
+            {
+                <li>
+                    <a href="@feesUrl">Pay @DisplayText.Money(Model.ToPay)@(Model.PayBy is { } day ? $" by {DisplayText.Show(day)}" : "")</a>
+                    <status-label state="@(Model.Overdue > 0 ? LabelState.Bad : LabelState.Wait)">@(Model.Overdue > 0 ? "Overdue" : "Waiting")</status-label>
+                </li>
+            }
+        </ul>
+    }
+</div>

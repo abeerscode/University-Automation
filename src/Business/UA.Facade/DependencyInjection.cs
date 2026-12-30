@@ -34,6 +34,10 @@ public static class DependencyInjection
         services.AddScoped<IBatchService>(provider => provider.GetRequiredService<BatchService>());
         services.AddScoped<IYearlyBatchService>(provider => provider.GetRequiredService<BatchService>());
         services.AddScoped<IOfferingService, OfferingService>();
+        services.AddScoped<RegistrationBook>();
+        services.AddScoped<IRegistrationOpeningService, RegistrationOpeningService>();
+        services.AddScoped<IRegistrationService, RegistrationService>();
+        services.AddScoped<IMyRegistrationService, MyRegistrationService>();
         services.AddScoped<IRoomService, RoomService>();
         services.AddScoped<IMarkSchemeService, MarkSchemeService>();
         services.AddScoped<IImportHandler, CurriculumImport>();
@@ -61,6 +65,8 @@ public static class DependencyInjection
         services.AddScoped<ILedgerService, LedgerService>();
         services.AddScoped<IMyFeesService, MyFeesService>();
         services.AddScoped<IRefundService, RefundService>();
+        services.AddScoped<IFinanceReportService, FinanceReportService>();
+        services.AddScoped<IDueReminderService, DueReminderService>();
         services.AddScoped<GatewayAttempts>();
         services.AddScoped<IOnlinePaymentService, OnlinePaymentService>();
         services.AddScoped<IGatewayCallbackService, GatewayMessageService>();

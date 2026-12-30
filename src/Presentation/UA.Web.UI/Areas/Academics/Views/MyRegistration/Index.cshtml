@@ -1,0 +1,119 @@
+@model MyRegistrationDto?
+@{
+    ViewData["Title"] = "My registration";
+    static string Day(DateTimeOffset at) => DisplayText.Show(DateOnly.FromDateTime(at.DateTime));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My registration").Under("Academics", Url.Action("Index", "Home"))' />
+@if (Model is null)
+{
+    <div class="uas-box"><empty-list>Your account has no student record yet. Ask the Registrar's office.</empty-list></div>
+}
+else
+{
+    var isWaiting = Model.State == "Provisional";
+    var isOver = Model.Window?.Phase is "PaymentOnly" or "Closed"; // to submit
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">@CalendarText.Semester(Model.CalendarYear, Model.TermSemesterNo)</h2>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <status-label state="@StatusLabels.For(Model.State)">@RegistrationText.State(Model.State)</status-label>
+            @if (Model.YearNo is not null)
+            {
+                <span>Year @Model.YearNo, Semester @Model.SemesterNo, section @Model.SectionName</span>
+            }
+        </div>
+        @if (Model.Window is { } window)
+        {
+            <dl class="row mb-2">
+                <dt class="col-sm-4">Registration</dt>
+                <dd class="col-sm-8">@DisplayText.Show(window.OpenFrom) to @DisplayText.Show(window.OpenTo)</dd>
+                <dt class="col-sm-4">With a late fine</dt>
+                <dd class="col-sm-8">@DisplayText.Show(window.LateFrom) to @DisplayText.Show(window.LateTo)</dd>
+                <dt class="col-sm-4">Last day to pay</dt>
+                <dd class="col-sm-8">@DisplayText.Show(window.LastDay). Who has not paid by then is not registered.</dd>
+                @if (Model.SubmittedAt is { } submitted)
+                {
+                    <dt class="col-sm-4">Submitted</dt>
+                    <dd class="col-sm-8">@Day(submitted)@(Model.IsLate ? ", late" : "")</dd>
+                }
+                @if (Model.ConfirmedAt is { } confirmed)
+                {
+                    <dt class="col-sm-4">Confirmed</dt>
+                    <dd class="col-sm-8">@Day(confirmed)</dd>
+                }
+            </dl>
+        }
+        @if (isWaiting && Model.CannotSubmit is null)
+        {
+            <form method="post" asp-action="Submit">
+                @if (Model.LateFine is { } fine)
+                {
+                    <p>The registration is late. Submitting now adds a late fine of <strong>@DisplayText.Money(fine)</strong>, once.</p>
+                    <input type="hidden" name="lateFine" value="@fine.ToString(CultureInfo.InvariantCulture)" />
+                }
+                <button type="submit" class="btn btn-primary">Submit my registration</button>
+            </form>
+        }
+        else if (Model.State == "Submitted")
+        {
+            <p class="mb-0">Your registration is submitted. It is confirmed as soon as the dues below are paid.</p>
+        }
+        else if (Model.State == "Unregistered")
+        {
+            <p class="mb-0">You are not registered in this semester, because the registration was not submitted and paid in time. Ask the Registrar's office what to do.</p>
+        }
+        else if (Model.CannotSubmit is not null && Model.State != "Confirmed" && (Model.Blocking.Count == 0 || isOver))
+        {
+            <p class="mb-0">@Model.CannotSubmit</p>
+        }
+    </div>
+
+    @if (Model.Blocking.Count > 0 && (Model.State == "Submitted" || (Model.State == "Provisional" && !isOver)))
+    {
+        <div class="alert alert-danger" role="alert">
+            <p class="fw-semibold mb-1">Overdue dues block your registration. Pay them first:</p>
+            <ul class="mb-2">
+                @foreach (var due in Model.Blocking)
+                {
+                    <li>@due.Description, @DisplayText.Money(due.ToPay), due on @DisplayText.Show(due.DueDate)</li>
+                }
+            </ul>
+            <a class="alert-link" asp-area="Finance" asp-controller="MyFees" asp-action="Index">Pay under My fees</a>
+        </div>
+    }
+    @if (Model.Dues.Count > 0)
+    {
+        <div class="uas-box mb-3">
+            <h2 class="uas-box-title">Dues of this registration</h2>
+            <table class="table uas-table-cards mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">For</th>
+                        <th scope="col" class="text-end">Fee</th>
+                        <th scope="col" class="text-end">To pay</th>
+                        <th scope="col">Pay by</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var due in Model.Dues)
+                    {
+                        <tr>
+                            <td class="text-break fw-semibold">@due.Description</td>
+                            <td data-label="Fee" class="text-end">@DisplayText.Money(due.Amount)@(due.Waived > 0 ? $", less {DisplayText.Money(due.Waived)}" : "")</td>
+                            <td data-label="To pay" class="text-end fw-semibold">@(due.ToPay == 0 ? "Settled" : DisplayText.Money(due.ToPay))</td>
+                            <td data-label="Pay by">@(due.ToPay == 0 ? "" : DisplayText.Show(due.DueDate))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (Model.Dues.Any(d => d.ToPay > 0))
+            {
+                <a asp-area="Finance" asp-controller="MyFees" asp-action="Index">Pay under My fees</a>
+            }
+        </div>
+    }
+    @if (Model.State != "NotOpened")
+    {
+        <partial name="_RegisteredCourses" model="Model.Courses" />
+    }
+}

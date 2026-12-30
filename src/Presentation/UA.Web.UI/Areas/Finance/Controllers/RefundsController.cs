@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using UA.Facade.DTO.Common;
 using UA.Facade.Interface.Finance;
 using UA.Framework.Security;
 using UA.Web.UI.Areas.Finance.Models;
@@ -10,13 +11,21 @@ namespace UA.Web.UI.Areas.Finance.Controllers;
 /// <summary>The refunds until their transfer is made (FR-FIN-12).</summary>
 [Area("Finance")]
 [Authorize(Policy = Permissions.RefundManage)]
-public class RefundsController(IRefundService refunds) : Controller
+public class RefundsController(IRefundService refunds, IFinanceReportService reports) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(RefundListViewModel model, CancellationToken cancellationToken)
     {
         model.Result = await refunds.ListAsync(model.Status, model.Page, cancellationToken);
         return View(model);
+    }
+
+    [HttpPost]
+    [Authorize(Policy = Permissions.FinanceReportExport)]
+    public async Task<IActionResult> Export(string? status, ExportFormat format, CancellationToken cancellationToken)
+    {
+        var file = await reports.ExportRefundsAsync(status, format, cancellationToken);
+        return File(file.Content, file.ContentType, file.FileName);
     }
 
     [HttpGet]

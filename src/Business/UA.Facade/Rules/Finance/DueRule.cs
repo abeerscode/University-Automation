@@ -8,6 +8,9 @@ public static class DueRule
 {
     public const string RuleId = "BR-39";
 
+    /// <summary>Section 12.2: how long before the due date the student is reminded.</summary>
+    public const int RemindDaysBefore = 3;
+
     /// <summary>The amount less the free-studentship and the payments in force. The due is settled when nothing is left.</summary>
     /// <param name="due">With its waivers and allocations.</param>
     public static decimal ToPay(Due due) => due.Status == DueStatus.Cancelled ? 0 : due.Amount - Waived(due) - Paid(due);

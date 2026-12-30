@@ -2,13 +2,13 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**███████░░░░░░░░░░░░░ 37% done** (68 of 180 items, 14 blocked)
+**████████░░░░░░░░░░░░ 41% done** (75 of 180 items, 14 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 84% | 37 of 44 | 4 |
-| Release 2: Academics and fees | ████████░░░░░░░░░░░░ 41% | 20 of 48 | 0 |
+| Release 2: Academics and fees | ███████████░░░░░░░░░ 56% | 27 of 48 | 0 |
 | Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 4% | 2 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
@@ -107,7 +107,7 @@
 - [x] **FR-STU-01** (M) Keep the student record (page Students → Student records; the students of new batches come with FR-ADM-02)
 - [x] **FR-STU-02** (M) Every student shall have a permanent ID and roll (BR-04) that never change
 - [x] **FR-STU-03** (M) Manage the statuses of BR-44 (Student records → Change status: Suspended, Studentship cancelled and Expelled, corrections and taking back; readmission, return, withdrawal, graduation and conferment are entered in their own steps, FR-STU-07 to FR-STU-12, FR-STU-20 and FR-STU-21)
-- [ ] **FR-STU-04** (M) A student who is not Active shall get no registration, no new semester dues and no exam entry
+- [ ] **FR-STU-04** (M) A student who is not Active shall get no registration, no new semester dues and no exam entry (part done: registration and dues are built; the exam entry comes with FR-EXM-04)
 - [x] **FR-STU-05** (M) Keep the admission batch, the current batch, the current section and every move, with dates and…
 - [x] **FR-STU-06** (M) Only the Department Coordinator shall change a section, outside readmission placement, with the… (Student records → Change section; Q-56)
 - [ ] **FR-STU-15** (M) The student portal shall show
@@ -120,8 +120,8 @@
 ### Academic Management: registration, routine, attendance — `docs/requirements/03-academic-management.md`
 
 - [x] **SCHEMA ACA2** Design the tables for registrations, class routine, attendance, excused absence in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA2` in `docs/database/approvals.md` (migration `ACA2_RegistrationAttendance`; new tests owed until 50%)
-- [ ] **FR-ACA-08** (M) Run registration under BR-09
-- [ ] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the…
+- [x] **FR-ACA-08** (M) Run registration under BR-09 (new tests owed until 50%)
+- [ ] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the… (part done: the list is built; attendance comes with FR-ACA-12, the exam entry with FR-EXM-04)
 - [ ] **FR-ACA-11** (M) The department shall prepare the class routine (offering, teacher, room, day, time) within the…
 - [ ] **FR-ACA-12** (M) The assigned teacher shall record attendance for each class held
 - [ ] **FR-ACA-13** (M) The Coordinator shall record an excused absence with the medical certificate
@@ -152,21 +152,21 @@
 
 - [x] **SCHEMA FIN1** Design the tables for fee types, dues, payments, receipts, callbacks, refunds, waivers in `docs/database/schema/05-fees-finance.md` → **stop and wait for approval** of `FIN1` in `docs/database/approvals.md` (migrations `FIN1_FeesFinance`, `FIN1_FeeTypeChecks`; new tests owed until 50%)
 - [x] **FR-FIN-01** (M) The Accountant shall configure the fee types of BR-37 per department, with amount, unit (per… (new tests owed until 50%)
-- [ ] **FR-FIN-02** (M) A student pays the rates of the batch they currently belong to
-- [ ] **FR-FIN-03** (M) Create dues automatically
-- [ ] **FR-FIN-04** (M) A student who is not Active shall get no new semester dues
-- [ ] **FR-FIN-05** (M) Accept online payment through the gateway, with the states pending, successful, failed and…
+- [x] **FR-FIN-02** (M) A student pays the rates of the batch they currently belong to (new tests owed until 50%)
+- [ ] **FR-FIN-03** (M) Create dues automatically (part done: semester fee and late fine are built; the other causes come with their modules)
+- [x] **FR-FIN-04** (M) A student who is not Active shall get no new semester dues (new tests owed until 50%)
+- [x] **FR-FIN-05** (M) Accept online payment through the gateway, with the states pending, successful, failed and… (new tests owed until 50%)
 - [x] **FR-FIN-06** (M) The Accountant shall record each deposit at the university’s bank booth with the bank slip number (new tests owed until 50%)
 - [x] **FR-FIN-07** (M) Every payment shall get a numbered receipt (PDF) (new tests owed until 50%)
-- [ ] **FR-FIN-08** (M) Each due shall be paid in full
-- [ ] **FR-FIN-09** (M) Keep a ledger for each student and applicant
-- [ ] **FR-FIN-10** (M) A due becomes overdue the day after its due date
+- [x] **FR-FIN-08** (M) Each due shall be paid in full (new tests owed until 50%)
+- [ ] **FR-FIN-09** (M) Keep a ledger for each student and applicant (part done: students are built; applicants come with ADM1)
+- [ ] **FR-FIN-10** (M) A due becomes overdue the day after its due date (part done: the registration is blocked; the admit card comes with FR-EXM-05, the clearance with STU2)
 - [x] **FR-FIN-11** (M) Payments and ledger entries shall never be edited (new tests owed until 50%)
 - [x] **FR-FIN-12** (M) When money must be returned, the Accountant shall record a reversing entry and a refund with… (new tests owed until 50%)
-- [ ] **FR-FIN-13** (M) Provide a gateway reconciliation report comparing gateway settlements with recorded payments,…
-- [ ] **FR-FIN-14** (M) Apply the late fine once per late action, from the calendar dates (BR-39)
+- [x] **FR-FIN-13** (M) Provide a gateway reconciliation report comparing gateway settlements with recorded payments,… (new tests owed until 50%)
+- [ ] **FR-FIN-14** (M) Apply the late fine once per late action, from the calendar dates (BR-39) (part done: the late registration is built; the late exam entry form comes with FR-EXM-04)
 - [ ] **FR-FIN-16** (M) Provide the finance reports of Section 12
-- [ ] **FR-FIN-17** (M) The payment gateway’s service charge, if any, is paid by the payer
+- [x] **FR-FIN-17** (M) The payment gateway’s service charge, if any, is paid by the payer (new tests owed until 50%)
 
 *Should / Could items, after the Musts above:*
 

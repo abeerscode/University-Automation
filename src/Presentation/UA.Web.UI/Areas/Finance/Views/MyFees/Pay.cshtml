@@ -10,16 +10,15 @@
     <div class="uas-message mb-3">Warning: a payment for one of these dues waits for the answer of the gateway. Pay again only when you know that it failed. Money that you pay twice becomes a credit.</div>
 }
 <form asp-action="Pay" asp-route-id="" method="post" class="uas-box uas-form">
-    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
-    <table class="table mb-3">
+    <table class="table uas-table-cards mb-3">
         <thead><tr><th scope="col">For</th><th scope="col" class="text-end">Amount</th></tr></thead>
         <tbody>
             @foreach (var due in plan.Dues)
             {
-                <tr><td class="text-break">@due.Description<input type="hidden" name="DueIds" value="@due.Id" /></td><td class="text-end">@DisplayText.Money(due.ToPay)</td></tr>
+                <tr><td class="text-break fw-semibold">@due.Description<input type="hidden" name="DueIds" value="@due.Id" /></td><td data-label="Amount" class="text-end">@DisplayText.Money(due.ToPay)</td></tr>
             }
-            <tr><td>Service charge of the gateway</td><td class="text-end">@DisplayText.Money(plan.ServiceCharge)</td></tr>
-            <tr class="fw-semibold"><td>You pay</td><td class="text-end">@DisplayText.Money(plan.Total)</td></tr>
+            <tr><td>Service charge of the gateway</td><td data-label="Amount" class="text-end">@DisplayText.Money(plan.ServiceCharge)</td></tr>
+            <tr class="fw-semibold"><td>You pay</td><td data-label="Amount" class="text-end">@DisplayText.Money(plan.Total)</td></tr>
         </tbody>
     </table>
     <input type="hidden" name="Total" value="@plan.Total.ToString(CultureInfo.InvariantCulture)" />

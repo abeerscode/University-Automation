@@ -1,4 +1,5 @@
 @using UA.Facade.DTO.Common
+@using UA.Web.UI.Areas.Academics.Models
 @model DashboardDto
 @{
     ViewData["Title"] = "Dashboard";
@@ -14,9 +15,30 @@
     <partial name="_AdministratorDashboard" model="Model" />
 }
 
+@if (Model.Student is { } student)
+{
+    <partial name="_StudentBoxes" model="student" />
+}
+@if (Model.Finance is { } finance)
+{
+    <partial name="_FinanceSummary" model="finance" />
+}
 @if (Model.University is { } university)
 {
     <partial name="_StudentCounts" model='new StudentCountsViewModel("Students of the university", university, IsByBatch: false, toDo)' />
+}
+@if (Model.Registrations is { } registrations)
+{
+    <h2 class="h5 mb-3">Registrations, @CalendarText.Semester(registrations.Term.CalendarYear, registrations.Term.SemesterNo)</h2>
+    <div class="row g-3 mb-3">
+        @foreach (var state in RegistrationText.States.Where(registrations.Counts.ContainsKey))
+        {
+            <div class="col-6 col-xl-3">
+                <number-box label="@RegistrationText.State(state)" value="@DisplayText.Count(registrations.Counts[state])"
+                            href="@Url.Action("Index", "Registrations", new { area = "Academics", termId = registrations.Term.Id, state })" />
+            </div>
+        }
+    </div>
 }
 @if (Model.Department is { } department)
 {

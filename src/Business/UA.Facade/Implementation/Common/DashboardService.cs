@@ -4,11 +4,14 @@ using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
 using UA.Entities.Students;
 using UA.Entities.Students.Enums;
+using UA.Facade.DTO.Academics;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
+using UA.Facade.Interface.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Faculty;
+using UA.Facade.Interface.Finance;
 using UA.Facade.Rules.Students;
 using UA.Framework.Constants;
 using UA.Framework.Security;
@@ -17,23 +20,45 @@ using UA.Framework.Time;
 namespace UA.Facade.Implementation.Common;
 
 /// <summary>
-/// UI-26, UI-30, UI-31, UI-34, FR-SEC-11. Each box reads only what the user may open on its own page (SR-04): the part of a role needs that role, and each
+/// UI-26, UI-27, UI-30, UI-31, UI-33, UI-34, FR-SEC-11. Each box reads only what the user may open on its own page (SR-04): the part of a role needs that role, and each
 /// box also that this role allows the page it comes from, as widely as the page asks.
 /// </summary>
 internal sealed class DashboardService(
     ICurrentUser currentUser, IAccessService access, IRepository<UserAccount> accounts, IRepository<NotificationDelivery> deliveries,
     IRepository<Student> students, IReferenceDataService reference, IBackupService backups, IAuditLogService auditLog, INoticeService notices,
-    INoticeBoardService noticeBoard, IOfferingTeacherService offeringTeachers, IClock clock) : IDashboardService
+    INoticeBoardService noticeBoard, IOfferingTeacherService offeringTeachers, IFinanceReportService financeReports, IMyFeesService myFees,
+    IMyRegistrationService myRegistration, IRegistrationService registrations, IClock clock) : IDashboardService
 {
     public async Task<DashboardDto> GetAsync(CancellationToken cancellationToken = default)
     {
         var administrator = currentUser.IsInRole(Roles.SystemAdministrator) ? await GetAdministratorAsync(cancellationToken) : null;
         var published = await noticeBoard.ListAsync(1, cancellationToken);
         return new DashboardDto(administrator, await CountPerDepartmentAsync(cancellationToken), await CountPerBatchAsync(cancellationToken),
-            await FindToDoAsync(cancellationToken), [.. published.Items.Take(DashboardDefaults.LatestCount)]);
+            await FindToDoAsync(cancellationToken), [.. published.Items.Take(DashboardDefaults.LatestCount)],
+            currentUser.IsInRole(Roles.Student) ? await FindStudentAsync(cancellationToken) : null, await financeReports.FindSummaryAsync(cancellationToken),
+            await CountRegistrationsAsync(cancellationToken));
     }
 
-    /// <summary>UI-31. The registrations of the semester and the admissions come with FR-ACA-08 and FR-ADM-16.</summary>
+    /// <summary>UI-27. The student's own ledger and registration only.</summary>
+    private async Task<StudentBoxesDto?> FindStudentAsync(CancellationToken cancellationToken)
+    {
+        if (await myFees.GetAsync(cancellationToken) is not { } ledger)
+            return null;
+        var registration = await myRegistration.GetAsync(cancellationToken);
+        var maySubmit = registration is { State: "Provisional", CannotSubmit: null, Window: not null };
+        return new StudentBoxesDto(ledger.OpenDues.Sum(d => d.ToPay), ledger.Overdue, ledger.OpenDues.Count == 0 ? null : ledger.OpenDues.Min(d => d.DueDate), registration?.State,
+            maySubmit ? registration!.Window!.Phase == "Late" ? registration.Window.LateTo : registration.Window.OpenTo : null);
+    }
+
+    private async Task<RegistrationCountsDto?> CountRegistrationsAsync(CancellationToken cancellationToken)
+    {
+        if (!currentUser.IsInRole(Roles.Registrar) || !await ReachesUniversityAsync(Permissions.RegistrationView, Roles.Registrar, cancellationToken))
+            return null;
+        var found = await registrations.SearchAsync(new RegistrationSearchRequest(null), cancellationToken);
+        return found.Term is { } term && found.Counts.Count > 0 ? new RegistrationCountsDto(term, found.Counts) : null;
+    }
+
+    /// <summary>UI-31. The admissions come with FR-ADM-16.</summary>
     private async Task<StudentCountsDto?> CountPerDepartmentAsync(CancellationToken cancellationToken)
     {
         if (!currentUser.IsInRole(Roles.Registrar) || !await ReachesUniversityAsync(Permissions.DashboardView, Roles.Registrar, cancellationToken)

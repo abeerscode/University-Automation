@@ -22,7 +22,7 @@ namespace UA.Facade.Implementation.Academics;
 /// </summary>
 internal sealed class OfferingService(
     IRepository<Offering> offerings, IRepository<AcademicTerm> terms, IRepository<Batch> batches, IRepository<CurriculumCourse> courses,
-    IAccessService access, AuditContext auditContext, IClock clock, IUnitOfWork unitOfWork) : IOfferingService
+    RegistrationBook registrations, IAccessService access, AuditContext auditContext, IClock clock, IUnitOfWork unitOfWork) : IOfferingService
 {
     public async Task<IReadOnlyList<OfferingTermDto>> GetTermsAsync(CancellationToken cancellationToken = default)
     {
@@ -122,8 +122,10 @@ internal sealed class OfferingService(
                 : "Every section has its offerings of this semester already. Nothing needs to be done.");
         }
 
-        foreach (var (sectionId, courseId, schemeVersionId) in missing)
-            await offerings.AddAsync(NewOffering(termId, sectionId, courseId, schemeVersionId), cancellationToken);
+        List<Offering> added = [.. missing.Select(m => NewOffering(termId, m.SectionId, m.CurriculumCourseId, m.MarkSchemeVersionId))];
+        foreach (var offering in added)
+            await offerings.AddAsync(offering, cancellationToken);
+        await registrations.AddOfferingsAsync(termId, added, cancellationToken);
         auditContext.Summary = "Generated from the curriculum of the batch";
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return missing.Count;
@@ -161,6 +163,7 @@ internal sealed class OfferingService(
 
         var offering = NewOffering(termId, sectionId, course.Id, version);
         await offerings.AddAsync(offering, cancellationToken);
+        await registrations.AddOfferingsAsync(termId, [offering], cancellationToken);
         auditContext.Summary = "Added by hand";
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return offering.Id;
@@ -174,9 +177,10 @@ internal sealed class OfferingService(
         if (string.IsNullOrWhiteSpace(reason))
             throw Refuse("The reason is missing. Say why the section does not take this course in this semester.");
 
-        // TODO FR-ACA-08: what happens to the students registered in it (Q-39).
+        // TODO FR-ACA-11: end its routine slots and cancel its planned make-up classes in the same save (Q-39).
         offering.Status = OfferingStatus.Cancelled;
         offering.CancellationReason = reason.Trim();
+        await registrations.EndOfferingAsync(offering, $"The course is cancelled for this section. {offering.CancellationReason}", cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
@@ -188,6 +192,7 @@ internal sealed class OfferingService(
 
         offering.Status = OfferingStatus.Active;
         offering.CancellationReason = null; // the audit log keeps it
+        await registrations.AddOfferingsAsync(offering.AcademicTermId, [offering], cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 

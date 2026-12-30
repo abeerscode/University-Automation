@@ -1,0 +1,133 @@
+@model DuesViewModel
+@inject IReferenceDataService Reference
+@{
+    ViewData["Title"] = "Dues and defaulters";
+    var found = Model.Result!;
+    var departments = (await Reference.GetDepartmentsAsync(Context.RequestAborted)).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
+    var export = new ExportButtonsViewModel("Export", new Dictionary<string, string?>
+    {
+        ["departmentId"] = Model.DepartmentId?.ToString(CultureInfo.InvariantCulture), ["admissionYear"] = Model.AdmissionYear?.ToString(CultureInfo.InvariantCulture),
+        ["section"] = Model.Section, ["text"] = Model.Text, ["onlyOverdue"] = Model.OnlyOverdue ? "true" : null
+    });
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Dues and defaulters").Under("Finance", Url.Action("Index", "Home"))' />
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3"><number-box label="To pay" value="@DisplayText.Money(found.ToPay)" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Of it overdue" value="@DisplayText.Money(found.Overdue)" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Defaulters" value="@DisplayText.Count(found.Defaulters)" href="@Url.Action("Index", new { Model.DepartmentId, Model.AdmissionYear, Model.Section, Model.Text, OnlyOverdue = true })" /></div>
+</div>
+<div class="uas-box mb-3">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-3">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All departments</option></select>
+        </div>
+        <div class="col-6 col-md-1">
+            <label asp-for="AdmissionYear" class="form-label"></label>
+            <input asp-for="AdmissionYear" class="form-control form-control-sm" inputmode="numeric" />
+        </div>
+        <div class="col-6 col-md-1">
+            <label asp-for="Section" class="form-label"></label>
+            <input asp-for="Section" class="form-control form-control-sm" maxlength="5" />
+        </div>
+        <div class="col-12 col-md-3">
+            <label asp-for="Text" class="form-label"></label>
+            <input asp-for="Text" type="search" class="form-control form-control-sm" />
+        </div>
+        <div class="col-12 col-md-auto">
+            <div class="form-check">
+                <input asp-for="OnlyOverdue" class="form-check-input" />
+                <label asp-for="OnlyOverdue" class="form-check-label"></label>
+            </div>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+    @if (found.CanExport && found.Students.Items.Count > 0)
+    {
+        <partial name="_ExportButtons" model="export" />
+    }
+    @if (found.Students.Items.Count == 0)
+    {
+        <empty-list>Nobody owes anything here.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Section</th>
+                        <th scope="col">Dues</th>
+                        <th scope="col">Pay by</th>
+                        <th scope="col" class="text-end">To pay</th>
+                        <th scope="col" class="text-end">Overdue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in found.Students.Items)
+                    {
+                        <tr>
+                            <td class="text-break">
+                                @if (found.MayOpenLedger)
+                                {
+                                    <a asp-controller="Ledgers" asp-action="Details" asp-route-id="@row.StudentId">@row.StudentId</a>
+                                }
+                                else
+                                {
+                                    @row.StudentId
+                                }
+                                <br /><span class="small uas-muted">@row.Name</span>
+                            </td>
+                            <td>@row.ProgramCode @row.AdmissionYear @row.SectionName</td>
+                            <td class="text-break">@string.Join("; ", row.Dues.Select(d => d.Description))</td>
+                            <td class="text-nowrap">
+                                @DisplayText.Show(row.OldestDueDate)
+                                @if (row.Overdue > 0)
+                                {
+                                    <status-label state="Bad">Overdue</status-label>
+                                }
+                            </td>
+                            <td class="text-end">@DisplayText.Money(row.ToPay)</td>
+                            <td class="text-end">@DisplayText.Money(row.Overdue)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(found.Students)" />
+</div>
+@if (found.Sections.Count > 0)
+{
+    <div class="uas-box">
+        <h2 class="uas-box-title">By section</h2>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Section</th>
+                        <th scope="col" class="text-end">Students</th>
+                        <th scope="col" class="text-end">Defaulters</th>
+                        <th scope="col" class="text-end">To pay</th>
+                        <th scope="col" class="text-end">Overdue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in found.Sections)
+                    {
+                        <tr>
+                            <td><a href="@Url.Action("Index", new { row.DepartmentId, row.AdmissionYear, Section = row.SectionName, OnlyOverdue = Model.OnlyOverdue ? true : (bool?)null })">@row.ProgramCode @row.AdmissionYear @row.SectionName</a></td>
+                            <td class="text-end">@DisplayText.Count(row.Students)</td>
+                            <td class="text-end">@DisplayText.Count(row.Defaulters)</td>
+                            <td class="text-end">@DisplayText.Money(row.ToPay)</td>
+                            <td class="text-end">@DisplayText.Money(row.Overdue)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -4,6 +4,7 @@ using UA.Entities.Academics;
 using UA.Entities.Students;
 using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Students;
+using UA.Facade.Implementation.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Students;
@@ -17,7 +18,7 @@ namespace UA.Facade.Implementation.Students;
 
 /// <summary>FR-STU-05, FR-STU-06, BR-03. The placement and the section of the student are saved together (SR-12).</summary>
 internal sealed class StudentSectionService(
-    IRepository<Student> students, IRepository<StudentPlacement> placements, IRepository<Section> sections, SectionSeatKeeper seats,
+    IRepository<Student> students, IRepository<StudentPlacement> placements, IRepository<Section> sections, SectionSeatKeeper seats, RegistrationBook registrations,
     IApprovalReferenceService approvals, IAccessService access, IClock clock, IUnitOfWork unitOfWork) : IStudentSectionService
 {
     public async Task<StudentSectionFormDto> GetFormAsync(string studentId, CancellationToken cancellationToken = default)
@@ -49,6 +50,7 @@ internal sealed class StudentSectionService(
         await seats.TakeAsync(section, departmentId, student.StudentId, cancellationToken);
         await AddAsync(student.StudentId, departmentId, request.Decision, section.Id, request.StartDate, corrects: null, cancellationToken);
         student.SectionId = section.Id;
+        await registrations.FollowSectionAsync(student, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 

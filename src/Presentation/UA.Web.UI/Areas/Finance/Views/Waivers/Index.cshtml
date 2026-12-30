@@ -1,0 +1,86 @@
+@model WaiverListViewModel
+@{
+    ViewData["Title"] = "Free-studentships";
+    var found = Model.Result!;
+    var terms = found.Terms.Select(t => new SelectListItem(CalendarText.Semester(t.CalendarYear, t.SemesterNo), t.Id.ToString(CultureInfo.InvariantCulture)));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Free-studentships").Under("Finance", Url.Action("Index", "Home"))' />
+<div class="uas-box">
+    @if (found.Term is null)
+    {
+        <empty-list>No semester is published yet. The Registrar publishes it under Academic calendar.</empty-list>
+    }
+    else
+    {
+        <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+            <div class="col-12 col-md-3">
+                <label asp-for="TermId" class="form-label"></label>
+                <select asp-for="TermId" asp-items="terms" class="form-select form-select-sm"></select>
+            </div>
+            <partial name="_FilterButtons" />
+        </form>
+        @if (found.Waivers.Items.Count == 0)
+        {
+            <empty-list>No free-studentship is granted for this semester. The Accountant grants one in the ledger of the student.</empty-list>
+        }
+        else
+        {
+            @if (found.CanExport)
+            {
+                <partial name="_ExportButtons" model='new ExportButtonsViewModel("Export", new Dictionary<string, string?> { ["termId"] = Model.TermId?.ToString(CultureInfo.InvariantCulture) })' />
+            }
+            <p>In force: @DisplayText.Money(found.InForce)</p>
+            <div class="table-responsive">
+                <table class="table mb-2">
+                    <thead>
+                        <tr>
+                            <th scope="col">Student</th>
+                            <th scope="col">Section</th>
+                            <th scope="col">Approval</th>
+                            <th scope="col">Granted on</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Share</th>
+                            <th scope="col" class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in found.Waivers.Items)
+                        {
+                            <tr>
+                                <td class="text-break">
+                                    @if (found.MayOpenLedger)
+                                    {
+                                        <a asp-controller="Ledgers" asp-action="Details" asp-route-id="@row.StudentId">@row.StudentId</a>
+                                    }
+                                    else
+                                    {
+                                        @row.StudentId
+                                    }
+                                    <br /><span class="small uas-muted">@row.Name</span>
+                                </td>
+                                <td>@row.ProgramCode @row.AdmissionYear @row.SectionName</td>
+                                <td>@row.ApprovalReference</td>
+                                <td>@DisplayText.Show(DateOnly.FromDateTime(row.GrantedAt.DateTime))</td>
+                                <td class="text-break">
+                                    @if (row.RevokedAt is { } ended)
+                                    {
+                                        <status-label state="Off">Ended</status-label>
+                                        <br /><span class="small uas-muted">@DisplayText.Show(DateOnly.FromDateTime(ended.DateTime)), @row.RevocationReason</span>
+                                    }
+                                    else
+                                    {
+                                        <status-label state="On">In force</status-label>
+                                    }
+                                </td>
+                                <td>@DisplayText.Words(row.Share)</td>
+                                <td class="text-end">@(row.Amount is { } amount ? DisplayText.Money(amount) : "With the semester fee")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pager" model="PagerViewModel.For(found.Waivers)" />
+    }
+</div>

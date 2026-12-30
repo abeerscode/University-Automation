@@ -24,12 +24,14 @@ namespace UA.Facade.Implementation.Finance;
 
 /// <summary>FR-FIN-13, NFR-INT-05: compares by gateway and transaction, and lets the Accountant end what the gateway left open.</summary>
 internal sealed class ReconciliationService(
-    IRepository<GatewayPayment> attempts, IRepository<GatewaySettlementLine> settlements, IRepository<Payment> payments, IRepository<Receipt> receipts, IRepository<ImportBatch> imports,
-    LedgerBook book, GatewayAttempts online, IPaymentGateway gateway, IDocumentService documents, IImportFileReader reader, IExportFileWriter writer, Exporter exporter,
+    IRepository<GatewayPayment> attempts, IRepository<LedgerAccount> accounts, IRepository<GatewaySettlementLine> settlements, IRepository<Payment> payments, IRepository<Receipt> receipts,
+    IRepository<ImportBatch> imports, LedgerBook book, GatewayAttempts online, IPaymentGateway gateway, IDocumentService documents, IImportFileReader reader, IExportFileWriter writer, Exporter exporter,
     IAccessService access, ICurrentUser currentUser, AuditContext auditContext, IClock clock, IUnitOfWork unitOfWork) : IReconciliationService
 {
     private const string RuleId = "FR-FIN-13";
     private const int MaxRows = 5_000;
+    private const int ShownCandidates = 50;
+    private const string Finished = "This payment is finished already. Open the reconciliation again.";
 
     private static readonly ImportColumn[] Columns =
     [
@@ -118,11 +120,32 @@ internal sealed class ReconciliationService(
         return result!;
     }
 
+    public async Task<SettledMoneyDto> FindAttemptsAsync(string transactionId, string? text, CancellationToken cancellationToken = default)
+    {
+        await RequireAsync(cancellationToken);
+        var (number, wanted) = (transactionId.Trim(), text?.Trim() ?? "");
+        var lines = await settlements.Query().AsNoTracking().Where(l => l.TransactionId == number).ToListAsync(cancellationToken);
+        if (lines.Count == 0)
+            throw new NotFoundException("No imported settlement names this transaction. Choose one from the reconciliation.");
+        var (amount, day, code) = (lines.Sum(l => l.Amount), lines.Min(l => l.SettledOn), lines[0].Gateway);
+        if (await attempts.Query().AnyAsync(a => a.Gateway == code && a.TransactionId == number, cancellationToken))
+            throw Refuse("This transaction belongs to a payment already. Open the reconciliation again.");
+        var until = new DateTimeOffset(day.AddDays(1), TimeOnly.MinValue, clock.Now.Offset);
+        var found = await attempts.Query().AsNoTracking().Where(a => a.Gateway == code && (a.Status == GatewayPaymentStatus.Failed || a.Status == GatewayPaymentStatus.Unconfirmed)
+                && a.CreatedAt < until && !payments.Query().Any(p => p.GatewayPaymentId == a.Id)
+                && (wanted == "" || a.OrderNo.Contains(wanted) || a.LedgerAccount.StudentId!.Contains(wanted) || a.LedgerAccount.Student!.NameEnglish.Contains(wanted)))
+            .OrderBy(a => a.Amount == amount ? 0 : 1).ThenByDescending(a => a.Id).Take(ShownCandidates)
+            .Select(a => new OpenAttemptDto(a.Id, a.OrderNo, a.LedgerAccount.StudentId ?? "", a.LedgerAccount.Student!.NameEnglish, a.Status.ToString(), a.Amount,
+                a.ReceivedAmount, a.TransactionId, a.CreatedAt)).ToListAsync(cancellationToken);
+        return new SettledMoneyDto(number, day, amount, found);
+    }
+
     public async Task<AttemptDetailsDto> GetAttemptAsync(int id, CancellationToken cancellationToken = default)
     {
         await RequireAsync(cancellationToken);
-        var attempt = await attempts.Query().AsNoTracking().Include(a => a.Dues).Include(a => a.LedgerAccount).ThenInclude(a => a.Student).SingleOrDefaultAsync(a => a.Id == id, cancellationToken) ?? throw NotFound();
-        var account = await LedgerBook.Whole(attempts.Query().Where(a => a.Id == id).Select(a => a.LedgerAccount)).AsNoTrackingWithIdentityResolution().SingleAsync(cancellationToken);
+        var attempt = await attempts.Query().AsNoTracking().Include(a => a.Dues).SingleOrDefaultAsync(a => a.Id == id, cancellationToken) ?? throw NotFound();
+        var accountId = attempt.LedgerAccountId;
+        var account = await LedgerBook.Whole(accounts.Query()).AsNoTrackingWithIdentityResolution().SingleAsync(a => a.Id == accountId, cancellationToken);
         return new AttemptDetailsDto(new OpenAttemptDto(attempt.Id, attempt.OrderNo, account.StudentId ?? "", account.Student?.NameEnglish ?? "", attempt.Status.ToString(), attempt.Amount,
                 attempt.ReceivedAmount, attempt.TransactionId, attempt.CreatedAt),
             [.. account.Dues.Where(d => d.Status == DueStatus.Open).OrderBy(d => d.DueDate).ThenBy(d => d.Id).Select(d => LedgerView.ToDto(d, clock.Today))],
@@ -131,6 +154,10 @@ internal sealed class ReconciliationService(
 
     public Task RecordAttemptAsync(RecordAttemptRequest request, CancellationToken cancellationToken = default) => ResolveAsync(request.AttemptId, request.RowVersion, request.Note, async attempt =>
     {
+        // A settlement also proves money for an attempt that failed, or that was ended without money before.
+        var mayRecord = attempt.Status is GatewayPaymentStatus.Unconfirmed or GatewayPaymentStatus.Failed || attempt is { Status: GatewayPaymentStatus.Mismatch, ResolvedAt: null };
+        if (!mayRecord || await payments.Query().AnyAsync(p => p.GatewayPaymentId == attempt.Id, cancellationToken))
+            throw Refuse(Finished);
         var (amount, paidOn) = attempt.Status == GatewayPaymentStatus.Mismatch
             ? (attempt.ReceivedAmount!.Value, DateOnly.FromDateTime(attempt.CompletedAt!.Value.DateTime))
             : await ProveAsync(attempt, request.TransactionId, cancellationToken);
@@ -144,8 +171,8 @@ internal sealed class ReconciliationService(
     }, cancellationToken);
 
     public Task EndAttemptAsync(int id, string rowVersion, string note, CancellationToken cancellationToken = default) => ResolveAsync(id, rowVersion, note,
-        attempt => attempt.Status == GatewayPaymentStatus.Unconfirmed ? Task.CompletedTask
-            : throw Refuse("Money did arrive for this payment. Record it for dues of the same amount, or without a due, to return it."), cancellationToken);
+        attempt => attempt is { Status: GatewayPaymentStatus.Unconfirmed, ResolvedAt: null } ? Task.CompletedTask
+            : attempt is not { Status: GatewayPaymentStatus.Mismatch, ResolvedAt: null } ? throw Refuse(Finished) : throw Refuse("Money did arrive for this payment. Record it for dues of the same amount, or without a due, to return it."), cancellationToken);
 
     private async Task ResolveAsync(int id, string rowVersion, string note, Func<GatewayPayment, Task> work, CancellationToken cancellationToken)
     {
@@ -157,8 +184,6 @@ internal sealed class ReconciliationService(
             var attempt = await attempts.Query().Include(a => a.Dues).SingleOrDefaultAsync(a => a.Id == id, cancellationToken) ?? throw NotFound();
             if (Convert.ToBase64String(attempt.RowVersion) != rowVersion)
                 throw new ConcurrencyException();
-            if (attempt.ResolvedAt is not null || attempt.Status is not (GatewayPaymentStatus.Mismatch or GatewayPaymentStatus.Unconfirmed))
-                throw Refuse("This payment is finished already. Open the reconciliation again.");
             await work(attempt);
             (attempt.ResolvedAt, attempt.ResolvedBy, attempt.Resolution) = (clock.Now, currentUser.UserId, note.Trim());
             await unitOfWork.SaveChangesAsync(cancellationToken);

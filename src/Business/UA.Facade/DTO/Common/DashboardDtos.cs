@@ -1,4 +1,6 @@
+using UA.Facade.DTO.Academics;
 using UA.Facade.DTO.Administration;
+using UA.Facade.DTO.Finance;
 
 namespace UA.Facade.DTO.Common;
 
@@ -8,10 +10,23 @@ namespace UA.Facade.DTO.Common;
 /// </summary>
 /// <param name="University">UI-31, FR-SEC-11: for the Registrar, the students of each department by status.</param>
 /// <param name="Department">UI-30, FR-SEC-11: for a Chairman or Coordinator, the students of each batch by status.</param>
+/// <param name="Student">UI-27: for a student.</param>
+/// <param name="Finance">UI-33: for the Accountant.</param>
+/// <param name="Registrations">UI-31: for the Registrar.</param>
 /// <param name="ToDo">UI-26: what waits for the user; null for a user who has nothing of this kind to do.</param>
 public sealed record DashboardDto(
     AdministratorDashboardDto? Administrator, StudentCountsDto? University, StudentCountsDto? Department, DashboardToDoDto? ToDo,
-    IReadOnlyList<PublishedNoticeDto> LatestNotices);
+    IReadOnlyList<PublishedNoticeDto> LatestNotices, StudentBoxesDto? Student = null, FinanceSummaryDto? Finance = null, RegistrationCountsDto? Registrations = null);
+
+/// <summary>UI-27. Attendance, CGPA, the routine and the examinations come with FR-ACA-12, FR-ACA-14 and FR-EXM-05.</summary>
+/// <param name="ToPay">All open dues.</param>
+/// <param name="PayBy">The earliest date of an open due.</param>
+/// <param name="RegistrationState">As on the page of the registration.</param>
+/// <param name="SubmitUntil">Set while the student has to submit the registration, and can.</param>
+public sealed record StudentBoxesDto(decimal ToPay, decimal Overdue, DateOnly? PayBy, string? RegistrationState, DateOnly? SubmitUntil);
+
+/// <summary>UI-31: the registrations of the current semester, by state.</summary>
+public sealed record RegistrationCountsDto(OfferingTermDto Term, IReadOnlyDictionary<string, int> Counts);
 
 /// <param name="Statuses">The statuses that occur, always with Active; the columns of the table.</param>
 /// <param name="Rows">One row per department or batch, each with a count for every status.</param>

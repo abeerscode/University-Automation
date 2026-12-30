@@ -1,4 +1,5 @@
 @model RefundListViewModel
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService Authorization
 @{
     ViewData["Title"] = "Refunds";
     var result = Model.Result!;
@@ -14,6 +15,10 @@
         </div>
         <partial name="_FilterButtons" />
     </form>
+    @if (result.Page.Items.Count > 0 && (await Authorization.AuthorizeAsync(User, Permissions.FinanceReportExport)).Succeeded)
+    {
+        <partial name="_ExportButtons" model='new ExportButtonsViewModel("Export", new Dictionary<string, string?> { ["status"] = Model.Status })' />
+    }
     @if (result.Page.Items.Count == 0)
     {
         <empty-list>There is no refund here.</empty-list>

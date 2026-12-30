@@ -97,6 +97,9 @@ row in the chart and a block at the end, in the same form.
 | [Q-83](#q-83) | Quota seats that nobody fills                                | Open                  |
 | [Q-84](#q-84) | Subject conditions for A Level applicants                    | Open                  |
 | [Q-85](#q-85) | Using an approval that one recorded oneself                  | Open                  |
+| [Q-86](#q-86)  | The semester fee of an unregistered student                  | Open                  |
+| [Q-87](#q-87)  | Paid in time, but recorded after the last registration day   | Open                  |
+| [Q-88](#q-88)  | The late fine when the registration opened late              | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -2013,6 +2016,64 @@ The Accountant may record approvals taken on paper, and also uses them for refun
 **Claude's proposed answer**
 
 No for money: the person who recorded the approval of a refund, a free-studentship or a fee cannot use it; somebody else, for example the Registrar, records it. Until answered it is allowed, because the decision itself is taken on paper by a body, and the audit log shows who did both
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+## Q-86
+
+The semester fee of an unregistered student (2026-12-30; FR-ACA-09, FR-FIN-04, FR-FIN-10, BR-09)
+
+**Question**
+
+The semester fee is charged when the registration opens. A student who never registers, or does not pay by the last registration day, takes no classes in that semester. Is the unpaid fee (and an unpaid late fine) still owed? The requirements cancel it only for a readmission or a withdrawal, so now it stays, becomes overdue and blocks the next registration.
+
+**Claude's proposed answer**
+
+It stays owed, as the text says, until the student is readmitted or withdraws: then it is cancelled with the registration. Built this way until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+## Q-87
+
+Paid in time, but recorded after the last registration day (2026-12-30; FR-ACA-08, FR-FIN-06, BR-09)
+
+**Question**
+
+A student pays at the bank booth on the last registration day, and the Accountant records the slip the day after. Does the date on the slip count, or the day on which it is recorded?
+
+The same can happen online: a student pays shortly before midnight on the last day, the message of the gateway is lost, and the answer comes after midnight.
+
+A second small point: a student who becomes Active again after the due date of the semester fee gets a new due. Which day is its due date?
+
+**Claude's proposed answer**
+
+The date on the slip (or the time of the payment at the gateway) should count, for some working days that you choose, for example 3. Until answered the day of recording counts, because BR-09 allows no registration after the last day. The new due of a returning student is due on the day of the return, because no other date is given; 7 days, as for other fees, would be kinder
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+## Q-88
+
+The late fine when the registration opened late (2026-12-30; FR-ACA-08, FR-FIN-14, BR-09)
+
+**Question**
+
+When a section gets its registrations only on day 6 or later, for example because the fees of the semester were not set in time, its students can submit only in the late window. Do they pay the late fine, although the delay was not theirs? For a student who becomes Active after day 10 the approved design waives it.
+
+**Claude's proposed answer**
+
+No late fine for a registration that was opened after day 5: the student gets the rest of the late window without it. Until answered the late fine is charged, because BR-09 knows no exception
 
 **Answer (product owner)**
 

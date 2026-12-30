@@ -55,6 +55,12 @@ public interface IReconciliationService
     /// <summary>Imports a settlement file of the gateway. Nothing is saved while one row is wrong.</summary>
     Task<SettlementImportDto> ImportAsync(FileUpload file, CancellationToken cancellationToken = default);
 
+    /// <summary>For settled money that no payment names: the attempts that failed or were not confirmed.</summary>
+    /// <param name="transactionId">Of an imported settlement line.</param>
+    /// <param name="text">A part of the student ID, the name or the order number.</param>
+    /// <param name="cancellationToken">Ends the queries.</param>
+    Task<SettledMoneyDto> FindAttemptsAsync(string transactionId, string? text, CancellationToken cancellationToken = default);
+
     Task<AttemptDetailsDto> GetAttemptAsync(int id, CancellationToken cancellationToken = default);
 
     Task RecordAttemptAsync(RecordAttemptRequest request, CancellationToken cancellationToken = default);

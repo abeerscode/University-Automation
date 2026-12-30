@@ -63,6 +63,7 @@ internal sealed partial class DemoDataFiller : IAsyncDisposable
         services.AddUniversityAutomationIntegration(useFakeAdapters: true); // its background jobs start only in a host
         services.Replace(ServiceDescriptor.Singleton<IEmailSender>(_outbox));
         services.Replace(ServiceDescriptor.Singleton<ISmsSender>(_outbox));
+        services.Replace(ServiceDescriptor.Singleton<IClock>(_clock));
         services.Configure<SiteOptions>(site => site.BaseUrl = UasSite.Address);
         services.AddScoped<Actor>();
         services.AddScoped<ICurrentUser>(provider => provider.GetRequiredService<Actor>());
@@ -103,6 +104,8 @@ internal sealed partial class DemoDataFiller : IAsyncDisposable
         await AddMarkSchemesAsync();
         await AddFeesAsync();
         await AddPaymentsAsync();
+        await AddRegistrationsAsync();
+        await AddSettlementAsync();
         await AddNoticesAsync();
         await SendMessagesAsync();
     }

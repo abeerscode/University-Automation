@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Academics.Enums;
+using UA.Entities.Finance.Enums;
 using UA.Facade.DTO.Academics;
 using UA.Facade.Interface.Academics;
 using UA.Facade.Interface.Administration;
@@ -20,7 +21,7 @@ namespace UA.Facade.Implementation.Academics;
 /// the parameters and the holidays (Q-34), and are worked out again with every change.
 /// </summary>
 internal sealed class AcademicCalendarService(
-    IRepository<AcademicTerm> terms, IRepository<CalendarEvent> events, IRepository<WeeklyHoliday> weeklyHolidays,
+    IRepository<AcademicTerm> terms, IRepository<CalendarEvent> events, IRepository<WeeklyHoliday> weeklyHolidays, IRepository<Registration> registrations,
     IConfigurationParameterService parameters, IAccessService access, AuditContext auditContext, IClock clock, IUnitOfWork unitOfWork) : IAcademicCalendarService
 {
     public async Task<IReadOnlyList<CalendarListItemDto>> ListAsync(CancellationToken cancellationToken = default)
@@ -191,8 +192,24 @@ internal sealed class AcademicCalendarService(
     {
         await UpdateRegistrationAsync(term, rows, cancellationToken);
         if (term.PublishedAt is not null)
+        {
             await CheckAsync(term, rows, cancellationToken);
+            await MoveFeeDatesAsync(term.Id, rows, cancellationToken);
+        }
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>FIN1: the open semester fees follow their date in the calendar. A due with a date of its own, of a student who came back later, keeps it.</summary>
+    private async Task MoveFeeDatesAsync(int termId, List<CalendarEvent> rows, CancellationToken cancellationToken)
+    {
+        var before = await events.Query().AsNoTracking().Where(e => e.AcademicTermId == termId && e.EventType == CalendarEventType.SemesterFeeDue)
+            .Select(e => (DateOnly?)e.EndDate).SingleOrDefaultAsync(cancellationToken);
+        if (before is null || rows.SingleOrDefault(e => e.EventType == CalendarEventType.SemesterFeeDue)?.EndDate is not { } after || after == before)
+            return;
+        foreach (var registration in await registrations.Query().Include(r => r.SemesterFeeDue)
+            .Where(r => r.AcademicTermId == termId && r.SemesterFeeDue!.Status == DueStatus.Open && r.SemesterFeeDue.DueDate == before).ToListAsync(cancellationToken))
+            registration.SemesterFeeDue!.DueDate = after;
     }
 
     /// <summary>Q-35: a holiday on a make-up day moves the make-up days, and calling it off moves them back. The papers of that day move with FR-EXM-07.</summary>

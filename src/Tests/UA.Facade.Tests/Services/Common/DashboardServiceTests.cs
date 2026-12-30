@@ -6,10 +6,13 @@ using UA.Entities.Students;
 using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
+using UA.Facade.DTO.Finance;
 using UA.Facade.Implementation.Common;
+using UA.Facade.Interface.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Faculty;
+using UA.Facade.Interface.Finance;
 using UA.Facade.Tests.Fakes;
 using UA.Framework.Common;
 using UA.Framework.Security;
@@ -50,8 +53,11 @@ public class DashboardServiceTests
             [Audit(2, nameof(AuditAction.Updated)), Audit(3, nameof(AuditAction.Exported))], 1, 20, 2));
         var offeringTeachers = Substitute.For<IOfferingTeacherService>();
         offeringTeachers.FindWithoutTeacherAsync(Arg.Any<CancellationToken>()).Returns((IReadOnlyList<OpenOfferingsDto>?)null);
+        var financeReports = Substitute.For<IFinanceReportService>();
+        financeReports.FindSummaryAsync(Arg.Any<CancellationToken>()).Returns((FinanceSummaryDto?)null);
         _service = new DashboardService(_user, _access, _accounts.AsRepository(), _deliveries.AsRepository(), _students.AsRepository(), reference,
-            _backups, _auditLog, _notices, _noticeBoard, offeringTeachers, _clock);
+            _backups, _auditLog, _notices, _noticeBoard, offeringTeachers, financeReports, Substitute.For<IMyFeesService>(), Substitute.For<IMyRegistrationService>(),
+            Substitute.For<IRegistrationService>(), _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

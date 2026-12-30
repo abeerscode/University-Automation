@@ -1,0 +1,88 @@
+@model CollectionViewModel
+@inject IReferenceDataService Reference
+@{
+    ViewData["Title"] = "Collection";
+    var departments = (await Reference.GetDepartmentsAsync(Context.RequestAborted)).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Collection").Under("Finance", Url.Action("Index", "Home"))' />
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-6 col-md-2">
+            <label asp-for="From" class="form-label"></label>
+            <input asp-for="From" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label asp-for="To" class="form-label"></label>
+            <input asp-for="To" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All departments</option></select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label asp-for="GroupBy" class="form-label"></label>
+            <select asp-for="GroupBy" class="form-select form-select-sm"><option value="Day">Day</option><option value="FeeType">Fee type</option><option value="Department">Department</option></select>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+    @if (Model.Result is { } report)
+    {
+        @if (report.CanExport && report.Rows.Count > 0)
+        {
+            <partial name="_ExportButtons" model='new ExportButtonsViewModel("Export", new Dictionary<string, string?>
+            {
+                ["from"] = report.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ["to"] = report.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                ["departmentId"] = Model.DepartmentId?.ToString(CultureInfo.InvariantCulture), ["groupBy"] = report.GroupBy
+            })' />
+        }
+        @if (report.Rows.Count == 0)
+        {
+            <empty-list>No money arrived in these days.</empty-list>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-2">
+                    <thead>
+                        <tr>
+                            <th scope="col">@(report.GroupBy == "FeeType" ? "Fee type" : report.GroupBy)</th>
+                            <th scope="col" class="text-end">Payments</th>
+                            <th scope="col" class="text-end">Bank booth</th>
+                            <th scope="col" class="text-end">Online</th>
+                            <th scope="col" class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in report.Rows)
+                        {
+                            <tr>
+                                <td>@row.Name</td>
+                                <td class="text-end">@DisplayText.Count(row.Payments)</td>
+                                <td class="text-end">@DisplayText.Money(row.BankBooth)</td>
+                                <td class="text-end">@DisplayText.Money(row.Online)</td>
+                                <td class="text-end">@DisplayText.Money(row.Total)</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" colspan="2">Total</th>
+                            <th class="text-end">@DisplayText.Money(report.BankBooth)</th>
+                            <th class="text-end">@DisplayText.Money(report.Online)</th>
+                            <th class="text-end">@DisplayText.Money(report.Total)</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+        <p class="small uas-muted mb-0">
+            Reversed payments are not counted. Refunded in these days: @DisplayText.Money(report.Refunded), which is not taken off.
+            @if (report.GroupBy == "FeeType")
+            {
+                <text>A payment for two fees counts in both lines.</text>
+            }
+        </p>
+    }
+</div>

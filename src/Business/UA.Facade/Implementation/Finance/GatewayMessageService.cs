@@ -29,7 +29,7 @@ internal sealed class GatewayMessageService(
             var row = new GatewayCallback
             {
                 Gateway = Enum.Parse<PaymentGateway>(gateway.Code), ReceivedAt = clock.Now, SourceAddress = auditContext.SourceAddress, IsVerified = message.IsVerified,
-                OrderNo = Shorten(message.OrderNo, 40), TransactionId = Shorten(message.Answer.TransactionId, 100), Amount = message.Answer.Amount, Payload = message.SafePayload
+                OrderNo = Shorten(message.OrderNo, 40), TransactionId = Shorten(message.Answer.TransactionId, 100), Amount = Fit(message.Answer.Amount), Payload = Shorten(message.SafePayload, 4000)!
             };
             (row.Outcome, result) = await DecideAsync(row, message, cancellationToken);
             await callbacks.AddAsync(row, cancellationToken);
@@ -109,6 +109,9 @@ internal sealed class GatewayMessageService(
         if (!await incidents.Query().AnyAsync(i => i.Cause == cause && i.SourceAddress == address && i.OccurredAt > since, cancellationToken))
             await incidents.AddAsync(new SecurityIncident { OccurredAt = clock.Now, Severity = IncidentSeverity.Medium, Cause = cause, SourceAddress = address }, cancellationToken);
     }
+
+    /// <summary>An amount that no column can hold is wrong in any case; the payload still shows it.</summary>
+    private static decimal? Fit(decimal? amount) => amount is { } value && Math.Abs(value) < 1e16m ? decimal.Round(value, 2) : null;
 
     private static string? Shorten(string? text, int length) => text?.Length > length ? text[..length] : text;
 }

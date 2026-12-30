@@ -69,9 +69,10 @@ public class StudentStandingServiceTests
     private Student TheStudent => _students[0];
 
     private StudentStatusService Status => new(_students.AsRepository(), _statuses.AsRepository(), _placements.AsRepository(), _sections.AsRepository(), _accounts.AsRepository(),
-        Seats, _approvals, _notifications, Access, new FixedClock(), _unitOfWork);
+        Seats, NoRegistrations.Book(new FixedClock()), _approvals, _notifications, Access, new FixedClock(), _unitOfWork);
 
-    private StudentSectionService Sections => new(_students.AsRepository(), _placements.AsRepository(), _sections.AsRepository(), Seats, _approvals, Access, new FixedClock(), _unitOfWork);
+    private StudentSectionService Sections => new(_students.AsRepository(), _placements.AsRepository(), _sections.AsRepository(), Seats, NoRegistrations.Book(new FixedClock()),
+        _approvals, Access, new FixedClock(), _unitOfWork);
 
     private SectionSeatKeeper Seats => new(_students.AsRepository(), _sections.AsRepository(), _batchRepository, _parameters);
 

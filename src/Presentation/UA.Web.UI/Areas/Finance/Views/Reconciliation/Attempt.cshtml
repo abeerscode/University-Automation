@@ -11,7 +11,7 @@
     <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
     <input type="hidden" asp-for="Id" />
     <input type="hidden" asp-for="RowVersion" />
-    @if (attempt.Status == "Unconfirmed")
+    @if (attempt.Status != "Mismatch")
     {
         <div class="mb-3">
             <label asp-for="TransactionId" class="form-label uas-required"></label>

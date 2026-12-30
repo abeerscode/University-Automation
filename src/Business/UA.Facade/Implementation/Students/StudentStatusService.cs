@@ -5,6 +5,7 @@ using UA.Entities.Administration;
 using UA.Entities.Students;
 using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Students;
+using UA.Facade.Implementation.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Students;
@@ -20,7 +21,7 @@ namespace UA.Facade.Implementation.Students;
 /// <summary>FR-STU-03, BR-44. The row of the history and the status of the student are saved together (SR-11, SR-12).</summary>
 internal sealed class StudentStatusService(
     IRepository<Student> students, IRepository<StudentStatusHistory> statuses, IRepository<StudentPlacement> placements, IRepository<Section> sections,
-    IRepository<UserAccount> accounts, SectionSeatKeeper seats, IApprovalReferenceService approvals, INotificationQueue notifications, IAccessService access,
+    IRepository<UserAccount> accounts, SectionSeatKeeper seats, RegistrationBook registrations, IApprovalReferenceService approvals, INotificationQueue notifications, IAccessService access,
     IClock clock, IUnitOfWork unitOfWork) : IStudentStatusService
 {
     public async Task<StudentStatusFormDto> GetFormAsync(string studentId, CancellationToken cancellationToken = default)
@@ -72,7 +73,7 @@ internal sealed class StudentStatusService(
             throw Refuse(problem);
 
         await AddAsync(student, departmentId, request.Decision, values, student.Status, corrects: null, reverses: null, cancellationToken);
-        await SetStatusAsync(student, values, rows.Count, cancellationToken);
+        await SetStatusAsync(student, values, request.Decision, rows.Count, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
@@ -94,7 +95,7 @@ internal sealed class StudentStatusService(
             await seats.TakeAsync(await SectionAsync(student.SectionId, cancellationToken), departmentId, student.StudentId, cancellationToken);
         await AddAsync(student, departmentId, request.Right.Decision, values, wrong.OldStatus, corrects: wrong.Id, reverses: null, cancellationToken);
         if (values.Status != wrong.NewStatus)
-            await SetStatusAsync(student, values, rows.Count, cancellationToken);
+            await SetStatusAsync(student, values, request.Right.Decision, rows.Count, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
@@ -112,7 +113,7 @@ internal sealed class StudentStatusService(
         else if (TakesSeatAgain(wrong.NewStatus, values.Status))
             await seats.TakeAsync(await SectionAsync(student.SectionId, cancellationToken), departmentId, student.StudentId, cancellationToken);
         await AddAsync(student, departmentId, request.Decision, values, wrong.NewStatus, corrects: null, reverses: wrong.Id, cancellationToken);
-        await SetStatusAsync(student, values, rows.Count, cancellationToken);
+        await SetStatusAsync(student, values, request.Decision, rows.Count, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
@@ -174,10 +175,11 @@ internal sealed class StudentStatusService(
                 ApprovalTypeCodes.StudentStatusChange, departmentId, cancellationToken: cancellationToken)
         }, cancellationToken);
 
-    /// <summary>Also tells the student (Section 12.2). The number of rows makes the key of the message unique for each change.</summary>
-    private async Task SetStatusAsync(Student student, StatusValues values, int earlierRows, CancellationToken cancellationToken)
+    /// <summary>The registration of the running semester follows in the same save (FR-STU-04). Also tells the student (Section 12.2). The number of rows makes the key of the message unique for each change.</summary>
+    private async Task SetStatusAsync(Student student, StatusValues values, StudentDecisionRequest decision, int earlierRows, CancellationToken cancellationToken)
     {
         student.Status = values.Status;
+        await registrations.FollowStatusAsync(student, $"The student is {StudentStatusText.Of(values.Status)}. {ReasonOf(decision)}", cancellationToken);
         var account = await accounts.Query().AsNoTracking().SingleAsync(a => a.Id == student.UserAccountId, cancellationToken);
         await notifications.EnqueueAsync(account, NotificationEventCodes.StudentStatusChanged, $"Status:{student.StudentId}:{earlierRows + 1}",
             new Dictionary<string, string> { ["Status"] = StudentStatusText.Of(values.Status), ["Date"] = DateText.Show(values.EffectiveDate) },

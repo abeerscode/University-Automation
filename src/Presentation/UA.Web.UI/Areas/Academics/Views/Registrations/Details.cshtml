@@ -1,0 +1,41 @@
+@model RegistrationDto
+@{
+    var title = $"{Model.StudentId}, {CalendarText.Semester(Model.CalendarYear, Model.TermSemesterNo)}";
+    ViewData["Title"] = title;
+    static string Day(DateTimeOffset at) => DisplayText.Show(DateOnly.FromDateTime(at.DateTime));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Academics", Url.Action("Index", "Home")).Under("Registrations", Url.Action("Index", new { termId = Model.TermId }))' />
+<div class="uas-box mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <status-label state="@StatusLabels.For(Model.State)">@RegistrationText.State(Model.State)</status-label>
+        <span class="text-break">@Model.StudentName</span>
+    </div>
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Batch and section</dt>
+        <dd class="col-sm-8">@Model.ProgramCode @Model.AdmissionYear, section @Model.SectionName</dd>
+        @if (Model.YearNo is not null)
+        {
+            <dt class="col-sm-4">Studies in</dt>
+            <dd class="col-sm-8">Year @Model.YearNo, Semester @Model.SemesterNo</dd>
+        }
+        <dt class="col-sm-4">Submitted</dt>
+        <dd class="col-sm-8">@(Model.SubmittedAt is { } submitted ? Day(submitted) + (Model.IsLate ? ", late, with the late fine" : "") : "Not yet")</dd>
+        @if (Model.ConfirmedAt is { } confirmed)
+        {
+            <dt class="col-sm-4">Confirmed</dt>
+            <dd class="col-sm-8">@Day(confirmed)</dd>
+        }
+        @if (Model.WaitsFor is not null)
+        {
+            <dt class="col-sm-4">Waits for</dt>
+            <dd class="col-sm-8">@Model.WaitsFor</dd>
+        }
+        @if (Model.CancelledAt is { } cancelled)
+        {
+            <dt class="col-sm-4">Cancelled</dt>
+            <dd class="col-sm-8 text-break">@Day(cancelled). @Model.CancellationReason</dd>
+        }
+    </dl>
+</div>
+<partial name="_RegisteredCourses" model="Model.Courses" />

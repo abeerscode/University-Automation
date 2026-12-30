@@ -4,6 +4,7 @@ using UA.Entities.Academics;
 using UA.Entities.Finance;
 using UA.Entities.Finance.Enums;
 using UA.Facade.DTO.Finance;
+using UA.Facade.Implementation.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Finance;
@@ -16,7 +17,7 @@ namespace UA.Facade.Implementation.Finance;
 
 /// <summary>FR-FIN-15, BR-40: a free-studentship takes the whole or half of the semester fee off, for one semester.</summary>
 internal sealed class WaiverService(
-    IRepository<Waiver> waivers, IRepository<AcademicTerm> terms, LedgerBook book, IApprovalReferenceService approvals, IAccessService access, IClock clock,
+    IRepository<Waiver> waivers, IRepository<AcademicTerm> terms, LedgerBook book, RegistrationBook registrations, IApprovalReferenceService approvals, IAccessService access, IClock clock,
     IUnitOfWork unitOfWork) : IWaiverService
 {
     private const string RuleId = "BR-40";
@@ -54,7 +55,7 @@ internal sealed class WaiverService(
             await unitOfWork.SaveChangesAsync(cancellationToken);
             if (book.Finish())
                 await unitOfWork.SaveChangesAsync(cancellationToken);
-            // TODO FR-ACA-08: a registration is confirmed as soon as its dues are settled.
+            await registrations.FollowLedgerAsync(account, cancellationToken); // FR-ACA-08: the transaction saves it
         }, cancellationToken);
     }
 

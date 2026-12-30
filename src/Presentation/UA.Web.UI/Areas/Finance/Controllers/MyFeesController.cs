@@ -31,11 +31,8 @@ public class MyFeesController(IMyFeesService fees, IOnlinePaymentService online)
     }
 
     [HttpPost]
-    public async Task<IActionResult> Pay(PayOnlineViewModel model, CancellationToken cancellationToken)
-    {
-        model.Plan = await online.PlanAsync(model.DueIds, cancellationToken);
-        return Redirect(await online.StartAsync(model.DueIds, model.Total, cancellationToken));
-    }
+    public async Task<IActionResult> Pay(List<int> dueIds, decimal total, CancellationToken cancellationToken) =>
+        Redirect(await online.StartAsync(dueIds, total, cancellationToken));
 
     /// <summary>Where the gateway sends the payer back to. The message of the gateway decides, not this visit.</summary>
     [HttpGet]

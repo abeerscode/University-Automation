@@ -57,11 +57,19 @@ public class ReconciliationController(IReconciliationService reconciliation) : C
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>For money that arrived although the payment failed, or was ended without money (FR-FIN-13).</summary>
     [HttpGet]
-    public async Task<IActionResult> Attempt(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Find(FindAttemptViewModel model, CancellationToken cancellationToken)
+    {
+        model.Result = await reconciliation.FindAttemptsAsync(model.TransactionId, model.Text, cancellationToken);
+        return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Attempt(int id, string? transactionId, CancellationToken cancellationToken)
     {
         var details = await reconciliation.GetAttemptAsync(id, cancellationToken);
-        return View(new AttemptViewModel { Id = id, RowVersion = details.RowVersion, Details = details });
+        return View(new AttemptViewModel { Id = id, RowVersion = details.RowVersion, TransactionId = transactionId, Details = details });
     }
 
     [HttpPost]
@@ -77,7 +85,7 @@ public class ReconciliationController(IReconciliationService reconciliation) : C
     }
 
     [HttpGet]
-    public Task<IActionResult> End(int id, CancellationToken cancellationToken) => Attempt(id, cancellationToken);
+    public Task<IActionResult> End(int id, CancellationToken cancellationToken) => Attempt(id, null, cancellationToken);
 
     [HttpPost]
     public async Task<IActionResult> End(AttemptViewModel model, CancellationToken cancellationToken)

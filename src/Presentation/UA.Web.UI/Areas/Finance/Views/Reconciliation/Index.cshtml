@@ -112,7 +112,13 @@
                             <td class="text-end">@DisplayText.Money(row.Settled)</td>
                             <td>@DisplayText.Show(row.PaidOn)</td>
                             <td class="text-end">@DisplayText.Money(row.Recorded)</td>
-                            <td><status-label state="@StatusLabels.For(row.State)">@row.State</status-label></td>
+                            <td>
+                                <status-label state="@StatusLabels.For(row.State)">@row.State</status-label>
+                                @if (row is { State: "Not recorded", Settled: > 0 } && report.CanManage)
+                                {
+                                    <br /><a asp-action="Find" asp-route-transactionId="@row.TransactionId">Find the payment</a>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>

@@ -1,0 +1,136 @@
+@model RegistrationListViewModel
+@inject IReferenceDataService Reference
+@{
+    ViewData["Title"] = "Registrations";
+    var found = Model.Result!;
+    var terms = found.Terms.Select(t => new SelectListItem(CalendarText.Semester(t.CalendarYear, t.SemesterNo), t.Id.ToString(CultureInfo.InvariantCulture)));
+    var departments = (await Reference.GetDepartmentsAsync(Context.RequestAborted)).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
+    var states = RegistrationText.States.Select(s => new SelectListItem(RegistrationText.State(s), s));
+    var export = new ExportButtonsViewModel("Export", new Dictionary<string, string?>
+    {
+        ["termId"] = Model.TermId?.ToString(CultureInfo.InvariantCulture), ["departmentId"] = Model.DepartmentId?.ToString(CultureInfo.InvariantCulture),
+        ["admissionYear"] = Model.AdmissionYear?.ToString(CultureInfo.InvariantCulture), ["section"] = Model.Section, ["state"] = Model.State, ["text"] = Model.Text
+    });
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Registrations").Under("Academics", Url.Action("Index", "Home"))' />
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+@if (found.Opening is { } job)
+{
+    <div class="uas-message @(job.Status == "Failed" ? "uas-message-error" : "") text-break" role="status">
+        Opening the registrations: @job.Status.ToLowerInvariant()@(job.Status == "Running" ? $", {job.Percentage}%" : ""), @DisplayText.Show(job.AskedAt).
+        @job.Message
+        @(job.Status is "Queued" or "Running" ? "This page refreshes itself." : "")
+    </div>
+}
+@if (found.Window is { } window)
+{
+    <p class="uas-muted">
+        Registration @DisplayText.Show(window.OpenFrom) to @DisplayText.Show(window.OpenTo), late registration until @DisplayText.Show(window.LateTo).
+        Who is not confirmed after @DisplayText.Show(window.LastDay) is unregistered and takes no classes or examinations.
+    </p>
+}
+@if (found.Counts.Count > 0)
+{
+    <div class="row g-3 mb-3">
+        @foreach (var state in RegistrationText.States.Where(found.Counts.ContainsKey))
+        {
+            <div class="col-6 col-xl-3">
+                <number-box label="@RegistrationText.State(state)" value="@DisplayText.Count(found.Counts[state])"
+                            href="@Url.Action("Index", new { Model.TermId, Model.DepartmentId, Model.AdmissionYear, Model.Section, Model.Text, state })" />
+            </div>
+        }
+    </div>
+}
+<div class="uas-box">
+    @if (found.Term is null)
+    {
+        <empty-list>No semester is published yet. The Registrar publishes it under Academic calendar.</empty-list>
+    }
+    else
+    {
+        <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+            <div class="col-12 col-md-3">
+                <label asp-for="TermId" class="form-label"></label>
+                <select asp-for="TermId" asp-items="terms" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label asp-for="DepartmentId" class="form-label"></label>
+                <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All departments</option></select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label asp-for="AdmissionYear" class="form-label"></label>
+                <input asp-for="AdmissionYear" class="form-control form-control-sm" inputmode="numeric" />
+            </div>
+            <div class="col-6 col-md-2">
+                <label asp-for="Section" class="form-label"></label>
+                <input asp-for="Section" class="form-control form-control-sm" maxlength="5" />
+            </div>
+            <div class="col-6 col-md-2">
+                <label asp-for="State" class="form-label"></label>
+                <select asp-for="State" asp-items="states" class="form-select form-select-sm"><option value="">All</option></select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="Text" class="form-label"></label>
+                <input asp-for="Text" type="search" class="form-control form-control-sm" />
+            </div>
+            <partial name="_FilterButtons" />
+        </form>
+        @if (found.MayOpen)
+        {
+            <form method="post" asp-action="Open" class="mb-3">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Open missing registrations</button>
+                <span class="small uas-muted">The system does this every hour. Use it when a problem was put right.</span>
+            </form>
+        }
+        @if (found.CanExport && found.Registrations.Items.Count > 0)
+        {
+            <partial name="_ExportButtons" model="export" />
+        }
+        @if (found.Registrations.Items.Count == 0)
+        {
+            <empty-list>@(found.Window is { Phase: "Ahead" } ahead ? $"The registration opens on {DisplayText.Show(ahead.OpenFrom)}." : "No student matches. Change the filters.")</empty-list>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-2">
+                    <thead>
+                        <tr>
+                            <th scope="col">Student</th>
+                            <th scope="col">Batch</th>
+                            <th scope="col">Section</th>
+                            <th scope="col">State</th>
+                            <th scope="col">Submitted</th>
+                            <th scope="col" class="text-end">Courses</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in found.Registrations.Items)
+                        {
+                            <tr>
+                                <td class="text-break">
+                                    @if (row.Id is { } id)
+                                    {
+                                        <a asp-action="Details" asp-route-id="@id">@row.StudentId</a>
+                                    }
+                                    else
+                                    {
+                                        @row.StudentId
+                                    }
+                                    <br />@row.StudentName
+                                </td>
+                                <td>@row.ProgramCode @row.AdmissionYear</td>
+                                <td>@row.SectionName</td>
+                                <td><status-label state="@StatusLabels.For(row.State)">@RegistrationText.State(row.State)</status-label></td>
+                                <td>@(row.SubmittedAt is { } at ? DisplayText.Show(DateOnly.FromDateTime(at.DateTime)) : "")@(row.IsLate ? ", late" : "")</td>
+                                <td class="text-end">@row.Courses</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pager" model="PagerViewModel.For(found.Registrations)" />
+    }
+</div>

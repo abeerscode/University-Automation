@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Interface.Common;
+using UA.Entities.Academics;
 using UA.Entities.Academics.Enums;
 using UA.Entities.Finance;
 using UA.Entities.Finance.Enums;
@@ -71,13 +72,7 @@ internal sealed class LedgerBook(
     /// <summary>Makes a due with the rates of the present batch (FR-FIN-02, FR-FIN-03). Returns null when the amount is 0.</summary>
     public async Task<Due?> ChargeAsync(LedgerAccount account, Charge charge, Waiver? waiver, CancellationToken cancellationToken)
     {
-        var type = await feeTypes.Query().SingleAsync(t => t.Code == charge.FeeType, cancellationToken);
-        var batch = account.Student!.Section.Batch;
-        var ofDepartment = await rates.Query().Where(r => r.FeeTypeId == type.Id && r.DepartmentId == batch.Program.DepartmentId && r.IsCurrent).ToListAsync(cancellationToken);
-        var inEffect = FeeRateRule.InEffect(ofDepartment, batch.AdmissionYear, charge.RateDay);
-        if (inEffect.Count == 0)
-            throw new BusinessRuleException(FeeRateRule.RuleId, $"There is no amount for the {type.Name.ToLowerInvariant()} of this department yet. The Accountant sets it under Fees.");
-
+        var (type, inEffect) = await FindRatesAsync(account.Student!.Section.Batch, charge.FeeType, charge.RateDay, cancellationToken);
         List<DueLine> lines = inEffect[0].CourseType is null
             ? [new DueLine { FeeRate = inEffect[0], Quantity = 1 }]
             : [.. inEffect.Select(r => new DueLine { FeeRate = r, Quantity = (short)(charge.Courses?.GetValueOrDefault(r.CourseType!.Value) ?? 0) }).Where(l => l.Quantity > 0)];
@@ -103,6 +98,11 @@ internal sealed class LedgerBook(
             }, cancellationToken: cancellationToken);
         return due;
     }
+
+    /// <summary>What one unit of a fee costs a student of this batch, to show it before it is charged.</summary>
+    /// <param name="batch">With its program.</param>
+    public async Task<decimal> FindPriceAsync(Batch batch, string feeType, DateOnly rateDay, CancellationToken cancellationToken) =>
+        (await FindRatesAsync(batch, feeType, rateDay, cancellationToken)).Rates[0].Amount;
 
     /// <summary>Cancels a due with its waiver. What was paid for it becomes a credit (FR-FIN-04, FR-FIN-12).</summary>
     public async Task CancelAsync(LedgerAccount account, Due due, string reason, CancellationToken cancellationToken)
@@ -259,6 +259,16 @@ internal sealed class LedgerBook(
         (refund.Status, refund.CancellationReason) = (RefundStatus.Cancelled, reason);
         await WriteAsync(account, LedgerEntryType.RefundReversal, -refund.Amount, e => e.Refund = refund,
             account.Entries.Single(e => e.EntryType == LedgerEntryType.Refund && e.RefundId == refund.Id), reason, cancellationToken);
+    }
+
+    private async Task<(FeeType Type, IReadOnlyList<FeeRate> Rates)> FindRatesAsync(Batch batch, string feeType, DateOnly rateDay, CancellationToken cancellationToken)
+    {
+        var type = await feeTypes.Query().SingleAsync(t => t.Code == feeType, cancellationToken);
+        var (typeId, departmentId) = (type.Id, batch.Program.DepartmentId);
+        var ofDepartment = await rates.Query().Where(r => r.FeeTypeId == typeId && r.DepartmentId == departmentId && r.IsCurrent).ToListAsync(cancellationToken);
+        var inEffect = FeeRateRule.InEffect(ofDepartment, batch.AdmissionYear, rateDay);
+        return inEffect.Count > 0 ? (type, inEffect)
+            : throw new BusinessRuleException(FeeRateRule.RuleId, $"There is no amount for the {type.Name.ToLowerInvariant()} of this department yet. The Accountant sets it under Fees.");
     }
 
     private static void Allocate(LedgerAccount account, Payment payment, Due due, decimal amount)

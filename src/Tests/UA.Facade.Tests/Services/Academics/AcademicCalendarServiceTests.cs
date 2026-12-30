@@ -40,7 +40,7 @@ public class AcademicCalendarServiceTests
                  })
             _parameters.GetIntAsync(code, null, Arg.Any<DateOnly?>(), Arg.Any<CancellationToken>()).Returns(value);
         _service = new AcademicCalendarService(
-            _terms.AsRepository(), _events.AsRepository(), _weekly.AsRepository(), _parameters, _access, _audit, _clock, _unitOfWork);
+            _terms.AsRepository(), _events.AsRepository(), _weekly.AsRepository(), new List<Registration>().AsRepository(), _parameters, _access, _audit, _clock, _unitOfWork);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

@@ -44,6 +44,17 @@ public sealed class SettlementImportViewModel
     public SettlementImportDto? Result { get; set; }
 }
 
+public sealed class FindAttemptViewModel
+{
+    public string TransactionId { get; set; } = "";
+
+    [Display(Name = "Student ID, name or order")]
+    public string? Text { get; set; }
+
+    [BindNever]
+    public SettledMoneyDto? Result { get; set; }
+}
+
 public sealed class AttemptViewModel
 {
     public int Id { get; set; }

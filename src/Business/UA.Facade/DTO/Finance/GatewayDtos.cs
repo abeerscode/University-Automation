@@ -41,6 +41,9 @@ public sealed record OpenAttemptDto(int Id, string OrderNo, string StudentId, st
 public sealed record ReconciliationRowDto(
     string TransactionId, DateOnly? SettledOn, decimal? Settled, DateOnly? PaidOn, decimal? Recorded, string? StudentId, string? ReceiptNo, string State);
 
+/// <summary>Money of a settlement that no payment names, with the attempts it may belong to: the same amount first, then the newest.</summary>
+public sealed record SettledMoneyDto(string TransactionId, DateOnly SettledOn, decimal Amount, IReadOnlyList<OpenAttemptDto> Attempts);
+
 /// <summary>One open attempt with what the Accountant can do about it.</summary>
 /// <param name="Dues">The dues that are open now.</param>
 /// <param name="Chosen">What the student wanted to pay.</param>

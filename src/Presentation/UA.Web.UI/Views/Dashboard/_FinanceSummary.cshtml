@@ -1,0 +1,66 @@
+@using System.Globalization
+@using UA.Facade.DTO.Finance
+@model FinanceSummaryDto
+@{
+    // UI-33.
+    string? Collection(DateOnly? from, string groupBy) =>
+        Url.Action("Index", "Collection", new { area = "Finance", from = from?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), groupBy });
+}
+<h2 class="h5 mb-3">Finance</h2>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3"><number-box label="Collected today" value="@DisplayText.Money(Model.CollectedToday)" href="@Collection(null, "Day")" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Collected this semester" value="@DisplayText.Money(Model.CollectedThisSemester)" href="@Collection(Model.SemesterStart, "Day")" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Dues outstanding" value="@DisplayText.Money(Model.Outstanding)" href="@Url.Action("Index", "Dues", new { area = "Finance" })" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Of it overdue" value="@DisplayText.Money(Model.Overdue)" href="@Url.Action("Index", "Dues", new { area = "Finance", onlyOverdue = true })" /></div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-lg-5">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">Payments to check</h2>
+            @if (Model is { ToCheck: 0, RefundsPending: 0 })
+            {
+                <empty-list>Nothing waits for you.</empty-list>
+            }
+            else
+            {
+                <ul class="uas-todo">
+                    @if (Model.ToCheck > 0)
+                    {
+                        <li><a asp-area="Finance" asp-controller="Reconciliation" asp-action="Index">Check @DisplayText.Count(Model.ToCheck) online @(Model.ToCheck == 1 ? "payment" : "payments")</a> <status-label state="Wait">Open</status-label></li>
+                    }
+                    @if (Model.RefundsPending > 0)
+                    {
+                        <li><a asp-area="Finance" asp-controller="Refunds" asp-action="Index" asp-route-Status="RefundPending">Transfer @DisplayText.Count(Model.RefundsPending) @(Model.RefundsPending == 1 ? "refund" : "refunds")</a> <status-label state="Wait">Pending</status-label></li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="uas-box h-100">
+            <h2 class="uas-box-title">Collection per department this semester</h2>
+            @if (Model.Departments.Count == 0)
+            {
+                <empty-list>No money arrived in this semester yet.</empty-list>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr><th scope="col">Department</th><th scope="col" class="text-end">Bank booth</th><th scope="col" class="text-end">Online</th><th scope="col" class="text-end">Total</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Departments)
+                            {
+                                <tr>
+                                    <td>@row.Name</td><td class="text-end">@DisplayText.Money(row.BankBooth)</td><td class="text-end">@DisplayText.Money(row.Online)</td><td class="text-end">@DisplayText.Money(row.Total)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

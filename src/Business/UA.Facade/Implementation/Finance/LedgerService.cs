@@ -4,6 +4,7 @@ using UA.Entities.Finance;
 using UA.Entities.Finance.Enums;
 using UA.Facade.DTO.Common;
 using UA.Facade.DTO.Finance;
+using UA.Facade.Implementation.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Finance;
 using UA.Facade.Rules.Finance;
@@ -16,7 +17,7 @@ namespace UA.Facade.Implementation.Finance;
 
 /// <summary>FR-FIN-06 to FR-FIN-11. Every change goes through <see cref="LedgerBook"/>.</summary>
 internal sealed class LedgerService(
-    IRepository<LedgerAccount> accounts, IRepository<Payment> payments, LedgerView view, LedgerBook book, IAccessService access, IClock clock, IUnitOfWork unitOfWork)
+    IRepository<LedgerAccount> accounts, IRepository<Payment> payments, LedgerView view, LedgerBook book, RegistrationBook registrations, IAccessService access, IClock clock, IUnitOfWork unitOfWork)
     : ILedgerService
 {
     public async Task<PagedResult<LedgerListItemDto>> SearchAsync(LedgerSearchRequest request, CancellationToken cancellationToken = default)
@@ -112,7 +113,7 @@ internal sealed class LedgerService(
             await unitOfWork.SaveChangesAsync(cancellationToken);
             if (book.Finish())
                 await unitOfWork.SaveChangesAsync(cancellationToken);
-            // TODO FR-ACA-08: a registration is confirmed as soon as its dues are settled.
+            await registrations.FollowLedgerAsync(account, cancellationToken); // FR-ACA-08: the transaction saves it
         }, cancellationToken);
 
     private static BusinessRuleException Refuse(string message) => new("FR-FIN-06", message);
