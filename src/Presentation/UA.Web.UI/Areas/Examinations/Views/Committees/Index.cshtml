@@ -1,0 +1,64 @@
+@model CommitteeListViewModel
+@{
+    ViewData["Title"] = "Examination committees";
+    var result = Model.Result!;
+    var terms = result.Terms.Select(t => new SelectListItem(CalendarText.Semester(t.CalendarYear, t.SemesterNo), t.Id.ToString(CultureInfo.InvariantCulture)));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Examination committees").Under("Examinations", Url.Action("Index", "Home"))' />
+<p class="uas-muted">Each batch has a committee in every semester: a chairman, three internal members and one external member (BR-30).</p>
+<div class="uas-box">
+    @if (result.Term is null)
+    {
+        <empty-list>No semester is published yet. The Registrar publishes it under Academic calendar.</empty-list>
+    }
+    else
+    {
+        <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+            <div class="col-12 col-md-3">
+                <label asp-for="TermId" class="form-label"></label>
+                <select asp-for="TermId" asp-items="terms" class="form-select form-select-sm"></select>
+            </div>
+            <partial name="_FilterButtons" />
+        </form>
+        @if (result.Items.Items.Count == 0)
+        {
+            <empty-list>No batch of your departments studies in this semester.</empty-list>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-2">
+                    <thead><tr><th scope="col">Batch</th><th scope="col">Studies</th><th scope="col">Chairman</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in result.Items.Items)
+                        {
+                            <tr>
+                                <td>@if (row.CommitteeId is null) {<text>@row.ProgramCode @row.AdmissionYear</text>} else {<a asp-action="Details" asp-route-id="@row.CommitteeId">@row.ProgramCode @row.AdmissionYear</a>}</td>
+                                <td>Year @row.YearNo, Semester @row.SemesterNo</td>
+                                <td class="text-break">@row.Chairman</td>
+                                <td>
+                                    @if (row.CommitteeId is null)
+                                    {
+                                        <status-label state="Wait">Not formed</status-label>
+                                    }
+                                    else
+                                    {
+                                        <status-label state="@(row.IsComplete ? LabelState.On : LabelState.Wait)">@(row.IsComplete ? "Complete" : "Incomplete")</status-label>
+                                    }
+                                </td>
+                                <td class="uas-actions">
+                                    @if (row.CanForm)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Form" asp-route-batchId="@row.BatchId" asp-route-termId="@result.Term.Id">Record<span class="visually-hidden"> the committee of @row.ProgramCode @row.AdmissionYear</span></a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pager" model="PagerViewModel.For(result.Items)" />
+    }
+</div>

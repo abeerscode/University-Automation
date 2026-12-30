@@ -76,10 +76,7 @@ internal sealed class LedgerBook(
     public async Task<Due?> ChargeAsync(LedgerAccount account, Charge charge, Waiver? waiver, CancellationToken cancellationToken)
     {
         var (type, inEffect) = await FindRatesAsync(account.Student!.Section.Batch, charge.FeeType, charge.RateDay, cancellationToken);
-        List<DueLine> lines = inEffect[0].CourseType is null
-            ? [new DueLine { FeeRate = inEffect[0], Quantity = 1 }]
-            : [.. inEffect.Select(r => new DueLine { FeeRate = r, Quantity = (short)(charge.Courses?.GetValueOrDefault(r.CourseType!.Value) ?? 0) }).Where(l => l.Quantity > 0)];
-        lines.RemoveAll(l => l.FeeRate.Amount == 0);
+        List<DueLine> lines = [.. LinesOf(inEffect, charge.Courses).Select(l => new DueLine { FeeRate = l.Rate, Quantity = l.Quantity })];
         if (lines.Count == 0)
             return null;
 
@@ -120,6 +117,16 @@ internal sealed class LedgerBook(
     /// <param name="batch">With its program.</param>
     public async Task<decimal> FindPriceAsync(Batch batch, string feeType, DateOnly rateDay, CancellationToken cancellationToken) =>
         (await FindRatesAsync(batch, feeType, rateDay, cancellationToken)).Rates[0].Amount;
+
+    /// <summary>What <see cref="ChargeAsync"/> would charge for these courses, to show it before.</summary>
+    /// <param name="batch">With its program.</param>
+    public async Task<decimal> FindAmountAsync(Batch batch, string feeType, DateOnly rateDay, IReadOnlyDictionary<CourseType, int> courses, CancellationToken cancellationToken) =>
+        LinesOf((await FindRatesAsync(batch, feeType, rateDay, cancellationToken)).Rates, courses).Sum(l => l.Rate.Amount * l.Quantity);
+
+    /// <summary>One line for the whole fee, or one for each type of course; nothing that costs 0.</summary>
+    private static IEnumerable<(FeeRate Rate, short Quantity)> LinesOf(IReadOnlyList<FeeRate> inEffect, IReadOnlyDictionary<CourseType, int>? courses) =>
+        (inEffect[0].CourseType is null ? [(inEffect[0], (short)1)] : inEffect.Select(r => (Rate: r, Quantity: (short)(courses?.GetValueOrDefault(r.CourseType!.Value) ?? 0))))
+            .Where(l => l.Quantity > 0 && l.Rate.Amount != 0);
 
     /// <summary>Cancels a due with its waiver. What was paid for it becomes a credit (FR-FIN-04, FR-FIN-12).</summary>
     public async Task CancelAsync(LedgerAccount account, Due due, string reason, CancellationToken cancellationToken)

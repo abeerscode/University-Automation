@@ -29,6 +29,9 @@ public static class AcademicCalendarRule
         CalendarEventType.ExaminationPeriod, CalendarEventType.MakeUpDays, CalendarEventType.ResultDue
     ];
 
+    /// <summary>The dates of a special examination (BR-21), set by the Registrar only when there is one. They may lie in the next semester.</summary>
+    public static IReadOnlyList<CalendarEventType> Optional { get; } = [CalendarEventType.SpecialExamEntryForm, CalendarEventType.SpecialExamination];
+
     /// <summary>The dates that BR-09 gives.</summary>
     public static IReadOnlyList<CalendarEventType> Calculated { get; } =
         [CalendarEventType.Registration, CalendarEventType.LateRegistration, CalendarEventType.LastRegistrationDay];
@@ -95,7 +98,7 @@ public static class AcademicCalendarRule
             problems.Add($"Not set yet: {string.Join(", ", missing)}. Enter these dates.");
 
         foreach (var (type, range) in dates.OrderBy(d => d.Value.Start))
-            if (range.Start < semester.Start || (range.End > semester.End && type != CalendarEventType.ResultDue))
+            if (range.Start < semester.Start || (range.End > semester.End && type != CalendarEventType.ResultDue && !Optional.Contains(type)))
                 problems.Add($"{Capital(Name(type))} must lie in the semester, {Show(semester.Start)} to {Show(semester.End)}. Change the date.");
 
         MustFollow(CalendarEventType.Teaching, CalendarEventType.PreparatoryLeave);
@@ -107,6 +110,10 @@ public static class AcademicCalendarRule
         MustFollow(CalendarEventType.AttendanceLock, CalendarEventType.ExaminationPeriod);
         MustFollow(CalendarEventType.ExaminationPeriod, CalendarEventType.MakeUpDays);
         MustFollow(CalendarEventType.MakeUpDays, CalendarEventType.ResultDue);
+        MustFollow(CalendarEventType.MakeUpDays, CalendarEventType.SpecialExamEntryForm);
+        MustFollow(CalendarEventType.SpecialExamEntryForm, CalendarEventType.SpecialExamination);
+        if (Optional.Count(dates.ContainsKey) == 1)
+            problems.Add("A special examination needs both the entry form window and the days of the examination. Enter the other date too.");
 
         if (Find(CalendarEventType.Teaching) is { } teaching)
         {
@@ -183,6 +190,8 @@ public static class AcademicCalendarRule
         CalendarEventType.ResultDue => "the result due date",
         CalendarEventType.SemesterFeeDue => "the semester fee due date",
         CalendarEventType.ExaminationFeeDue => "the examination fee due date",
+        CalendarEventType.SpecialExamEntryForm => "the entry form window of the special examination",
+        CalendarEventType.SpecialExamination => "the special examination",
         _ => "the holiday"
     };
 

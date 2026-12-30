@@ -6,11 +6,13 @@ using UA.Entities.Students;
 using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
+using UA.Facade.DTO.Examinations;
 using UA.Facade.DTO.Finance;
 using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Academics;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
+using UA.Facade.Interface.Examinations;
 using UA.Facade.Interface.Faculty;
 using UA.Facade.Interface.Finance;
 using UA.Facade.Tests.Fakes;
@@ -55,10 +57,14 @@ public class DashboardServiceTests
         offeringTeachers.FindWithoutTeacherAsync(Arg.Any<CancellationToken>()).Returns((IReadOnlyList<OpenOfferingsDto>?)null);
         var financeReports = Substitute.For<IFinanceReportService>();
         financeReports.FindSummaryAsync(Arg.Any<CancellationToken>()).Returns((FinanceSummaryDto?)null);
+        var examinations = Substitute.For<IExamEventService>();
+        examinations.FindCurrentAsync(Arg.Any<CancellationToken>()).Returns((IReadOnlyList<ExamEventListItemDto>?)null);
+        var committees = Substitute.For<IExamCommitteeService>();
+        committees.FindMissingAsync(Arg.Any<CancellationToken>()).Returns((IReadOnlyList<OpenOfferingsDto>?)null);
         _service = new DashboardService(_user, _access, _accounts.AsRepository(), _deliveries.AsRepository(), _students.AsRepository(), reference,
             _backups, _auditLog, _notices, _noticeBoard, offeringTeachers, financeReports, Substitute.For<IMyFeesService>(), Substitute.For<IMyRegistrationService>(),
             Substitute.For<IRegistrationService>(), Substitute.For<IMyRoutineService>(), Substitute.For<IClassService>(), Substitute.For<IAttendanceService>(),
-            Substitute.For<IExcusedAbsenceService>(), _clock);
+            Substitute.For<IExcusedAbsenceService>(), examinations, committees, Substitute.For<IExamDutyService>(), Substitute.For<IMyExamEntryService>(), _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

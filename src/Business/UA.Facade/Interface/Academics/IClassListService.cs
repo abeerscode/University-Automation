@@ -12,5 +12,9 @@ public interface IClassListService
 
     Task<ClassListDto> GetAsync(int offeringId, int pageNumber, CancellationToken cancellationToken = default);
 
+    /// <exception cref="UA.Framework.Exceptions.AccessDeniedException">A part-time or guest teacher does not export (FR-FAC-02).</exception>
     Task<FileDownload> ExportAsync(int offeringId, ExportFormat format, CancellationToken cancellationToken = default);
+
+    /// <summary>The photo of a student on the list (FR-FAC-02).</summary>
+    Task<FileDownload> OpenPhotoAsync(int offeringId, string studentId, CancellationToken cancellationToken = default);
 }

@@ -8,7 +8,9 @@ using UA.Facade.DTO.Common;
 using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Academics;
 using UA.Facade.Interface.Administration;
+using UA.Facade.Interface.Common;
 using UA.Facade.Rules.Academics;
+using UA.Facade.Rules.Faculty;
 using UA.Framework.Common;
 using UA.Framework.Constants;
 using UA.Framework.Exceptions;
@@ -19,7 +21,7 @@ namespace UA.Facade.Implementation.Academics;
 
 /// <summary>FR-FAC-07, FR-FAC-08, FR-ACA-17: who takes a course, for its teachers and for the department.</summary>
 internal sealed class ClassListService(
-    IRepository<Offering> offerings, IRepository<RegistrationCourse> lines, AttendanceBook book, Exporter exporter, IAccessService access, ICurrentUser currentUser, IClock clock) : IClassListService
+    IRepository<Offering> offerings, IRepository<RegistrationCourse> lines, AttendanceBook book, Exporter exporter, IDocumentService documents, IAccessService access, ICurrentUser currentUser, IClock clock) : IClassListService
 {
     public async Task<MyOfferingsDto> GetMineAsync(int? termId, CancellationToken cancellationToken = default)
     {
@@ -50,15 +52,15 @@ internal sealed class ClassListService(
         var students = await ReadAsync(query.OrderBy(l => l.Registration.StudentId).Skip((page - 1) * ListPaging.PageSize).Take(ListPaging.PageSize), cancellationToken);
         return new ClassListDto(offeringId, term.Term.Id, term.Term.CalendarYear, term.Term.SemesterNo, offering.CurriculumCourse.Course.Code, offering.CurriculumCourse.Title, RoutineBook.NameOf(offering.Section),
             [.. offering.Teachers.Select(t => t.Faculty.Employee.NameEnglish).Order(StringComparer.Ordinal)], term.LastRegistrationDay < clock.Today,
-            new PagedResult<ClassListStudentDto>(students, page, ListPaging.PageSize, total), isOwn, isOwn || await access.MayAsync(Permissions.RegistrationExport, DepartmentOf(offering), cancellationToken));
+            new PagedResult<ClassListStudentDto>(students, page, ListPaging.PageSize, total), isOwn, MayExportOwn(offering) || await access.MayAsync(Permissions.RegistrationExport, DepartmentOf(offering), cancellationToken));
     }
 
     public async Task<FileDownload> ExportAsync(int offeringId, ExportFormat format, CancellationToken cancellationToken = default)
     {
-        var (offering, term, isOwn) = await LoadAsync(offeringId, cancellationToken);
+        var (offering, term, _) = await LoadAsync(offeringId, cancellationToken);
         var query = OnList(offeringId, term);
         var total = await query.CountAsync(cancellationToken);
-        if (isOwn)
+        if (MayExportOwn(offering))
             exporter.CheckFile(format, total);
         else
             await exporter.CheckAsync(Permissions.RegistrationExport, DepartmentOf(offering), format, total, cancellationToken);
@@ -70,6 +72,18 @@ internal sealed class ClassListService(
             [.. students.Select(s => (IReadOnlyList<object?>)[s.StudentId, s.Name, s.Registration])]),
             format, ModuleCodes.Academics, ReportCodes.ClassList, name, hasPersonalData: true, cancellationToken);
     }
+
+    public async Task<FileDownload> OpenPhotoAsync(int offeringId, string studentId, CancellationToken cancellationToken = default)
+    {
+        var (_, term, _) = await LoadAsync(offeringId, cancellationToken);
+        var student = await OnList(offeringId, term).Where(l => l.Registration.StudentId == studentId).Select(l => new { l.Registration.Student.NameEnglish, l.Registration.Student.PhotoDocumentId })
+            .SingleOrDefaultAsync(cancellationToken);
+        return await documents.OpenAsync(student?.PhotoDocumentId ?? throw new NotFoundException("This student has no photo, or is not on the class list."),
+            $"Photo of {student.NameEnglish} ({studentId})", cancellationToken);
+    }
+
+    /// <summary>FR-FAC-02: a part-time or guest teacher cannot export; for the others see Q-40.</summary>
+    private bool MayExportOwn(Offering offering) => offering.Teachers.Any(t => t.Faculty.Employee.UserAccountId == currentUser.UserId && !TeacherAccess.IsLimited(t.Faculty.FacultyType));
 
     private async Task<(Offering Offering, AttendanceTerm Term, bool IsOwn)> LoadAsync(int offeringId, CancellationToken cancellationToken)
     {
@@ -89,8 +103,8 @@ internal sealed class ClassListService(
     private IQueryable<RegistrationCourse> OnList(int offeringId, AttendanceTerm term) => lines.Query().Where(l => l.OfferingId == offeringId).Where(book.OnClassList(term));
 
     private static async Task<List<ClassListStudentDto>> ReadAsync(IQueryable<RegistrationCourse> query, CancellationToken cancellationToken) =>
-        (await query.Select(l => new { l.Registration.StudentId, l.Registration.Student.NameEnglish, l.Registration.Status }).ToListAsync(cancellationToken))
-        .ConvertAll(s => new ClassListStudentDto(s.StudentId, s.NameEnglish, s.Status.ToString()));
+        (await query.Select(l => new { l.Registration.StudentId, l.Registration.Student.NameEnglish, l.Registration.Status, HasPhoto = l.Registration.Student.PhotoDocumentId != null }).ToListAsync(cancellationToken))
+        .ConvertAll(s => new ClassListStudentDto(s.StudentId, s.NameEnglish, s.Status.ToString(), s.HasPhoto));
 
     private static int DepartmentOf(Offering offering) => offering.Section.Batch.Program.DepartmentId;
 

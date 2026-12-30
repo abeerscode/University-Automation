@@ -23,6 +23,11 @@ public static class ParameterCodes
     public const string MakeUpDaysMin = "EXM.MakeUpDaysMin";
     public const string MakeUpDaysMax = "EXM.MakeUpDaysMax";
     public const string ResultSubmissionDays = "EXM.ResultSubmissionDays";
+    public const string TabulatorsPerCommittee = "EXM.TabulatorsPerCommittee";
+    public const string RetakeAttempts = "EXM.RetakeAttempts";
+    public const string ImprovementGradeLimit = "EXM.ImprovementGradeLimit";
+    public const string ImprovementCreditLimit = "EXM.ImprovementCreditLimit";
+    public const string SpecialExamCreditLimit = "EXM.SpecialExamCreditLimit";
     public const string ReadmissionsAllowed = "STU.ReadmissionsAllowed";
     public const string GraduationCgpa = "STU.GraduationCgpa";
     public const string DistinctionCgpa = "STU.DistinctionCgpa";

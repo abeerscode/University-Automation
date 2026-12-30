@@ -24,6 +24,12 @@ public static class Policies
     /// <summary>The pages of a student about the student alone: own fees, own courses. The Facade finds the person, so no permission is needed.</summary>
     public const string OwnStudentPages = "Own.Student";
 
+    /// <summary>The examination duties of the person alone. The Facade finds them through the account.</summary>
+    public const string OwnExamDuties = "Own.ExamDuties";
+
+    /// <summary>One examination committee, for the readers of the department and for its members. The Facade checks which committee.</summary>
+    public const string ExamCommittee = "Page.ExamCommittee";
+
     /// <summary>The classes of an offering, for its teachers and for the readers of the department. The Facade checks which offering.</summary>
     public const string Classes = "Page.Classes";
 
@@ -33,10 +39,11 @@ public static class Policies
     /// <summary>The excused absences, for who asks and who decides.</summary>
     public const string ExcusedAbsences = "Page.ExcusedAbsences";
 
-    /// <summary>The role that opens the pages about the person alone.</summary>
-    internal static IReadOnlyDictionary<string, string> OwnerByPolicy { get; } = new Dictionary<string, string>
+    /// <summary>The roles that open the pages about the person alone.</summary>
+    internal static IReadOnlyDictionary<string, string[]> OwnerByPolicy { get; } = new Dictionary<string, string[]>
     {
-        [OwnStudentPages] = Roles.Student
+        [OwnStudentPages] = [Roles.Student],
+        [OwnExamDuties] = [Roles.Teacher, Roles.ExaminationCommitteeChairman, Roles.ExaminationCommitteeMember, Roles.Examiner, Roles.Tabulator]
     };
 
     /// <summary>Pages that any one of several permissions opens.</summary>
@@ -72,8 +79,13 @@ public static class Policies
         foreach (var (policy, roles) in RolesByPolicy)
             builder.AddPolicy(policy, p => p.RequireRole(roles));
 
-        foreach (var (policy, role) in OwnerByPolicy)
-            builder.AddPolicy(policy, p => p.RequireRole(role));
+        foreach (var (policy, roles) in OwnerByPolicy)
+            builder.AddPolicy(policy, p => p.RequireRole(roles));
+
+        builder.AddPolicy(ExamCommittee, p => p.AddRequirements(new PermissionRequirement(Permissions.ExamCommitteeView)
+        {
+            OwnerRoles = [Roles.ExaminationCommitteeChairman, Roles.ExaminationCommitteeMember]
+        }));
 
         foreach (var permission in Permissions.All)
             builder.AddPolicy(permission, p => p.AddRequirements(new PermissionRequirement(permission)));
@@ -86,7 +98,7 @@ public static class Policies
                 new PermissionRequirement([.. link.Pages.Select(page => page.Permission).Where(permission => !OwnerByPolicy.ContainsKey(permission))
                     .SelectMany(permission => PermissionsByPolicy.GetValueOrDefault(permission) ?? [permission]).Distinct()])
                 {
-                    OwnerRoles = [.. link.Pages.Select(page => OwnerByPolicy.GetValueOrDefault(page.Permission)).OfType<string>().Distinct()]
+                    OwnerRoles = [.. link.Pages.SelectMany(page => OwnerByPolicy.GetValueOrDefault(page.Permission) ?? []).Distinct()]
                 }));
 
         services.AddScoped<IAuthorizationHandler, PermissionHandler>();

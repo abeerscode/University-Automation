@@ -1,0 +1,143 @@
+@model CommitteeDto
+@inject IAuthorizationService AuthorizationService
+@{
+    var title = ExamText.NameOf(Model);
+    ViewData["Title"] = title;
+    var opensList = (await AuthorizationService.AuthorizeAsync(User, Permissions.ExamCommitteeView)).Succeeded;
+    var top = new PageTopViewModel($"Committee of {title}")
+        .Under(opensList ? "Examination committees" : "My examination duties", opensList ? Url.Action("Index", new { Model.TermId }) : Url.Action("Index", "MyDuties"));
+    var missing = Model.TabulatorsNeeded - Model.Tabulators.Count;
+    var canPropose = Model.CanAssign && Model.Courses.Any(c => c.DutyTypes.Contains("FirstExaminer") && c.Open.Any(o => !o.StartsWith("Second", StringComparison.Ordinal)));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">@CalendarText.Semester(Model.CalendarYear, Model.TermSemesterNo)@(Model.EventName is null ? "" : $", {Model.EventName}"). Approval @Model.ReferenceNo.</p>
+@if (Model.EventName is null)
+{
+    <div class="uas-message mb-3">The Controller of Examinations has not created the examination of this semester yet. The courses follow with it, and then the duties can be assigned.</div>
+}
+@if (Model.CoursesChanged)
+{
+    <div class="uas-message mb-3">
+        Warning: the courses or teachers of the semester changed since the courses were taken over.
+        @if (Model.CanAssign)
+        {
+            <a asp-controller="Duties" asp-action="Courses" asp-route-id="@Model.Id">Bring the courses up to date</a>
+        }
+    </div>
+}
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Members</h2>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Seat</th><th scope="col">Name</th><th scope="col">Department or university</th><th scope="col">Since</th>
+                    @if (Model.CanReplace)
+                    {
+                        <th scope="col" class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in Model.Members)
+                {
+                    <tr>
+                        <td>@ExamText.Seat(member.Role)</td>
+                        <td class="text-break">@member.Name<br /><span class="small uas-muted">@ExamText.Designation(member.Designation)</span></td>
+                        <td class="text-break">@member.Affiliation</td>
+                        <td>@DisplayText.Show(member.AppointedAt)@if (member.ReferenceNo is not null) {<text><br /></text><span class="small uas-muted">@member.ReferenceNo</span>}</td>
+                        @if (Model.CanReplace)
+                        {
+                            <td class="uas-actions"><a class="btn btn-sm btn-outline-secondary" asp-action="Replace" asp-route-id="@Model.Id" asp-route-memberId="@member.Id">Replace<span class="visually-hidden"> @member.Name</span></a></td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="uas-box mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="uas-box-title mb-0">Tabulators</h2>
+        @if (Model.CanAssign && missing > 0)
+        {
+            <a class="btn btn-sm btn-outline-secondary" asp-controller="Duties" asp-action="Assign" asp-route-id="@Model.Id" asp-route-type="Tabulator">Assign a tabulator</a>
+        }
+    </div>
+    @if (Model.Tabulators.Count == 0)
+    {
+        <empty-list>No tabulator is assigned yet. The committee needs @Model.TabulatorsNeeded.</empty-list>
+    }
+    else
+    {
+        <partial name="_Duties" model="Model.Tabulators" view-data='new ViewDataDictionary(ViewData) { ["CommitteeId"] = Model.CanAssign ? Model.Id : null }' />
+        @if (missing > 0)
+        {
+            <p class="small uas-muted mb-0">Still needed: @missing.</p>
+        }
+    }
+</div>
+@if (canPropose)
+{
+    <div class="mb-3"><a class="btn btn-primary" asp-controller="Duties" asp-action="CourseTeachers" asp-route-id="@Model.Id">Assign the course teachers</a></div>
+}
+@if (Model.EventName is not null && Model.Courses.Count == 0)
+{
+    <div class="uas-box mb-3"><empty-list>This batch has no course with an active offering in the semester.</empty-list></div>
+}
+@foreach (var course in Model.Courses)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">@course.CourseCode, @course.Title</h2>
+        <p class="small uas-muted">@MarkSchemeText.CourseType(course.CourseType)@(course.HasTwoParts ? ", Part A and Part B" : "")</p>
+        @if (course.DutyTypes.Count == 0)
+        {
+            <p class="mb-0">@(course.CourseType == "Sessional" ? "The course teachers mark this course, so the committee assigns nobody." : "The people who mark this work are assigned for each student.")</p>
+        }
+        else
+        {
+            @if (course.Duties.Count > 0)
+            {
+                <partial name="_Duties" model="course.Duties" view-data='new ViewDataDictionary(ViewData) { ["CommitteeId"] = Model.CanAssign ? Model.Id : null }' />
+            }
+            @if (course.Open.Count > 0)
+            {
+                <p class="mb-2">Still needed: @string.Join("; ", course.Open.Select((text, index) => index == 0 ? text : char.ToLowerInvariant(text[0]) + text[1..])).</p>
+            }
+            @if (Model.CanAssign)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var type in course.DutyTypes)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-controller="Duties" asp-action="Assign" asp-route-id="@Model.Id" asp-route-courseId="@course.ExamCourseId" asp-route-type="@type">Assign a @ExamText.Duty(type).ToLowerInvariant()<span class="visually-hidden"> for @course.CourseCode</span></a>
+                    }
+                </div>
+            }
+        }
+    </div>
+}
+@if (Model.PastMembers.Count > 0)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">Earlier members</h2>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th scope="col">Seat</th><th scope="col">Name</th><th scope="col">From</th><th scope="col">Until</th><th scope="col">Why</th><th scope="col">Followed by</th></tr></thead>
+                <tbody>
+                    @foreach (var member in Model.PastMembers)
+                    {
+                        <tr>
+                            <td>@ExamText.Seat(member.Role)</td>
+                            <td class="text-break">@member.Name<br /><span class="small uas-muted">@member.Affiliation</span></td>
+                            <td>@DisplayText.Show(member.AppointedAt)</td>
+                            <td>@DisplayText.Show(member.EndedAt)</td>
+                            <td class="text-break">@ExamText.Cause(member.Cause)<br /><span class="small uas-muted">@member.Reason</span></td>
+                            <td class="text-break">@member.Successor</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

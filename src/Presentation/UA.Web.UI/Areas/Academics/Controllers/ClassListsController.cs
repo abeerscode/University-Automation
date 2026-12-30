@@ -25,6 +25,14 @@ public class ClassListsController(IClassListService lists) : Controller
     [HttpGet]
     public async Task<IActionResult> Details(int id, int page = 1, CancellationToken cancellationToken = default) => View(await lists.GetAsync(id, page, cancellationToken));
 
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Photo(int id, string studentId, CancellationToken cancellationToken)
+    {
+        var photo = await lists.OpenPhotoAsync(id, studentId, cancellationToken);
+        return File(photo.Content, photo.ContentType);
+    }
+
     [HttpPost]
     public async Task<IActionResult> Export([FromForm] int offeringId, [FromForm] ExportFormat format, CancellationToken cancellationToken)
     {

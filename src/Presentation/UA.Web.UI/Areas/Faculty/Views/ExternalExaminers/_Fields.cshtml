@@ -1,0 +1,23 @@
+@model ExternalExaminerViewModel
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" autocomplete="off" aria-describedby="name-help" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+    <div id="name-help" class="form-text">Also becomes the name shown on the account.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="Designation" class="form-label"></label>
+    <select asp-for="Designation" asp-items="EmployeeChoices.Designations" class="form-select" aria-describedby="designation-help"><option value="">Choose the designation</option></select>
+    <span asp-validation-for="Designation" class="text-danger"></span>
+    <div id="designation-help" class="form-text">The external member of a committee is at least an associate professor (BR-30).</div>
+</div>
+<div class="mb-3">
+    <label asp-for="University" class="form-label"></label>
+    <input asp-for="University" class="form-control" autocomplete="off" />
+    <span asp-validation-for="University" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DepartmentName" class="form-label"></label>
+    <input asp-for="DepartmentName" class="form-control" autocomplete="off" />
+    <span asp-validation-for="DepartmentName" class="text-danger"></span>
+</div>

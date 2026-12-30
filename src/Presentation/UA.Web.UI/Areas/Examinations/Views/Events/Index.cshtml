@@ -1,0 +1,48 @@
+@using UA.Framework.Common
+@inject IAuthorizationService AuthorizationService
+@model PagedResult<ExamEventListItemDto>
+@{
+    ViewData["Title"] = "Examinations";
+    var creates = (await AuthorizationService.AuthorizeAsync(User, Permissions.ExamEventManage)).Succeeded;
+    var top = new PageTopViewModel("Examinations") { ButtonText = creates ? "Create an examination" : null, ButtonUrl = creates ? Url.Action("Create") : null }
+        .Under("Examinations", Url.Action("Index", "Home"));
+    static string Span(DateOnly? start, DateOnly? end) => start is null ? "Not set" : $"{DisplayText.Show(start)} to {DisplayText.Show(end)}";
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">The dates come from the academic calendar.</p>
+<div class="uas-box">
+    @if (Model.Items.Count == 0)
+    {
+        <empty-list>@(creates ? "There is no examination yet. Create the one of this semester." : "There is no examination yet. The Controller of Examinations creates it.")</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Examination</th>
+                        <th scope="col">Entry form</th>
+                        <th scope="col">Days of the examination</th>
+                        <th scope="col" class="text-end">Committees</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var exam in Model.Items)
+                    {
+                        <tr>
+                            <td class="text-break"><a asp-action="Details" asp-route-id="@exam.Id">@exam.Name</a></td>
+                            <td>@Span(exam.FormFrom, exam.FormTo)</td>
+                            <td>@Span(exam.From, exam.To)</td>
+                            <td class="text-end">@exam.Committees of @exam.Batches</td>
+                            <td><status-label state="@StatusLabels.For(exam.State)">@exam.State</status-label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(Model)" />
+</div>

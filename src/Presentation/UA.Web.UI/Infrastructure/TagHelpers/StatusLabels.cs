@@ -9,7 +9,7 @@ public static class StatusLabels
     public static LabelState For(string status) => status switch
     {
         "Active" or "In force" or "Published" or "Succeeded" or "Completed" or "Sent" or "Imported" or "Approved" or "Complete"
-            or "Graduated" or "Alumni" or "Settled" or "Paid" or "Refunded" or "Successful" or "Same amount" or "Confirmed" or "Held" or "Collegiate" => LabelState.On,
+            or "Graduated" or "Alumni" or "Settled" or "Paid" or "Refunded" or "Successful" or "Same amount" or "Confirmed" or "Held" or "Collegiate" or "In progress" => LabelState.On,
         "PendingVerification" or "PendingApproval" or "Draft" or "Upcoming" or "Queued" or "Running" or "Sending"
             or "Uploaded" or "Validated" or "To check" or "Proposed" or "Waiting" or "AwaitingReadmission" or "Suspended"
             or "RefundPending" or "Pending" or "Open" or "Unconfirmed"

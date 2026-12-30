@@ -172,6 +172,8 @@ internal sealed class UserAccountService(
         if (SeparationOfDuties.FindOwnAccessProblem(currentUser.UserId, userId) is { } ownAccess)
             throw new BusinessRuleException(SeparationOfDuties.RuleId, ownAccess);
         var account = await FindAsync(userId, cancellationToken);
+        if (await externals.Query().AnyAsync(e => e.UserAccountId == userId, cancellationToken))
+            throw new BusinessRuleException("FR-FAC-06", "This account belongs to an external examiner, who opens only the assigned scripts and committees. Make another account for the other work.");
         account.Roles.Add(await NewUserRoleAsync(role, account.Id, account.Roles, cancellationToken));
         account.SecurityStamp = Guid.NewGuid(); // also makes two changes at the same moment conflict (SR-12)
         await unitOfWork.SaveChangesAsync(cancellationToken);

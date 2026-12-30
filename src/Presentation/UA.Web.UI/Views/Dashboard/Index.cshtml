@@ -1,10 +1,11 @@
 @using UA.Facade.DTO.Common
 @using UA.Web.UI.Areas.Academics.Models
+@using UA.Web.UI.Areas.Examinations.Models
 @model DashboardDto
 @{
     ViewData["Title"] = "Dashboard";
     // An empty list is not shown next to the task of the System Administrator (UI-23).
-    var isEmpty = Model.ToDo is { Notices: null or { Count: 0 }, RecordsWithGaps: null or 0, WithoutTeacher: null or { Count: 0 }, ExcusesToDecide: null or 0 };
+    var isEmpty = Model.ToDo is { Notices: null or { Count: 0 }, RecordsWithGaps: null or 0, WithoutTeacher: null or { Count: 0 }, ExcusesToDecide: null or 0, WithoutCommittee: null or { Count: 0 } };
     var toDo = isEmpty && Model.Administrator?.Backup is { IsSetUp: false } ? null : Model.ToDo;
 }
 
@@ -46,6 +47,48 @@
 {
     <div class="row g-3 mb-3">
         <div class="col-6 col-xl-3"><number-box label="Low attendance in my section" value="@DisplayText.Count(low)" href="@Url.Action("Index", "MySection", new { area = "Academics" })" /></div>
+    </div>
+}
+@if (Model.Examinations is { } examinations)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">Examinations</h2>
+        @if (examinations.Count == 0)
+        {
+            <empty-list>No examination is coming up. The Controller creates it once the academic calendar is published.</empty-list>
+        }
+        else
+        {
+            <ul class="uas-todo">
+                @foreach (var exam in examinations)
+                {
+                    <li>
+                        <a asp-area="Examinations" asp-controller="Events" asp-action="Details" asp-route-id="@exam.Id">@exam.Name</a>
+                        <span class="uas-muted small">@(exam.From is null ? "No dates" : $"{DisplayText.Show(exam.From)} to {DisplayText.Show(exam.To)}") · @exam.Committees of @exam.Batches committees</span>
+                        <status-label state="@StatusLabels.For(exam.State)">@exam.State</status-label>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+}
+@if (Model.ExamDuties is { } duties)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">My examination duties</h2>
+        <ul class="uas-todo">
+            @foreach (var duty in duties.Take(DashboardDefaults.LatestCount))
+            {
+                <li>
+                    <a asp-area="Examinations" asp-controller="MyDuties" asp-action="Index">@ExamText.Duty(duty.Type)@(duty.CourseCode is null ? "" : $", {duty.CourseCode}")</a>
+                    <span class="uas-muted small">@duty.ProgramCode @duty.AdmissionYear@(duty.ExaminationsFrom is null ? "" : $" · examinations from {DisplayText.Show(duty.ExaminationsFrom)}")</span>
+                </li>
+            }
+        </ul>
+        @if (duties.Count > DashboardDefaults.LatestCount)
+        {
+            <a asp-area="Examinations" asp-controller="MyDuties" asp-action="Index" class="small">All @DisplayText.Count(duties.Count) duties</a>
+        }
     </div>
 }
 @if (Model.Finance is { } finance)

@@ -7,7 +7,7 @@
 }
 <div class="uas-box h-100">
     <h2 class="uas-box-title">To do</h2>
-    @if (notices.Count == 0 && open.Count == 0 && Model.RecordsWithGaps is null or 0 && Model.ExcusesToDecide is null or 0)
+    @if (notices.Count == 0 && open.Count == 0 && Model.RecordsWithGaps is null or 0 && Model.ExcusesToDecide is null or 0 && Model.WithoutCommittee is null or { Count: 0 })
     {
         <empty-list>Nothing waits for you.</empty-list>
     }
@@ -30,6 +30,13 @@
                 <li>
                     <a asp-area="Faculty" asp-controller="OfferingTeachers" asp-action="Index" asp-route-TermId="@term.TermId" asp-route-OnlyWithoutTeacher="true">Assign a teacher to @DisplayText.Count(term.Count) @(term.Count == 1 ? "offering" : "offerings") of @term.CalendarYear, Semester @term.SemesterNo</a>
                     <status-label state="Wait">No teacher</status-label>
+                </li>
+            }
+            @foreach (var term in Model.WithoutCommittee ?? [])
+            {
+                <li>
+                    <a asp-area="Examinations" asp-controller="Committees" asp-action="Index" asp-route-TermId="@term.TermId">Record the examination committee of @DisplayText.Count(term.Count) @(term.Count == 1 ? "batch" : "batches") for @term.CalendarYear, Semester @term.SemesterNo</a>
+                    <status-label state="Wait">Not formed</status-label>
                 </li>
             }
             @if (Model.ExcusesToDecide is > 0 and var excuses)

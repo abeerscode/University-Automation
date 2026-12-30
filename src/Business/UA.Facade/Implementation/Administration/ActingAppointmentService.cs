@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
+using UA.Entities.Faculty;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
@@ -17,7 +18,7 @@ namespace UA.Facade.Implementation.Administration;
 
 internal sealed class ActingAppointmentService(
     IRepository<ActingAppointment> appointments, IRepository<UserAccount> accounts, IRepository<Role> roles,
-    IRepository<Department> departments, IApprovalReferenceService approvals, IUnitOfWork unitOfWork, IAccessService access,
+    IRepository<Department> departments, IRepository<ExternalExaminer> externals, IApprovalReferenceService approvals, IUnitOfWork unitOfWork, IAccessService access,
     ICurrentUser currentUser, IClock clock) : IActingAppointmentService
 {
     private const string RuleId = "FR-SEC-05";
@@ -50,6 +51,8 @@ internal sealed class ActingAppointmentService(
                 ?? throw new BusinessRuleException(RuleId, $"There is no account with the user name {userName}. Check it in the list of users.");
             if (SeparationOfDuties.FindOwnAccessProblem(currentUser.UserId, account.Id) is { } ownAccess)
                 throw new BusinessRuleException(SeparationOfDuties.RuleId, ownAccess);
+            if (await externals.Query().AnyAsync(e => e.UserAccountId == account.Id, cancellationToken))
+                throw new BusinessRuleException("FR-FAC-06", "This account belongs to an external examiner, who opens only the assigned scripts and committees. Make another account for the other work.");
             if (!AccountStanding.IsUsable(account, request.EndDate))
                 throw new BusinessRuleException(RuleId,
                     "The account of this person is not active until the last day of the appointment. Reactivate it or change its last day first.");

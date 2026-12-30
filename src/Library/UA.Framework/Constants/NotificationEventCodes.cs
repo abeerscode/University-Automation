@@ -21,5 +21,8 @@ public static class NotificationEventCodes
     public const string RegistrationOpened = "ACA.RegistrationOpened";
     public const string RegistrationConfirmed = "ACA.RegistrationConfirmed";
     public const string RegistrationBlocked = "ACA.RegistrationBlocked";
+    public const string EntryFormOpened = "EXM.EntryFormOpened";
+    public const string ExamDutyAssigned = "EXM.DutyAssigned";
+    public const string ThirdExaminerAssigned = "EXM.ThirdExaminerAssigned";
     public const string StudentStatusChanged = "STU.StatusChanged";
 }

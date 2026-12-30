@@ -1,0 +1,136 @@
+@model MyEntryFormViewModel
+@{
+    ViewData["Title"] = "My exam entry form";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My exam entry form").Under("Examinations", Url.Action("Index", "Home"))' />
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+@if (Model.Entries.Count == 0)
+{
+    <div class="uas-box"><empty-list>There is no examination to enter for yet. The form opens in the window of the academic calendar.</empty-list></div>
+}
+@foreach (var entry in Model.Entries)
+{
+    var id = entry.ExamEventId.ToString(CultureInfo.InvariantCulture);
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">@entry.Name</h2>
+        <div class="mb-2">
+            @if (entry.CancelledReason is not null)
+            {
+                <status-label state="Bad">Cancelled</status-label>
+            }
+            else if (entry.IsSubmitted)
+            {
+                <status-label state="On">@(entry.IsLate ? "Submitted late" : "Submitted")</status-label>
+            }
+            else
+            {
+                <status-label state="@(entry.Problem is null ? LabelState.Wait : LabelState.Off)">Not submitted</status-label>
+            }
+        </div>
+        <dl class="row mb-2">
+            <dt class="col-sm-4">Exam entry form</dt>
+            <dd class="col-sm-8">@DisplayText.Show(entry.OpenFrom) to @DisplayText.Show(entry.OpenTo)</dd>
+            @if (entry is { LateFrom: { } lateFrom, LateTo: { } lateTo })
+            {
+                <dt class="col-sm-4">With a late fine</dt>
+                <dd class="col-sm-8">@DisplayText.Show(lateFrom) to @DisplayText.Show(lateTo)</dd>
+            }
+            @if (entry.FeeDue is { } feeDue)
+            {
+                <dt class="col-sm-4">Last day to pay</dt>
+                <dd class="col-sm-8">@DisplayText.Show(feeDue). Overdue dues stop the admit card.</dd>
+            }
+            <dt class="col-sm-4">Examinations</dt>
+            <dd class="col-sm-8">@DisplayText.Show(entry.ExamFrom) to @DisplayText.Show(entry.ExamTo)</dd>
+            @if (entry.SubmittedAt is { } submitted)
+            {
+                <dt class="col-sm-4">Submitted</dt>
+                <dd class="col-sm-8">@DisplayText.Show(DateOnly.FromDateTime(submitted.DateTime))</dd>
+            }
+        </dl>
+        @if (entry.CancelledReason is not null)
+        {
+            <p>This form does not count any more. @entry.CancelledReason</p>
+        }
+        @if (!entry.IsSubmitted && entry.Problem is not null)
+        {
+            <p class="mb-0">@entry.Problem</p>
+        }
+        @if (entry.Courses.Count > 0)
+        {
+            <h3 class="h6">@(entry.IsSubmitted ? "Courses on the form" : "Your regular courses")</h3>
+            <table class="table uas-table-cards mb-3">
+                <thead><tr><th scope="col">Course</th><th scope="col">Entered as</th><th scope="col" class="text-end">Credits</th></tr></thead>
+                <tbody>
+                    @foreach (var course in entry.Courses)
+                    {
+                        <tr>
+                            <td class="text-break fw-semibold">@course.Code, @course.Title</td>
+                            <td data-label="Entered as">@EntryText.Type(course.EntryType)</td>
+                            <td data-label="Credits" class="text-end">@course.Credits.ToString("0.0", CultureInfo.InvariantCulture)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        @if (entry.Problem is null && (!entry.IsSubmitted || entry.Offers.Count > 0))
+        {
+            <form method="post" asp-action="Index">
+                <input type="hidden" name="ExamId" value="@id" />
+                @if (entry.Offers.Count > 0)
+                {
+                    <fieldset class="mb-3">
+                        <legend class="h6">Courses that you may sit again</legend>
+                        <p class="uas-muted">Your marks from the semester stay, and only the final examination is taken again. A retake replaces the F; after an improvement the better grade counts.</p>
+                        @foreach (var offer in entry.Offers)
+                        {
+                            var box = $"course-{id}-{offer.ExamCourseId.ToString(CultureInfo.InvariantCulture)}";
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="Courses" value="@offer.ExamCourseId.ToString(CultureInfo.InvariantCulture)" id="@box" checked="@(Model.ExamId == entry.ExamEventId ? Model.Courses.Contains(offer.ExamCourseId) : offer.IsChosen)" />
+                                <label class="form-check-label text-break" for="@box">
+                                    <strong>@offer.Code, @offer.Title</strong><br />
+                                    @EntryText.Type(offer.EntryType) of @offer.EarlierGrade, @offer.Credits.ToString("0.0", CultureInfo.InvariantCulture) credits, @DisplayText.Money(offer.Fee)@(offer.AttemptsLeft is { } left ? $", {left} {(left == 1 ? "attempt" : "attempts")} left" : "")
+                                </label>
+                            </div>
+                        }
+                    </fieldset>
+                }
+                @if (entry.ExaminationFee is { } fee)
+                {
+                    <p>Submitting adds the examination fee of <strong>@DisplayText.Money(fee)</strong>@(entry.Offers.Count > 0 ? ", and the fee of each course that you choose" : "").</p>
+                }
+                @if (entry.LateFine is { } fine)
+                {
+                    <p>@(entry.IsSubmitted ? "The first window is over. Adding a course now adds" : "The form is late. Submitting now adds") a late fine of <strong>@DisplayText.Money(fine)</strong>, once.</p>
+                    <input type="hidden" name="LateFine" value="@fine.ToString(CultureInfo.InvariantCulture)" />
+                }
+                <button type="submit" class="btn btn-primary">@(entry.IsSubmitted ? "Change my courses" : "Submit my exam entry form")</button>
+            </form>
+        }
+    </div>
+    @if (entry.Dues.Count > 0)
+    {
+        <div class="uas-box mb-3">
+            <h2 class="uas-box-title">Dues of this form</h2>
+            <table class="table uas-table-cards mb-2">
+                <thead><tr><th scope="col">For</th><th scope="col" class="text-end">Fee</th><th scope="col" class="text-end">To pay</th><th scope="col">Pay by</th></tr></thead>
+                <tbody>
+                    @foreach (var due in entry.Dues)
+                    {
+                        <tr>
+                            <td class="text-break fw-semibold">@due.Description</td>
+                            <td data-label="Fee" class="text-end">@DisplayText.Money(due.Amount)</td>
+                            <td data-label="To pay" class="text-end fw-semibold">@(due.ToPay == 0 ? "Settled" : DisplayText.Money(due.ToPay))</td>
+                            <td data-label="Pay by">@(due.ToPay == 0 ? "" : DisplayText.Show(due.DueDate))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (entry.Dues.Any(d => d.ToPay > 0))
+            {
+                <a asp-area="Finance" asp-controller="MyFees" asp-action="Index">Pay under My fees</a>
+            }
+        </div>
+    }
+}

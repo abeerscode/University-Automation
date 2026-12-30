@@ -14,4 +14,7 @@ public interface IConfigurationParameterService
 
     /// <summary>The decimal value in force on a date, chosen as <see cref="GetIntAsync"/> chooses it.</summary>
     Task<decimal> GetDecimalAsync(string code, int? departmentId = null, DateOnly? date = null, CancellationToken cancellationToken = default);
+
+    /// <summary>The text in force on a date, for example a grade, chosen as <see cref="GetIntAsync"/> chooses it.</summary>
+    Task<string> GetTextAsync(string code, int? departmentId = null, DateOnly? date = null, CancellationToken cancellationToken = default);
 }

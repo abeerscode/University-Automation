@@ -7,12 +7,14 @@ using UA.Entities.Finance;
 using UA.Entities.Finance.Enums;
 using UA.Entities.Students;
 using UA.Entities.Students.Enums;
+using UA.Facade.Implementation.Examinations;
 using UA.Facade.Implementation.Finance;
 using UA.Facade.Interface.Common;
 using UA.Facade.Rules.Academics;
 using UA.Facade.Rules.Common;
 using UA.Facade.Rules.Finance;
 using UA.Framework.Constants;
+using UA.Framework.Exceptions;
 using UA.Framework.Time;
 
 namespace UA.Facade.Implementation.Academics;
@@ -30,7 +32,7 @@ internal sealed record RegistrationTerm(AcademicTerm Term, RegistrationWindow Wi
 /// </summary>
 internal sealed class RegistrationBook(
     IRepository<Registration> registrations, IRepository<AcademicTerm> terms, IRepository<Offering> offerings, IRepository<Section> sections, IRepository<Waiver> waivers,
-    LedgerBook ledger, INotificationQueue notifications, IClock clock)
+    LedgerBook ledger, ExamEntryBook examEntries, INotificationQueue notifications, IClock clock)
 {
     /// <summary>Null when the present semester has no published calendar.</summary>
     public async Task<RegistrationTerm?> FindTermAsync(CancellationToken cancellationToken)
@@ -96,8 +98,8 @@ internal sealed class RegistrationBook(
     }
 
     /// <summary>
-    /// FR-STU-04, SR-11: the registration follows a new status. Who is not Active loses the registration of the running semester with its unpaid
-    /// dues; who is Active again gets it back.
+    /// FR-STU-04, SR-11: the registration and the exam entry form follow a new status. Who is not Active loses those of the running semester with
+    /// their unpaid dues; who is Active again gets them back.
     /// </summary>
     public async Task FollowStatusAsync(Student student, string reason, CancellationToken cancellationToken)
     {
@@ -106,11 +108,13 @@ internal sealed class RegistrationBook(
         reason = Fit(reason);
         if (student.Status == StudentStatus.Active)
         {
-            await EnsureAsync(student.StudentId, term, cancellationToken);
+            var present = await EnsureAsync(student.StudentId, term, cancellationToken) ?? await FindCurrentAsync(student.StudentId, term, cancellationToken);
+            await examEntries.FollowStatusAsync(student, await ledger.OpenAsync(student.StudentId, cancellationToken), present, reason, cancellationToken);
             return;
         }
 
         var account = await ledger.OpenAsync(student.StudentId, cancellationToken);
+        await examEntries.FollowStatusAsync(student, account, null, reason, cancellationToken);
         if (await FindCurrentAsync(student.StudentId, term, cancellationToken) is not { } registration)
             return;
         (registration.Status, registration.CancelledAt, registration.CancellationReason) = (RegistrationStatus.Cancelled, clock.Now, reason);
@@ -129,6 +133,7 @@ internal sealed class RegistrationBook(
         var section = await SectionAsync(student.SectionId, cancellationToken);
         await PlaceAsync(registration, section, $"The student moved to section {section.Name}", cancellationToken);
         registrations.Update(registration);
+        await examEntries.FollowCoursesAsync([registration], cancellationToken);
     }
 
     /// <summary>Adds offerings that are new or active again to the registrations that were opened before (ACA2, "A changed offering").</summary>
@@ -144,11 +149,15 @@ internal sealed class RegistrationBook(
                 Put(registration, offering);
             registrations.Update(registration);
         }
+
+        await examEntries.FollowCoursesAsync(rows, cancellationToken);
     }
 
-    /// <summary>Takes a cancelled offering out of the registrations (Q-39).</summary>
+    /// <summary>Takes a cancelled offering out of the registrations (Q-39), as long as nobody was examined in it.</summary>
     public async Task EndOfferingAsync(Offering offering, string reason, CancellationToken cancellationToken)
     {
+        if (await examEntries.IsExaminedAsync(offering.Id, cancellationToken))
+            throw new BusinessRuleException("BR-42", "The examination of this course has begun, and students have entered for it. The offering is part of their history now, so it stays.");
         var rows = await registrations.Query().Include(r => r.Courses).Where(r => r.Courses.Any(c => c.OfferingId == offering.Id && c.RemovedAt == null)).ToListAsync(cancellationToken);
         reason = Fit(reason);
         foreach (var registration in rows)
@@ -156,6 +165,8 @@ internal sealed class RegistrationBook(
             End(registration.Courses.Single(c => c.OfferingId == offering.Id), reason);
             registrations.Update(registration);
         }
+
+        await examEntries.FollowCoursesAsync(rows, cancellationToken);
     }
 
     /// <summary>The student submits. The late window adds the fine, once (FR-FIN-14).</summary>

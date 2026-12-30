@@ -1,0 +1,79 @@
+@model EntryFormListViewModel
+@inject IReferenceDataService Reference
+@{
+    ViewData["Title"] = "Exam entry forms";
+    var found = Model.Result!;
+    var exams = found.Exams.Select(e => new SelectListItem(e.Name, e.Id.ToString(CultureInfo.InvariantCulture)));
+    var departments = (await Reference.GetDepartmentsAsync(Context.RequestAborted)).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
+    var states = EntryText.States.Select(s => new SelectListItem(EntryText.State(s), s));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Exam entry forms").Under("Examinations", Url.Action("Index", "Home"))' />
+<p class="uas-muted">Every registered student submits the form in the window of the calendar (BR-33). The student does it; nobody else can.</p>
+@if (found.Counts.Count > 0)
+{
+    <div class="row g-3 mb-3">
+        @foreach (var state in EntryText.States.Where(found.Counts.ContainsKey))
+        {
+            <div class="col-6 col-xl-3">
+                <number-box label="@EntryText.State(state)" value="@DisplayText.Count(found.Counts[state])" href="@Url.Action("Index", new { Model.ExamId, Model.DepartmentId, Model.Text, state })" />
+            </div>
+        }
+    </div>
+}
+<div class="uas-box">
+    @if (found.Exam is null)
+    {
+        <empty-list>There is no examination yet. The Controller creates it under Examinations.</empty-list>
+    }
+    else
+    {
+        <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+            <div class="col-12 col-md-4">
+                <label asp-for="ExamId" class="form-label"></label>
+                <select asp-for="ExamId" asp-items="exams" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label asp-for="DepartmentId" class="form-label"></label>
+                <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All departments</option></select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label asp-for="State" class="form-label"></label>
+                <select asp-for="State" asp-items="states" class="form-select form-select-sm"><option value="">All</option></select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="Text" class="form-label"></label>
+                <input asp-for="Text" type="search" class="form-control form-control-sm" />
+            </div>
+            <partial name="_FilterButtons" />
+        </form>
+        @if (found.Items.Items.Count == 0)
+        {
+            <empty-list>No student matches. Clear the filter, or choose another examination.</empty-list>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-2">
+                    <thead><tr><th scope="col">Student</th><th scope="col">Name</th><th scope="col">Batch</th><th scope="col">Section</th><th scope="col">Status</th><th scope="col">Submitted</th><th scope="col" class="text-end">Regular courses</th><th scope="col" class="text-end">Courses again</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in found.Items.Items)
+                        {
+                            <tr>
+                                <td>@row.StudentId</td>
+                                <td class="text-break">@row.Name</td>
+                                <td>@row.ProgramCode @row.AdmissionYear</td>
+                                <td>@row.Section</td>
+                                <td><status-label state="@EntryText.Label(row.State)">@EntryText.State(row.State)</status-label></td>
+                                <td>@(row.SubmittedAt is { } at ? DisplayText.Show(at) : "")</td>
+                                <td class="text-end">@DisplayText.Count(row.RegularCourses)</td>
+                                <td class="text-end">@DisplayText.Count(row.OtherCourses)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pager" model="PagerViewModel.For(found.Items)" />
+    }
+</div>

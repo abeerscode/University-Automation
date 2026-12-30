@@ -20,7 +20,7 @@
 </div>
 <div class="uas-box mb-3">
     <h2 class="uas-box-title">To do</h2>
-    @if (Model is { SubmitUntil: null, ToPay: 0 })
+    @if (Model is { SubmitUntil: null, EnterUntil: null, ToPay: 0 })
     {
         <empty-list>Nothing waits for you.</empty-list>
     }
@@ -30,6 +30,10 @@
             @if (Model.SubmitUntil is { } until)
             {
                 <li><a href="@registrationUrl">Submit your registration by @DisplayText.Show(until)</a> <status-label state="Wait">Waiting</status-label></li>
+            }
+            @if (Model.EnterUntil is { } last)
+            {
+                <li><a href="@Url.Action("Index", "MyEntryForm", new { area = "Examinations" })">Submit your exam entry form by @DisplayText.Show(last)</a> <status-label state="Wait">Waiting</status-label></li>
             }
             @if (Model.ToPay > 0)
             {

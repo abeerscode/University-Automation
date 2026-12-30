@@ -2,14 +2,14 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**█████████░░░░░░░░░░░ 46% done** (83 of 180 items, 14 blocked)
+**██████████░░░░░░░░░░ 50% done** (91 of 180 items, 14 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 84% | 37 of 44 | 4 |
-| Release 2: Academics and fees | ██████████████░░░░░░ 72% | 35 of 48 | 0 |
-| Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 4% | 2 of 48 | 0 |
+| Release 2: Academics and fees | ████████████████░░░░ 81% | 39 of 48 | 0 |
+| Release 3: Examinations and results | ██░░░░░░░░░░░░░░░░░░ 12% | 6 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
 <!-- status bar: end -->
@@ -107,7 +107,7 @@
 - [x] **FR-STU-01** (M) Keep the student record (page Students → Student records; the students of new batches come with FR-ADM-02)
 - [x] **FR-STU-02** (M) Every student shall have a permanent ID and roll (BR-04) that never change
 - [x] **FR-STU-03** (M) Manage the statuses of BR-44 (Student records → Change status: Suspended, Studentship cancelled and Expelled, corrections and taking back; readmission, return, withdrawal, graduation and conferment are entered in their own steps, FR-STU-07 to FR-STU-12, FR-STU-20 and FR-STU-21)
-- [ ] **FR-STU-04** (M) A student who is not Active shall get no registration, no new semester dues and no exam entry (part done: registration and dues are built; the exam entry comes with FR-EXM-04)
+- [x] **FR-STU-04** (M) A student who is not Active shall get no registration, no new semester dues and no exam entry (new tests owed until 50%)
 - [x] **FR-STU-05** (M) Keep the admission batch, the current batch, the current section and every move, with dates and…
 - [x] **FR-STU-06** (M) Only the Department Coordinator shall change a section, outside readmission placement, with the… (Student records → Change section; Q-56)
 - [ ] **FR-STU-15** (M) The student portal shall show
@@ -121,7 +121,7 @@
 
 - [x] **SCHEMA ACA2** Design the tables for registrations, class routine, attendance, excused absence in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA2` in `docs/database/approvals.md` (migration `ACA2_RegistrationAttendance`; new tests owed until 50%)
 - [x] **FR-ACA-08** (M) Run registration under BR-09 (new tests owed until 50%)
-- [ ] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the… (part done: the list and the attendance are built; the exam entry comes with FR-EXM-04)
+- [x] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the… (new tests owed until 50%)
 - [x] **FR-ACA-11** (M) The department shall prepare the class routine (offering, teacher, room, day, time) within the… (new tests owed until 50%)
 - [x] **FR-ACA-12** (M) The assigned teacher shall record attendance for each class held (new tests owed until 50%)
 - [x] **FR-ACA-13** (M) The Coordinator shall record an excused absence with the medical certificate (new tests owed until 50%)
@@ -138,8 +138,8 @@
 
 - [x] **SCHEMA FAC2** Design the tables for offering teachers, mentors in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC2` in `docs/database/approvals.md` (migrations `FAC2_TeachersMentors`, `FAC2_KeyName`; new tests owed until 50%)
 - [x] **FR-FAC-05** (M) The department shall assign one or more teachers to each offering, including teachers of other… (page Faculty → Teachers of offerings; new tests owed until 50%)
-- [ ] **FR-FAC-06** (M) Record external examiners and external committee members from other universities, with limited…
-- [ ] **FR-FAC-07** (M) The faculty portal shall show assigned offerings, class lists (regular students only), personal… (part done: offerings, class lists, routine, attendance and notices are built; the marks come with FR-EXM-12, the duties with FR-EXM-02, FR-EXM-03 and FR-EXM-10)
+- [x] **FR-FAC-06** (M) Record external examiners and external committee members from other universities, with limited… (new tests owed until 50%)
+- [ ] **FR-FAC-07** (M) The faculty portal shall show assigned offerings, class lists (regular students only), personal… (part done: offerings, class lists, routine, attendance, notices, committees and examiner duties are built; the marks come with FR-EXM-12, the invigilation with FR-EXM-10)
 - [ ] **FR-FAC-08** (M) Only the assigned teacher shall enter attendance and in-course marks for an offering, and only… (part done: the attendance is built; the marks come with FR-EXM-12 and FR-EXM-13)
 - [x] **FR-FAC-09** (M) Keep faculty status (Active, On leave, Left), which controls new assignments, and support… (replacing and taking off with history on the same page; the weekly classes go with it; new tests owed until 50%)
 
@@ -164,7 +164,7 @@
 - [x] **FR-FIN-11** (M) Payments and ledger entries shall never be edited (new tests owed until 50%)
 - [x] **FR-FIN-12** (M) When money must be returned, the Accountant shall record a reversing entry and a refund with… (new tests owed until 50%)
 - [x] **FR-FIN-13** (M) Provide a gateway reconciliation report comparing gateway settlements with recorded payments,… (new tests owed until 50%)
-- [ ] **FR-FIN-14** (M) Apply the late fine once per late action, from the calendar dates (BR-39) (part done: the late registration is built; the late exam entry form comes with FR-EXM-04)
+- [x] **FR-FIN-14** (M) Apply the late fine once per late action, from the calendar dates (BR-39) (new tests owed until 50%)
 - [x] **FR-FIN-16** (M) Provide the finance reports of Section 12 (new tests owed until 50%)
 - [x] **FR-FIN-17** (M) The payment gateway’s service charge, if any, is paid by the payer (new tests owed until 50%)
 
@@ -181,10 +181,10 @@
 ### Examination and Results — `docs/requirements/04-examination-results.md`
 
 - [x] **SCHEMA EXM1** Design the tables for examination events, committees, duties, entry forms, holds, sittings, seats, marks, results, scales, cases, issued documents (FR-WEB-09) in `docs/database/schema/04-examination-results.md` → **stop and wait for approval** of `EXM1` in `docs/database/approvals.md` (migration `EXM1_ExaminationResults`; new tests owed until 50%)
-- [ ] **FR-EXM-01** (M) Only the Controller shall create examination events (semester-final, special examination) inside…
-- [ ] **FR-EXM-02** (M) Record each Examination Committee (BR-30)
-- [ ] **FR-EXM-03** (M) The committee chairman shall assign, per course, 2 question setters, the first and second…
-- [ ] **FR-EXM-04** (M) In the window of the calendar, each registered student shall submit the exam entry form (BR-33)
+- [x] **FR-EXM-01** (M) Only the Controller shall create examination events (semester-final, special examination) inside… (new tests owed until 50%)
+- [x] **FR-EXM-02** (M) Record each Examination Committee (BR-30) (new tests owed until 50%)
+- [x] **FR-EXM-03** (M) The committee chairman shall assign, per course, 2 question setters, the first and second… (new tests owed until 50%)
+- [x] **FR-EXM-04** (M) In the window of the calendar, each registered student shall submit the exam entry form (BR-33) (new tests owed until 50%)
 - [ ] **FR-EXM-05** (M) Check eligibility for each student under BR-33 and issue the admit card (PDF) with photo,…
 - [ ] **FR-EXM-06** (M) Generate the semester-final routine from the registered courses and the examination period, with…
 - [ ] **FR-EXM-07** (M) Detect each clash between a student’s regular and retake, improvement or special examinations (Q-35: when a holiday is declared on a make-up day, its papers move to the next working day and the students are told)
@@ -204,7 +204,7 @@
 - [ ] **FR-EXM-22** (M) Only the Controller shall correct a published result, with a reason and an approval reference
 - [ ] **FR-EXM-24** (M) The examination office shall record an unfair-means report, which sets the course result to Withheld
 - [ ] **FR-EXM-25** (M) Produce the semester grade sheet, tabulation sheet, result gazette per batch and semester,…
-- [ ] **FR-EXM-26** (M) Store the grading scale per department, pre-filled with BR-18, and keep the grading and…
+- [ ] **FR-EXM-26** (M) Store the grading scale per department, pre-filled with BR-18, and keep the grading and… (part done: the scale is built; the versions kept with each result come with FR-EXM-17)
 - [ ] **FR-EXM-30** (M) Provide the examination reports of Section 12
 
 *Should / Could items, after the Musts above:*

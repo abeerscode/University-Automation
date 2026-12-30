@@ -1,0 +1,60 @@
+@model AssignDutyViewModel
+@{
+    var form = Model.Form!;
+    var duty = ExamText.Duty(Model.Type).ToLowerInvariant();
+    ViewData["Title"] = $"Assign a {duty}";
+    var sections = form.Sections.Select(s => new SelectListItem($"Section {s.Name}", s.Id.ToString(CultureInfo.InvariantCulture)));
+    var help = Model.Type switch
+    {
+        "QuestionSetter" => "A course has two question setters, and with two parts one for each part. One of them is preferably the course teacher (BR-31).",
+        "FirstExaminer" => "The course teacher marks the scripts first (BR-31).",
+        "SecondExaminer" => "From this department, another department or another university. The first and the second examiner are different people (BR-31).",
+        "ThirdExaminer" => "Marks the scripts whose two marks differ too much. This person is no member of the committee and no tabulator, and has not examined the scripts (BR-31).",
+        "VivaExaminer" => "The members of the committee mark the viva voce (BR-15).",
+        _ => "Tabulators check the results of the committee, each on their own. Nobody who examines one of its courses can do it (BR-32, BR-43)."
+    };
+}
+
+<partial name="_PageTop" model='new PageTopViewModel($"Assign a {duty}").Under("Committee of " + ExamText.NameOf(form.Committee), Url.Action("Details", "Committees", new { Model.Id }))' />
+<form asp-action="Assign" asp-route-id="" method="post" class="uas-box uas-form">
+    @if (form.Course is not null)
+    {
+        <p><strong>@form.Course.CourseCode, @form.Course.Title</strong></p>
+    }
+    <p>@help The person gets a message.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="CourseId" />
+    <input type="hidden" asp-for="Type" />
+    <input type="hidden" asp-for="RowVersion" />
+    @if (form.Course is { HasTwoParts: true })
+    {
+        <div class="mb-3">
+            <label asp-for="Part" class="form-label uas-required"></label>
+            <select asp-for="Part" class="form-select"><option value="">Choose the part</option><option value="A">Part A</option><option value="B">Part B</option></select>
+            <span asp-validation-for="Part" class="text-danger"></span>
+        </div>
+    }
+    @if (form.Sections.Count > 0)
+    {
+        <div class="mb-3">
+            <label asp-for="SectionId" class="form-label"></label>
+            <select asp-for="SectionId" asp-items="sections" class="form-select"><option value="">All sections</option></select>
+            <span asp-validation-for="SectionId" class="text-danger"></span>
+        </div>
+    }
+    <div class="mb-3">
+        <label asp-for="Person" class="form-label"></label>
+        <select asp-for="Person" asp-items="ExamText.People(form.People)" class="form-select"><option value="">Choose a person</option></select>
+        <span asp-validation-for="Person" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Assign</button>
+        <a class="btn btn-link" asp-controller="Committees" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

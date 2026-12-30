@@ -67,7 +67,7 @@ internal sealed class AcademicCalendarService(
 
         return new AcademicCalendarDto(
             term.Id, term.CalendarYear, term.SemesterNo, semester.Start, semester.End, term.PublishedAt,
-            [.. AcademicCalendarRule.SetByRegistrar.Select(ToDto)], [.. AcademicCalendarRule.Calculated.Select(ToDto)],
+            [.. AcademicCalendarRule.SetByRegistrar.Concat(AcademicCalendarRule.Optional).Select(ToDto)], [.. AcademicCalendarRule.Calculated.Select(ToDto)],
             [.. rows.Where(e => e.EventType == CalendarEventType.Holiday).OrderBy(e => e.StartDate).ThenBy(e => e.Id)
                 .Select(e => new HolidayDto(e.Id, e.Title!, e.StartDate, e.EndDate, e.CancelledAt,
                     e.CancelledAt is null && (term.PublishedAt is null || e.EndDate >= clock.Today),
@@ -104,7 +104,7 @@ internal sealed class AcademicCalendarService(
     public async Task SaveDatesAsync(SaveCalendarDatesRequest request, CancellationToken cancellationToken = default)
     {
         var (term, rows) = await LoadForChangeAsync(request.CalendarId, request.RowVersion, cancellationToken);
-        foreach (var type in AcademicCalendarRule.SetByRegistrar)
+        foreach (var type in AcademicCalendarRule.SetByRegistrar.Concat(AcademicCalendarRule.Optional))
         {
             var input = request.Dates.SingleOrDefault(d => d.Type == type.ToString());
             var end = AcademicCalendarRule.IsSingleDay(type) ? input?.Start : input?.End;

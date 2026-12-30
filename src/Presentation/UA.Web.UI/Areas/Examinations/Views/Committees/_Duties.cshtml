@@ -1,0 +1,32 @@
+@model IReadOnlyList<ExamDutyDto>
+@{
+    // Set when the reader chairs the committee and may end a duty.
+    var committeeId = ViewData["CommitteeId"] as int?;
+}
+<div class="table-responsive">
+    <table class="table mb-2">
+        <thead>
+            <tr>
+                <th scope="col">Duty</th><th scope="col">Name</th><th scope="col">Since</th>
+                @if (committeeId is not null)
+                {
+                    <th scope="col" class="text-end">Actions</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var duty in Model)
+            {
+                <tr>
+                    <td>@ExamText.Duty(duty.Type)@if (ExamText.Scripts(duty.Part, duty.Section) is { Length: > 0 } scripts) {<text><br /></text><span class="small uas-muted">@scripts</span>}</td>
+                    <td class="text-break">@duty.Name<br /><span class="small uas-muted">@duty.Affiliation</span></td>
+                    <td>@DisplayText.Show(duty.AssignedAt)</td>
+                    @if (committeeId is not null)
+                    {
+                        <td class="uas-actions"><a class="btn btn-sm btn-outline-danger" asp-controller="Duties" asp-action="End" asp-route-id="@committeeId" asp-route-dutyId="@duty.Id">End<span class="visually-hidden"> the duty of @duty.Name</span></a></td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

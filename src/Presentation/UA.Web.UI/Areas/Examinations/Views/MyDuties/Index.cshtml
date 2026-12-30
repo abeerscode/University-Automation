@@ -1,0 +1,48 @@
+@model IReadOnlyList<MyExamDutyDto>
+@{
+    ViewData["Title"] = "My examination duties";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My examination duties").Under("Examinations", Url.Action("Index", "Home"))' />
+@if (Model.Count == 0)
+{
+    <div class="uas-box"><empty-list>You have no examination duty now. The chairman of an examination committee assigns them, and you get a message.</empty-list></div>
+}
+@foreach (var term in Model.GroupBy(d => (d.CalendarYear, d.TermSemesterNo)))
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">@CalendarText.Semester(term.Key.CalendarYear, term.Key.TermSemesterNo)</h2>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th scope="col">Duty</th><th scope="col">Course</th><th scope="col">Batch</th><th scope="col">Examinations</th><th scope="col">Since</th></tr></thead>
+                <tbody>
+                    @foreach (var duty in term)
+                    {
+                        <tr>
+                            <td>
+                                @if (duty.CommitteeId is null)
+                                {
+                                    @ExamText.Duty(duty.Type)
+                                }
+                                else
+                                {
+                                    <a asp-controller="Committees" asp-action="Details" asp-route-id="@duty.CommitteeId">@ExamText.Duty(duty.Type)</a>
+                                }
+                            </td>
+                            <td class="text-break">
+                                @(duty.CourseCode is null ? "All courses" : $"{duty.CourseCode}, {duty.CourseTitle}")
+                                @if (ExamText.Scripts(duty.Part, duty.Section) is { Length: > 0 } scripts)
+                                {
+                                    <br /><span class="small uas-muted">@scripts</span>
+                                }
+                            </td>
+                            <td>@duty.ProgramCode @duty.AdmissionYear</td>
+                            <td>@(duty.ExaminationsFrom is null ? "Not set" : $"{DisplayText.Show(duty.ExaminationsFrom)} to {DisplayText.Show(duty.ExaminationsTo)}")</td>
+                            <td>@DisplayText.Show(duty.AssignedAt)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,5 +1,6 @@
 using UA.Facade.DTO.Academics;
 using UA.Facade.DTO.Administration;
+using UA.Facade.DTO.Examinations;
 using UA.Facade.DTO.Finance;
 
 namespace UA.Facade.DTO.Common;
@@ -17,11 +18,14 @@ namespace UA.Facade.DTO.Common;
 /// <param name="LowAttendance">UI-29: for a mentor, the students of the section below the collegiate percentage.</param>
 /// <param name="Standings">UI-30: for a Chairman or Coordinator, the attendance of the department.</param>
 /// <param name="Registrations">UI-31: for the Registrar.</param>
+/// <param name="Examinations">UI-32: for the Controller and the examination office, the examinations that are not over.</param>
+/// <param name="ExamDuties">UI-29, UI-32: what the user sets, examines or tabulates in the latest semester, and the committees of the user.</param>
 /// <param name="ToDo">UI-26: what waits for the user; null for a user who has nothing of this kind to do.</param>
 public sealed record DashboardDto(
     AdministratorDashboardDto? Administrator, StudentCountsDto? University, StudentCountsDto? Department, DashboardToDoDto? ToDo,
     IReadOnlyList<PublishedNoticeDto> LatestNotices, StudentBoxesDto? Student = null, FinanceSummaryDto? Finance = null, RegistrationCountsDto? Registrations = null, MyDayDto? Classes = null,
-    IReadOnlyList<ClassToRecordDto>? ToRecord = null, int? LowAttendance = null, StandingCountsDto? Standings = null);
+    IReadOnlyList<ClassToRecordDto>? ToRecord = null, int? LowAttendance = null, StandingCountsDto? Standings = null, IReadOnlyList<ExamEventListItemDto>? Examinations = null,
+    IReadOnlyList<MyExamDutyDto>? ExamDuties = null);
 
 /// <summary>UI-27. CGPA and the examinations come with FR-EXM-17 and FR-EXM-05.</summary>
 /// <param name="ToPay">All open dues.</param>
@@ -29,7 +33,9 @@ public sealed record DashboardDto(
 /// <param name="RegistrationState">As on the page of the registration.</param>
 /// <param name="Attendance">The average of the present semester; null while no class counts.</param>
 /// <param name="SubmitUntil">Set while the student has to submit the registration, and can.</param>
-public sealed record StudentBoxesDto(decimal ToPay, decimal Overdue, DateOnly? PayBy, string? RegistrationState, DateOnly? SubmitUntil, decimal? Attendance = null, string? Standing = null);
+/// <param name="EnterUntil">The same for the exam entry form.</param>
+public sealed record StudentBoxesDto(decimal ToPay, decimal Overdue, DateOnly? PayBy, string? RegistrationState, DateOnly? SubmitUntil, decimal? Attendance = null, string? Standing = null,
+    DateOnly? EnterUntil = null);
 
 /// <summary>UI-31: the registrations of the current semester, by state.</summary>
 public sealed record RegistrationCountsDto(OfferingTermDto Term, IReadOnlyDictionary<string, int> Counts);
@@ -47,10 +53,12 @@ public sealed record StudentCountRowDto(int DepartmentId, string DepartmentCode,
 /// <param name="Notices">Notices that the user can decide, the oldest first; null when the user approves none.</param>
 /// <param name="RecordsWithGaps">Student records with missing data, for the office that fills them in; null for everybody else.</param>
 /// <param name="WithoutTeacher">Semesters with offerings that nobody teaches, for the department that assigns teachers; null for everybody else.</param>
+/// <param name="WithoutCommittee">Semesters with batches that have no examination committee yet, for the Chairman who records it; null for everybody else.</param>
 public sealed record DashboardToDoDto(
-    IReadOnlyList<NoticeListItemDto>? Notices, int? RecordsWithGaps, IReadOnlyList<OpenOfferingsDto>? WithoutTeacher = null, int? ExcusesToDecide = null);
+    IReadOnlyList<NoticeListItemDto>? Notices, int? RecordsWithGaps, IReadOnlyList<OpenOfferingsDto>? WithoutTeacher = null, int? ExcusesToDecide = null,
+    IReadOnlyList<OpenOfferingsDto>? WithoutCommittee = null);
 
-/// <summary>UI-30: the offerings of one semester without a teacher who is active.</summary>
+/// <summary>UI-30: the offerings of one semester without a teacher who is active, or its batches without an examination committee.</summary>
 public sealed record OpenOfferingsDto(int TermId, int CalendarYear, int SemesterNo, int Count);
 
 /// <summary>

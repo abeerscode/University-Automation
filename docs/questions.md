@@ -101,6 +101,7 @@ row in the chart and a block at the end, in the same form.
 | [Q-87](#q-87)  | Paid in time, but recorded after the last registration day   | Open                  |
 | [Q-88](#q-88)  | The late fine when the registration opened late              | Open                  |
 | [Q-89](#q-89)  | Correcting a wrong opening balance                           | Open                  |
+| [Q-90](#q-90)  | Late fine for a course added to the exam entry form           | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -2084,6 +2085,8 @@ _Write your answer here._
 
 ## Q-89
 
+Correcting a wrong opening balance (2026-12-30; FR-SEC-14, FR-FIN-11, FR-FIN-12)
+
 **Question**
 
 FR-SEC-14 imports the outstanding dues as opening balances, one due for each student. When a sum was wrong in the paper books, who corrects it, and how? FR-FIN-11 and FR-FIN-12 correct payments, but no requirement names a person who cancels a due that was imported wrongly.
@@ -2091,6 +2094,26 @@ FR-SEC-14 imports the outstanding dues as opening balances, one due for each stu
 **Claude's proposed answer**
 
 The Accountant cancels the opening balance in the ledger of the student with a reason, as long as nothing is paid for it; the entry stays in the ledger with its reversing line and is in the audit log. The right sum is then imported again. Until answered an imported due cannot be cancelled on a page
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+## Q-90
+
+Late fine for a course added to the exam entry form (2026-12-30; FR-EXM-04, FR-FIN-14, BR-33, BR-39)
+
+**Question**
+
+A student submits the exam entry form in time, and adds a retake or improvement course in the late window. Is that a late action with the late fine?
+
+A second point: a form can be submitted only when the department has named its examination committee. When the department does that too late, its students can submit only in the late window. Do they pay the late fine?
+
+**Claude's proposed answer**
+
+Yes for the first: the added course is entered late, so the form costs the late fine once, however many courses are added; taking a course off costs nothing. For the second, no late fine, because the delay is not theirs. Until answered both cost the late fine, because BR-39 knows no exception
 
 **Answer (product owner)**
 

@@ -1,0 +1,16 @@
+@model CommitteeActionViewModel
+@{
+    ViewData["Title"] = "Bring the courses up to date";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Bring the courses up to date").Under("Committee of " + ExamText.NameOf(Model.Committee!), Url.Action("Details", "Committees", new { Model.Id }))' />
+<form asp-action="Courses" asp-route-id="" method="post" class="uas-box uas-form">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <p>New courses of the semester are added. A course that is no longer offered goes, with its duties, unless a student has entered for it. A paper gets Part A and Part B when two teachers share the course.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Bring up to date</button>
+        <a class="btn btn-link" asp-controller="Committees" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>

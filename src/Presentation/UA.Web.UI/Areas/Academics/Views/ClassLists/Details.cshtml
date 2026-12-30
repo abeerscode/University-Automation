@@ -28,6 +28,7 @@
             <table class="table mb-2">
                 <thead>
                     <tr>
+                        <th scope="col">Photo</th>
                         <th scope="col">Student</th>
                         <th scope="col">Name</th>
                         <th scope="col">Registration</th>
@@ -37,6 +38,12 @@
                     @foreach (var row in Model.Students.Items)
                     {
                         <tr>
+                            <td>
+                                @if (row.HasPhoto)
+                                {
+                                    <img class="uas-photo-small" loading="lazy" src="@Url.Action("Photo", new { id = Model.OfferingId, studentId = row.StudentId })" alt="Photo of @row.Name" />
+                                }
+                            </td>
                             <td>@row.StudentId</td>
                             <td class="text-break">@row.Name</td>
                             <td><status-label state="@StatusLabels.For(row.Registration)">@row.Registration</status-label></td>

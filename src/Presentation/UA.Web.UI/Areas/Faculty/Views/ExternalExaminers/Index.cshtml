@@ -1,0 +1,54 @@
+@model ExternalExaminerListViewModel
+@{
+    ViewData["Title"] = "External examiners";
+    var result = Model.Result!;
+    var top = new PageTopViewModel("External examiners") { ButtonText = "Add an external examiner", ButtonUrl = Url.Action("FindAccount") }.Under("Faculty", Url.Action("Index", "Home"));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">People of other universities who examine scripts or sit in a committee here. They open only the work that they are assigned to.</p>
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-5">
+            <label asp-for="Text" class="form-label"></label>
+            <input asp-for="Text" type="search" class="form-control form-control-sm" />
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+    @if (result.Items.Count == 0)
+    {
+        <empty-list>No external examiner matches. Change the search, or add one.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead><tr><th scope="col">Name</th><th scope="col">University</th><th scope="col">User name</th><th scope="col" class="text-end">Duties now</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var person in result.Items)
+                    {
+                        <tr>
+                            <td class="text-break">@person.Name<br /><span class="small uas-muted">@EmployeeChoices.TextOf(EmployeeChoices.Designations, person.Designation)</span></td>
+                            <td class="text-break">@person.University<br /><span class="small uas-muted">@person.DepartmentName</span></td>
+                            <td class="text-break">
+                                @person.UserName
+                                @if (!person.CanSignIn)
+                                {
+                                    <br /><span class="small uas-muted">The account cannot be used</span>
+                                }
+                                else if (person.AccountEndsOn is not null)
+                                {
+                                    <br /><span class="small uas-muted">Until @DisplayText.Show(person.AccountEndsOn)</span>
+                                }
+                            </td>
+                            <td class="text-end">@DisplayText.Count(person.Duties)</td>
+                            <td><status-label state="@(person.IsActive ? LabelState.On : LabelState.Off)">@(person.IsActive ? "Available" : "Not available")</status-label></td>
+                            <td class="uas-actions"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@person.Id">Edit<span class="visually-hidden"> @person.Name</span></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result)" />
+</div>

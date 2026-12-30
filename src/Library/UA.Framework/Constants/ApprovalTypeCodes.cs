@@ -7,6 +7,7 @@ public static class ApprovalTypeCodes
     public const string AppointingAuthority = "AUTH";
     public const string Curriculum = "CUR";
     public const string Equivalence = "EQV";
+    public const string ExaminationCommittee = "COMM";
     public const string ExcusedAbsence = "EXA";
     public const string FeeApproval = "FEE";
     public const string FreeStudentship = "WAIV";

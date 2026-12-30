@@ -1,0 +1,49 @@
+@model GradingScaleViewModel
+@{
+    var department = Model.Department!;
+    ViewData["Title"] = "Change the grading scale";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Change the grading scale").Under("Grading scales", Url.Action("Index"))' />
+<form asp-action="Edit" asp-route-id="" method="post" class="uas-box uas-form">
+    <p>@department.DepartmentName. The change holds from @DisplayText.Show(department.ChangesFrom), the start of the next semester. Empty both fields of a grade that the scale does not have. F starts at 0 marks, and D is the pass grade.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="DepartmentId" />
+    <input type="hidden" asp-for="VersionNo" />
+    <div class="table-responsive uas-entry-table mb-3">
+        <table class="table mb-0">
+            <thead><tr><th scope="col">Grade</th><th scope="col" class="text-end">From marks</th><th scope="col" class="text-end">Points</th></tr></thead>
+            <tbody>
+                @for (var i = 0; i < Model.Grades.Count; i++)
+                {
+                    <tr>
+                        <th scope="row">@Model.Grades[i].Letter<input type="hidden" asp-for="Grades[i].Letter" /></th>
+                        <td><entry-cell name="@($"Grades[{i}].LowerBound")" value="Model.Grades[i].LowerBound" max="100" decimals="2" label="@($"Marks of {Model.Grades[i].Letter}")" /></td>
+                        <td><entry-cell name="@($"Grades[{i}].Point")" value="Model.Grades[i].Point" max="4" decimals="2" label="@($"Points of {Model.Grades[i].Letter}")" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ApprovalReference" class="form-label"></label>
+        <input asp-for="ApprovalReference" class="form-control" autocomplete="off" aria-describedby="approval-help" />
+        <span asp-validation-for="ApprovalReference" class="text-danger"></span>
+        <div id="approval-help" class="form-text">The recorded paper decision of the type Parameter change, where there is one.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/entry-table.js" asp-append-version="true"></script>
+}

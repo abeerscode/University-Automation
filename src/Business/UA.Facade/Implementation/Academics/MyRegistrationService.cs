@@ -70,7 +70,7 @@ internal sealed class MyRegistrationService(
             if (RegistrationRule.FindSubmitProblem(registration.Status, term.Phase, Name(book.FindBlocking(registration, account))) is { } problem)
                 throw Refuse(problem);
             if (term.Phase == RegistrationPhase.Late && await FineAsync(account.Student!.Section.Batch, term, cancellationToken) != shownLateFine)
-                throw Refuse("The registration is late now and costs a late fine. Look at the amount below, then submit once more.");
+                throw Refuse("The registration is late now and costs a late fine. Open the page of the registration again: it shows the amount. Then submit once more.");
             await book.SubmitAsync(registration, account, term, cancellationToken);
             state = registration.Status.ToString();
         }, cancellationToken);

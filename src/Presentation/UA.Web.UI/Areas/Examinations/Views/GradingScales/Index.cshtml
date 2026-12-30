@@ -1,0 +1,45 @@
+@model IReadOnlyList<GradingScaleDto>
+@{
+    ViewData["Title"] = "Grading scales";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Grading scales").Under("Examinations", Url.Action("Index", "Home"))' />
+<p class="uas-muted">A grade starts at its marks and ends below the next higher grade. A change holds from the next semester; earlier results keep their scale (BR-18).</p>
+@foreach (var department in Model)
+{
+    <div class="uas-box mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <h2 class="uas-box-title mb-0">@department.DepartmentName</h2>
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@department.DepartmentId">Change<span class="visually-hidden"> the scale of @department.DepartmentName</span></a>
+        </div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">From</th>
+                        <th scope="col">Grades: marks and points</th>
+                        <th scope="col">Changed by</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var version in department.Versions)
+                    {
+                        <tr>
+                            <td>@DisplayText.Show(version.EffectiveFrom)</td>
+                            <td class="text-break">@string.Join("; ", version.Grades.Select(g => $"{g.Letter} from {g.LowerBound:0.##}: {DisplayText.Gpa(g.Point)}"))</td>
+                            <td class="text-break">
+                                @version.By
+                                @if (version.Reason is not null)
+                                {
+                                    <br /><span class="small uas-muted">@version.Reason@(version.ReferenceNo is null ? "" : $" ({version.ReferenceNo})")</span>
+                                }
+                            </td>
+                            <td><status-label state="@StatusLabels.For(version.State)">@version.State</status-label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

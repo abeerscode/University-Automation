@@ -1,0 +1,70 @@
+@model ExamEventDto
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewData["Title"] = Model.Name;
+    var opensCommittees = (await AuthorizationService.AuthorizeAsync(User, Permissions.ExamCommitteeView)).Succeeded;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(Model.Name).Under("Examinations", Url.Action("Index"))' />
+<div class="uas-box mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <status-label state="@StatusLabels.For(Model.State)">@Model.State</status-label>
+        <span>@CalendarText.Semester(Model.CalendarYear, Model.SemesterNo)</span>
+    </div>
+    @if (Model.CancelledAt is not null)
+    {
+        <p>Cancelled on @DisplayText.Show(Model.CancelledAt): @Model.CancellationReason</p>
+    }
+    <dl class="row mb-0">
+        @foreach (var date in Model.Dates)
+        {
+            <dt class="col-sm-4">@CalendarText.Label(date.Type)</dt>
+            <dd class="col-sm-8">@(date.Start == date.End ? DisplayText.Show(date.Start) : $"{DisplayText.Show(date.Start)} to {DisplayText.Show(date.End)}")</dd>
+        }
+        <dt class="col-sm-4">Entry forms submitted</dt>
+        <dd class="col-sm-8">@DisplayText.Count(Model.Forms)</dd>
+    </dl>
+</div>
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Batches and their committees</h2>
+    @if (Model.Batches.Count == 0)
+    {
+        <empty-list>No batch of your departments studies in this semester.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th scope="col">Batch</th><th scope="col">Studies</th><th scope="col">Committee</th><th scope="col" class="text-end">Courses</th></tr></thead>
+                <tbody>
+                    @foreach (var batch in Model.Batches)
+                    {
+                        <tr>
+                            <td>@batch.ProgramCode @batch.AdmissionYear</td>
+                            <td>Year @batch.YearNo, Semester @batch.SemesterNo</td>
+                            <td>
+                                @if (batch.CommitteeId is null)
+                                {
+                                    <status-label state="Wait">Not formed</status-label>
+                                }
+                                else if (opensCommittees)
+                                {
+                                    <a asp-controller="Committees" asp-action="Details" asp-route-id="@batch.CommitteeId">Open the committee<span class="visually-hidden"> of @batch.ProgramCode @batch.AdmissionYear</span></a>
+                                }
+                                else
+                                {
+                                    <status-label state="On">Formed</status-label>
+                                }
+                            </td>
+                            <td class="text-end">@DisplayText.Count(batch.Courses)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+@if (Model.CanCancel)
+{
+    <a class="btn btn-outline-danger" asp-action="Cancel" asp-route-id="@Model.Id">Cancel this examination</a>
+}

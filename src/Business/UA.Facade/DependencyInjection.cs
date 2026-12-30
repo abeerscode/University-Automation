@@ -52,6 +52,18 @@ public static class DependencyInjection
         services.AddScoped<IAttendanceScaleService, AttendanceScaleService>();
         services.AddScoped<IApprovalUses, AcademicsApprovalUses>();
         services.AddScoped<IMarkSchemeService, MarkSchemeService>();
+        services.AddScoped<IGradingScaleService, GradingScaleService>();
+        services.AddScoped<ExamPeople>();
+        services.AddScoped<ExamCourseBook>();
+        services.AddScoped<ExamCommitteeBook>();
+        services.AddScoped<IExamEventService, ExamEventService>();
+        services.AddScoped<IExamCommitteeService, ExamCommitteeService>();
+        services.AddScoped<IExamDutyService, ExamDutyService>();
+        services.AddScoped<ExamEntryBook>();
+        services.AddScoped<IMyExamEntryService, MyExamEntryService>();
+        services.AddScoped<IExamEntryService, ExamEntryService>();
+        services.AddScoped<IExamEntryOpeningService, ExamEntryOpeningService>();
+        services.AddScoped<IApprovalUses, ExaminationsApprovalUses>();
         services.AddScoped<IImportHandler, CurriculumImport>();
         services.AddScoped<IImportHandler, BatchImport>();
         services.AddScoped<IImportHandler, SectionImport>();
@@ -69,6 +81,7 @@ public static class DependencyInjection
         services.AddScoped<RoutineHandover>();
         services.AddScoped<IOfferingTeacherService, OfferingTeacherService>();
         services.AddScoped<IMentorService, MentorService>();
+        services.AddScoped<IExternalExaminerService, ExternalExaminerService>();
         services.AddScoped<ITeachingLoadService, TeachingLoadService>();
         services.AddScoped<AssignedRoles>();
         services.AddScoped<LedgerBook>();

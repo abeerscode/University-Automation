@@ -1,0 +1,23 @@
+@model CancelExamViewModel
+@{
+    ViewData["Title"] = "Cancel an examination";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Cancel an examination").Under("Examinations", Url.Action("Index")).Under(Model.Exam!.Name, Url.Action("Details", new { Model.Id }))' />
+<form asp-action="Cancel" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="@($"{Model.Exam!.Name} was created by mistake. The duties of its setters and examiners end, and no student can enter for it. The committees stay.")" button="Cancel the examination" cancel-url="@Url.Action("Details", new { Model.Id })">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

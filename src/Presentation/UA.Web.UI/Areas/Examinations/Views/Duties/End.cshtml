@@ -1,0 +1,26 @@
+@model EndDutyViewModel
+@{
+    ViewData["Title"] = "End a duty";
+    var duty = Model.Duty!;
+    var what = $"{ExamText.Duty(duty.Type).ToLowerInvariant()}{(Model.Course is null ? "" : $" of {Model.Course.CourseCode}")}{(ExamText.Scripts(duty.Part, duty.Section) is { Length: > 0 } scripts ? $" ({scripts})" : "")}";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("End a duty").Under("Committee of " + ExamText.NameOf(Model.Committee!), Url.Action("Details", "Committees", new { Model.Id }))' />
+<form asp-action="End" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="DutyId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="@($"{duty.Name} is no longer {what} and no longer opens this work. The duty stays in the history. Then assign somebody else.")" button="End the duty" cancel-url="@Url.Action("Details", "Committees", new { Model.Id })">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

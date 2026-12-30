@@ -3,6 +3,7 @@ using NSubstitute.ExceptionExtensions;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
+using UA.Entities.Faculty;
 using UA.Entities.Administration.Enums;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Implementation.Administration;
@@ -33,6 +34,7 @@ public class ActingAppointmentServiceTests
         Id = 5, Code = Roles.DepartmentChairman, Name = "Department Chairman", ScopeType = RoleScopeType.Department, CanBeActing = true
     };
     private readonly List<ActingAppointment> _appointments = [];
+    private readonly List<ExternalExaminer> _externals = [];
     private readonly ActingAppointmentService _service;
 
     public ActingAppointmentServiceTests()
@@ -43,7 +45,7 @@ public class ActingAppointmentServiceTests
         _service = new ActingAppointmentService(_appointments.AsRepository(), new List<UserAccount> { _account }.AsRepository(),
             new List<Role> { _chairman }.AsRepository(),
             new List<Department> { new() { Id = 2, IsActive = true }, new() { Id = 3, IsActive = false } }.AsRepository(),
-            _approvals, _unitOfWork, _access, _user, _clock);
+            _externals.AsRepository(), _approvals, _unitOfWork, _access, _user, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -60,6 +62,17 @@ public class ActingAppointmentServiceTests
         };
         _appointments.Add(appointment);
         return appointment;
+    }
+
+    [Fact]
+    public async Task FRFAC06_An_external_examiner_gets_no_acting_appointment()
+    {
+        _externals.Add(new ExternalExaminer { UserAccountId = 7 });
+
+        var refused = await Assert.ThrowsAsync<BusinessRuleException>(() => _service.RecordAsync(Request(), Token));
+
+        Assert.Equal("FR-FAC-06", refused.RuleId);
+        Assert.Empty(_appointments);
     }
 
     [Fact]

@@ -15,6 +15,7 @@ using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Faculty;
 using UA.Facade.Rules.Academics;
+using UA.Facade.Rules.Examinations;
 using UA.Facade.Rules.Faculty;
 using UA.Framework.Common;
 using UA.Framework.Constants;
@@ -134,20 +135,10 @@ internal sealed class TeachingLoadService(
         return
         [
             .. seats.Select(s => new Duty(s.FacultyId, s.DepartmentId, s.MemberRole == CommitteeRole.Chairman ? "Committee chairman" : "Committee member")),
-            .. given.Select(d => new Duty(d.FacultyId, d.DepartmentId, NameOf(d.DutyType))),
+            .. given.Select(d => new Duty(d.FacultyId, d.DepartmentId, ExamDutyText.NameOf(d.DutyType))),
             .. watched.Select(w => new Duty(w.FacultyId, w.DepartmentId, "Invigilator"))
         ];
     }
-
-    private static string NameOf(ExamDutyType type) => type switch
-    {
-        ExamDutyType.QuestionSetter => "Question setter",
-        ExamDutyType.FirstExaminer => "First examiner",
-        ExamDutyType.SecondExaminer => "Second examiner",
-        ExamDutyType.ThirdExaminer => "Third examiner",
-        ExamDutyType.VivaExaminer => "Viva examiner",
-        _ => type.ToString()
-    };
 
     /// <summary>An assignment without credits: handed over before the semester ended, or taken over after it to complete the marks.</summary>
     private static string Handed(Taught row) => string.Create(CultureInfo.InvariantCulture, $"{row.CourseCode}, {row.Program} {row.AdmissionYear} {row.Section}, ")

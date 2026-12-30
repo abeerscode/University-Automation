@@ -1,0 +1,47 @@
+@model ReplaceMemberViewModel
+@{
+    ViewData["Title"] = "Replace a member";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Replace a member").Under("Examination committees", Url.Action("Index", new { Model.Committee!.TermId })).Under(ExamText.NameOf(Model.Committee), Url.Action("Details", new { Model.Id }))' />
+<form asp-action="Replace" asp-route-id="" method="post" class="uas-box uas-form">
+    <p><strong>@Model.Member!.Name</strong> leaves the seat of the @ExamText.Seat(Model.Member.Role).ToLowerInvariant(), and another person takes it. A member who is a close relative of an examinee has to be replaced (BR-30). Duties as an examiner stay until the chairman of the committee ends them.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="MemberId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="Cause" class="form-label"></label>
+        <select asp-for="Cause" asp-items="ExamText.Causes" class="form-select"><option value="">Choose the cause</option></select>
+        <span asp-validation-for="Cause" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Person" class="form-label"></label>
+        <select asp-for="Person" asp-items="ExamText.People(Model.People)" class="form-select"><option value="">Choose a person</option></select>
+        <span asp-validation-for="Person" class="text-danger"></span>
+        @if (Model.People.Count == 0)
+        {
+            <div class="form-text">Nobody outside the committee has the rank for this seat. Replace a member who has it first; that person is then offered here.</div>
+        }
+    </div>
+    <div class="mb-3">
+        <label asp-for="ApprovalReference" class="form-label"></label>
+        <input asp-for="ApprovalReference" class="form-control" autocomplete="off" aria-describedby="approval-help" />
+        <span asp-validation-for="ApprovalReference" class="text-danger"></span>
+        <div id="approval-help" class="form-text">The decision of the Academic Committee that names the new member, with the type Examination Committee.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Replace the member</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

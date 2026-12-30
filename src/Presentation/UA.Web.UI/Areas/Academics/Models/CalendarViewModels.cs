@@ -24,6 +24,8 @@ public static class CalendarText
         "ResultDue" => "Results due",
         "SemesterFeeDue" => "Semester fee due",
         "ExaminationFeeDue" => "Examination fee due",
+        "SpecialExamEntryForm" => "Entry form of the special examination (optional)",
+        "SpecialExamination" => "Special examination (optional)",
         _ => type
     };
 
@@ -38,6 +40,8 @@ public static class CalendarText
         "PreparatoryLeave" => "Between the end of teaching and the examinations.",
         "ExaminationPeriod" => "The semester-final examinations.",
         "MakeUpDays" => "After the examinations, for papers that clash (BR-34). Weekends and holidays do not count.",
+        "SpecialExamEntryForm" => "Only when a batch finishes in this semester and a special examination is held (BR-21). It may lie in the next semester.",
+        "SpecialExamination" => "The days of that examination, within 3 months of the result. They may lie in the next semester.",
         "ResultDue" => "The last day to submit the results. It may lie in the next semester (BR-32).",
         _ => ""
     };

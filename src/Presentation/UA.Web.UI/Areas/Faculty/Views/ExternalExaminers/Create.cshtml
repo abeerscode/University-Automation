@@ -1,0 +1,22 @@
+@model ExternalExaminerViewModel
+@{
+    ViewData["Title"] = "Add an external examiner";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Add an external examiner").Under("External examiners", Url.Action("Index"))' />
+<form asp-action="Create" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="AccountId" />
+    <input type="hidden" asp-for="UserName" />
+    <p>Account: <strong class="text-break">@Model.UserName</strong></p>
+    <partial name="_Fields" model="Model" />
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Add the external examiner</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

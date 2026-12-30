@@ -1,0 +1,45 @@
+@model ExternalAccountViewModel
+@{
+    ViewData["Title"] = "Add an external examiner";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Add an external examiner").Under("External examiners", Url.Action("Index"))' />
+<div class="uas-box">
+    <p>First choose the account of the person. The System Administrator makes it without a role, with the email of the person.</p>
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-5">
+            <label asp-for="Text" class="form-label"></label>
+            <input asp-for="Text" type="search" class="form-control form-control-sm" />
+        </div>
+        <div class="col-12 col-md-auto">
+            <button type="submit" class="btn btn-sm btn-primary">Search</button>
+            <a class="btn btn-sm btn-link" asp-action="FindAccount">Clear</a>
+        </div>
+    </form>
+    @if (string.IsNullOrWhiteSpace(Model.Text))
+    {
+        <empty-list>Enter a part of the name or user name, then search.</empty-list>
+    }
+    else if (Model.Accounts.Count == 0)
+    {
+        <empty-list>No free account matches. Try another part of the name, or ask the System Administrator to make the account.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead><tr><th scope="col">Name</th><th scope="col">User name</th></tr></thead>
+                <tbody>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <tr>
+                            <td class="text-break"><a asp-action="Create" asp-route-accountId="@account.Id">@account.DisplayName</a></td>
+                            <td class="text-break">@account.UserName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="uas-muted small mb-0">Only accounts without a profile and without a role are listed, at most 20. Enter more of the name when the person is missing.</p>
+    }
+</div>
