@@ -97,6 +97,11 @@ public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomation
     public DbSet<Staff> Staff => Set<Staff>();
     public DbSet<ExternalExaminer> ExternalExaminers => Set<ExternalExaminer>();
 
+    // FAC2
+    public DbSet<OfferingTeacher> OfferingTeachers => Set<OfferingTeacher>();
+    public DbSet<OfferingTeacherDuty> OfferingTeacherDuties => Set<OfferingTeacherDuty>();
+    public DbSet<MentorAssignment> MentorAssignments => Set<MentorAssignment>();
+
     // STU1
     public DbSet<Student> Students => Set<Student>();
     public DbSet<StudentStatusHistory> StudentStatusHistories => Set<StudentStatusHistory>();

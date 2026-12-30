@@ -3,7 +3,7 @@ using RoleCodes = UA.Framework.Security.Roles;
 
 namespace UA.DataAccess.Data.Seed;
 
-/// <summary>Reference rows of FAC1. IDs follow the position in the lists: add new rows at the end and never reorder.</summary>
+/// <summary>Reference rows of FAC1 and FAC2. IDs follow the position in the lists: add new rows at the end and never reorder.</summary>
 internal static class FacultySeed
 {
     /// <summary>The offices that Sections 2.3 and 3 name (FAC1, open point 2).</summary>
@@ -17,7 +17,7 @@ internal static class FacultySeed
         ("IT", "IT Office")
     ];
 
-    /// <summary>FAC1, "Permissions". IDs from 201.</summary>
+    /// <summary>"Permissions" of FAC1 and FAC2. IDs from 201.</summary>
     private static readonly (string Code, string Name, string[] Roles)[] PermissionRows =
     [
         (PermissionCodes.ProfileView, "See faculty, staff and external examiner profiles",
@@ -28,7 +28,15 @@ internal static class FacultySeed
         (PermissionCodes.FacultyManage, "Keep faculty profiles", [RoleCodes.Registrar, RoleCodes.DepartmentCoordinator]),
         (PermissionCodes.StaffManage, "Keep staff profiles", [RoleCodes.Registrar]),
         (PermissionCodes.OfficeManage, "Keep the list of offices", [RoleCodes.Registrar]),
-        (PermissionCodes.ExternalManage, "Keep external examiners", [RoleCodes.ControllerOfExaminations, RoleCodes.ExamOfficeStaff])
+        (PermissionCodes.ExternalManage, "Keep external examiners", [RoleCodes.ControllerOfExaminations, RoleCodes.ExamOfficeStaff]),
+
+        // FAC2
+        (PermissionCodes.OfferingTeacherManage, "Assign teachers to offerings", [RoleCodes.DepartmentCoordinator, RoleCodes.DepartmentChairman]),
+        (PermissionCodes.MentorManage, "Assign mentors to sections", [RoleCodes.DepartmentCoordinator, RoleCodes.DepartmentChairman]),
+        (PermissionCodes.OwnOfferingView, "See the own offerings and class lists", [RoleCodes.Teacher]),
+        (PermissionCodes.OwnSectionView, "See the section that one mentors", [RoleCodes.Mentor]),
+        (PermissionCodes.LoadView, "See the teaching load", [RoleCodes.Registrar, RoleCodes.DepartmentChairman, RoleCodes.DepartmentCoordinator]),
+        (PermissionCodes.LoadExport, "Export the teaching load", [RoleCodes.Registrar, RoleCodes.DepartmentChairman])
     ];
 
     private const int FirstPermissionId = 201;
@@ -47,7 +55,7 @@ internal static class FacultySeed
         Id = FirstPermissionId + index,
         row.Code,
         row.Name,
-        IsExport = false,
+        IsExport = row.Code.EndsWith(".Export", StringComparison.Ordinal),
         SeedDefaults.CreatedAt
     }).ToArray();
 

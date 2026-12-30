@@ -62,6 +62,14 @@ public static class Permissions
     public const string OfficeManage = "FAC.Office.Manage";
     public const string ExternalManage = "FAC.External.Manage";
 
+    // FAC2
+    public const string OfferingTeacherManage = "FAC.OfferingTeacher.Manage";
+    public const string MentorManage = "FAC.Mentor.Manage";
+    public const string OwnOfferingView = "FAC.OwnOffering.View";
+    public const string OwnSectionView = "FAC.OwnSection.View";
+    public const string LoadView = "FAC.Load.View";
+    public const string LoadExport = "FAC.Load.Export";
+
     // STU1
     public const string StudentView = "STU.Student.View";
     public const string StudentPersonalDataView = "STU.PersonalData.View";
@@ -82,6 +90,7 @@ public static class Permissions
         AttendanceRecord, AttendanceCorrect, AttendanceView, AttendanceExport, ExcusedAbsenceRequest, ExcusedAbsenceApprove,
         AttendanceScaleManage,
         ProfileView, FacultyManage, StaffManage, OfficeManage, ExternalManage,
+        OfferingTeacherManage, MentorManage, OwnOfferingView, OwnSectionView, LoadView, LoadExport,
         StudentView, StudentPersonalDataView, StudentExport, StudentEdit, StudentIdentityNumberView, StudentStatusChange,
         StudentSectionChange
     ];

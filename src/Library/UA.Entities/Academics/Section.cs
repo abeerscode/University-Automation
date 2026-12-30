@@ -1,3 +1,4 @@
+using UA.Entities.Faculty;
 using UA.Entities.Administration;
 using UA.Entities.Common;
 
@@ -23,4 +24,7 @@ public class Section : AuditableEntity
     public int? ImportBatchId { get; set; }
 
     public ImportBatch? ImportBatch { get; set; }
+
+    /// <summary>FAC2: the mentors, one at a time; the current one has no EndedAt.</summary>
+    public ICollection<MentorAssignment> Mentors { get; } = [];
 }

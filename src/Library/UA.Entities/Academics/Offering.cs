@@ -1,3 +1,4 @@
+using UA.Entities.Faculty;
 using UA.Entities.Academics.Enums;
 using UA.Entities.Common;
 using UA.Entities.Examinations;
@@ -27,4 +28,7 @@ public class Offering : AuditableEntity
     public OfferingStatus Status { get; set; } = OfferingStatus.Active;
 
     public string? CancellationReason { get; set; }
+
+    /// <summary>FAC2: everybody who teaches or taught it; the current ones have no EndedAt.</summary>
+    public ICollection<OfferingTeacher> Teachers { get; } = [];
 }

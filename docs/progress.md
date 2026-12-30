@@ -2,13 +2,13 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**██████░░░░░░░░░░░░░░ 31% done** (56 of 180 items, 14 blocked)
+**██████░░░░░░░░░░░░░░ 31% done** (57 of 180 items, 14 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 84% | 37 of 44 | 4 |
-| Release 2: Academics and fees | ███░░░░░░░░░░░░░░░░░ 18% | 9 of 48 | 0 |
+| Release 2: Academics and fees | ████░░░░░░░░░░░░░░░░ 20% | 10 of 48 | 0 |
 | Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 2% | 1 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
@@ -136,7 +136,7 @@
 
 ### Faculty and Staff: assignments — `docs/requirements/06-faculty-staff.md`
 
-- [ ] **SCHEMA FAC2** Design the tables for offering teachers, mentors in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC2` in `docs/database/approvals.md` (design ready, waiting for approval)
+- [x] **SCHEMA FAC2** Design the tables for offering teachers, mentors in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC2` in `docs/database/approvals.md` (migrations `FAC2_TeachersMentors`, `FAC2_KeyName`; new tests owed until 50%)
 - [ ] **FR-FAC-05** (M) The department shall assign one or more teachers to each offering, including teachers of other…
 - [ ] **FR-FAC-06** (M) Record external examiners and external committee members from other universities, with limited…
 - [ ] **FR-FAC-07** (M) The faculty portal shall show assigned offerings, class lists (regular students only), personal…

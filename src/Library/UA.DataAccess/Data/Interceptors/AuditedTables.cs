@@ -137,6 +137,11 @@ internal static class AuditedTables
         [typeof(Staff)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(Staff.EmployeeId)] },
         [typeof(ExternalExaminer)] = new(ModuleCodes.Faculty),
 
+        // FAC2, "Audit log"
+        [typeof(OfferingTeacher)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(OfferingTeacher.OfferingId), nameof(OfferingTeacher.FacultyId)] },
+        [typeof(OfferingTeacherDuty)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(OfferingTeacherDuty.OfferingTeacherId), nameof(OfferingTeacherDuty.ComponentType)] },
+        [typeof(MentorAssignment)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(MentorAssignment.SectionId), nameof(MentorAssignment.FacultyId)] },
+
         // STU1, "Audit log": the old and new values are logged, except the encrypted identity number.
         [typeof(Student)] = new(ModuleCodes.Students) { WithoutValue = [nameof(Student.IdentityNumberCiphertext)] },
         [typeof(StudentStatusHistory)] = new(ModuleCodes.Students) { AlwaysLogged = [nameof(StudentStatusHistory.StudentId)] },

@@ -261,9 +261,9 @@ Approving FAC1 accepts the proposed answers below, unless you write otherwise in
 7. **Changing one's own email or phone.** Today a teacher asks the System Administrator. Proposed: keep it so. Letting people do
    it themselves, confirmed by a code to the old and the new address, can come later without a table change.
 
-## FAC2: teachers of an offering and mentors (Draft)
+## FAC2: teachers of an offering and mentors
 
-- Status: Draft, waiting for approval in `../approvals.md`
+- Status: Approved on 2026-12-30; built by the migrations `FAC2_TeachersMentors` and `FAC2_KeyName` (the approved name of one key)
 - Requirements covered: FR-FAC-05, FR-FAC-07 to FR-FAC-11, the assigned offerings and the account expiry of FR-FAC-02, BR-10, BR-31
   (the two parts of a paper), BR-41, BR-42, SR-04, SR-12, SR-25; UR-15, UR-18, UR-19, UI-29, UI-30
 - Depends on approved keys: SEC1, ACA1, FAC1. Not on STU1: the class lists read the students of STU1 and ACA2 later
