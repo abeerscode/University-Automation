@@ -57,16 +57,16 @@ internal sealed class FinanceReportService(
     {
         var scope = await access.RequireAsync(Permissions.DueView, cancellationToken);
         var all = await FindDuesAsync(request, scope, cancellationToken);
-        var page = ListPaging.PageFor(request.PageNumber, all.Count);
-        return new DuesReportDto(
-            all.Sum(s => s.Student.ToPay), all.Sum(s => s.Student.Overdue), all.Count(s => s.Student.Overdue > 0),
-            [
-                .. all.GroupBy(s => (s.DepartmentId, s.Student.ProgramCode, s.Student.AdmissionYear, s.Student.SectionName))
-                    .OrderBy(g => g.Key.ProgramCode, StringComparer.Ordinal).ThenByDescending(g => g.Key.AdmissionYear).ThenBy(g => g.Key.SectionName, StringComparer.Ordinal)
-                    .Select(g => new SectionDuesDto(g.Key.DepartmentId, g.Key.ProgramCode, g.Key.AdmissionYear, g.Key.SectionName, g.Count(), g.Count(s => s.Student.Overdue > 0),
-                        g.Sum(s => s.Student.ToPay), g.Sum(s => s.Student.Overdue)))
-            ],
-            new PagedResult<StudentDuesDto>([.. all.Skip((page - 1) * ListPaging.PageSize).Take(ListPaging.PageSize).Select(s => s.Student)], page, ListPaging.PageSize, all.Count),
+        var departments = (await reference.GetDepartmentsAsync(cancellationToken)).Where(d => scope.Covers(d.Id)).Select(d => new OptionDto(d.Id, $"{d.Code}: {d.Name}"));
+        List<SectionDuesDto>? sections = !request.BySection ? null :
+        [
+            .. all.GroupBy(s => (s.DepartmentId, s.Student.ProgramCode, s.Student.AdmissionYear, s.Student.SectionName))
+                .OrderBy(g => g.Key.ProgramCode, StringComparer.Ordinal).ThenByDescending(g => g.Key.AdmissionYear).ThenBy(g => g.Key.SectionName, StringComparer.Ordinal)
+                .Select(g => new SectionDuesDto(g.Key.DepartmentId, g.Key.ProgramCode, g.Key.AdmissionYear, g.Key.SectionName, g.Count(), g.Count(s => s.Student.Overdue > 0),
+                    g.Sum(s => s.Student.ToPay), g.Sum(s => s.Student.Overdue)))
+        ];
+        return new DuesReportDto(all.Sum(s => s.Student.ToPay), all.Sum(s => s.Student.Overdue), all.Count(s => s.Student.Overdue > 0), [.. departments],
+            sections is null ? null : ToPage(sections, request.PageNumber), sections is null ? ToPage([.. all.Select(s => s.Student)], request.PageNumber) : null,
             (await access.FindScopeAsync(Permissions.LedgerView, cancellationToken)).IsUniversityWide, await ReachesAsync(Permissions.DueExport, cancellationToken));
     }
 
@@ -162,17 +162,25 @@ internal sealed class FinanceReportService(
 
     public async Task<FinanceSummaryDto?> FindSummaryAsync(CancellationToken cancellationToken = default)
     {
-        if (!currentUser.IsInRole(Roles.Accountant) || !(await access.FindScopeAsync(Permissions.FinanceReportView, Roles.Accountant, cancellationToken)).IsUniversityWide)
+        if (!currentUser.IsInRole(Roles.Accountant) || !await MayAsync(Permissions.DashboardView) || !await MayAsync(Permissions.FinanceReportView))
             return null;
         var today = clock.Today;
         var start = AcademicCalendarRule.Semester(today.Year, today.Month <= 6 ? 1 : 2).Start;
         var semester = await CollectAsync(new CollectionRequest(start, today, null, ByDepartment), cancellationToken);
-        var open = (await OpenDues().ToListAsync(cancellationToken)).Select(d => LedgerView.ToDto(d, today)).ToList();
+        var open = await MayAsync(Permissions.DueView) ? (await OpenDues().ToListAsync(cancellationToken)).Select(d => LedgerView.ToDto(d, today)).ToList() : null;
         return new FinanceSummaryDto(
             await payments.Query().Where(p => p.PaidOn == today && p.ReversedAt == null).SumAsync(p => p.Amount, cancellationToken), semester.Total,
-            open.Sum(d => d.ToPay), open.Where(d => d.IsOverdue).Sum(d => d.ToPay),
-            await attempts.Query().CountAsync(a => a.ResolvedAt == null && (a.Status == GatewayPaymentStatus.Mismatch || a.Status == GatewayPaymentStatus.Unconfirmed), cancellationToken),
-            await refunds.Query().CountAsync(r => r.Status == RefundStatus.RefundPending, cancellationToken), start, semester.Rows);
+            open?.Sum(d => d.ToPay), open?.Where(d => d.IsOverdue).Sum(d => d.ToPay),
+            !await MayAsync(Permissions.GatewayReconcile) ? null : await attempts.Query().CountAsync(a => a.ResolvedAt == null && (a.Status == GatewayPaymentStatus.Mismatch || a.Status == GatewayPaymentStatus.Unconfirmed), cancellationToken),
+            !await MayAsync(Permissions.RefundManage) ? null : await refunds.Query().CountAsync(r => r.Status == RefundStatus.RefundPending, cancellationToken), start, semester.Rows);
+
+        async Task<bool> MayAsync(string permission) => (await access.FindScopeAsync(permission, Roles.Accountant, cancellationToken)).IsUniversityWide;
+    }
+
+    private static PagedResult<T> ToPage<T>(IReadOnlyList<T> all, int pageNumber)
+    {
+        var page = ListPaging.PageFor(pageNumber, all.Count);
+        return new PagedResult<T>([.. all.Skip((page - 1) * ListPaging.PageSize).Take(ListPaging.PageSize)], page, ListPaging.PageSize, all.Count);
     }
 
     private async Task<CollectionReportDto> CollectAsync(CollectionRequest request, CancellationToken cancellationToken)

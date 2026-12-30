@@ -1,9 +1,10 @@
 @model DuesViewModel
-@inject IReferenceDataService Reference
 @{
     ViewData["Title"] = "Dues and defaulters";
     var found = Model.Result!;
-    var departments = (await Reference.GetDepartmentsAsync(Context.RequestAborted)).Select(d => new SelectListItem($"{d.Code}: {d.Name}", d.Id.ToString(CultureInfo.InvariantCulture)));
+    var departments = found.Departments.Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)));
+    var isFiltered = Model.OnlyOverdue || Model.DepartmentId is not null || Model.AdmissionYear is not null || !string.IsNullOrWhiteSpace(Model.Section) || !string.IsNullOrWhiteSpace(Model.Text);
+    var isEmpty = (found.Students?.TotalCount ?? found.Sections!.TotalCount) == 0;
     var export = new ExportButtonsViewModel("Export", new Dictionary<string, string?>
     {
         ["departmentId"] = Model.DepartmentId?.ToString(CultureInfo.InvariantCulture), ["admissionYear"] = Model.AdmissionYear?.ToString(CultureInfo.InvariantCulture),
@@ -22,7 +23,7 @@
     <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
         <div class="col-12 col-md-3">
             <label asp-for="DepartmentId" class="form-label"></label>
-            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All departments</option></select>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">@(found.Departments.Count == 1 ? "My department" : "All departments")</option></select>
         </div>
         <div class="col-6 col-md-1">
             <label asp-for="AdmissionYear" class="form-label"></label>
@@ -32,9 +33,13 @@
             <label asp-for="Section" class="form-label"></label>
             <input asp-for="Section" class="form-control form-control-sm" maxlength="5" />
         </div>
-        <div class="col-12 col-md-3">
+        <div class="col-6 col-md-2">
             <label asp-for="Text" class="form-label"></label>
             <input asp-for="Text" type="search" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label asp-for="By" class="form-label"></label>
+            <select asp-for="By" class="form-select form-select-sm"><option value="Student">Student</option><option value="Section">Section</option></select>
         </div>
         <div class="col-12 col-md-auto">
             <div class="form-check">
@@ -44,15 +49,15 @@
         </div>
         <partial name="_FilterButtons" />
     </form>
-    @if (found.CanExport && found.Students.Items.Count > 0)
+    @if (found.CanExport && !isEmpty)
     {
         <partial name="_ExportButtons" model="export" />
     }
-    @if (found.Students.Items.Count == 0)
+    @if (isEmpty)
     {
-        <empty-list>Nobody owes anything here.</empty-list>
+        <empty-list>@(isFiltered ? "No open due matches. Change the filters." : "Nobody owes anything now. New dues come with the next registration.")</empty-list>
     }
-    else
+    else if (found.Students is { } students)
     {
         <div class="table-responsive">
             <table class="table mb-2">
@@ -67,7 +72,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var row in found.Students.Items)
+                    @foreach (var row in students.Items)
                     {
                         <tr>
                             <td class="text-break">
@@ -97,15 +102,12 @@
                 </tbody>
             </table>
         </div>
+            <partial name="_Pager" model="PagerViewModel.For(students)" />
     }
-    <partial name="_Pager" model="PagerViewModel.For(found.Students)" />
-</div>
-@if (found.Sections.Count > 0)
-{
-    <div class="uas-box">
-        <h2 class="uas-box-title">By section</h2>
+    else
+    {
         <div class="table-responsive">
-            <table class="table table-sm mb-0">
+            <table class="table mb-2">
                 <thead>
                     <tr>
                         <th scope="col">Section</th>
@@ -116,7 +118,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var row in found.Sections)
+                    @foreach (var row in found.Sections!.Items)
                     {
                         <tr>
                             <td><a href="@Url.Action("Index", new { row.DepartmentId, row.AdmissionYear, Section = row.SectionName, OnlyOverdue = Model.OnlyOverdue ? true : (bool?)null })">@row.ProgramCode @row.AdmissionYear @row.SectionName</a></td>
@@ -129,5 +131,6 @@
                 </tbody>
             </table>
         </div>
-    </div>
-}
+        <partial name="_Pager" model="PagerViewModel.For(found.Sections!)" />
+    }
+</div>

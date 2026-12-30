@@ -2,13 +2,13 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**████████░░░░░░░░░░░░ 41% done** (75 of 180 items, 14 blocked)
+**████████░░░░░░░░░░░░ 42% done** (76 of 180 items, 14 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 84% | 37 of 44 | 4 |
-| Release 2: Academics and fees | ███████████░░░░░░░░░ 56% | 27 of 48 | 0 |
+| Release 2: Academics and fees | ███████████░░░░░░░░░ 58% | 28 of 48 | 0 |
 | Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 4% | 2 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
@@ -165,7 +165,7 @@
 - [x] **FR-FIN-12** (M) When money must be returned, the Accountant shall record a reversing entry and a refund with… (new tests owed until 50%)
 - [x] **FR-FIN-13** (M) Provide a gateway reconciliation report comparing gateway settlements with recorded payments,… (new tests owed until 50%)
 - [ ] **FR-FIN-14** (M) Apply the late fine once per late action, from the calendar dates (BR-39) (part done: the late registration is built; the late exam entry form comes with FR-EXM-04)
-- [ ] **FR-FIN-16** (M) Provide the finance reports of Section 12
+- [x] **FR-FIN-16** (M) Provide the finance reports of Section 12 (new tests owed until 50%)
 - [x] **FR-FIN-17** (M) The payment gateway’s service charge, if any, is paid by the payer (new tests owed until 50%)
 
 *Should / Could items, after the Musts above:*

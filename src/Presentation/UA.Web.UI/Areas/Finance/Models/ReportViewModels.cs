@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using UA.Facade.DTO.Finance;
+using UA.Framework.Common;
 
 namespace UA.Web.UI.Areas.Finance.Models;
 
@@ -18,6 +19,11 @@ public sealed class CollectionViewModel
 
     [Display(Name = "One line per")]
     public string? GroupBy { get; set; }
+
+    public int Page { get; set; } = 1;
+
+    [BindNever]
+    public PagedResult<CollectionRowDto>? Rows { get; set; }
 
     /// <summary>Null when the days cannot be used.</summary>
     [BindNever]
@@ -46,6 +52,9 @@ public sealed class DuesViewModel
     [Display(Name = "Student ID or name")]
     public string? Text { get; set; }
 
+    [Display(Name = "One line per")]
+    public string? By { get; set; }
+
     [Display(Name = "Only overdue")]
     public bool OnlyOverdue { get; set; }
 
@@ -54,7 +63,7 @@ public sealed class DuesViewModel
     [BindNever]
     public DuesReportDto? Result { get; set; }
 
-    public DuesRequest ToRequest() => new(DepartmentId, AdmissionYear, Section, OnlyOverdue, Text, Page);
+    public DuesRequest ToRequest() => new(DepartmentId, AdmissionYear, Section, OnlyOverdue, Text, Page, By == "Section");
 }
 
 public sealed class WaiverListViewModel

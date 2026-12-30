@@ -24,7 +24,8 @@ public sealed record CollectionReportDto(
 
 /// <param name="Section">The name of the section.</param>
 /// <param name="OnlyOverdue">Only the defaulters.</param>
-public sealed record DuesRequest(int? DepartmentId, int? AdmissionYear, string? Section, bool OnlyOverdue, string? Text = null, int PageNumber = 1);
+/// <param name="BySection">One line per section instead of one per student.</param>
+public sealed record DuesRequest(int? DepartmentId, int? AdmissionYear, string? Section, bool OnlyOverdue, string? Text = null, int PageNumber = 1, bool BySection = false);
 
 /// <param name="Dues">What is owed for, the oldest first.</param>
 /// <param name="OldestDueDate">Of the open dues.</param>
@@ -34,10 +35,13 @@ public sealed record StudentDuesDto(
 /// <summary>One section with open dues.</summary>
 public sealed record SectionDuesDto(int DepartmentId, string ProgramCode, int AdmissionYear, string SectionName, int Students, int Defaulters, decimal ToPay, decimal Overdue);
 
-/// <param name="Sections">With the filters of department, batch and section.</param>
+/// <param name="Departments">Those that the user may see.</param>
+/// <param name="Sections">Null when the report has one line per student.</param>
+/// <param name="Students">Null when the report has one line per section.</param>
 /// <param name="MayOpenLedger">The names link to the ledger. A Chairman sees no payments.</param>
 public sealed record DuesReportDto(
-    decimal ToPay, decimal Overdue, int Defaulters, IReadOnlyList<SectionDuesDto> Sections, PagedResult<StudentDuesDto> Students, bool MayOpenLedger, bool CanExport);
+    decimal ToPay, decimal Overdue, int Defaulters, IReadOnlyList<OptionDto> Departments, PagedResult<SectionDuesDto>? Sections, PagedResult<StudentDuesDto>? Students, bool MayOpenLedger,
+    bool CanExport);
 
 /// <param name="Amount">Null while the semester fee is not charged yet.</param>
 public sealed record WaiverRowDto(
@@ -47,10 +51,10 @@ public sealed record WaiverRowDto(
 public sealed record WaiverReportDto(
     IReadOnlyList<OfferingTermDto> Terms, OfferingTermDto? Term, decimal InForce, PagedResult<WaiverRowDto> Waivers, bool MayOpenLedger, bool CanExport);
 
-/// <summary>UI-33: for the dashboard of the Accountant.</summary>
+/// <summary>UI-33: for the dashboard of the Accountant. A value is null when the matrix closes the page it comes from.</summary>
 /// <param name="ToCheck">Online payments that wait for the Accountant.</param>
 /// <param name="RefundsPending">Refunds whose transfer is still to be made.</param>
 /// <param name="Departments">The collection of this semester.</param>
 public sealed record FinanceSummaryDto(
-    decimal CollectedToday, decimal CollectedThisSemester, decimal Outstanding, decimal Overdue, int ToCheck, int RefundsPending, DateOnly SemesterStart,
+    decimal CollectedToday, decimal CollectedThisSemester, decimal? Outstanding, decimal? Overdue, int? ToCheck, int? RefundsPending, DateOnly SemesterStart,
     IReadOnlyList<CollectionRowDto> Departments);

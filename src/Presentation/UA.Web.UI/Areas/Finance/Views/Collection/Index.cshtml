@@ -39,7 +39,7 @@
         }
         @if (report.Rows.Count == 0)
         {
-            <empty-list>No money arrived in these days.</empty-list>
+            <empty-list>No money arrived in these days. Choose other days or another department.</empty-list>
         }
         else
         {
@@ -55,7 +55,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var row in report.Rows)
+                        @foreach (var row in Model.Rows!.Items)
                         {
                             <tr>
                                 <td>@row.Name</td>
@@ -68,7 +68,7 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th scope="row" colspan="2">Total</th>
+                            <th scope="row" colspan="2">Total of all lines</th>
                             <th class="text-end">@DisplayText.Money(report.BankBooth)</th>
                             <th class="text-end">@DisplayText.Money(report.Online)</th>
                             <th class="text-end">@DisplayText.Money(report.Total)</th>
@@ -77,6 +77,7 @@
                 </table>
             </div>
         }
+        <partial name="_Pager" model="PagerViewModel.For(Model.Rows!)" />
         <p class="small uas-muted mb-0">
             Reversed payments are not counted. Refunded in these days: @DisplayText.Money(report.Refunded), which is not taken off.
             @if (report.GroupBy == "FeeType")
