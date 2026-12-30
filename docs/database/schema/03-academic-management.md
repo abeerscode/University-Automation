@@ -647,3 +647,528 @@ Approving ACA1 accepts the proposed answers below, unless you write otherwise in
    map to the same new one. Say so if one old course can be replaced by two new ones together.
 9. **Fee due dates.** FR-ACA-05 names them without a list. Proposed: one date per semester for the semester fee and one for
    the examination fee. Other fees are due a number of days after their cause, which FIN1 settles.
+
+## ACA2: registration, class routine and attendance (Draft)
+
+- Status: Draft, waiting for approval in `../approvals.md`
+- Requirements covered: FR-ACA-08, FR-ACA-09, FR-ACA-11 to FR-ACA-18; BR-06 (class lengths), BR-08 to BR-12, BR-41 to BR-43; the "Attendance marks
+  scale" of Section 13; SR-03, SR-04, SR-07, SR-11, SR-12, SR-15; UR-07, UR-08, UR-11, UR-16, UR-19, UR-20, UR-22, UR-23
+- Depends on approved keys: SEC1, ACA1, FAC1, STU1. No table of FAC2 or FIN1 is needed, so the migration can be made at once
+- **Built with other keys:** who teaches an offering comes from FAC2, so the routine and attendance pages need FAC2. The dues come from FIN1, which adds
+  three columns here: the semester fee and the late fine to `aca.Registration`, the non-collegiate fine to `aca.AttendanceStanding`. Until then no
+  registration can be confirmed, so FR-ACA-08 is finished with FIN1
+- Size: 14 new tables, new seed rows (14 permissions with their matrix rows, the class periods and the attendance scale of each department). One
+  existing table changes: `aca.Offering` gets one more unique constraint, and no new column (see `aca.RegistrationCourse`)
+
+How it works:
+
+1. **Opening.** On the first day of the registration window a background job (SR-15) makes a Provisional registration, with one line per active theory,
+   sessional, project, internship or viva offering of the section, for every Active student whose batch is in Year 1 to 4. A second run adds
+   only what is missing. A student who becomes Active later gets the registration in that same step (admission closure, readmission, return).
+2. **Registering.** The student submits the registration in the portal. This is refused while an earlier due is overdue, with the reason (BR-09, UR-11).
+   A submission in the late window is marked late and gets the late fine once. It becomes Confirmed when the dues of
+   the registration are paid **and** no earlier due is overdue at that moment. If an old due became overdue in between, the confirmation waits until that one is paid too, up to the last
+   registration day (open point 1).
+3. **The last registration day.** Every registration that is not Confirmed by then is unregistered: the student is in the Registrar's list (FR-ACA-09), and
+   leaves the class lists. Nothing is stored for that; the list is computed.
+4. **The routine** of a section and semester is a set of weekly slots. It is prepared, checked for clashes, and published. A later change ends one slot and
+   starts another, so the routine of any past day can still be shown.
+5. **Classes.** The routine and the holidays say which classes are due on a day. A row in `aca.ClassSession` is made when the teacher records the attendance,
+   cancels the class, or plans a make-up class. A due class without a row is "attendance not yet recorded" (UI-29).
+6. **Percentages** are computed from the attendance records at every request. They are stored once, when the standing is fixed at the attendance lock (FR-ACA-14).
+7. **Course types.** Only theory and sessional courses have classes, attendance and a routine here (BR-11). A project, thesis, internship or viva voce course
+   is a line of the registration only.
+
+### Tables of ACA2
+
+All tables are audited (`CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy`, `RowVersion`), and all foreign keys are `ON DELETE NO ACTION`. No row is ever
+deleted (BR-42); a row that no longer counts is ended or cancelled. Times of day are `time(0)`.
+
+**Two people at once** (SR-12). A change of a registration line writes its registration, a change of a slot writes its routine, and a change of an attendance
+record writes its class, so the `RowVersion` of the parent finds a second person who changes the same thing.
+
+### Registration
+
+#### aca.Registration (new)
+
+Purpose: the registration of a student for a semester. Requirements: FR-ACA-08, FR-ACA-09, FR-STU-04, BR-09, SR-07, SR-11. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| StudentId | char(8) | No | FK | stu.Student.StudentId | |
+| AcademicTermId | int | No | FK | aca.AcademicTerm.Id | |
+| SectionId | int | No | FK | aca.Section.Id | the section in this semester; the batch, the year and the curriculum follow from it. Kept here because the student may belong to another section in a later semester. A section change in the semester also changes it |
+| Status | nvarchar(30) | No | IX | | Provisional, Submitted, Confirmed, Cancelled |
+| SubmittedAt | datetimeoffset(0) | Yes | | | when the student submitted it |
+| IsLate | bit | No | | | default 0. Denormalized: the calendar as it was on that day decided the late fine (BR-39, FR-FIN-14) |
+| ConfirmedAt | datetimeoffset(0) | Yes | | | |
+| CancelledAt | datetimeoffset(0) | Yes | | | readmission, withdrawal, suspension or another status that ends the enrolment |
+| CancellationReason | nvarchar(500) | Yes | | | |
+
+Indexes: `UX_Registration_StudentId_AcademicTermId` (unique, where `Status <> 'Cancelled'`), `UX_Registration_Id_AcademicTermId` (unique constraint; the
+lines refer to it), `IX_Registration_StudentId`, `IX_Registration_AcademicTermId_Status` (the unregistered students), `IX_Registration_SectionId_AcademicTermId` (the section lists).
+Check constraints: `CK_Registration_Status`; `CK_Registration_Submitted`: `(Status <> 'Provisional' OR SubmittedAt IS NULL) AND (Status NOT IN ('Submitted',
+'Confirmed') OR SubmittedAt IS NOT NULL)`; `CK_Registration_Confirmed`: `(Status <> 'Confirmed' OR ConfirmedAt IS NOT NULL) AND (Status NOT IN
+('Provisional', 'Submitted') OR ConfirmedAt IS NULL)`; `CK_Registration_Late`: `IsLate = 0 OR SubmittedAt IS NOT NULL`; `CK_Registration_Cancelled`:
+`CancelledAt` and `CancellationReason` are both set when the status is Cancelled, and both null otherwise.
+Seed data: none.
+
+- FIN1 adds `SemesterFeeDueId` and `LateFineDueId`, both to `fin.Due`.
+- **Back in the same semester.** When a student returns to Active in a semester whose registration was cancelled (a short suspension, or a wrong status that is taken back), the same row is
+  restored: `CancelledAt` and `CancellationReason` are cleared, and the old status follows from `ConfirmedAt` and `SubmittedAt`. The attendance and the excused days are therefore still there, and nobody
+  has to register again after day 10. The audit log keeps the cancellation. A readmission into another section in the same semester gets a new row instead (open point 12).
+- A student with only retake courses left after Year 4 gets no registration (BR-22, BR-33).
+- Cancelling also cancels the unpaid dues (FR-FIN-04) in the same transaction. It never touches the attendance that was recorded.
+
+#### aca.RegistrationCourse (new)
+
+Purpose: one course of a registration, which is the student's place in the class list. Requirements: FR-ACA-08, FR-ACA-12, FR-FAC-07, BR-09, Section 12.1. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| RegistrationId | int | No | FK | aca.Registration | composite key with AcademicTermId |
+| AcademicTermId | int | No | FK | aca.Registration, aca.Offering | Denormalized: part of both composite keys, so that a registration lists only offerings of its own semester |
+| OfferingId | int | No | FK | aca.Offering | composite key with AcademicTermId |
+| RemovedAt | datetimeoffset(0) | Yes | | | the offering was cancelled (Q-39), or the student moved to another section |
+| RemovalReason | nvarchar(500) | Yes | | | |
+
+Indexes: `UX_RegistrationCourse_RegistrationId_OfferingId` (unique): one line per offering, so nobody is twice in a class list, `UX_RegistrationCourse_Id_OfferingId`
+(unique constraint; the attendance refers to it), `IX_RegistrationCourse_RegistrationId_AcademicTermId`, `IX_RegistrationCourse_OfferingId_AcademicTermId` (the class list).
+Check constraints: `CK_RegistrationCourse_Removed`: `RemovedAt` and `RemovalReason` are both null or both set.
+Seed data: none.
+
+- The composite key to the offering needs one more unique constraint on an existing table: `UX_Offering_Id_AcademicTermId`. It changes no column and refuses no row,
+  because `Id` alone is already unique.
+- **A section change in the semester** ends the lines of the old section and adds those of the new one, in the transaction of the placement (STU1). The
+  classes that the student had in the old section still count for the same course (open point 13).
+- **A line comes back.** When the student moves back, or a cancelled offering becomes Active again, the old line is opened again (`RemovedAt` and `RemovalReason` are cleared, and the audit log keeps them).
+- **The Facade checks** that a registration has at most one current line per `CurriculumCourseId`, and that the offering of a current line belongs to `Registration.SectionId`.
+- **A changed offering** (Q-39). Cancelling an offering ends its current lines and its routine slots and cancels its Planned make-up classes in one transaction. An offering that is added or set Active again after the opening gets
+  the missing lines in the same way.
+- The student does not choose courses (BR-05), so the page shows the lines and offers no change.
+- **Prerequisites** (BR-08, FR-ACA-16) are compared with the results at every request. The flag is never stored and never blocks. Without results (EXM1) no
+  course is known as passed or failed, so the flag is built with EXM1.
+
+### Class periods and routine
+
+#### aca.ClassPeriodSet (new)
+
+Purpose: the versions of the class periods of a department. Requirements: FR-ACA-11, SR-03 (class timing), BR-01. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| DepartmentId | int | No | FK | aca.Department.Id | |
+| VersionNo | int | No | | | 1, 2, 3 ... per department |
+| EffectiveFrom | date | No | | | 1 January or 1 July: a change applies from the next semester |
+| SupersedesId | int | Yes | FK | aca.ClassPeriodSet.Id | a version with the same `EffectiveFrom` that this one replaces before it takes effect |
+| IsCurrent | bit | No | | | 0 once replaced in that way. Denormalized: needed for the filtered unique index (versioning pattern) |
+| Reason | nvarchar(500) | Yes | | | required after version 1; the Facade checks this |
+
+Indexes: `UX_ClassPeriodSet_DepartmentId_VersionNo` (unique), `UX_ClassPeriodSet_DepartmentId_EffectiveFrom` (unique, where `IsCurrent = 1`),
+`UX_ClassPeriodSet_SupersedesId` (unique, where not null).
+Check constraints: `CK_ClassPeriodSet_VersionNo`: `>= 1`; `CK_ClassPeriodSet_EffectiveFrom`: the day is 1 and the month is 1 or 7.
+Seed data: version 1 for each of the four departments, effective from 2000-01-01.
+
+#### aca.ClassPeriod (new)
+
+Purpose: one period of a set. Requirements: FR-ACA-11, BR-06. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| ClassPeriodSetId | int | No | FK | aca.ClassPeriodSet.Id | |
+| PeriodType | nvarchar(30) | No | | | Theory (60 minutes) or Sessional (90 minutes) |
+| PeriodNo | tinyint | No | | | 1, 2, 3 ... per type, in the order of the day |
+| StartTime | time(0) | No | | | |
+| EndTime | time(0) | No | | | |
+
+Indexes: `UX_ClassPeriod_ClassPeriodSetId_PeriodType_PeriodNo` (unique).
+Check constraints: `CK_ClassPeriod_PeriodType`; `CK_ClassPeriod_PeriodNo`: `>= 1`; `CK_ClassPeriod_Length`: `EndTime > StartTime AND DATEDIFF(minute, StartTime, EndTime) =
+CASE PeriodType WHEN 'Theory' THEN 60 ELSE 90 END` (BR-06).
+Seed data: for each of the four sets, eight theory periods (08:00 to 13:00 and 14:00 to 17:00, each 60 minutes) and five sessional ones (08:00, 09:30, 11:00, 14:00 and 15:30,
+each 90 minutes): 52 rows (open point 5).
+
+A set that a routine slot of the coming semester already uses can be replaced only together with the routine: the page lists those slots, and saving is refused until the department has taken them out of the routine.
+
+The Facade checks that the periods of one type do not overlap. A theory and a sessional period may overlap, because a section has only one of them at a time.
+
+#### aca.ClassRoutine (new)
+
+Purpose: the class routine of a section for a semester, with its publication. Requirements: FR-ACA-11, UR-19. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| AcademicTermId | int | No | FK | aca.AcademicTerm.Id | |
+| SectionId | int | No | FK | aca.Section.Id | |
+| PublishedAt | datetimeoffset(0) | Yes | | | null while the department prepares it; students and teachers see only a published routine |
+| PublishedBy | int | Yes | FK | sec.UserAccount.Id | |
+
+Indexes: `UX_ClassRoutine_AcademicTermId_SectionId` (unique), `UX_ClassRoutine_Id_AcademicTermId` (unique constraint; the slots refer to it), `IX_ClassRoutine_SectionId`,
+`IX_ClassRoutine_PublishedBy`.
+Check constraints: `CK_ClassRoutine_Published`: `PublishedAt` and `PublishedBy` are both null or both set.
+Seed data: none.
+
+#### aca.RoutineSlot (new)
+
+Purpose: one weekly class: offering, teacher, room, day and time. Requirements: FR-ACA-11, FR-ACA-18, FR-ACA-12, Section 12.1. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| ClassRoutineId | int | No | FK | aca.ClassRoutine | composite key with AcademicTermId |
+| AcademicTermId | int | No | FK | aca.ClassRoutine, aca.Offering | Denormalized: part of both composite keys, so that a routine holds only offerings of its own semester |
+| OfferingId | int | No | FK | aca.Offering | composite key with AcademicTermId |
+| FacultyId | int | No | FK | fac.Faculty.Id | a teacher of this offering (FAC2) |
+| RoomId | int | No | FK | aca.Room.Id | |
+| DayOfWeek | nvarchar(30) | No | | | Sunday to Saturday |
+| FirstPeriodId | int | No | FK | aca.ClassPeriod.Id | |
+| LastPeriodId | int | No | FK | aca.ClassPeriod.Id | the same as the first for a class of one period |
+| EffectiveFrom | date | No | | | the first day it holds |
+| EffectiveTo | date | Yes | | | the last day it holds; null: until the end of teaching |
+| CancelledAt | datetimeoffset(0) | Yes | | | taken out before it held for any class, so it counts for no day |
+
+Indexes: `UX_RoutineSlot_Id_OfferingId` (unique constraint; the classes refer to it), `IX_RoutineSlot_ClassRoutineId_AcademicTermId`, `IX_RoutineSlot_OfferingId_AcademicTermId`,
+`IX_RoutineSlot_AcademicTermId_DayOfWeek` (the clash check), `IX_RoutineSlot_FacultyId_AcademicTermId`, `IX_RoutineSlot_RoomId_AcademicTermId`, `IX_RoutineSlot_FirstPeriodId`, `IX_RoutineSlot_LastPeriodId`.
+Check constraints: `CK_RoutineSlot_DayOfWeek`; `CK_RoutineSlot_EffectiveTo`: null or `>= EffectiveFrom`.
+Seed data: none.
+
+- **The Facade checks** that the section of the offering is the section of the routine, that the course is theory or sessional and the periods are of that type, that both periods
+  belong to the set of the section's department in force in the semester, in their order, and that the days lie within the teaching period.
+- **Clashes** (FR-ACA-11): two slots of the whole university on the same day of the week, with overlapping times and overlapping dates, and the same teacher, room or section. They are
+  compared by time and not by period, because departments may have different periods. The page warns and names both classes. It does not refuse (open point 6).
+- **A change after publishing** ends the slot (`EffectiveTo`) and adds a new one from a chosen day, today or later. The students of the section and the teachers concerned are told (FR-ACA-18).
+- When a teacher is reassigned (FAC2), the successor takes over the slots of the offering from that day in the same transaction.
+
+### Classes and attendance
+
+#### aca.ClassSession (new)
+
+Purpose: one class on one day: held, cancelled or planned as a make-up. Requirements: FR-ACA-12, BR-10, UR-16. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| OfferingId | int | No | FK | aca.Offering.Id | |
+| RoutineSlotId | int | Yes | FK | aca.RoutineSlot | composite key with OfferingId. Null for a make-up class |
+| MakesUpForId | int | Yes | FK | aca.ClassSession | composite key with OfferingId: the cancelled class that this one replaces, where there is one |
+| ClassDate | date | No | | | |
+| StartTime | time(0) | No | | | from the slot, or chosen for a make-up. Kept because a make-up class has no slot |
+| EndTime | time(0) | No | | | |
+| RoomId | int | No | FK | aca.Room.Id | |
+| FacultyId | int | No | FK | fac.Faculty.Id | who holds the class (Q-47) |
+| Status | nvarchar(30) | No | | | Planned (only a make-up class), Held, Cancelled |
+| CancellationReason | nvarchar(500) | Yes | | | |
+| RecordedAt | datetimeoffset(0) | Yes | | | when the class was first saved as Held or Cancelled. The 3 days count from here (open point 3) |
+
+Indexes: `UX_ClassSession_RoutineSlotId_ClassDate` (unique, where `RoutineSlotId IS NOT NULL`): a class is recorded once; `UX_ClassSession_OfferingId_ClassDate_StartTime` (unique, where
+`RoutineSlotId IS NULL AND Status <> 'Cancelled'`); `UX_ClassSession_Id_OfferingId` (unique constraint; the records refer to it); `UX_ClassSession_MakesUpForId` (unique, where `MakesUpForId IS NOT NULL
+AND Status <> 'Cancelled'`); `IX_ClassSession_OfferingId_ClassDate`, `IX_ClassSession_RoutineSlotId_OfferingId`, `IX_ClassSession_MakesUpForId_OfferingId`, `IX_ClassSession_ClassDate_RoomId`,
+`IX_ClassSession_RoomId`, `IX_ClassSession_FacultyId_ClassDate`.
+Check constraints: `CK_ClassSession_Status`; `CK_ClassSession_Planned`: `Status <> 'Planned' OR RoutineSlotId IS NULL`; `CK_ClassSession_MakeUp`: `MakesUpForId IS NULL OR (RoutineSlotId IS NULL AND
+MakesUpForId <> Id)`; `CK_ClassSession_Times`: `EndTime > StartTime`; `CK_ClassSession_Cancelled`: `CancellationReason` is set only when, and always when, the status is Cancelled;
+`CK_ClassSession_Recorded`: `(Status = 'Planned' AND RecordedAt IS NULL) OR (Status <> 'Planned' AND RecordedAt IS NOT NULL)`.
+Seed data: none.
+
+- Only a Held class counts in the percentage. A cancelled one does not, a make-up one does when it is held (BR-10).
+- A make-up class lies within the teaching period and before the attendance lock. It may be on a weekly holiday (Friday or Saturday), but not on a holiday of the calendar (open point 13). The page warns about the same clashes as the routine.
+- The Facade refuses a class in the future as Held, a class on a holiday of the calendar, and every entry after the attendance lock (FR-ACA-12).
+
+#### aca.AttendanceRecord (new)
+
+Purpose: whether a student was in a class. Requirements: FR-ACA-12, FR-ACA-14, BR-10. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| ClassSessionId | int | No | FK | aca.ClassSession | composite key with OfferingId |
+| RegistrationCourseId | int | No | FK | aca.RegistrationCourse | composite key with OfferingId |
+| OfferingId | int | No | FK | aca.ClassSession, aca.RegistrationCourse | Denormalized: part of both composite keys, so that only a student of the class list can be recorded |
+| Status | nvarchar(30) | No | | | Present, Absent, Late. Late counts as present |
+
+Indexes: `UX_AttendanceRecord_ClassSessionId_RegistrationCourseId` (unique), `IX_AttendanceRecord_ClassSessionId_OfferingId`, `IX_AttendanceRecord_RegistrationCourseId_OfferingId` (with Status included; the
+percentages).
+Check constraints: `CK_AttendanceRecord_Status`.
+Seed data: none.
+
+- The first save writes a row for every student of the class list. The list holds the current lines of registrations that are not cancelled; after the last registration day only those that are
+  Confirmed (FR-ACA-09, open point 2).
+- A student who joined the class list later has no rows for the earlier classes, and those do not count (open point 13).
+- **Excused** is not a status here. An Absent record on a day of an approved `aca.ExcusedAbsence` is left out of the percentage, whether the approval came before or after the class. A student who came
+  to a class on such a day is counted as present.
+- About 600,000 rows are added per semester with 2,000 students.
+
+#### aca.ClassSessionCorrection (new)
+
+Purpose: the reason for a change after the 3 days. Requirements: FR-ACA-12, FR-SEC-07, BR-42. Audited: yes (`CreatedBy` is the Chairman).
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| ClassSessionId | int | No | FK | aca.ClassSession.Id | |
+| Reason | nvarchar(500) | No | | | |
+
+Indexes: `IX_ClassSessionCorrection_ClassSessionId`.
+Check constraints: none.
+Seed data: none.
+
+It is saved in the same transaction as the change of the class or its records. The old and new values are in the audit log. Rows are never changed.
+
+#### aca.ExcusedAbsence (new)
+
+Purpose: days on which a student is excused on a medical certificate. Requirements: FR-ACA-13, BR-10, BR-41, BR-43, UR-20, UR-23. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| RegistrationId | int | No | FK | aca.Registration.Id | gives the student and the semester |
+| FromDate | date | No | | | |
+| ToDate | date | No | | | the last day |
+| CertificateDocumentId | int | No | FK | sec.UploadedDocument.Id | category MedicalCertificate |
+| EndorsedBy | nvarchar(200) | No | | | name of the university medical officer who endorsed the certificate (BR-10) |
+| EndorsedOn | date | No | | | |
+| Status | nvarchar(30) | No | IX | | Requested, Approved, Refused, Withdrawn (by the Coordinator before the decision), Revoked (a wrong approval) |
+| ApprovalRecordId | int | Yes | FK | sec.ApprovalRecord.Id | type EXA; required once Approved (BR-41) |
+| DecidedBy | int | Yes | FK | sec.UserAccount.Id | the Chairman |
+| DecidedAt | datetimeoffset(0) | Yes | | | |
+| DecisionReason | nvarchar(500) | Yes | | | required when Refused |
+| RevokedBy | int | Yes | FK | sec.UserAccount.Id | the Chairman |
+| RevokedAt | datetimeoffset(0) | Yes | | | |
+| RevocationReason | nvarchar(500) | Yes | | | |
+| CorrectsId | int | Yes | FK | aca.ExcusedAbsence.Id | the revoked row that this one replaces (BR-41, BR-42) |
+
+Indexes: `UX_ExcusedAbsence_CorrectsId` (unique, where not null), `IX_ExcusedAbsence_RevokedBy`, `IX_ExcusedAbsence_RegistrationId`, `IX_ExcusedAbsence_Status`, `IX_ExcusedAbsence_CertificateDocumentId`, `IX_ExcusedAbsence_ApprovalRecordId`, `IX_ExcusedAbsence_DecidedBy`.
+Check constraints: `CK_ExcusedAbsence_Status`; `CK_ExcusedAbsence_Dates`: `ToDate >= FromDate`; `CK_ExcusedAbsence_Decided`: `DecidedBy` and `DecidedAt` are both set for Approved, Refused and Revoked, and both null
+otherwise; `CK_ExcusedAbsence_Approved`: `ApprovalRecordId` is set exactly when the status is Approved or Revoked; `CK_ExcusedAbsence_Revoked`: `RevokedBy`, `RevokedAt` and `RevocationReason` are all set when the status is Revoked, and all null otherwise; `CK_ExcusedAbsence_Refused`: `Status <> 'Refused' OR DecisionReason IS NOT NULL`;
+`CK_ExcusedAbsence_NotOwnApproval`: `DecidedBy IS NULL OR DecidedBy <> CreatedBy` (BR-43).
+Seed data: none.
+
+- **A wrong approval** is Revoked with a reason, and the right one is a new row that names it. Only rows that are Approved now count.
+- The approved days of one registration do not overlap and together are at most `ACA.ExcusedAbsenceWeeks` times 7 calendar days (open point 7). The dates lie in the semester.
+- Nothing is decided after the attendance lock, because the standing is fixed by then. The list of open requests shows the lock date.
+
+### Attendance marks and standing
+
+#### aca.AttendanceScale (new)
+
+Purpose: the versions of the attendance marks scale of a department. Requirements: FR-ACA-15, BR-12, SR-03, Section 13. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| DepartmentId | int | No | FK | aca.Department.Id | |
+| VersionNo | int | No | | | 1, 2, 3 ... per department |
+| EffectiveFrom | date | No | | | 1 January or 1 July: a change applies from the next semester |
+| MaximumMarks | decimal(5,2) | No | | | 10. A component with another maximum scales the marks of the bands to it (BR-12) |
+| SupersedesId | int | Yes | FK | aca.AttendanceScale.Id | a version with the same `EffectiveFrom` that this one replaces before it takes effect |
+| IsCurrent | bit | No | | | 0 once replaced in that way. Denormalized: needed for the filtered unique index (versioning pattern) |
+| ApprovalRecordId | int | Yes | FK | sec.ApprovalRecord.Id | the paper decision, where there is one |
+| Reason | nvarchar(500) | Yes | | | required after version 1; the Facade checks this |
+
+Indexes: `UX_AttendanceScale_DepartmentId_VersionNo` (unique), `UX_AttendanceScale_DepartmentId_EffectiveFrom` (unique, where `IsCurrent = 1`), `UX_AttendanceScale_SupersedesId` (unique, where not null),
+`IX_AttendanceScale_ApprovalRecordId`.
+Check constraints: `CK_AttendanceScale_VersionNo`: `>= 1`; `CK_AttendanceScale_EffectiveFrom`: the day is 1 and the month is 1 or 7; `CK_AttendanceScale_MaximumMarks`: `> 0 AND <= 100`.
+Seed data: version 1 for each of the four departments, effective from 2000-01-01, maximum 10.
+
+#### aca.AttendanceScaleBand (new)
+
+Purpose: one band of a scale. Requirements: FR-ACA-15, BR-12. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| AttendanceScaleId | int | No | FK | aca.AttendanceScale.Id | |
+| LowerBound | decimal(5,2) | No | | | percentage, included. The band ends below the next higher bound, so no upper bound is stored |
+| Marks | decimal(5,2) | No | | | out of `MaximumMarks` |
+
+Indexes: `UX_AttendanceScaleBand_AttendanceScaleId_LowerBound` (unique).
+Check constraints: `CK_AttendanceScaleBand_LowerBound`: `BETWEEN 0 AND 100`; `CK_AttendanceScaleBand_Marks`: `>= 0`.
+Seed data: the eight bands of BR-12 for each of the four scales: 90 → 10, 85 → 9, 80 → 8, 75 → 7, 70 → 6, 65 → 5, 60 → 4, 0 → 0 (32 rows).
+
+The Facade checks that one band starts at 0, that a higher bound never has fewer marks, and that no band has more than `MaximumMarks`. A version that has been used is never changed.
+
+#### aca.AttendanceStanding (new)
+
+Purpose: the standing of a student, fixed at the attendance lock. Requirements: FR-ACA-14, BR-11, FR-STU-09, SR-08, NFR-DAT-02. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| RegistrationId | int | No | UX | aca.Registration.Id | |
+| AveragePercent | decimal(5,2) | Yes | | | Denormalized: fixed at the lock (FR-ACA-14). Null when no class counted in any course |
+| Standing | nvarchar(30) | No | IX | | Collegiate, NonCollegiate, DisCollegiate, NotApplicable (no average: for example a semester with only a project, an internship or a viva voce). Denormalized, as above |
+| CollegiateThreshold | decimal(5,2) | No | | | Denormalized: the parameter as it was in this semester (SR-03) |
+| DisCollegiateThreshold | decimal(5,2) | No | | | as above |
+| FixedAt | datetimeoffset(0) | No | | | |
+
+Indexes: `UX_AttendanceStanding_RegistrationId`, `IX_AttendanceStanding_Standing`.
+Check constraints: `CK_AttendanceStanding_AveragePercent`: null or `BETWEEN 0 AND 100`; `CK_AttendanceStanding_Thresholds`: `CollegiateThreshold >= 75 AND CollegiateThreshold <= 100 AND DisCollegiateThreshold >= 0 AND DisCollegiateThreshold < CollegiateThreshold`;
+`CK_AttendanceStanding_Standing`: `(Standing = 'NotApplicable' AND AveragePercent IS NULL) OR (AveragePercent IS NOT NULL AND ((Standing = 'Collegiate' AND AveragePercent >= CollegiateThreshold) OR (Standing = 'NonCollegiate' AND AveragePercent >=
+DisCollegiateThreshold AND AveragePercent < CollegiateThreshold) OR (Standing = 'DisCollegiate' AND AveragePercent < DisCollegiateThreshold)))`.
+Seed data: none.
+
+- FIN1 adds `FineDueId`, the due of the non-collegiate fine.
+- A background job fixes the standings on the day after the lock, for every Confirmed registration, together with `aca.CourseAttendance` and the fine dues, one section per transaction. A second run
+  adds only what is missing. The dis-collegiate students of FR-STU-09 are these rows.
+- During the semester the same calculation runs at every request, and nothing is stored.
+
+#### aca.CourseAttendance (new)
+
+Purpose: the attendance of a student in one course and its marks, fixed at the lock and passed to Examinations. Requirements: FR-ACA-14, FR-ACA-15, BR-12, NFR-DAT-02. Audited: yes.
+
+| Column | Type | Null | Key | References | Notes |
+|---|---|---|---|---|---|
+| Id | int identity | No | PK | | |
+| AttendanceStandingId | int | No | FK | aca.AttendanceStanding.Id | Denormalized: also follows from the registration of the line; kept so that the courses of a standing are read directly. The Facade checks that both belong to the same registration |
+| RegistrationCourseId | int | No | UX | aca.RegistrationCourse.Id | the current line of the course |
+| ClassesCounted | smallint | No | | | classes held for the student, without the excused ones. Denormalized: fixed at the lock |
+| ClassesAttended | smallint | No | | | present or late. Denormalized, as above |
+| ClassesExcused | smallint | No | | | Denormalized, as above |
+| AttendancePercent | decimal(5,2) | Yes | | | Denormalized, as above. Null when no class counted |
+| AttendanceScaleId | int | No | FK | aca.AttendanceScale.Id | the version used |
+| Marks | decimal(5,2) | Yes | | | out of the maximum of the scale; Denormalized, as above. Null when no class counted |
+
+Indexes: `UX_CourseAttendance_RegistrationCourseId`, `IX_CourseAttendance_AttendanceStandingId`, `IX_CourseAttendance_AttendanceScaleId`.
+Check constraints: `CK_CourseAttendance_Classes`: `ClassesCounted >= 0 AND ClassesExcused >= 0 AND ClassesAttended BETWEEN 0 AND ClassesCounted`; `CK_CourseAttendance_Percent`: `AttendancePercent` and
+`Marks` are both null when `ClassesCounted = 0` and both set otherwise, with `AttendancePercent BETWEEN 0 AND 100` and `Marks >= 0`.
+Seed data: none.
+
+A section change after the lock does not touch this row: EXM1 finds it through the registration and the course (`CurriculumCourseId`), and not through the current line.
+
+EXM1 reads `Marks`, scales them to the attendance component of the offering's mark scheme, and stores `AttendanceScaleId` with the result (FR-EXM-26).
+
+### New seed rows in existing tables
+
+#### sec.Permission and sec.RolePermission (new seed rows)
+
+| Permission | Allowed roles |
+|---|---|
+| ACA.Registration.View | Registrar, ControllerOfExaminations, ExamOfficeStaff, DepartmentChairman, DepartmentCoordinator |
+| ACA.Registration.Manage (starts the opening again when the job failed) | Registrar |
+| ACA.Registration.Export (export) | Registrar, DepartmentChairman |
+| ACA.ClassPeriod.Manage | DepartmentChairman |
+| ACA.Routine.View | Registrar, DepartmentChairman, DepartmentCoordinator, Teacher |
+| ACA.Routine.Manage | DepartmentCoordinator, DepartmentChairman |
+| ACA.Routine.Export (export) | DepartmentChairman, DepartmentCoordinator |
+| ACA.Attendance.Record | Teacher |
+| ACA.Attendance.Correct | DepartmentChairman |
+| ACA.Attendance.View | Registrar, ControllerOfExaminations, ExamOfficeStaff, DepartmentChairman, DepartmentCoordinator |
+| ACA.Attendance.Export (export) | DepartmentChairman, ControllerOfExaminations |
+| ACA.ExcusedAbsence.Request | DepartmentCoordinator |
+| ACA.ExcusedAbsence.Approve | DepartmentChairman |
+| ACA.AttendanceScale.Manage | DepartmentChairman |
+
+- A department role acts only in its own department (SR-04). To check a clash it sees of another department only the class, the teacher, the room and the time.
+- `ACA.Attendance.Record` opens nothing by itself: the Facade checks the current assignment (FAC2). A teacher sees the published routines and the class lists of the own offerings, a mentor the attendance of the
+  own section (`FAC.OwnSection.View`).
+- A student sees the own registration, routine, attendance and standing without a permission.
+- The medical certificate is personal data: only the Coordinator and the Chairman of the department open it, and each time is logged (NFR-PRV-01).
+
+The seven notification events of FR-ACA-18 and the approval type EXA are in the seed of SEC1 already.
+
+### Audit log of ACA2
+
+Changes to all tables go to the audit log with the old and new values (FR-SEC-07), with two exceptions that would only fill it: the first save of the attendance of a class is one entry of
+`aca.ClassSession`, and the rows that a background job creates are one entry per run. Every later change of a record is logged.
+
+### Relationships of ACA2
+
+The `CreatedBy` and `UpdatedBy` links are left out.
+
+```mermaid
+erDiagram
+    Student ||--o{ Registration : "registers in"
+    AcademicTerm ||--o{ Registration : "is for"
+    Section ||--o{ Registration : "belongs to"
+    Registration ||--o{ RegistrationCourse : lists
+    Offering ||--o{ RegistrationCourse : "class list"
+
+    Department ||--o{ ClassPeriodSet : "has versions"
+    ClassPeriodSet |o--o| ClassPeriodSet : replaces
+    ClassPeriodSet ||--o{ ClassPeriod : "made of"
+    AcademicTerm ||--o{ ClassRoutine : "is for"
+    Section ||--o{ ClassRoutine : follows
+    ClassRoutine ||--o{ RoutineSlot : "made of"
+    Offering ||--o{ RoutineSlot : "taught in"
+    Faculty ||--o{ RoutineSlot : teaches
+    Room ||--o{ RoutineSlot : hosts
+    ClassPeriod ||--o{ RoutineSlot : "first period"
+    ClassPeriod ||--o{ RoutineSlot : "last period"
+
+    Offering ||--o{ ClassSession : "held as"
+    RoutineSlot |o--o{ ClassSession : "due by"
+    ClassSession |o--o| ClassSession : "makes up for"
+    Room ||--o{ ClassSession : hosts
+    Faculty ||--o{ ClassSession : holds
+    ClassSession ||--o{ AttendanceRecord : has
+    RegistrationCourse ||--o{ AttendanceRecord : has
+    ClassSession ||--o{ ClassSessionCorrection : "corrected by"
+
+    Registration ||--o{ ExcusedAbsence : has
+    UploadedDocument ||--o{ ExcusedAbsence : proves
+    ApprovalRecord |o--o{ ExcusedAbsence : authorises
+
+    Department ||--o{ AttendanceScale : "has versions"
+    AttendanceScale |o--o| AttendanceScale : replaces
+    ApprovalRecord |o--o{ AttendanceScale : authorises
+    AttendanceScale ||--o{ AttendanceScaleBand : "made of"
+    Registration ||--o| AttendanceStanding : "ends with"
+    AttendanceStanding ||--o{ CourseAttendance : "made of"
+    RegistrationCourse ||--o| CourseAttendance : "ends with"
+    AttendanceScale ||--o{ CourseAttendance : "marked by"
+```
+
+### Coverage of ACA2
+
+| Requirement | Served by |
+|---|---|
+| FR-ACA-08, BR-09, SR-07, UR-08 | Registration, RegistrationCourse; the windows of CalendarEvent (ACA1); the dues with FIN1 |
+| FR-ACA-09 | the registrations of the semester that are not Confirmed after the last registration day, and Active students without one; computed |
+| FR-ACA-11, UR-19 | ClassPeriodSet, ClassPeriod, ClassRoutine, RoutineSlot; the clash rule under RoutineSlot |
+| FR-ACA-12, BR-10, UR-16 | ClassSession, AttendanceRecord, ClassSessionCorrection; the AttendanceLock of CalendarEvent |
+| FR-ACA-13, UR-20, UR-23 | ExcusedAbsence with `ACA.ExcusedAbsenceWeeks` |
+| FR-ACA-14, BR-11 | computed during the semester; AttendanceStanding and CourseAttendance at the lock; the fine due with FIN1; the readmission list of STU2 reads AttendanceStanding |
+| FR-ACA-15, BR-12, Section 13 | AttendanceScale, AttendanceScaleBand, CourseAttendance.Marks and AttendanceScaleId |
+| FR-ACA-16, BR-08 | CoursePrerequisite (ACA1) with the results (EXM1); computed, never stored |
+| FR-ACA-17, Section 12.1 | section and course registration lists: Registration, RegistrationCourse; unregistered students: as FR-ACA-09; attendance and standing: AttendanceRecord, AttendanceStanding; routine by section, teacher and room: RoutineSlot. PO attainment is FR-ACA-19 (ACA3) |
+| FR-ACA-18, Section 12.2 | the events of SEC1: RegistrationOpened, RegistrationConfirmed, RegistrationBlocked, RoutinePublished, RoutineChanged, AttendanceNonCollegiate, AttendanceDisCollegiate |
+| FR-STU-04, SR-11 | Student.Status decides who gets a registration; `CancelledAt` when the status ends the enrolment |
+| FR-STU-15, UR-07, UR-11, UI-27 | the student's own registration with the reason that blocks it, routine and attendance |
+| FR-FAC-07, FR-FAC-08, FR-FAC-10, UI-29 | class lists and classes per teacher (FacultyId), attendance per section for the mentor |
+| BR-06 | the lengths of the class periods; the page shows the weekly periods of an offering beside its credits |
+| BR-41, BR-42, BR-43 | ApprovalRecordId, ended and cancelled rows, `CK_ExcusedAbsence_NotOwnApproval` |
+| SR-03 | versions of the class periods and the attendance scale; the thresholds kept with the standing |
+| SR-08 | the eligibility check of EXM1 reads Registration.Status and AttendanceStanding.Standing |
+| SR-12, SR-15 | "Two people at once"; the opening and the lock are background jobs that can be run again |
+| Section 11.1 | registration; attendance record with excused absence; the attendance scale of the examination list |
+
+### Open points of ACA2 for the product owner
+
+Approving ACA2 accepts the proposed answers below, unless you write otherwise in the Notes column.
+
+1. **When is a registration late, and what are days 11 to 15 for?** (Q-74) BR-09 has a window of 5 days, a late window of 5 days and a last day after 15. Proposed: the student submits the registration in the window
+   (days 1 to 5) or, with the late fine, in the late window (days 6 to 10). After day 10 nobody can submit any more, but a submitted registration can still be paid and confirmed until day 15.
+2. **Attendance before the registration is confirmed** (Q-75). Teaching starts on the first day of the window. Proposed: until the last registration day the teacher records every student of the section whose registration is
+   not cancelled. Whoever is not confirmed on that day leaves the class list, and the records do not count. A confirmed student's attendance counts from the first class.
+3. **The 3 days for changes** (Q-76). Proposed: a teacher may record a class on any day before the attendance lock, and change it until the end of the third calendar day after the first save.
+4. **How the average is made** (Q-77). Proposed: the plain average of the course percentages, each course counting the same, whatever its credits or number of classes. Percentages are kept to 2 decimals, rounded half up, and the
+   standing is read from the stored average: 74.99 is non-collegiate, and 74.996 becomes 75.00 and is collegiate. A course in which no class counted is left out of the average.
+5. **Class periods.** The specification gives no times. Proposed starting values: theory periods of 60 minutes from 08:00 to 13:00 and from 14:00 to 17:00, sessional periods of 90 minutes at 08:00, 09:30, 11:00, 14:00 and 15:30. The
+   Chairman changes them for a later semester.
+6. **Publishing with a clash.** FR-ACA-11 says "warns". Proposed: a routine with a clash can be published after the department confirms the warning, because two sections may share one lecture.
+7. **Three weeks of excused absence.** Proposed: 21 calendar days per semester in total, in one or more periods.
+8. **A course without any class at the lock.** Proposed: the Chairman sees such courses in a list before the lock. If one is still empty then, its attendance marks stay empty, and EXM1 shows the missing marks to the
+   committee instead of counting 0.
+9. **Messages about the standing** during the semester start after the last registration day, so that one missed class in the first week sends no warning. Proposed.
+10. **Who sets the periods and the scale, and who sees the registrations** is only partly stated. Proposed: the permissions above.
+11. **After the attendance lock** nothing can be changed, also not by the Chairman, because FR-ACA-12 says that attendance locks. Proposed: so it is,
+    and mistakes must be found before the lock. A wrong attendance mark can still be put right in the result (BR-32), but a wrong dis-collegiate standing could not, and that student would miss the examinations. Say so if the Chairman
+    shall be able to correct a standing after the lock with an approval reference.
+12. **Suspended for part of a semester.** Proposed: a student who returns in the same semester gets the old registration back, and the classes during the suspension do not count. Someone who becomes Active for the first time after day 10 (a late
+    readmission or return) is submitted by the Registrar in the same step, without a late fine, because the delay was not the student's.
+13. **Which classes count.** Proposed: after a section change the classes of the old section count for the same course; a student who joins later is counted from the first class on the new list; a make-up class may be on a Friday or Saturday, but not on
+    a declared holiday.
+14. **No standing at all.** A semester with only a project, an internship or a viva voce course has no attendance to average. Proposed: the standing is "not applicable", and the student may sit.

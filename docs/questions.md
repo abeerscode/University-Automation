@@ -85,6 +85,13 @@ row in the chart and a block at the end, in the same form.
 | [Q-71](#q-71) | Which parts a mark scheme may have                           | Open                  |
 | [Q-72](#q-72) | Phone of a student changed by the System Administrator       | Open                  |
 | [Q-73](#q-73) | Student counts on the Coordinator's dashboard                | Open                  |
+| [Q-74](#q-74) | When a registration is late, and what days 11 to 15 are for  | Open                  |
+| [Q-75](#q-75) | Attendance before the registration is confirmed              | Open                  |
+| [Q-76](#q-76) | The 3 days for changing attendance                           | Open                  |
+| [Q-77](#q-77) | How the average attendance is made                           | Open                  |
+| [Q-78](#q-78) | Examination fee that differs by course type                  | Open                  |
+| [Q-79](#q-79) | Due dates outside the calendar, and unpaid requests          | Open                  |
+| [Q-80](#q-80) | More money received than owed                                | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -1763,6 +1770,146 @@ UI-30 gives the Department Coordinator a dashboard with the students per batch. 
 **Claude's proposed answer**
 
 Yes, for the own department. The Coordinator may already open the list of these students, so the counts show nothing new, and they depend on the permission for that list. Built this way until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-74
+
+When a registration is late, and what days 11 to 15 are for (2026-12-30; FR-ACA-08, BR-09, BR-39)
+
+**Question**
+
+BR-09 opens the registration for 5 working days, then 5 more with a late fine, and allows none after 15. What can a student still do on days 11 to 15? And does the late fine depend on the day of registering or on the day of paying?
+
+**Claude's proposed answer**
+
+The student submits the registration on days 1 to 5, or on days 6 to 10 with the late fine. After day 10 nobody can submit, but a submitted registration can still be paid and confirmed until day 15. The day of submitting decides the fine. Designed this way in ACA2 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-75
+
+Attendance before the registration is confirmed (2026-12-30; FR-ACA-09, FR-ACA-12, BR-09)
+
+**Question**
+
+Teaching starts on the first day of the registration window. Whose attendance does the teacher record in the first 15 working days, while many students have not registered or paid yet?
+
+**Claude's proposed answer**
+
+Every student of the section whose registration is not cancelled. Whoever is not confirmed on the last registration day leaves the class list, and those records do not count. For a confirmed student the attendance counts from the first class. Designed this way in ACA2 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-76
+
+The 3 days for changing attendance (2026-12-30; FR-ACA-12)
+
+**Question**
+
+"Entries can be changed for 3 days": from the day of the class or from the day the teacher recorded it? And may a teacher record a class for the first time after more than 3 days?
+
+**Claude's proposed answer**
+
+From the first save, until the end of the third calendar day after it. A class can be recorded for the first time on any day before the attendance lock. Designed this way in ACA2 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-77
+
+How the average attendance is made (2026-12-30; FR-ACA-14, BR-11)
+
+**Question**
+
+BR-11 decides the standing on "the average attendance across the semester's theory and sessional courses". Does every course count the same, or does a course with more classes or credits count more?
+
+**Claude's proposed answer**
+
+Every course counts the same: the plain average of the course percentages. It is kept to 2 decimals, rounded half up, and the standing is read from that value, so 74.99 is non-collegiate, but 74.996 becomes 75.00 and is collegiate. A course in which no class counted is left out. Designed this way in ACA2 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-78
+
+Examination fee that differs by course type (2026-12-30; FR-FIN-01, BR-37)
+
+**Question**
+
+BR-37 says the examination fee is per semester and "may differ by course type". How is it worked out when a semester has theory and sessional courses?
+
+**Claude's proposed answer**
+
+One amount per semester, as in your list (3,000). If the Syndicate later sets amounts by course type, each course on the exam entry form is charged by its type, and the sum is one due. Designed this way in FIN1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-79
+
+Due dates outside the calendar, and unpaid requests (2026-12-30; FR-FIN-10, FR-STU-18, FR-EXM-23, BR-39)
+
+**Question**
+
+The calendar has a due date only for the semester fee and the examination fee. When are the other fees due? And should an unpaid request, for example for a transcript, become overdue and so block the student's registration?
+
+**Claude's proposed answer**
+
+Fines, special examination and re-scrutiny: 7 days. Readmission and document requests: 15 days. The Accountant can change the days. An unpaid request (transcript, certificate, ID card, re-scrutiny) is cancelled with its due when the date passes, so it never blocks. Designed this way in FIN1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-80
+
+More money received than owed (2026-12-30; FR-FIN-08, FR-FIN-12, BR-40)
+
+**Question**
+
+What happens to money that no longer fits a due, for example when a student pays the same due twice online?
+
+**Claude's proposed answer**
+
+It is recorded and stays as a credit in the ledger. The Accountant uses it for an open due that it covers in full, or refunds it with an approval reference. The system never uses it by itself. Designed this way in FIN1 until answered
 
 **Answer (product owner)**
 

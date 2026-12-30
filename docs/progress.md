@@ -119,7 +119,7 @@
 
 ### Academic Management: registration, routine, attendance — `docs/requirements/03-academic-management.md`
 
-- [ ] **SCHEMA ACA2** Design the tables for registrations, class routine, attendance, excused absence in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA2` in `docs/database/approvals.md`
+- [ ] **SCHEMA ACA2** Design the tables for registrations, class routine, attendance, excused absence in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA2` in `docs/database/approvals.md` (design ready, waiting for approval)
 - [ ] **FR-ACA-08** (M) Run registration under BR-09
 - [ ] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the…
 - [ ] **FR-ACA-11** (M) The department shall prepare the class routine (offering, teacher, room, day, time) within the…
