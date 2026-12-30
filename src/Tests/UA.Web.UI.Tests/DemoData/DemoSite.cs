@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using UA.Facade.Interface.Common;
+using UA.Facade.Interface.Integration;
 using UA.Framework.Options;
 using UA.Framework.Time;
+using UA.Integration;
 using UA.Web.UI.Tests.Common;
 
 namespace UA.Web.UI.Tests.DemoData;
@@ -22,6 +24,7 @@ public sealed class DemoSite(UasSite site) : IAsyncLifetime
 
     private static string? _database;
     private static string? _personalDataKey;
+    private static FileStoreOptions? _files;
 
     private readonly Dictionary<string, Visitor> _signedIn = [];
     private WebApplicationFactory<Program>? _factory;
@@ -34,7 +37,7 @@ public sealed class DemoSite(UasSite site) : IAsyncLifetime
             var database = await site.NewDatabaseAsync("DemoData");
             await using var filler = new DemoDataFiller(database, Password, TestContext.Current.CancellationToken);
             await filler.FillAsync();
-            (_database, _personalDataKey) = (database, filler.PersonalDataKey);
+            (_database, _personalDataKey, _files) = (database, filler.PersonalDataKey, filler.Files);
         }
         return _database;
     }
@@ -47,6 +50,8 @@ public sealed class DemoSite(UasSite site) : IAsyncLifetime
             services.Replace(ServiceDescriptor.Singleton<IClock>(new DhakaClock()));
             services.PostConfigureAll<CookieAuthenticationOptions>(cookie => cookie.TimeProvider = TimeProvider.System);
             services.PostConfigure<PersonalDataOptions>(data => data.Key = _personalDataKey);
+            services.PostConfigure<FileStoreOptions>(files => (files.Folder, files.Key) = (_files!.Folder, _files.Key));
+            AddTestGateway(services);
         }));
 
         // The site reads this variable while it starts, and prefers it to every other setting.
@@ -60,6 +65,17 @@ public sealed class DemoSite(UasSite site) : IAsyncLifetime
         {
             Environment.SetEnvironmentVariable(UasSite.DatabaseVariable, before);
         }
+    }
+
+    /// <summary>The site of the tests starts as a live one, without a payment gateway. Here students pay online.</summary>
+    private static void AddTestGateway(IServiceCollection services)
+    {
+        var development = new ServiceCollection();
+        development.AddUniversityAutomationIntegration(useFakeAdapters: true);
+        services.RemoveAll<IPaymentGateway>();
+        foreach (var service in development.Where(s => s.ServiceType.Namespace == typeof(IPaymentGateway).Namespace && s.ServiceType.Name.Contains("Gateway", StringComparison.Ordinal)
+            || s.ServiceType.Name == "FakePaymentGateway").ToList())
+            services.Add(service);
     }
 
     public ValueTask DisposeAsync() => _factory?.DisposeAsync() ?? ValueTask.CompletedTask;

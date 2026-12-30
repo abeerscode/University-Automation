@@ -20,7 +20,7 @@ namespace UA.Facade.Implementation.Examinations;
 
 /// <summary>FR-EXM-04. The dues of the student do not stop the form; they stop the admit card (BR-33). TODO FR-EXM-05: the admit card on the same page.</summary>
 internal sealed class MyExamEntryService(
-    IRepository<Student> students, IRepository<ExamEvent> events, IRepository<ExamEntryForm> forms, IRepository<LedgerAccount> accounts, ExamEntryBook book, LedgerBook ledger, ICurrentUser currentUser,
+    IRepository<Student> students, IRepository<ExamEvent> events, IRepository<LedgerAccount> accounts, ExamEntryBook book, LedgerBook ledger, ICurrentUser currentUser,
     IClock clock, IUnitOfWork unitOfWork) : IMyExamEntryService
 {
     public async Task<IReadOnlyList<MyExamEntryDto>> GetAsync(CancellationToken cancellationToken = default)

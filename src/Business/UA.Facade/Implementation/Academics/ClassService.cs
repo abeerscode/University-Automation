@@ -114,7 +114,8 @@ internal sealed class ClassService(
             chosen[student.LineId] = request.Statuses.TryGetValue(student.LineId, out var text) && Enum.TryParse<AttendanceStatus>(text, out var status) && Enum.IsDefined(status)
                 ? status : throw Refuse($"{student.StudentId} {student.Name} has no attendance yet. The class list may have changed; choose present, late or absent for everybody.");
 
-        var which = registrations.Query().Where(book.Counts(at.Term)).Where(r => r.Courses.Any(l => chosen.Keys.Contains(l.Id)));
+        var lineIds = chosen.Keys.ToList();
+        var which = registrations.Query().Where(book.Counts(at.Term)).Where(r => r.Courses.Any(l => lineIds.Contains(l.Id)));
         var tells = at.Term.LastRegistrationDay < clock.Today;
         var before = tells ? await book.ComputeAsync(at.Term, which, cancellationToken) : [];
         var isFirst = session.Records.Count == 0;

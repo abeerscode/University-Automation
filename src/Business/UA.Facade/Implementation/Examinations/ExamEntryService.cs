@@ -24,7 +24,7 @@ using UA.Framework.Time;
 namespace UA.Facade.Implementation.Examinations;
 
 /// <summary>TODO FR-EXM-30, FR-EXM-05: the report with the status of the admit cards and its export.</summary>
-internal sealed class ExamEntryService(IRepository<ExamEvent> events, IRepository<ExamEntryForm> forms, IRepository<Student> students, IRepository<Registration> registrations, IAccessService access,
+internal sealed class ExamEntryService(IRepository<ExamEvent> events, IRepository<ExamEntryForm> forms, IRepository<Registration> registrations, IAccessService access,
     IClock clock) : IExamEntryService
 {
     private const string Missing = "Missing";
@@ -74,7 +74,7 @@ internal sealed class ExamEntryService(IRepository<ExamEvent> events, IRepositor
 /// <summary>Section 12.2: "exam entry form window open". The key of the message keeps a second run from repeating it (NFR-INT-09).</summary>
 internal sealed class ExamEntryOpeningService(
     IRepository<ExamEvent> events, IRepository<Student> students, IRepository<Registration> registrations, IRepository<CourseResult> results, IRepository<Notification> sent, ExamEntryBook book,
-    INotificationQueue notifications, IClock clock, IUnitOfWork unitOfWork) : IExamEntryOpeningService
+    INotificationQueue notifications, IUnitOfWork unitOfWork) : IExamEntryOpeningService
 {
     public async Task<int> TellAsync(CancellationToken cancellationToken = default)
     {

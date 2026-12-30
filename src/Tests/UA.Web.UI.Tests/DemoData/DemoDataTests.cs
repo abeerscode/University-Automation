@@ -54,7 +54,10 @@ public sealed class DemoDataTests(UasSite site, ITestOutputHelper output)
         "aca.CoursePrerequisite", "aca.CourseOutcome", "aca.CurriculumEquivalence", "aca.AcademicTerm", "aca.CalendarEvent", "aca.Batch",
         "aca.Section", "aca.Offering", "aca.Room",
         "sec.ImportBatch", "stu.Student", "stu.StudentStatusHistory", "stu.StudentPlacement", "stu.StudentPriorExam", "stu.StudentPriorExamSubject",
-        "stu.StudentRecordChange"
+        "stu.StudentRecordChange",
+        "aca.Registration", "aca.RegistrationCourse", "aca.ClassPeriodSet", "aca.ClassRoutine", "aca.RoutineSlot", "aca.ClassSession", "aca.AttendanceRecord", "aca.ExcusedAbsence",
+        "fin.LedgerAccount", "fin.Due", "fin.Payment", "fin.Receipt", "fin.LedgerEntry", "fin.Refund", "fin.Waiver", "fin.GatewayPayment",
+        "fac.ExternalExaminer", "exm.ExamEvent", "exm.ExamCommittee", "exm.ExamCommitteeMember", "exm.ExamCourse", "exm.ExamDuty"
     ];
 
     private static async Task FillAsync(string database, string password)

@@ -26,7 +26,7 @@ namespace UA.Facade.Implementation.Finance;
 internal sealed class ReconciliationService(
     IRepository<GatewayPayment> attempts, IRepository<LedgerAccount> accounts, IRepository<GatewaySettlementLine> settlements, IRepository<Payment> payments, IRepository<Receipt> receipts,
     IRepository<ImportBatch> imports, LedgerBook book, GatewayAttempts online, IPaymentGateway gateway, IDocumentService documents, IImportFileReader reader, IExportFileWriter writer, Exporter exporter,
-    IAccessService access, ICurrentUser currentUser, AuditContext auditContext, IClock clock, IUnitOfWork unitOfWork) : IReconciliationService
+    IAccessService access, ICurrentUser currentUser, IClock clock, IUnitOfWork unitOfWork) : IReconciliationService
 {
     private const string RuleId = "FR-FIN-13";
     private const int MaxRows = 5_000;

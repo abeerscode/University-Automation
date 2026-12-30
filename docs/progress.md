@@ -107,7 +107,7 @@
 - [x] **FR-STU-01** (M) Keep the student record (page Students → Student records; the students of new batches come with FR-ADM-02)
 - [x] **FR-STU-02** (M) Every student shall have a permanent ID and roll (BR-04) that never change
 - [x] **FR-STU-03** (M) Manage the statuses of BR-44 (Student records → Change status: Suspended, Studentship cancelled and Expelled, corrections and taking back; readmission, return, withdrawal, graduation and conferment are entered in their own steps, FR-STU-07 to FR-STU-12, FR-STU-20 and FR-STU-21)
-- [x] **FR-STU-04** (M) A student who is not Active shall get no registration, no new semester dues and no exam entry (new tests owed until 50%)
+- [x] **FR-STU-04** (M) A student who is not Active shall get no registration, no new semester dues and no exam entry
 - [x] **FR-STU-05** (M) Keep the admission batch, the current batch, the current section and every move, with dates and…
 - [x] **FR-STU-06** (M) Only the Department Coordinator shall change a section, outside readmission placement, with the… (Student records → Change section; Q-56)
 - [ ] **FR-STU-15** (M) The student portal shall show
@@ -119,72 +119,72 @@
 
 ### Academic Management: registration, routine, attendance — `docs/requirements/03-academic-management.md`
 
-- [x] **SCHEMA ACA2** Design the tables for registrations, class routine, attendance, excused absence in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA2` in `docs/database/approvals.md` (migration `ACA2_RegistrationAttendance`; new tests owed until 50%)
-- [x] **FR-ACA-08** (M) Run registration under BR-09 (new tests owed until 50%)
-- [x] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the… (new tests owed until 50%)
-- [x] **FR-ACA-11** (M) The department shall prepare the class routine (offering, teacher, room, day, time) within the… (new tests owed until 50%)
-- [x] **FR-ACA-12** (M) The assigned teacher shall record attendance for each class held (new tests owed until 50%)
-- [x] **FR-ACA-13** (M) The Coordinator shall record an excused absence with the medical certificate (new tests owed until 50%)
-- [x] **FR-ACA-14** (M) Compute each student’s attendance per course and the semester average, and show the standing… (new tests owed until 50%)
-- [x] **FR-ACA-15** (M) Convert each course’s attendance to marks by the BR-12 scale and pass the value, with the scale… (new tests owed until 50%)
+- [x] **SCHEMA ACA2** Design the tables for registrations, class routine, attendance, excused absence in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA2` in `docs/database/approvals.md` (migration `ACA2_RegistrationAttendance`)
+- [x] **FR-ACA-08** (M) Run registration under BR-09
+- [x] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the…
+- [x] **FR-ACA-11** (M) The department shall prepare the class routine (offering, teacher, room, day, time) within the…
+- [x] **FR-ACA-12** (M) The assigned teacher shall record attendance for each class held
+- [x] **FR-ACA-13** (M) The Coordinator shall record an excused absence with the medical certificate
+- [x] **FR-ACA-14** (M) Compute each student’s attendance per course and the semester average, and show the standing…
+- [x] **FR-ACA-15** (M) Convert each course’s attendance to marks by the BR-12 scale and pass the value, with the scale…
 - [ ] **FR-ACA-16** (M) Flag students whose prerequisite course is not passed, without blocking them (BR-08)
 - [ ] **FR-ACA-17** (M) Provide the academic reports of Section 12 (part done: class lists, unregistered students, attendance and routine are built; the PO attainment comes with ACA3)
 
 *Should / Could items, after the Musts above:*
 
-- [x] **FR-ACA-18** (S) Notify students and teachers of registration status, routine changes and attendance-standing changes (new tests owed until 50%)
+- [x] **FR-ACA-18** (S) Notify students and teachers of registration status, routine changes and attendance-standing changes
 
 ### Faculty and Staff: assignments — `docs/requirements/06-faculty-staff.md`
 
-- [x] **SCHEMA FAC2** Design the tables for offering teachers, mentors in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC2` in `docs/database/approvals.md` (migrations `FAC2_TeachersMentors`, `FAC2_KeyName`; new tests owed until 50%)
-- [x] **FR-FAC-05** (M) The department shall assign one or more teachers to each offering, including teachers of other… (page Faculty → Teachers of offerings; new tests owed until 50%)
-- [x] **FR-FAC-06** (M) Record external examiners and external committee members from other universities, with limited… (new tests owed until 50%)
+- [x] **SCHEMA FAC2** Design the tables for offering teachers, mentors in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC2` in `docs/database/approvals.md` (migrations `FAC2_TeachersMentors`, `FAC2_KeyName`)
+- [x] **FR-FAC-05** (M) The department shall assign one or more teachers to each offering, including teachers of other… (page Faculty → Teachers of offerings)
+- [x] **FR-FAC-06** (M) Record external examiners and external committee members from other universities, with limited…
 - [ ] **FR-FAC-07** (M) The faculty portal shall show assigned offerings, class lists (regular students only), personal… (part done: offerings, class lists, routine, attendance, notices, committees and examiner duties are built; the marks come with FR-EXM-12, the invigilation with FR-EXM-10)
 - [ ] **FR-FAC-08** (M) Only the assigned teacher shall enter attendance and in-course marks for an offering, and only… (part done: the attendance is built; the marks come with FR-EXM-12 and FR-EXM-13)
-- [x] **FR-FAC-09** (M) Keep faculty status (Active, On leave, Left), which controls new assignments, and support… (replacing and taking off with history on the same page; the weekly classes go with it; new tests owed until 50%)
+- [x] **FR-FAC-09** (M) Keep faculty status (Active, On leave, Left), which controls new assignments, and support… (replacing and taking off with history on the same page; the weekly classes go with it)
 
 *Should / Could items, after the Musts above:*
 
 - [ ] **FR-FAC-10** (S) The department shall assign a mentor to each section, who follows the section’s attendance,… (part done: the assignment and the attendance are built; the results come with FR-EXM-17, the promotion with FR-STU-08)
-- [x] **FR-FAC-11** (S) Report teaching load (credit hours) and examination duties per teacher per semester (page Faculty → Teaching load; the own load of a teacher comes with FR-FAC-07; new tests owed until 50%)
+- [x] **FR-FAC-11** (S) Report teaching load (credit hours) and examination duties per teacher per semester (page Faculty → Teaching load; the own load of a teacher comes with FR-FAC-07)
 
 ### Fees and Finance — `docs/requirements/05-fees-finance.md`
 
-- [x] **SCHEMA FIN1** Design the tables for fee types, dues, payments, receipts, callbacks, refunds, waivers in `docs/database/schema/05-fees-finance.md` → **stop and wait for approval** of `FIN1` in `docs/database/approvals.md` (migrations `FIN1_FeesFinance`, `FIN1_FeeTypeChecks`; new tests owed until 50%)
-- [x] **FR-FIN-01** (M) The Accountant shall configure the fee types of BR-37 per department, with amount, unit (per… (new tests owed until 50%)
-- [x] **FR-FIN-02** (M) A student pays the rates of the batch they currently belong to (new tests owed until 50%)
+- [x] **SCHEMA FIN1** Design the tables for fee types, dues, payments, receipts, callbacks, refunds, waivers in `docs/database/schema/05-fees-finance.md` → **stop and wait for approval** of `FIN1` in `docs/database/approvals.md` (migrations `FIN1_FeesFinance`, `FIN1_FeeTypeChecks`)
+- [x] **FR-FIN-01** (M) The Accountant shall configure the fee types of BR-37 per department, with amount, unit (per…
+- [x] **FR-FIN-02** (M) A student pays the rates of the batch they currently belong to
 - [ ] **FR-FIN-03** (M) Create dues automatically (part done: semester fee and late fine are built; the other causes come with their modules)
-- [x] **FR-FIN-04** (M) A student who is not Active shall get no new semester dues (new tests owed until 50%)
-- [x] **FR-FIN-05** (M) Accept online payment through the gateway, with the states pending, successful, failed and… (new tests owed until 50%)
-- [x] **FR-FIN-06** (M) The Accountant shall record each deposit at the university’s bank booth with the bank slip number (new tests owed until 50%)
-- [x] **FR-FIN-07** (M) Every payment shall get a numbered receipt (PDF) (new tests owed until 50%)
-- [x] **FR-FIN-08** (M) Each due shall be paid in full (new tests owed until 50%)
+- [x] **FR-FIN-04** (M) A student who is not Active shall get no new semester dues
+- [x] **FR-FIN-05** (M) Accept online payment through the gateway, with the states pending, successful, failed and…
+- [x] **FR-FIN-06** (M) The Accountant shall record each deposit at the university’s bank booth with the bank slip number
+- [x] **FR-FIN-07** (M) Every payment shall get a numbered receipt (PDF)
+- [x] **FR-FIN-08** (M) Each due shall be paid in full
 - [ ] **FR-FIN-09** (M) Keep a ledger for each student and applicant (part done: students are built; applicants come with ADM1)
 - [ ] **FR-FIN-10** (M) A due becomes overdue the day after its due date (part done: the registration is blocked; the admit card comes with FR-EXM-05, the clearance with STU2)
-- [x] **FR-FIN-11** (M) Payments and ledger entries shall never be edited (new tests owed until 50%)
-- [x] **FR-FIN-12** (M) When money must be returned, the Accountant shall record a reversing entry and a refund with… (new tests owed until 50%)
-- [x] **FR-FIN-13** (M) Provide a gateway reconciliation report comparing gateway settlements with recorded payments,… (new tests owed until 50%)
-- [x] **FR-FIN-14** (M) Apply the late fine once per late action, from the calendar dates (BR-39) (new tests owed until 50%)
-- [x] **FR-FIN-16** (M) Provide the finance reports of Section 12 (new tests owed until 50%)
-- [x] **FR-FIN-17** (M) The payment gateway’s service charge, if any, is paid by the payer (new tests owed until 50%)
+- [x] **FR-FIN-11** (M) Payments and ledger entries shall never be edited
+- [x] **FR-FIN-12** (M) When money must be returned, the Accountant shall record a reversing entry and a refund with…
+- [x] **FR-FIN-13** (M) Provide a gateway reconciliation report comparing gateway settlements with recorded payments,…
+- [x] **FR-FIN-14** (M) Apply the late fine once per late action, from the calendar dates (BR-39)
+- [x] **FR-FIN-16** (M) Provide the finance reports of Section 12
+- [x] **FR-FIN-17** (M) The payment gateway’s service charge, if any, is paid by the payer
 
 *Should / Could items, after the Musts above:*
 
-- [x] **FR-FIN-15** (S) Record a full or half free-studentship as a reduction of a student’s semester fee for one… (new tests owed until 50%)
+- [x] **FR-FIN-15** (S) Record a full or half free-studentship as a reduction of a student’s semester fee for one…
 
 ### Data import, part 2
 
-- [x] **IMPORT-2** FR-SEC-14: import students and outstanding dues as opening balances (new tests owed until 50%)
+- [x] **IMPORT-2** FR-SEC-14: import students and outstanding dues as opening balances
 
 ## Release 3: Examinations and results
 
 ### Examination and Results — `docs/requirements/04-examination-results.md`
 
-- [x] **SCHEMA EXM1** Design the tables for examination events, committees, duties, entry forms, holds, sittings, seats, marks, results, scales, cases, issued documents (FR-WEB-09) in `docs/database/schema/04-examination-results.md` → **stop and wait for approval** of `EXM1` in `docs/database/approvals.md` (migration `EXM1_ExaminationResults`; new tests owed until 50%)
-- [x] **FR-EXM-01** (M) Only the Controller shall create examination events (semester-final, special examination) inside… (new tests owed until 50%)
-- [x] **FR-EXM-02** (M) Record each Examination Committee (BR-30) (new tests owed until 50%)
-- [x] **FR-EXM-03** (M) The committee chairman shall assign, per course, 2 question setters, the first and second… (new tests owed until 50%)
-- [x] **FR-EXM-04** (M) In the window of the calendar, each registered student shall submit the exam entry form (BR-33) (new tests owed until 50%)
+- [x] **SCHEMA EXM1** Design the tables for examination events, committees, duties, entry forms, holds, sittings, seats, marks, results, scales, cases, issued documents (FR-WEB-09) in `docs/database/schema/04-examination-results.md` → **stop and wait for approval** of `EXM1` in `docs/database/approvals.md` (migration `EXM1_ExaminationResults`)
+- [x] **FR-EXM-01** (M) Only the Controller shall create examination events (semester-final, special examination) inside…
+- [x] **FR-EXM-02** (M) Record each Examination Committee (BR-30)
+- [x] **FR-EXM-03** (M) The committee chairman shall assign, per course, 2 question setters, the first and second…
+- [x] **FR-EXM-04** (M) In the window of the calendar, each registered student shall submit the exam entry form (BR-33)
 - [ ] **FR-EXM-05** (M) Check eligibility for each student under BR-33 and issue the admit card (PDF) with photo,…
 - [ ] **FR-EXM-06** (M) Generate the semester-final routine from the registered courses and the examination period, with…
 - [ ] **FR-EXM-07** (M) Detect each clash between a student’s regular and retake, improvement or special examinations (Q-35: when a holiday is declared on a make-up day, its papers move to the next working day and the students are told)

@@ -27,13 +27,13 @@ public sealed class DashboardPageTests(DemoSite demo) : IClassFixture<DemoSite>
     }
 
     [Fact]
-    public async Task UI22_A_student_sees_no_counts_of_students()
+    public async Task UI27_A_student_sees_the_own_things_to_do_and_no_counts_of_students()
     {
         var year = await YearAsync();
         var page = await (await demo.SignInAsync(DemoStudents.All.Single(s => s.Name == "Tonmoy Das").IdIn(year))).ReadAsync("/Dashboard");
 
         Assert.DoesNotContain("Active students", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("To do", page, StringComparison.Ordinal);
+        Assert.Contains("To do", page, StringComparison.Ordinal);
     }
 
     [Theory]

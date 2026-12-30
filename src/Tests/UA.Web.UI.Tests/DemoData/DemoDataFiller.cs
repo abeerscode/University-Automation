@@ -75,6 +75,9 @@ internal sealed partial class DemoDataFiller : IAsyncDisposable
     /// <summary>The key of this computer that encrypts the identity numbers.</summary>
     public string PersonalDataKey => _services.GetRequiredService<IOptions<PersonalDataOptions>>().Value.Key!;
 
+    /// <summary>Where this computer keeps the uploaded files, with their key.</summary>
+    public FileStoreOptions Files => _services.GetRequiredService<IOptions<FileStoreOptions>>().Value;
+
     public ValueTask DisposeAsync() => _services.DisposeAsync();
 
     /// <summary>The live system never gets invented people: only a database on this computer is accepted.</summary>
