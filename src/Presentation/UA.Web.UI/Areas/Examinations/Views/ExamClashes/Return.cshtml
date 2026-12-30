@@ -1,0 +1,15 @@
+@model MakeUpPaperViewModel
+@{
+    var makeUp = Model.MakeUp!;
+    const string title = "Back to the ordinary time";
+    ViewData["Title"] = title;
+    var back = Url.Action("Details", new { id = Model.Id });
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Examinations", Url.Action("Index", "Events")).Under(Model.Clashes!.Name, Url.Action("Details", "Events", new { id = Model.Id })).Under("Clashes and make-up days", back)' />
+<form asp-action="Return" asp-route-id="" method="post" class="uas-box uas-form">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="SittingId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="@($"{string.Join(", ", makeUp.Students.Select(s => $"{s.StudentId} {s.Name}"))} {(makeUp.Students.Count == 1 ? "sits" : "sit")} {makeUp.Code} with everybody else again, and not on {DisplayText.Show(makeUp.Date)}.")" button="Back to the ordinary time" cancel-url="@back"></confirmation>
+</form>

@@ -1,0 +1,42 @@
+@model MakeUpPaperViewModel
+@{
+    var list = Model.Clashes!;
+    const string title = "Choose the make-up day";
+    ViewData["Title"] = title;
+    var back = Url.Action("Details", new { id = Model.Id });
+    var days = list.MakeUpDays.Select(d => new SelectListItem($"{d.DayOfWeek}, {DisplayText.Show(d)}", d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), d == Model.Date)).ToList();
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Examinations", Url.Action("Index", "Events")).Under(list.Name, Url.Action("Details", "Events", new { id = Model.Id })).Under("Clashes and make-up days", back)' />
+<form asp-action="Place" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <p><strong>@Model.Paper</strong><br />@string.Join(", ", Model.Students.Select(s => $"{s.StudentId} {s.Name}"))@(list.IsPublished ? ". The routine is published, so they get a message." : "")</p>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="CourseId" />
+    <input type="hidden" asp-for="SittingId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="Date" class="form-label"></label>
+        <select name="Date" id="Date" class="form-select" asp-items="days"><option value="">Choose a day</option></select>
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Start" class="form-label"></label>
+        <input asp-for="Start" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="Start" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="End" class="form-label"></label>
+        <input asp-for="End" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="End" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

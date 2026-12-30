@@ -1,0 +1,82 @@
+@model ExamClashesDto
+@{
+    const string title = "Clashes and make-up days";
+    ViewData["Title"] = $"{title}: {Model.Name}";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Examinations", Url.Action("Index", "Events")).Under(Model.Name, Url.Action("Details", "Events", new { id = Model.ExamEventId })).Under("Examination routine", Url.Action("Details", "ExamRoutines", new { id = Model.ExamEventId }))' />
+<p class="uas-muted">
+    A student who has two papers at the same time sits the regular one, and the other one on a make-up day.
+    @(Model.MakeUpDays.Count == 0 ? "" : $"The make-up days are {string.Join(", ", Model.MakeUpDays.Select(d => DisplayText.Show(d)))}.")
+</p>
+@if (Model.CannotChange is not null)
+{
+    <div class="uas-message">@Model.CannotChange</div>
+}
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Clashes to solve</h2>
+    @if (Model.Clashes.Count == 0)
+    {
+        <empty-list>No student has two papers at the same time.</empty-list>
+    }
+    else
+    {
+        <table class="table uas-table-cards mb-0">
+            <thead><tr><th scope="col">Paper to move</th><th scope="col">Now on</th><th scope="col">Students</th>@if (Model.MayChange) {<th scope="col" class="text-end">Actions</th>}</tr></thead>
+            <tbody>
+                @foreach (var clash in Model.Clashes)
+                {
+                    <tr>
+                        <td class="text-break"><span class="fw-semibold">@clash.Code</span><br /><span class="small uas-muted">@clash.Title</span></td>
+                        <td data-label="Now on">@DisplayText.Show(clash.Date)<br />@DisplayText.Show(clash.Time.Start) to @DisplayText.Show(clash.Time.End)</td>
+                        <td data-label="Students" class="text-break">@foreach (var student in clash.Students) {<div>@student.StudentId @student.Name <span class="small uas-muted">also sits @student.Other</span></div>}</td>
+                        @if (Model.MayChange)
+                        {
+                            <td class="uas-actions"><a class="btn btn-sm btn-outline-secondary" asp-action="Place" asp-route-id="@Model.ExamEventId" asp-route-courseId="@clash.ExamCourseId">Choose a make-up day<span class="visually-hidden"> for @clash.Code</span></a></td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+<div class="uas-box">
+    <h2 class="uas-box-title">Papers on make-up days</h2>
+    @if (Model.MakeUps.Count == 0)
+    {
+        <empty-list>No paper is on a make-up day.</empty-list>
+    }
+    else
+    {
+        <table class="table uas-table-cards mb-0">
+            <thead><tr><th scope="col">Paper</th><th scope="col">Make-up day</th><th scope="col">Students</th>@if (Model.MayChange) {<th scope="col" class="text-end">Actions</th>}</tr></thead>
+            <tbody>
+                @foreach (var makeUp in Model.MakeUps)
+                {
+                    <tr>
+                        <td class="text-break"><span class="fw-semibold">@makeUp.Code</span><br /><span class="small uas-muted">@makeUp.Title</span></td>
+                        <td data-label="Make-up day">
+                            @DisplayText.Show(makeUp.Date)<br />@DisplayText.Show(makeUp.Time.Start) to @DisplayText.Show(makeUp.Time.End)
+                            @if (makeUp.Problem is not null) {<br /><span class="text-danger">@makeUp.Problem</span>}
+                            @if (!makeUp.IsNeeded) {<br /><span class="small">Nobody has a clash at the ordinary time any more</span>}
+                        </td>
+                        <td data-label="Students" class="text-break">@foreach (var student in makeUp.Students) {<div>@student.StudentId @student.Name</div>}</td>
+                        @if (Model.MayChange)
+                        {
+                            <td class="uas-actions">
+                                @if (makeUp.MayChange)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Place" asp-route-id="@Model.ExamEventId" asp-route-courseId="@makeUp.ExamCourseId" asp-route-sittingId="@makeUp.SittingId">Move<span class="visually-hidden"> of @makeUp.Code</span></a>
+                                    if (!makeUp.IsNeeded)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Return" asp-route-id="@Model.ExamEventId" asp-route-sittingId="@makeUp.SittingId">Back to the ordinary time<span class="visually-hidden"> for @makeUp.Code</span></a>
+                                    }
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
