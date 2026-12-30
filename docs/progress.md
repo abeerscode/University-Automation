@@ -150,7 +150,7 @@
 
 ### Fees and Finance — `docs/requirements/05-fees-finance.md`
 
-- [ ] **SCHEMA FIN1** Design the tables for fee types, dues, payments, receipts, callbacks, refunds, waivers in `docs/database/schema/05-fees-finance.md` → **stop and wait for approval** of `FIN1` in `docs/database/approvals.md`
+- [ ] **SCHEMA FIN1** Design the tables for fee types, dues, payments, receipts, callbacks, refunds, waivers in `docs/database/schema/05-fees-finance.md` → **stop and wait for approval** of `FIN1` in `docs/database/approvals.md` (design ready, waiting for approval)
 - [ ] **FR-FIN-01** (M) The Accountant shall configure the fee types of BR-37 per department, with amount, unit (per…
 - [ ] **FR-FIN-02** (M) A student pays the rates of the batch they currently belong to
 - [ ] **FR-FIN-03** (M) Create dues automatically
