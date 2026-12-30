@@ -1,0 +1,63 @@
+@model RefundListViewModel
+@{
+    ViewData["Title"] = "Refunds";
+    var result = Model.Result!;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Refunds").Under("Finance", Url.Action("Index", "Home"))' />
+<p class="uas-muted">@(result.Pending == 0 ? "No refund waits for its transfer." : result.Pending == 1 ? "1 refund waits for its transfer." : $"{DisplayText.Count(result.Pending)} refunds wait for their transfer.") A refund starts at the payment in the ledger of the student.</p>
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select form-select-sm"><option value="">All</option><option value="RefundPending">Refund pending</option><option value="Refunded">Refunded</option><option value="Cancelled">Cancelled</option></select>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+    @if (result.Page.Items.Count == 0)
+    {
+        <empty-list>There is no refund here.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Receipt</th>
+                        <th scope="col">Goes to</th>
+                        <th scope="col">Approval</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in result.Page.Items)
+                    {
+                        <tr>
+                            <td class="text-break"><a asp-controller="Ledgers" asp-action="Details" asp-route-id="@row.StudentId">@row.StudentId</a><br /><span class="small uas-muted">@row.Name</span></td>
+                            <td>@row.ReceiptNo</td>
+                            <td class="text-break">@DisplayText.Words(row.Method)<br /><span class="small uas-muted">@row.AccountReference</span></td>
+                            <td>@row.ApprovalReference</td>
+                            <td class="text-break">
+                                <status-label state="@StatusLabels.For(row.Status)">@DisplayText.Words(row.Status)</status-label>
+                                <br /><span class="small uas-muted">@(row.Status == "Refunded" ? $"{DisplayText.Show(row.RefundedOn)}, {row.TransferReference}" : row.CancellationReason ?? $"Since {DisplayText.Show(DateOnly.FromDateTime(row.RecordedAt.DateTime))}")</span>
+                            </td>
+                            <td class="text-end">@DisplayText.Money(row.Amount)</td>
+                            <td class="uas-actions">
+                                @if (row.Status == "RefundPending")
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Complete" asp-route-id="@row.Id">Complete<span class="visually-hidden"> the refund of @row.Name</span></a>
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="Cancel" asp-route-id="@row.Id">Cancel<span class="visually-hidden"> the refund of @row.Name</span></a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result.Page)" />
+</div>

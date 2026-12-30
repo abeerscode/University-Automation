@@ -1,0 +1,40 @@
+@model LedgerDto
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Dues to pay</h2>
+    @if (Model.OpenDues.Count == 0)
+    {
+        <empty-list>Nothing is to be paid.</empty-list>
+    }
+    else
+    {
+        <table class="table uas-table-cards mb-2">
+            <thead>
+                <tr>
+                    <th scope="col">For</th>
+                    <th scope="col">Pay by</th>
+                    <th scope="col" class="text-end">Fee</th>
+                    <th scope="col" class="text-end">Free-studentship</th>
+                    <th scope="col" class="text-end">To pay</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var due in Model.OpenDues)
+                {
+                    <tr>
+                        <td class="text-break fw-semibold">@due.Description</td>
+                        <td data-label="Pay by">
+                            @DisplayText.Show(due.DueDate)
+                            @if (due.IsOverdue)
+                            {
+                                <status-label state="@StatusLabels.For("Overdue")">Overdue</status-label>
+                            }
+                        </td>
+                        <td data-label="Fee" class="text-end">@DisplayText.Money(due.Amount)</td>
+                        <td data-label="Free-studentship" class="text-end">@(due.Waived > 0 ? "−" + DisplayText.Money(due.Waived) : "None")</td>
+                        <td data-label="To pay" class="text-end fw-semibold">@DisplayText.Money(due.ToPay)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

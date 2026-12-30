@@ -1,0 +1,64 @@
+@model FeeListViewModel
+@inject UA.Facade.Interface.Common.IReferenceDataService Reference
+@{
+    ViewData["Title"] = "Fees";
+    var departments = (await Reference.GetDepartmentsAsync(Context.RequestAborted)).Select(d => new SelectListItem(d.Code, FinanceText.Id(d.Id)));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Fees").Under("Finance", Url.Action("Index", "Home"))' />
+<p class="uas-muted">The amounts that new dues use now, and those to come. A due that exists keeps its amount.</p>
+@if (Model.Fees is { HasProvisional: true })
+{
+    <div class="uas-message mb-3">Warning: some amounts are provisional, for testing only. The Accountant sets the approved amounts before the system goes live.</div>
+}
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-3">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"></select>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+    @if (Model.Fees is null || Model.Fees.Fees.Count == 0)
+    {
+        <empty-list>There is no fee yet.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Fee</th>
+                        <th scope="col">Charged for</th>
+                        <th scope="col">Amounts</th>
+                        <th scope="col">Days to pay</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fee in Model.Fees.Fees)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@fee.FeeTypeId" asp-route-departmentId="@Model.DepartmentId">@fee.Name</a></td>
+                            <td>@FinanceText.Unit(fee.ChargeUnit)</td>
+                            <td>
+                                @if (fee.Rates.Count == 0)
+                                {
+                                    <span>Not set</span>
+                                }
+                                @foreach (var rate in fee.Rates)
+                                {
+                                    <div>
+                                        @DisplayText.Money(rate.Amount)
+                                        <span class="uas-muted small">batch @rate.FromAdmissionYear and later@(rate.CourseType is null ? "" : $", {FinanceText.CourseType(rate.CourseType).ToLowerInvariant()}")@(rate.State == "Upcoming" ? $", from {DisplayText.Show(rate.EffectiveFrom)}" : "")@(rate.IsProvisional ? ", provisional" : "")</span>
+                                    </div>
+                                }
+                            </td>
+                            <td>@(fee.DueDays is { } days ? DisplayText.Count(days) : "By the calendar")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

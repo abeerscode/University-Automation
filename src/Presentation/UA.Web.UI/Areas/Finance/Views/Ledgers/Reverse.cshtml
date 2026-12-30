@@ -1,0 +1,39 @@
+@model ReverseViewModel
+@inject UA.Framework.Time.IClock Clock
+@{
+    var ledger = Model.Ledger!;
+    ViewData["Title"] = "Reverse a payment";
+    var payment = ledger.Payments.SingleOrDefault(p => p.Id == Model.PaymentId);
+    var effect = $"The deposit {payment?.Source} of {DisplayText.Money(payment?.Amount)} is taken back with a reversing line, its receipt {payment?.ReceiptNo} is void, and what it paid is owed again.";
+    var hasPassed = payment?.Paid.Any(p => p.DueDate < Clock.Today) == true;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Reverse a payment").Under("Student ledgers", Url.Action("Index", new { id = "" })).Under(ledger.Name, Url.Action("Details", new { id = Model.StudentId }))' />
+<form asp-action="Reverse" asp-route-id="" method="post" class="uas-box">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="StudentId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="PaymentId" />
+    <confirmation effect="@effect" button="Reverse the payment" cancel-url="@Url.Action("Details", new { id = Model.StudentId })">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+            <div class="form-text">For example: the slip belongs to another student.</div>
+        </div>
+        @if (hasPassed)
+        {
+            <div class="mb-3">
+                <label asp-for="NewDueDate" class="form-label"></label>
+                <input asp-for="NewDueDate" class="form-control" />
+                <span asp-validation-for="NewDueDate" class="text-danger"></span>
+                <div class="form-text">The due date of what was paid has passed. Give the student a new one.</div>
+            </div>
+        }
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

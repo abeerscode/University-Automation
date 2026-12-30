@@ -1,0 +1,24 @@
+@model CancelRefundViewModel
+@{
+    ViewData["Title"] = "Cancel a refund";
+    var refund = Model.Refund!;
+    var effect = $"{DisplayText.Money(refund.Amount)} does not go to {refund.Name}. It becomes a credit in the ledger of the student again.";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Cancel a refund").Under("Finance", Url.Action("Index", "Home")).Under("Refunds", Url.Action("Index", new { id = "" }))' />
+<form asp-action="Cancel" asp-route-id="" method="post" class="uas-box">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <confirmation effect="@effect" button="Cancel the refund" cancel-url="@Url.Action("Index", new { id = "" })">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

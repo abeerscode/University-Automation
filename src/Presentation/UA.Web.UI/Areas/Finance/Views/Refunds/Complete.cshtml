@@ -1,0 +1,32 @@
+@model CompleteRefundViewModel
+@{
+    ViewData["Title"] = "Complete a refund";
+    var refund = Model.Refund!;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Complete a refund").Under("Finance", Url.Action("Index", "Home")).Under("Refunds", Url.Action("Index", new { id = "" }))' />
+<form asp-action="Complete" asp-route-id="" method="post" class="uas-box uas-form">
+    <p>@DisplayText.Money(refund.Amount) to @refund.Name (@refund.StudentId), @DisplayText.Words(refund.Method).ToLowerInvariant(), @refund.AccountReference. Record it here once the transfer is made.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="TransferReference" class="form-label"></label>
+        <input asp-for="TransferReference" class="form-control" />
+        <span asp-validation-for="TransferReference" class="text-danger"></span>
+        <div class="form-text">From the bank or the gateway.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="RefundedOn" class="form-label"></label>
+        <input asp-for="RefundedOn" class="form-control" />
+        <span asp-validation-for="RefundedOn" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Complete the refund</button>
+        <a class="btn btn-link" asp-action="Index" asp-route-id="">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

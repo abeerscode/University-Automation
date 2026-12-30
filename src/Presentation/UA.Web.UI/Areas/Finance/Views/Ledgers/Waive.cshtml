@@ -1,0 +1,39 @@
+@model WaiverViewModel
+@{
+    var ledger = Model.Ledger!;
+    ViewData["Title"] = "Record a free-studentship";
+    var terms = Model.Terms.Select(t => new SelectListItem(CalendarText.Semester(t.CalendarYear, t.SemesterNo), FinanceText.Id(t.TermId)));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Record a free-studentship").Under("Student ledgers", Url.Action("Index", new { id = "" })).Under(ledger.Name, Url.Action("Details", new { id = Model.StudentId }))' />
+<form asp-action="Waive" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="StudentId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <p>It reduces the semester fee of one semester. Other fees stay. When the fee is paid already, the difference becomes a credit.</p>
+    <div class="mb-3">
+        <label asp-for="TermId" class="form-label"></label>
+        <select asp-for="TermId" asp-items="terms" class="form-select"><option value="">Choose a semester</option></select>
+        <span asp-validation-for="TermId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Share" class="form-label"></label>
+        <select asp-for="Share" class="form-select"><option value="">Choose</option><option value="Full">Full: nothing to pay</option><option value="Half">Half of the semester fee</option></select>
+        <span asp-validation-for="Share" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ApprovalReference" class="form-label"></label>
+        <input asp-for="ApprovalReference" class="form-control" />
+        <span asp-validation-for="ApprovalReference" class="text-danger"></span>
+        <div class="form-text">An approval of the type free-studentship, from the approval records.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Record</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.StudentId">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

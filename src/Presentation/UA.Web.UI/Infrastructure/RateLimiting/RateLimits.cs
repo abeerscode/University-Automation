@@ -21,6 +21,9 @@ public static class RateLimits
     /// </summary>
     public const string PerUserName = "PerUserName";
 
+    /// <summary>300 a minute per address, for the messages of a payment gateway: they all come from the few addresses of the gateway.</summary>
+    public const string PerGateway = "PerGateway";
+
     /// <summary>The form is read before the limit is checked, so a large one must not cost anything.</summary>
     private const int MaxFormBytes = 16 * 1024;
 
@@ -37,6 +40,7 @@ public static class RateLimits
                 ? PerMinute(Address(context), RequestsPerMinuteForAllUserNames)
                 : RateLimitPartition.GetNoLimiter(""));
             options.AddPolicy(PerAddress, context => PerMinute(Address(context), RequestsPerMinute));
+            options.AddPolicy(PerGateway, context => PerMinute(Address(context), RequestsPerMinuteForAllUserNames));
             options.AddPolicy(PerUserName, context =>
                 PerMinute($"{Address(context)} {context.Items[UserNameKey]}", RequestsPerMinute));
             options.OnRejected = (context, _) => new ValueTask(ShowMessageAsync(context.HttpContext));

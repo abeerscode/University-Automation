@@ -1,0 +1,36 @@
+@model MyFeesViewModel?
+@{
+    ViewData["Title"] = "My fees";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My fees").Under("Finance", Url.Action("Index", "Home"))' />
+@if (Model is null)
+{
+    <div class="uas-box"><empty-list>Your account has no student record yet. Ask the Registrar's office.</empty-list></div>
+}
+else
+{
+    var ledger = Model.Ledger;
+    <partial name="_LedgerNumbers" model="ledger" />
+    @if (Model.CanPayOnline)
+    {
+        <form asp-action="Pay" method="get" class="uas-box mb-3">
+            <h2 class="uas-box-title">Pay online</h2>
+            <fieldset class="mb-3">
+                <legend class="form-label">Choose what you pay now</legend>
+                @foreach (var due in ledger.OpenDues)
+                {
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" name="dueIds" value="@due.Id" id="due-@due.Id" checked />
+                        <label class="form-check-label" for="due-@due.Id">@due.Description, @DisplayText.Money(due.ToPay), pay by @DisplayText.Show(due.DueDate)</label>
+                    </div>
+                }
+            </fieldset>
+            <button type="submit" class="btn btn-primary">Continue</button>
+        </form>
+    }
+    <partial name="_Dues" model="ledger" />
+    <partial name="_Payments" model="ledger" />
+    <partial name="_WaiversAndRefunds" model="ledger" />
+    <partial name="_LedgerLines" model="ledger" />
+}

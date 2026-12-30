@@ -1,0 +1,31 @@
+@model UseCreditViewModel
+@{
+    var ledger = Model.Ledger!;
+    ViewData["Title"] = "Pay a due out of the credit";
+    var payment = ledger.Payments.SingleOrDefault(p => p.Id == Model.PaymentId);
+    var dues = ledger.OpenDues.Select(d => new SelectListItem($"{d.Description}, {DisplayText.Money(d.ToPay)}", FinanceText.Id(d.Id)));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Pay a due out of the credit").Under("Student ledgers", Url.Action("Index", new { id = "" })).Under(ledger.Name, Url.Action("Details", new { id = Model.StudentId }))' />
+<form asp-action="UseCredit" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="StudentId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <p>Receipt @payment?.ReceiptNo has a credit of @DisplayText.Money(payment?.Credit).</p>
+    <input type="hidden" asp-for="PaymentId" />
+    <div class="mb-3">
+        <label asp-for="DueId" class="form-label"></label>
+        <select asp-for="DueId" asp-items="dues" class="form-select"><option value="">Choose a due</option></select>
+        <span asp-validation-for="DueId" class="text-danger"></span>
+        <div class="form-text">The credit must cover the whole due.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Pay the due</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.StudentId">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

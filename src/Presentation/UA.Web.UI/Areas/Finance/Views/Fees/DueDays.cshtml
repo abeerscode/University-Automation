@@ -1,0 +1,27 @@
+@model DueDaysViewModel
+@{
+    ViewData["Title"] = "Change the days to pay";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Change the days to pay").Under("Finance", Url.Action("Index", "Home")).Under("Fees", Url.Action("Index", new { Model.DepartmentId })).Under(Model.Fee!.Fee.Name, Url.Action("Details", new { id = Model.FeeTypeId, Model.DepartmentId }))' />
+<form asp-action="DueDays" asp-route-id="" method="post" class="uas-box uas-form">
+    <p>The days count from the day the due is made. They hold for every department, and for new dues only.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="FeeTypeId" />
+    <input type="hidden" asp-for="DepartmentId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="Days" class="form-label"></label>
+        <input asp-for="Days" class="form-control" inputmode="numeric" />
+        <span asp-validation-for="Days" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.FeeTypeId" asp-route-departmentId="@Model.DepartmentId">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -101,6 +101,8 @@ internal sealed partial class DemoDataFiller : IAsyncDisposable
         await AddTeachersAsync();
         await AddMentorsAsync();
         await AddMarkSchemesAsync();
+        await AddFeesAsync();
+        await AddPaymentsAsync();
         await AddNoticesAsync();
         await SendMessagesAsync();
     }
@@ -435,8 +437,7 @@ internal sealed partial class DemoDataFiller : IAsyncDisposable
     private async Task AddStudentsAsync()
     {
         var registrar = await AsAsync(DemoPeople.Registrar);
-        var year = (await AllAsync<IBatchService, BatchListItemDto>(registrar, (s, page) => s.SearchAsync(new BatchSearchRequest(null, null, page), _cancellation)))
-            .Min(b => b.AdmissionYear);
+        var year = await FirstBatchYearAsync();
         var existing = (await AllAsync<IStudentRecordService, StudentListItemDto>(registrar, (s, page) => s.SearchAsync(
             new StudentSearchRequest(PageNumber: page), _cancellation))).Select(s => s.StudentId).ToHashSet();
         var missing = DemoStudents.All.Where(s => !existing.Contains(s.IdIn(year))).ToList();

@@ -1,0 +1,39 @@
+@model OnlinePaymentDto
+@{
+    ViewData["Title"] = "Online payment";
+    var text = Model.Status switch
+    {
+        "Successful" => "Your payment is recorded.",
+        "Pending" => "The gateway has not confirmed the payment yet. We ask it again, for up to a day. You can leave this page; your fees change when the answer comes.",
+        "Failed" => $"{Model.FailureReason} Your dues are as they were. Try again, or pay at the bank booth of the university.",
+        "Mismatch" => "Another amount arrived than the dues you chose. The Accountant looks at it. Do not pay again.",
+        _ => "The gateway did not confirm the payment within a day. If money left your account, show your proof to the Accountant."
+    };
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Online payment").Under("My fees", Url.Action("Index", new { id = "" }))' />
+<div class="uas-box uas-form">
+    <p><status-label state="@StatusLabels.For(Model.Status)">@Model.Status</status-label> @text</p>
+    <dl class="row mb-3">
+        <dt class="col-sm-5">Amount</dt>
+        <dd class="col-sm-7">@DisplayText.Money(Model.Amount)</dd>
+        <dt class="col-sm-5">Service charge</dt>
+        <dd class="col-sm-7">@DisplayText.Money(Model.ServiceCharge)</dd>
+        <dt class="col-sm-5">Started</dt>
+        <dd class="col-sm-7">@DisplayText.Show(Model.StartedAt)</dd>
+        <dt class="col-sm-5">Order number</dt>
+        <dd class="col-sm-7 text-break">@Model.OrderNo</dd>
+        @if (Model.TransactionId is not null)
+        {
+            <dt class="col-sm-5">Transaction ID</dt>
+            <dd class="col-sm-7 text-break">@Model.TransactionId</dd>
+        }
+    </dl>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.PaymentId is { } paymentId)
+        {
+            <a class="btn btn-primary" asp-action="Receipt" asp-route-id="@paymentId">Download receipt @Model.ReceiptNo</a>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-id="">Back to my fees</a>
+    </div>
+</div>

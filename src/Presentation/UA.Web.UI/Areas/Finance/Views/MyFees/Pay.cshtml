@@ -1,0 +1,31 @@
+@model PayOnlineViewModel
+@{
+    ViewData["Title"] = "Pay online";
+    var plan = Model.Plan!;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Pay online").Under("My fees", Url.Action("Index", new { id = "" }))' />
+@if (plan.Waiting)
+{
+    <div class="uas-message mb-3">Warning: a payment for one of these dues waits for the answer of the gateway. Pay again only when you know that it failed. Money that you pay twice becomes a credit.</div>
+}
+<form asp-action="Pay" asp-route-id="" method="post" class="uas-box uas-form">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <table class="table mb-3">
+        <thead><tr><th scope="col">For</th><th scope="col" class="text-end">Amount</th></tr></thead>
+        <tbody>
+            @foreach (var due in plan.Dues)
+            {
+                <tr><td class="text-break">@due.Description<input type="hidden" name="DueIds" value="@due.Id" /></td><td class="text-end">@DisplayText.Money(due.ToPay)</td></tr>
+            }
+            <tr><td>Service charge of the gateway</td><td class="text-end">@DisplayText.Money(plan.ServiceCharge)</td></tr>
+            <tr class="fw-semibold"><td>You pay</td><td class="text-end">@DisplayText.Money(plan.Total)</td></tr>
+        </tbody>
+    </table>
+    <input type="hidden" name="Total" value="@plan.Total.ToString(CultureInfo.InvariantCulture)" />
+    <p>You pay on the page of @plan.GatewayName. The university never sees your card or wallet number.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Go to the payment page</button>
+        <a class="btn btn-link" asp-action="Index" asp-route-id="">Cancel</a>
+    </div>
+</form>

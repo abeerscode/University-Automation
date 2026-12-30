@@ -1,0 +1,52 @@
+@model DepositViewModel
+@{
+    var ledger = Model.Ledger!;
+    ViewData["Title"] = "Record a deposit";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Record a deposit").Under("Student ledgers", Url.Action("Index", new { id = "" })).Under(ledger.Name, Url.Action("Details", new { id = Model.StudentId }))' />
+<form asp-action="Deposit" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="StudentId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="BankSlipNumber" class="form-label"></label>
+        <input asp-for="BankSlipNumber" class="form-control" />
+        <span asp-validation-for="BankSlipNumber" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Amount" class="form-label"></label>
+        <input asp-for="Amount" class="form-control" inputmode="decimal" />
+        <span asp-validation-for="Amount" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="PaidOn" class="form-label"></label>
+        <input asp-for="PaidOn" class="form-control" />
+        <span asp-validation-for="PaidOn" class="text-danger"></span>
+        <div class="form-text">At the bank booth of the university. It cannot be a day to come.</div>
+    </div>
+    <fieldset class="mb-3">
+        <legend class="form-label">Paid for</legend>
+        @if (ledger.OpenDues.Count == 0)
+        {
+            <p class="mb-0">No due is open. The whole amount becomes a credit of the student.</p>
+        }
+        @foreach (var due in ledger.OpenDues)
+        {
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" name="DueIds" value="@due.Id" id="due-@due.Id" checked="@Model.DueIds.Contains(due.Id)" />
+                <label class="form-check-label" for="due-@due.Id">@due.Description, @DisplayText.Money(due.ToPay), pay by @DisplayText.Show(due.DueDate)</label>
+            </div>
+        }
+        <div class="form-text">A due is paid in full, the oldest first. What is left becomes a credit.</div>
+    </fieldset>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Record the deposit</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.StudentId">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

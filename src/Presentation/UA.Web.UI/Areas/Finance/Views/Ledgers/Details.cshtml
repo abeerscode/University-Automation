@@ -1,0 +1,21 @@
+@model LedgerDto
+@{
+    ViewData["Title"] = $"Ledger of {Model.Name}";
+    var top = new PageTopViewModel($"Ledger of {Model.Name}")
+    {
+        ButtonText = Model.Rights.MayRecordDeposit ? "Record a deposit" : null,
+        ButtonUrl = Model.Rights.MayRecordDeposit ? Url.Action("Deposit", new { id = Model.StudentId }) : null
+    }.Under("Finance", Url.Action("Index", "Home")).Under("Student ledgers", Url.Action("Index", new { id = "" }));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">@Model.StudentId, @BatchText.Name(Model.ProgramCode, Model.AdmissionYear), section @Model.SectionName <status-label state="@StatusLabels.For(Model.Status)">@DisplayText.Words(Model.Status)</status-label></p>
+<partial name="_LedgerNumbers" model="Model" />
+<partial name="_Dues" model="Model" />
+<partial name="_Payments" model="Model" />
+@if (Model.Rights.MayWaive)
+{
+    <p><a class="btn btn-outline-secondary" asp-action="Waive" asp-route-id="@Model.StudentId">Record a free-studentship</a></p>
+}
+<partial name="_WaiversAndRefunds" model="Model" />
+<partial name="_LedgerLines" model="Model" />

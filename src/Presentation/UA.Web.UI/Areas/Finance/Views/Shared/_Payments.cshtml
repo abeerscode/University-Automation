@@ -1,0 +1,77 @@
+@model LedgerDto
+@{
+    var manages = Model.Rights.MayReverse || Model.Rights.MayRefund || Model.Rights.MayRecordDeposit;
+}
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Payments</h2>
+    @if (Model.Payments.Count == 0)
+    {
+        <empty-list>No payment is recorded yet.</empty-list>
+    }
+    else
+    {
+        <table class="table uas-table-cards mb-2">
+            <thead>
+                <tr>
+                    <th scope="col">Receipt</th>
+                    <th scope="col">Paid on</th>
+                    <th scope="col">Way</th>
+                    <th scope="col">Paid for</th>
+                    <th scope="col" class="text-end">Amount</th>
+                    @if (manages)
+                    {
+                        <th scope="col" class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var payment in Model.Payments)
+                {
+                    <tr>
+                        <td>
+                            <a asp-action="Receipt" asp-route-id="@payment.Id">@payment.ReceiptNo<span class="visually-hidden">, download the receipt</span></a>
+                            @if (payment.ReversedAt is not null)
+                            {
+                                <status-label state="@StatusLabels.For("Reversed")">Reversed</status-label>
+                            }
+                        </td>
+                        <td data-label="Paid on">@DisplayText.Show(payment.PaidOn)</td>
+                        <td data-label="Way" class="text-break">@FinanceText.Channel(payment.Channel)<br /><span class="small uas-muted">@payment.Source</span></td>
+                        <td data-label="Paid for" class="text-break">
+                            @if (payment.ReversedAt is not null)
+                            {
+                                <span>@payment.ReversalReason</span>
+                            }
+                            @foreach (var paid in payment.Paid)
+                            {
+                                <div>@paid.Description <span class="small uas-muted">@DisplayText.Money(paid.Amount)</span></div>
+                            }
+                            @if (payment.Credit > 0)
+                            {
+                                <div>Credit <span class="small uas-muted">@DisplayText.Money(payment.Credit)</span></div>
+                            }
+                        </td>
+                        <td data-label="Amount" class="text-end">@DisplayText.Money(payment.Amount)</td>
+                        @if (manages)
+                        {
+                            <td class="uas-actions">
+                                @if (Model.Rights.MayRecordDeposit && payment.Credit > 0 && Model.OpenDues.Count > 0)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="UseCredit" asp-route-id="@Model.StudentId" asp-route-paymentId="@payment.Id">Use credit<span class="visually-hidden"> of @payment.ReceiptNo</span></a>
+                                }
+                                @if (Model.Rights.MayRefund && payment.ReversedAt is null && (payment.Credit > 0 || payment.Paid.Any(p => p.CanCancel)))
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Refund" asp-route-id="@Model.StudentId" asp-route-paymentId="@payment.Id">Refund<span class="visually-hidden"> @payment.ReceiptNo</span></a>
+                                }
+                                @if (payment.CanReverse)
+                                {
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="Reverse" asp-route-id="@Model.StudentId" asp-route-paymentId="@payment.Id">Reverse<span class="visually-hidden"> @payment.ReceiptNo</span></a>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

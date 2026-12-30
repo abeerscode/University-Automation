@@ -96,6 +96,7 @@ row in the chart and a block at the end, in the same form.
 | [Q-82](#q-82) | A wrong admission test mark after the publication            | Open                  |
 | [Q-83](#q-83) | Quota seats that nobody fills                                | Open                  |
 | [Q-84](#q-84) | Subject conditions for A Level applicants                    | Open                  |
+| [Q-85](#q-85) | Using an approval that one recorded oneself                  | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -1994,6 +1995,24 @@ CSE and Civil Engineering ask for HSC Physics, Chemistry and Higher Mathematics,
 **Claude's proposed answer**
 
 With the equivalence, the Admission Committee names the subject of the list that each A Level subject counts as, for example Mathematics as Higher Mathematics. A condition without a matching subject is not met. Designed this way in ADM1 until answered
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+## Q-85
+
+Using an approval that one recorded oneself (2026-12-30; FR-FIN-01, FR-FIN-12, FR-FIN-15, BR-41, BR-43)
+
+**Question**
+
+The Accountant may record approvals taken on paper, and also uses them for refunds, free-studentships and fees. May the same person record the approval and then use it? For the appointment of people the system refuses this already.
+
+**Claude's proposed answer**
+
+No for money: the person who recorded the approval of a refund, a free-studentship or a fee cannot use it; somebody else, for example the Registrar, records it. Until answered it is allowed, because the decision itself is taken on paper by a body, and the audit log shows who did both
 
 **Answer (product owner)**
 

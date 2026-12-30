@@ -1,0 +1,39 @@
+@model RevokeWaiverViewModel
+@{
+    var ledger = Model.Ledger!;
+    ViewData["Title"] = "End a free-studentship";
+    var waiver = ledger.Waivers.SingleOrDefault(w => w.Id == Model.WaiverId);
+    var effect = $"The free-studentship for {waiver?.Semester} ends" + (waiver?.Amount is { } amount ? $", and {DisplayText.Money(amount)} of the semester fee is owed again." : ".");
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("End a free-studentship").Under("Student ledgers", Url.Action("Index", new { id = "" })).Under(ledger.Name, Url.Action("Details", new { id = Model.StudentId }))' />
+<form asp-action="EndWaiver" asp-route-id="" method="post" class="uas-box">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="StudentId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="WaiverId" />
+    <confirmation effect="@effect" button="End the free-studentship" cancel-url="@Url.Action("Details", new { id = Model.StudentId })">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ApprovalReference" class="form-label"></label>
+            <input asp-for="ApprovalReference" class="form-control" />
+            <span asp-validation-for="ApprovalReference" class="text-danger"></span>
+            <div class="form-text">Leave it empty only when the entry was a mistake.</div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="NewDueDate" class="form-label"></label>
+            <input asp-for="NewDueDate" class="form-control" />
+            <span asp-validation-for="NewDueDate" class="text-danger"></span>
+            <div class="form-text">Needed when the due date of the semester fee has passed.</div>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

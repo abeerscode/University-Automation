@@ -3,6 +3,7 @@ using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Finance;
 using UA.Entities.Students;
 using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Administration;
@@ -28,7 +29,7 @@ internal sealed class StudentImport(
     IRepository<Student> students, IRepository<StudentStatusHistory> statuses, IRepository<StudentPlacement> placements,
     IRepository<UserAccount> accounts, IRepository<Role> roles, IRepository<Batch> batches, IRepository<Section> sections,
     IRepository<Program> programs, IRepository<Department> departments, IConfigurationParameterService parameters,
-    IApprovalReferenceService approvals, IClock clock) : IImportHandler
+    IApprovalReferenceService approvals, IRepository<LedgerAccount> ledgers, IClock clock) : IImportHandler
 {
     private const string Id = "Student ID";
     private const string CurrentBatch = "Batch";
@@ -205,6 +206,7 @@ internal sealed class StudentImport(
                 await students.AddAsync(student, cancellationToken);
                 await statuses.AddAsync(status, cancellationToken);
                 await placements.AddAsync(placement, cancellationToken);
+                await ledgers.AddAsync(new LedgerAccount { Student = student }, cancellationToken); // FR-FIN-09
             }
         };
     }

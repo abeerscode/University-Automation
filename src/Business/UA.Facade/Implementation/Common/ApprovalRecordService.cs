@@ -31,7 +31,7 @@ internal sealed class ApprovalRecordService(
     IRepository<AppointingAuthorityChange> authorityChanges, IRepository<StudentStatusHistory> studentStatuses,
     IRepository<StudentPlacement> placements, IRepository<StudentRecordChange> studentChanges,
     IRepository<MarkSchemeVersion> markSchemes, IReferenceDataService reference, IDocumentService documents,
-    IUnitOfWork unitOfWork, IAccessService access, ICurrentUser currentUser, IClock clock)
+    IUnitOfWork unitOfWork, IAccessService access, ICurrentUser currentUser, IClock clock, IEnumerable<IApprovalUses> modules)
     : IApprovalRecordService, IApprovalReferenceService
 {
     private const string RuleId = "BR-41";
@@ -108,6 +108,9 @@ internal sealed class ApprovalRecordService(
             .OrderBy(c => c.Id).Select(c => new { c.StudentId, c.CreatedAt }).ToListAsync(cancellationToken);
         var schemeUses = await markSchemes.Query().AsNoTracking().Where(v => v.ApprovalRecordId != null && ids.Contains(v.ApprovalRecordId.Value))
             .OrderBy(v => v.Id).Select(v => new { v.MarkScheme.Name, v.MarkScheme.Department.Code, v.VersionNo, v.EffectiveFrom }).ToListAsync(cancellationToken);
+        List<string> moduleUses = [];
+        foreach (var module in modules)
+            moduleUses.AddRange(await module.FindAsync(ids, cancellationToken));
         var given = await userRoles.Query().AsNoTracking()
             .Where(r => r.ApprovalRecordRoleId != null && ids.Contains(r.ApprovalRecordRole!.ApprovalRecordId))
             .Select(r => new { r.ApprovalRecordRole!.UserAccountId, r.RoleId, r.DepartmentId, r.StartDate, r.RevokedAt })
@@ -125,6 +128,7 @@ internal sealed class ApprovalRecordService(
                 .. studentStatusUses.Select(h => $"Status of student {h.StudentId}: {StudentStatusText.Of(h.NewStatus)}, from {Show(h.EffectiveDate)}"),
                 .. placementUses.Select(p => $"Student {p.StudentId}: batch {p.AdmissionYear}, section {p.Name}, from {Show(p.StartDate)}"),
                 .. recordUses.Select(c => $"Record of student {c.StudentId} changed on {Show(DateOnly.FromDateTime(c.CreatedAt.Date))}"),
+                .. moduleUses,
                 .. authorityUses.Select(c => $"Who may order appointments: {(c.ChangeType == AuthorityChangeType.Add ? "add" : "end")} the {c.Body} for {AppointingAuthorityRule.Describe(c.AppointmentKind, c.Role)}, {(c.Status == AuthorityChangeStatus.Pending ? "waiting" : c.Status.ToString().ToLowerInvariant())}")],
             record.Scope?.ToString(), ScopeText(record), [.. record.Departments.Select(d => d.DepartmentId)],
             [.. record.Roles.OrderBy(l => l.UserAccount.DisplayName).Select(l => new ApprovalLineDto(

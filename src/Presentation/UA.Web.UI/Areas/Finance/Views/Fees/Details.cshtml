@@ -1,0 +1,75 @@
+@model FeeHistoryDto
+@{
+    var title = Model.DepartmentCode is null ? Model.Fee.Name : $"{Model.Fee.Name}, {Model.DepartmentCode}";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title)
+    {
+        ButtonText = Model.CanChange ? "Set an amount" : null,
+        ButtonUrl = Model.CanChange ? Url.Action("SetRate", new { id = Model.Fee.FeeTypeId, Model.DepartmentId }) : null
+    }.Under("Finance", Url.Action("Index", "Home")).Under("Fees", Url.Action("Index", new { Model.DepartmentId }));
+}
+
+<partial name="_PageTop" model="top" />
+<div class="uas-box mb-3">
+    <dl class="row mb-0">
+        <dt class="col-sm-4 col-lg-3">Charged for</dt>
+        <dd class="col-sm-8 col-lg-9">@FinanceText.Unit(Model.Fee.ChargeUnit)</dd>
+        <dt class="col-sm-4 col-lg-3">Days to pay</dt>
+        <dd class="col-sm-8 col-lg-9">
+            @if (Model.Fee.DueDays is { } days)
+            {
+                @DisplayText.Count(days)
+                if (Model.CanChange)
+                {
+                    <a class="ms-2" asp-action="DueDays" asp-route-id="@Model.Fee.FeeTypeId" asp-route-departmentId="@Model.DepartmentId">Change</a>
+                }
+            }
+            else
+            {
+                <text>The date comes from the academic calendar or the admission circular.</text>
+            }
+        </dd>
+        @if (Model.Fee.LapsesUnpaid)
+        {
+            <dt class="col-sm-4 col-lg-3">Not paid in time</dt>
+            <dd class="col-sm-8 col-lg-9">The request is cancelled.</dd>
+        }
+    </dl>
+</div>
+<div class="uas-box">
+    <h2 class="uas-box-title">Amounts</h2>
+    @if (Model.All.Count == 0)
+    {
+        <empty-list>No amount is set yet.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Courses</th>
+                        <th scope="col">From</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col">Approval</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var rate in Model.All)
+                    {
+                        <tr>
+                            <td>@rate.FromAdmissionYear and later</td>
+                            <td>@FinanceText.CourseType(rate.CourseType)</td>
+                            <td>@DisplayText.Show(rate.EffectiveFrom)</td>
+                            <td class="text-end">@DisplayText.Money(rate.Amount)</td>
+                            <td>@(rate.IsProvisional ? "Provisional, for testing" : rate.ApprovalReference)</td>
+                            <td><status-label state="@StatusLabels.For(rate.State)">@rate.State</status-label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

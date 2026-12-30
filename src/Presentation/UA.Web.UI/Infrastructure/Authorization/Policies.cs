@@ -21,6 +21,15 @@ public static class Policies
     public const string Administration = "Area.Administration";
     public const string Website = "Area.Website";
 
+    /// <summary>The pages of a student about the student alone: own fees, own courses. The Facade finds the person, so no permission is needed.</summary>
+    public const string OwnStudentPages = "Own.Student";
+
+    /// <summary>The role that opens the pages about the person alone.</summary>
+    internal static IReadOnlyDictionary<string, string> OwnerByPolicy { get; } = new Dictionary<string, string>
+    {
+        [OwnStudentPages] = Roles.Student
+    };
+
     internal static IReadOnlyDictionary<string, string[]> RolesByPolicy { get; } = new Dictionary<string, string[]>
     {
         [Admission] = [Roles.Applicant, Roles.AdmissionCommittee],
@@ -34,7 +43,6 @@ public static class Policies
             Roles.ExaminationCommitteeMember, Roles.Examiner, Roles.Tabulator, Roles.ControllerOfExaminations,
             Roles.ExamOfficeStaff
         ],
-        [Finance] = [Roles.Applicant, Roles.Student, Roles.Accountant],
         [Website] = [Roles.WebsiteEditor, Roles.DepartmentCoordinator]
     };
 
@@ -47,12 +55,18 @@ public static class Policies
         foreach (var (policy, roles) in RolesByPolicy)
             builder.AddPolicy(policy, p => p.RequireRole(roles));
 
+        foreach (var (policy, role) in OwnerByPolicy)
+            builder.AddPolicy(policy, p => p.RequireRole(role));
+
         foreach (var permission in Permissions.All)
             builder.AddPolicy(permission, p => p.AddRequirements(new PermissionRequirement(permission)));
 
         foreach (var link in AreaNavigation.Links.Where(link => link.Pages.Count > 0))
             builder.AddPolicy(link.Policy, p => p.AddRequirements(
-                new PermissionRequirement([.. link.Pages.Select(page => page.Permission).Distinct()])));
+                new PermissionRequirement([.. link.Pages.Select(page => page.Permission).Where(permission => !OwnerByPolicy.ContainsKey(permission)).Distinct()])
+                {
+                    OwnerRoles = [.. link.Pages.Select(page => OwnerByPolicy.GetValueOrDefault(page.Permission)).OfType<string>().Distinct()]
+                }));
 
         services.AddScoped<IAuthorizationHandler, PermissionHandler>();
         return services;

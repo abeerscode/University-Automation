@@ -1,0 +1,25 @@
+@model AttemptViewModel
+@{
+    ViewData["Title"] = "End an online payment";
+    var attempt = Model.Details!.Attempt;
+    var effect = $"The payment of {DisplayText.Money(attempt.Amount)} by {attempt.Name} ends without money, and the dues stay open. If the gateway confirms it later after all, it is recorded then.";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("End an online payment").Under("Online payments", Url.Action("Index", new { id = "" }))' />
+<form asp-action="End" asp-route-id="" method="post" class="uas-box">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="@effect" button="End the payment" cancel-url="@Url.Action("Index", new { id = "" })">
+        <div class="mb-3">
+            <label asp-for="Note" class="form-label"></label>
+            <textarea asp-for="Note" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Note" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

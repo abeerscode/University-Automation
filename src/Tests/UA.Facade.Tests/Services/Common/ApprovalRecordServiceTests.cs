@@ -87,7 +87,7 @@ public class ApprovalRecordServiceTests
             new List<Role> { _chairman, _registrarRole, _teacher }.AsRepository(), _userRoles.AsRepository(),
             _curricula.AsRepository(), _equivalences.AsRepository(), _employeeStatuses.AsRepository(),
             _authorities.AsRepository(), _authorityChanges.AsRepository(), _studentStatuses.AsRepository(), _placements.AsRepository(),
-            _studentChanges.AsRepository(), _markSchemes.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock);
+            _studentChanges.AsRepository(), _markSchemes.AsRepository(), _reference, _documents, _unitOfWork, _access, _user, _clock, []);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

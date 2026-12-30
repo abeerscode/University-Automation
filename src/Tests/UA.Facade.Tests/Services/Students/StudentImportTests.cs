@@ -4,6 +4,7 @@ using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Finance;
 using UA.Entities.Students;
 using UA.Entities.Students.Enums;
 using UA.Facade.DTO.Common;
@@ -48,7 +49,8 @@ public class StudentImportTests
         _import = new StudentImport(_students.AsRepository(), _statuses.AsRepository(), _placements.AsRepository(), _accounts.AsRepository(),
             new List<Role> { new() { Id = StudentRole, Code = Roles.Student } }.AsRepository(), _batchRepository, _sections.AsRepository(),
             new List<Program> { new() { Id = 1, DepartmentId = Cse, Code = "BSC-CSE" }, new() { Id = 2, DepartmentId = 2, Code = "BBA" } }.AsRepository(),
-            new List<Department> { new() { Id = Cse, IdCode = "01" }, new() { Id = 2, IdCode = "02" } }.AsRepository(), parameters, _approvals, new FixedClock());
+            new List<Department> { new() { Id = Cse, IdCode = "01" }, new() { Id = 2, IdCode = "02" } }.AsRepository(), parameters, _approvals,
+            new List<LedgerAccount>().AsRepository(), new FixedClock());
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

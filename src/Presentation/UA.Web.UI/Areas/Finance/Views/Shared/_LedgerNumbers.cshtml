@@ -1,0 +1,12 @@
+@model LedgerDto
+<div class="row g-3 mb-3">
+    <div class="col-12 col-sm-6 col-xl-3"><number-box label="To pay now" value="@DisplayText.Money(Model.OpenDues.Sum(d => d.ToPay))" /></div>
+    @if (Model.Overdue > 0)
+    {
+        <div class="col-12 col-sm-6 col-xl-3"><number-box label="Overdue" value="@DisplayText.Money(Model.Overdue)" /></div>
+    }
+    @if (Model.Credit > 0)
+    {
+        <div class="col-12 col-sm-6 col-xl-3"><number-box label="Credit" value="@DisplayText.Money(Model.Credit)" /></div>
+    }
+</div>

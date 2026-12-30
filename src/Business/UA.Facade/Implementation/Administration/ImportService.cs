@@ -56,7 +56,7 @@ internal sealed class ImportService(
     public async Task<PagedResult<ImportListItemDto>> SearchAsync(ImportSearchRequest request, CancellationToken cancellationToken = default)
     {
         await RequireAsync(cancellationToken);
-        var query = imports.Query().AsNoTracking();
+        var query = Own(imports.Query().AsNoTracking());
         if (Enum.TryParse<ImportType>(request.Type, out var type))
             query = query.Where(i => i.ImportType == type);
         var total = await query.CountAsync(cancellationToken);
@@ -73,7 +73,7 @@ internal sealed class ImportService(
     public async Task<ImportDetailsDto> GetAsync(int id, int errorPage = 1, CancellationToken cancellationToken = default)
     {
         await RequireAsync(cancellationToken);
-        var import = await imports.Query().AsNoTracking().Include(i => i.SourceDocument).SingleOrDefaultAsync(i => i.Id == id, cancellationToken) ?? throw NotFound();
+        var import = await Own(imports.Query().AsNoTracking()).Include(i => i.SourceDocument).SingleOrDefaultAsync(i => i.Id == id, cancellationToken) ?? throw NotFound();
         var report = errors.Query().AsNoTracking().Where(e => e.ImportBatchId == id);
         var total = await report.CountAsync(cancellationToken);
         var page = ListPaging.PageFor(errorPage, total);
@@ -110,7 +110,7 @@ internal sealed class ImportService(
     public async Task<bool> RunAsync(int id, string rowVersion, CancellationToken cancellationToken = default)
     {
         await RequireAsync(cancellationToken);
-        var header = await imports.Query().AsNoTracking().Include(i => i.SourceDocument).SingleOrDefaultAsync(i => i.Id == id, cancellationToken) ?? throw NotFound();
+        var header = await Own(imports.Query().AsNoTracking()).Include(i => i.SourceDocument).SingleOrDefaultAsync(i => i.Id == id, cancellationToken) ?? throw NotFound();
         if (header.Status != ImportStatus.Validated)
             throw new BusinessRuleException(MigrationRule.RuleId, header.Status == ImportStatus.Imported
                 ? "This file is imported already. Nothing needs to be done."
@@ -147,7 +147,7 @@ internal sealed class ImportService(
     public async Task<FileDownload> OpenFileAsync(int id, CancellationToken cancellationToken = default)
     {
         await RequireAsync(cancellationToken);
-        var import = await imports.Query().AsNoTracking().Include(i => i.SourceDocument).SingleOrDefaultAsync(i => i.Id == id, cancellationToken) ?? throw NotFound();
+        var import = await Own(imports.Query().AsNoTracking()).Include(i => i.SourceDocument).SingleOrDefaultAsync(i => i.Id == id, cancellationToken) ?? throw NotFound();
         return await documents.OpenAsync(import.SourceDocumentId, $"Import file {import.SourceDocument.FileName}", cancellationToken);
     }
 
@@ -175,6 +175,13 @@ internal sealed class ImportService(
                 Message = $"From this row on there are {problems.Count - MaxErrors} more errors. Correct those above first, then upload the file again."
             });
         return problems.Count == 0;
+    }
+
+    /// <summary>The settlements of a payment gateway belong to the Accountant (FR-FIN-13) and have no handler here.</summary>
+    private IQueryable<ImportBatch> Own(IQueryable<ImportBatch> query)
+    {
+        var types = _handlers.Select(h => h.Type).ToList();
+        return query.Where(i => types.Contains(i.ImportType));
     }
 
     private IImportHandler Find(string type) =>

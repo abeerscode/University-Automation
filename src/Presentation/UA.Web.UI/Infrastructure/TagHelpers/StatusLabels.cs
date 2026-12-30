@@ -9,11 +9,12 @@ public static class StatusLabels
     public static LabelState For(string status) => status switch
     {
         "Active" or "In force" or "Published" or "Succeeded" or "Completed" or "Sent" or "Imported" or "Approved" or "Complete"
-            or "Graduated" or "Alumni" => LabelState.On,
+            or "Graduated" or "Alumni" or "Settled" or "Paid" or "Refunded" or "Successful" or "Same amount" => LabelState.On,
         "PendingVerification" or "PendingApproval" or "Draft" or "Upcoming" or "Queued" or "Running" or "Sending"
-            or "Uploaded" or "Validated" or "To check" or "Proposed" or "Waiting" or "AwaitingReadmission" or "Suspended" => LabelState.Wait,
+            or "Uploaded" or "Validated" or "To check" or "Proposed" or "Waiting" or "AwaitingReadmission" or "Suspended"
+            or "RefundPending" or "Pending" or "Open" or "Unconfirmed" => LabelState.Wait,
         "Ended" or "Not adopted" or "Left" or "Revoked" or "Rejected" or "Failed" or "Withdrawn" or "Cancelled" or "Locked" or "Overdue"
-            or "StudentshipCancelled" or "Expelled" => LabelState.Bad,
+            or "StudentshipCancelled" or "Expelled" or "Reversed" or "Mismatch" or "Other amount" or "Not recorded" or "Not settled" => LabelState.Bad,
         _ => LabelState.Off // Deactivated, Replaced, Past, No batch and every other state that is simply not active
     };
 }

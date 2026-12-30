@@ -1,0 +1,16 @@
+@model TestGatewayViewModel
+@{
+    ViewData["Title"] = "Test gateway";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Test gateway")' />
+<form asp-action="Index" asp-route-id="@Model.OrderNo" method="post" class="uas-box uas-form">
+    <div class="uas-message mb-3">This page stands for the page of a payment gateway. It exists only on a test system, and no money moves.</div>
+    <p>To pay: @DisplayText.Money(Model.Amount + Model.ServiceCharge), of it @DisplayText.Money(Model.ServiceCharge) service charge. Order @Model.OrderNo.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" name="choice" value="Paid" class="btn btn-primary">Pay</button>
+        <button type="submit" name="choice" value="Failed" class="btn btn-outline-secondary">Stop the payment</button>
+        <button type="submit" name="choice" value="OtherAmount" class="btn btn-outline-secondary">Pay another amount</button>
+        <button type="submit" name="choice" value="PaidWithoutMessage" class="btn btn-outline-secondary">Pay, but lose the message</button>
+    </div>
+</form>

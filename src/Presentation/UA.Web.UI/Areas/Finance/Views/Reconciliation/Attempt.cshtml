@@ -1,0 +1,51 @@
+@model AttemptViewModel
+@{
+    ViewData["Title"] = "Record an online payment";
+    var attempt = Model.Details!.Attempt;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Record an online payment").Under("Online payments", Url.Action("Index", new { id = "" }))' />
+<form asp-action="Attempt" asp-route-id="" method="post" class="uas-box uas-form">
+    <p>@attempt.Name (@attempt.StudentId) started a payment of @DisplayText.Money(attempt.Amount) on @DisplayText.Show(attempt.StartedAt). @(attempt.Received is null ? "The gateway did not confirm it." : $"{DisplayText.Money(attempt.Received)} arrived, transaction {attempt.TransactionId}.")</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    @if (attempt.Status == "Unconfirmed")
+    {
+        <div class="mb-3">
+            <label asp-for="TransactionId" class="form-label uas-required"></label>
+            <input asp-for="TransactionId" class="form-control" required />
+            <span asp-validation-for="TransactionId" class="text-danger"></span>
+            <div class="form-text">Only money that an imported settlement names can be recorded.</div>
+        </div>
+    }
+    <fieldset class="mb-3">
+        <legend class="form-label">Paid for</legend>
+        @if (Model.Details.Dues.Count == 0)
+        {
+            <p class="mb-0">No due is open. The money becomes a credit of the student.</p>
+        }
+        @foreach (var due in Model.Details.Dues)
+        {
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" name="DueIds" value="@due.Id" id="due-@due.Id" checked="@Model.DueIds.Contains(due.Id)" />
+                <label class="form-check-label" for="due-@due.Id">@due.Description, @DisplayText.Money(due.ToPay)@(Model.Details.Chosen.Contains(due.Id) ? ", chosen by the student" : "")</label>
+            </div>
+        }
+        <div class="form-text">Dues of exactly the amount that arrived, or none: then the money is a credit, and you can return it with a refund.</div>
+    </fieldset>
+        <div class="mb-3">
+            <label asp-for="Note" class="form-label"></label>
+            <textarea asp-for="Note" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Note" class="text-danger"></span>
+        </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Record the money</button>
+        <a class="btn btn-link" asp-action="Index" asp-route-id="">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,122 @@
+@model ReconciliationViewModel
+@{
+    ViewData["Title"] = "Online payments";
+    var report = Model.Report!;
+    var top = new PageTopViewModel("Online payments")
+    {
+        ButtonText = report.CanManage ? "Import a settlement" : null,
+        ButtonUrl = report.CanManage ? Url.Action("Import") : null
+    }.Under("Finance", Url.Action("Index", "Home"));
+    var export = new ExportButtonsViewModel("Export", new Dictionary<string, string?>
+    {
+        ["from"] = report.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        ["to"] = report.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+    });
+}
+
+<partial name="_PageTop" model="top" />
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">To check</h2>
+    @if (report.OpenAttempts.Count == 0)
+    {
+        <empty-list>No online payment waits for you.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Started</th>
+                        <th scope="col">Transaction ID</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Expected</th>
+                        <th scope="col" class="text-end">Arrived</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in report.OpenAttempts)
+                    {
+                        <tr>
+                            <td class="text-break"><a asp-controller="Ledgers" asp-action="Details" asp-route-id="@row.StudentId">@row.StudentId</a><br /><span class="small uas-muted">@row.Name</span></td>
+                            <td>@DisplayText.Show(row.StartedAt)</td>
+                            <td class="text-break">@row.TransactionId</td>
+                            <td><status-label state="@StatusLabels.For(row.Status)">@row.Status</status-label></td>
+                            <td class="text-end">@DisplayText.Money(row.Amount)</td>
+                            <td class="text-end">@(row.Received is null ? "Not known" : DisplayText.Money(row.Received))</td>
+                            <td class="uas-actions">
+                                @if (report.CanManage)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Attempt" asp-route-id="@row.Id">Record<span class="visually-hidden"> the money of @row.Name</span></a>
+                                    @if (row.Status == "Unconfirmed")
+                                    {
+                                        <a class="btn btn-sm btn-outline-danger" asp-action="End" asp-route-id="@row.Id">End<span class="visually-hidden"> the payment of @row.Name</span></a>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<div class="uas-box">
+    <h2 class="uas-box-title">Settlements and ledgers</h2>
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-6 col-md-3">
+            <label asp-for="From" class="form-label"></label>
+            <input asp-for="From" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="To" class="form-label"></label>
+            <input asp-for="To" class="form-control form-control-sm" />
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+    @if (report.CanExport && report.Rows.Count + report.OpenAttempts.Count > 0)
+    {
+        <partial name="_ExportButtons" model="export" />
+    }
+    @if (report.Rows.Count == 0)
+    {
+        <empty-list>No online payment and no settlement lie in these days.</empty-list>
+    }
+    else
+    {
+        <p>@(report.Differences == 0 ? "Everything agrees." : $"{DisplayText.Count(report.Differences)} of {DisplayText.Count(report.Rows.Count)} do not agree. They stand first.")</p>
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Transaction ID</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Receipt</th>
+                        <th scope="col">Settled on</th>
+                        <th scope="col" class="text-end">Settled</th>
+                        <th scope="col">Paid on</th>
+                        <th scope="col" class="text-end">Recorded</th>
+                        <th scope="col">Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in report.Rows)
+                    {
+                        <tr>
+                            <td class="text-break">@row.TransactionId</td>
+                            <td>@if (row.StudentId is not null) {<a asp-controller="Ledgers" asp-action="Details" asp-route-id="@row.StudentId">@row.StudentId</a>}</td>
+                            <td>@row.ReceiptNo</td>
+                            <td>@DisplayText.Show(row.SettledOn)</td>
+                            <td class="text-end">@DisplayText.Money(row.Settled)</td>
+                            <td>@DisplayText.Show(row.PaidOn)</td>
+                            <td class="text-end">@DisplayText.Money(row.Recorded)</td>
+                            <td><status-label state="@StatusLabels.For(row.State)">@row.State</status-label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

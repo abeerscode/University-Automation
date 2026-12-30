@@ -7,8 +7,11 @@ public static class ApprovalTypeCodes
     public const string AppointingAuthority = "AUTH";
     public const string Curriculum = "CUR";
     public const string Equivalence = "EQV";
+    public const string FeeApproval = "FEE";
+    public const string FreeStudentship = "WAIV";
     public const string OtherOrder = "ORD";
     public const string ParameterChange = "PAR";
+    public const string Refund = "REF";
     public const string RoleAssignment = "ROLE";
     public const string SectionChange = "SECT";
     public const string StudentRecordChange = "RECO";

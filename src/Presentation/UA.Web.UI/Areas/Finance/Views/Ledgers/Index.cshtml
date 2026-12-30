@@ -1,0 +1,61 @@
+@model LedgerListViewModel
+@inject UA.Facade.Interface.Common.IReferenceDataService Reference
+@{
+    ViewData["Title"] = "Student ledgers";
+    var result = Model.Result!;
+    var departments = (await Reference.GetDepartmentsAsync(Context.RequestAborted)).Select(d => new SelectListItem(d.Code, FinanceText.Id(d.Id)));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Student ledgers").Under("Finance", Url.Action("Index", "Home"))' />
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-4">
+            <label asp-for="Text" class="form-label"></label>
+            <input asp-for="Text" type="search" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="form-check">
+                <input asp-for="OnlyWithCredit" class="form-check-input" />
+                <label asp-for="OnlyWithCredit" class="form-check-label"></label>
+            </div>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+    @if (result.Items.Count == 0)
+    {
+        <empty-list>No student matches. Change the filters.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Student ID</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Batch and section</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in result.Items)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@row.StudentId">@row.StudentId</a></td>
+                            <td class="text-break">@row.Name</td>
+                            <td>@BatchText.Name(row.ProgramCode, row.AdmissionYear), section @row.SectionName</td>
+                            <td><status-label state="@StatusLabels.For(row.Status)">@DisplayText.Words(row.Status)</status-label></td>
+                            <td class="text-end">@FinanceText.Balance(row.Balance)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(result)" />
+</div>

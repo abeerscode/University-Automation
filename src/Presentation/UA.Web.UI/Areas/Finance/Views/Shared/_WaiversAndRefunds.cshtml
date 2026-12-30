@@ -1,0 +1,76 @@
+@model LedgerDto
+@if (Model.Waivers.Count > 0)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">Free-studentships</h2>
+        <table class="table uas-table-cards mb-2">
+            <thead>
+                <tr>
+                    <th scope="col">Semester</th>
+                    <th scope="col">Share</th>
+                    <th scope="col">Approval</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Amount</th>
+                    @if (Model.Rights.MayWaive)
+                    {
+                        <th scope="col" class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var waiver in Model.Waivers)
+                {
+                    var state = waiver.RevokedAt is not null ? "Ended" : waiver.Amount is null ? "Upcoming" : "In force";
+                    <tr>
+                        <td class="fw-semibold">@waiver.Semester</td>
+                        <td data-label="Share">@FinanceText.Share(waiver.Share)</td>
+                        <td data-label="Approval">@waiver.ApprovalReference</td>
+                        <td data-label="Status" class="text-break"><status-label state="@StatusLabels.For(state)">@state</status-label> @waiver.RevocationReason</td>
+                        <td data-label="Amount" class="text-end">@(waiver.Amount is null ? "With the semester fee" : DisplayText.Money(waiver.Amount))</td>
+                        @if (Model.Rights.MayWaive)
+                        {
+                            <td class="uas-actions">
+                                @if (waiver.RevokedAt is null)
+                                {
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="EndWaiver" asp-route-id="@Model.StudentId" asp-route-waiverId="@waiver.Id">End<span class="visually-hidden"> the free-studentship of @waiver.Semester</span></a>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+@if (Model.Refunds.Count > 0)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">Refunds</h2>
+        <table class="table uas-table-cards mb-2">
+            <thead>
+                <tr>
+                    <th scope="col">From receipt</th>
+                    <th scope="col">Recorded</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var refund in Model.Refunds)
+                {
+                    <tr>
+                        <td class="fw-semibold">@refund.ReceiptNo</td>
+                        <td data-label="Recorded">@DisplayText.Show(DateOnly.FromDateTime(refund.RecordedAt.DateTime))</td>
+                        <td data-label="Reason" class="text-break">@refund.Reason</td>
+                        <td data-label="Status" class="text-break">
+                            <status-label state="@StatusLabels.For(refund.Status)">@DisplayText.Words(refund.Status)</status-label>
+                            @(refund.Status == "Refunded" ? $"{DisplayText.Show(refund.RefundedOn)}, {refund.TransferReference}" : refund.CancellationReason)
+                        </td>
+                        <td data-label="Amount" class="text-end">@DisplayText.Money(refund.Amount)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

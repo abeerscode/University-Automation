@@ -28,3 +28,20 @@ public sealed record ExportColumn(string Heading, ExportColumnKind Kind = Export
 public sealed record ExportTable(
     string Title, string FileStem, IReadOnlyList<string> Notes, IReadOnlyList<ExportColumn> Columns,
     IReadOnlyList<IReadOnlyList<object?>> Rows);
+
+/// <summary>An official document of one page or more, such as a receipt (SR-17).</summary>
+/// <param name="Title">For example "Payment receipt".</param>
+/// <param name="Number">The number of the document.</param>
+/// <param name="FileStem">The file name without the extension.</param>
+/// <param name="Stamp">A word across the page, for example "VOID"; null for none.</param>
+/// <param name="Facts">Lines such as "Student ID" and "26010001".</param>
+/// <param name="Table">The headings and rows; null for a document without a table.</param>
+/// <param name="Total">The last row of the table; null for none.</param>
+/// <param name="Notes">Lines below the table.</param>
+public sealed record PrintedDocument(
+    string Title, string Number, string FileStem, string? Stamp, IReadOnlyList<DocumentFact> Facts, DocumentTable? Table, DocumentFact? Total, IReadOnlyList<string> Notes);
+
+public sealed record DocumentFact(string Label, string Value);
+
+/// <param name="NumberColumns">The columns that are aligned to the right.</param>
+public sealed record DocumentTable(IReadOnlyList<string> Headings, IReadOnlyList<IReadOnlyList<string>> Rows, IReadOnlyCollection<int> NumberColumns);

@@ -1,0 +1,64 @@
+@model SetFeeRateViewModel
+@{
+    var title = Model.Fee!.DepartmentCode is null ? $"Set the {Model.Fee.Fee.Name.ToLowerInvariant()}" : $"Set the {Model.Fee.Fee.Name.ToLowerInvariant()} of {Model.Fee.DepartmentCode}";
+    ViewData["Title"] = title;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Finance", Url.Action("Index", "Home")).Under("Fees", Url.Action("Index", new { Model.DepartmentId })).Under(Model.Fee!.Fee.Name, Url.Action("Details", new { id = Model.FeeTypeId, Model.DepartmentId }))' />
+<form asp-action="SetRate" asp-route-id="" method="post" class="uas-box uas-form">
+    <p>The amount holds for dues that are made from the first day of the semester you choose. Earlier amounts and dues stay as they are.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="FeeTypeId" />
+    <input type="hidden" asp-for="DepartmentId" />
+    <div class="mb-3">
+        <label asp-for="Amount" class="form-label"></label>
+        <input asp-for="Amount" class="form-control" inputmode="decimal" />
+        <span asp-validation-for="Amount" class="text-danger"></span>
+        <div class="form-text">0 means that there is no fee.</div>
+    </div>
+    @if (Model.Fee.Fee.Code == UA.Framework.Constants.FeeTypeCodes.Examination)
+    {
+        <div class="mb-3">
+            <label asp-for="CourseType" class="form-label"></label>
+            <select asp-for="CourseType" asp-items="FinanceText.CourseTypes" class="form-select"><option value="">All courses</option></select>
+            <span asp-validation-for="CourseType" class="text-danger"></span>
+            <div class="form-text">One amount for all courses, or an amount for each type. Not both for the same batch and semester.</div>
+        </div>
+    }
+    <div class="mb-3">
+        <label asp-for="FromAdmissionYear" class="form-label"></label>
+        <input asp-for="FromAdmissionYear" class="form-control" inputmode="numeric" />
+        <span asp-validation-for="FromAdmissionYear" class="text-danger"></span>
+        <div class="form-text">Also for every later batch, until a later amount follows.</div>
+    </div>
+    <fieldset class="mb-3">
+        <legend class="form-label">From the semester</legend>
+        <div class="row g-2">
+            <div class="col-6">
+                <label asp-for="SemesterYear" class="form-label"></label>
+                <input asp-for="SemesterYear" class="form-control" inputmode="numeric" />
+                <span asp-validation-for="SemesterYear" class="text-danger"></span>
+            </div>
+            <div class="col-6">
+                <label asp-for="SemesterNo" class="form-label"></label>
+                <select asp-for="SemesterNo" class="form-select"><option value="">Choose</option><option value="1">1 (January)</option><option value="2">2 (July)</option></select>
+                <span asp-validation-for="SemesterNo" class="text-danger"></span>
+            </div>
+        </div>
+    </fieldset>
+    <div class="mb-3">
+        <label asp-for="ApprovalReference" class="form-label"></label>
+        <input asp-for="ApprovalReference" class="form-control" />
+        <span asp-validation-for="ApprovalReference" class="text-danger"></span>
+        <div class="form-text">A fee approval of the Syndicate, from the approval records.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Set the amount</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.FeeTypeId" asp-route-departmentId="@Model.DepartmentId">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

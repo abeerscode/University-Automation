@@ -1,0 +1,36 @@
+@model LedgerDto
+<div class="uas-box">
+    <h2 class="uas-box-title">Ledger</h2>
+    @if (Model.Lines.Count == 0)
+    {
+        <empty-list>The ledger has no line yet.</empty-list>
+    }
+    else
+    {
+        <table class="table uas-table-cards mb-2">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">What happened</th>
+                    <th scope="col">About</th>
+                    <th scope="col" class="text-end">Charged</th>
+                    <th scope="col" class="text-end">Credited</th>
+                    <th scope="col" class="text-end">Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td>@DisplayText.Show(line.Date)</td>
+                        <td data-label="What happened">@FinanceText.Entry(line.EntryType)</td>
+                        <td data-label="About" class="text-break">@line.Text@if (line.Reason is not null) {<br /><span class="small uas-muted">@line.Reason</span>}</td>
+                        <td data-label="Charged" class="text-end">@(line.Amount > 0 ? DisplayText.Money(line.Amount) : "")</td>
+                        <td data-label="Credited" class="text-end">@(line.Amount < 0 ? DisplayText.Money(-line.Amount) : "")</td>
+                        <td data-label="Balance" class="text-end">@FinanceText.Balance(line.Balance)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

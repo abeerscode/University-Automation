@@ -13,7 +13,7 @@ public sealed record AreaLink(string Area, string ModuleCode, string Policy, par
 /// <param name="Controller">The controller whose Index action is the page.</param>
 /// <param name="Title">The text of the link.</param>
 /// <param name="Description">What the page is for.</param>
-/// <param name="Permission">The permission that opens the page.</param>
+/// <param name="Permission">The permission that opens the page, or a policy of <see cref="Policies.OwnerByPolicy"/> for a page about the person alone.</param>
 public sealed record AreaPage(string Controller, string Title, string Description, string Permission);
 
 /// <summary>The eight module areas (ADR-0006) in menu order. The layout shows those the user's roles allow.</summary>
@@ -34,7 +34,12 @@ public static class AreaNavigation
             new AreaPage("Rooms", "Rooms", "Keep the classrooms, laboratories and examination halls, with their capacity and seats.", Permissions.RoomManage)),
         new("Examinations", ModuleCodes.Examinations, Policies.Examinations,
             new AreaPage("MarkSchemes", "Mark schemes", "Set the parts of the 100 marks for each type of course of your department.", Permissions.MarkSchemeManage)),
-        new("Finance", ModuleCodes.Finance, Policies.Finance),
+        new("Finance", ModuleCodes.Finance, Policies.Finance,
+            new AreaPage("MyFees", "My fees", "See what you owe and paid, and print your receipts.", Policies.OwnStudentPages),
+            new AreaPage("Ledgers", "Student ledgers", "Find a student, record deposits, free-studentships and refunds, and print receipts.", Permissions.LedgerView),
+            new AreaPage("Refunds", "Refunds", "Follow the money that goes back until the transfer is made.", Permissions.RefundManage),
+            new AreaPage("Reconciliation", "Online payments", "Compare the settlements of the payment gateway with the ledgers, and end what is left open.", Permissions.GatewayReconcile),
+            new AreaPage("Fees", "Fees", "See the fees of each department, and set the amounts that the Syndicate approved.", Permissions.FeeRateView)),
         new("Faculty", ModuleCodes.Faculty, Policies.Faculty,
             new AreaPage("Employees", "Faculty and staff", "Keep the profiles of teachers and staff members, with their posts and status.", Permissions.ProfileView),
             new AreaPage("OfferingTeachers", "Teachers of offerings", "Assign the teachers of each course, divide a shared course, and replace a teacher.", Permissions.OfferingTeacherManage),
