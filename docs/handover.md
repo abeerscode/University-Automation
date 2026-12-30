@@ -35,3 +35,6 @@ Then: FR-EXM-08 (seat plans), FR-EXM-09, FR-EXM-05 (admit card), and the next it
 - After ticking an item, run `bash tools/progress-bar.sh`.
 - `tools/backup-database.sh` and `tools/restore-database.sh` carry the main database to another computer.
 - From 2027-01-01 the present semester of the sample data is 2027, Semester 1.
+- The database file alone is not enough: the site keeps its keys (NID numbers, uploaded files) and the uploaded files in the folder `UAS`
+  of the user's local data (macOS `~/Library/Application Support/UAS`, Windows `%LOCALAPPDATA%\UAS`, Linux `~/.local/share/UAS`). Copy that
+  folder with the database, never into git.
