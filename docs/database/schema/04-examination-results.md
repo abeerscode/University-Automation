@@ -1,6 +1,6 @@
 # Schema: Examination and Results (EXM1)
 
-- Status: Draft, waiting for approval in `../approvals.md`
+- Status: Approved on 2026-12-30; built by the migration `EXM1_ExaminationResults`
 - Requirements covered: FR-EXM-01 to FR-EXM-30, FR-WEB-09 (the issued documents); BR-13 to BR-22, BR-26, BR-29 to BR-36, BR-41
   to BR-43; the results of FR-SEC-14 (IMPORT-3)
 - Depends on approved keys: SEC1, SEC1a, ACA1, FAC1, STU1

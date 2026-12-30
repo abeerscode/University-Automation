@@ -16,5 +16,11 @@ public enum CalendarEventType
     ResultDue,
     SemesterFeeDue,
     ExaminationFeeDue,
-    Holiday
+    Holiday,
+
+    /// <summary>EXM1: the entry forms of a special examination (BR-21).</summary>
+    SpecialExamEntryForm,
+
+    /// <summary>EXM1: the days of a special examination (BR-21).</summary>
+    SpecialExamination
 }

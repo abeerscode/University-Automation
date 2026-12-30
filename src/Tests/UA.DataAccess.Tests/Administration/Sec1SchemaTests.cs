@@ -142,7 +142,7 @@ public class Sec1SchemaTests(SqlServerFixture fixture)
         await using var context = fixture.CreateContext();
 
         Assert.Equal(["BBA", "CIVIL", "CSE", "ENG"], await context.Departments.Select(d => d.Code).OrderBy(c => c).ToListAsync(Token));
-        Assert.Equal(20 + 27 + 11 + 7 + 13, await context.Permissions.CountAsync(Token));
+        Assert.Equal(20 + 27 + 11 + 7 + 13 + 23, await context.Permissions.CountAsync(Token));
         Assert.Equal(10, await context.ApprovingBodies.CountAsync(Token));
         Assert.Equal(21, await context.ApprovalTypes.CountAsync(Token));
         Assert.Equal(42, await context.ConfigurationParameters.CountAsync(Token));

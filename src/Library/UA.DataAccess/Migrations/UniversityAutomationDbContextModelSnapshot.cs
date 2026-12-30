@@ -795,7 +795,7 @@ namespace UA.DataAccess.Migrations
 
                             t.HasCheckConstraint("CK_CalendarEvent_EndDate", "[EndDate] >= [StartDate]");
 
-                            t.HasCheckConstraint("CK_CalendarEvent_EventType", "[EventType] IN (N'Teaching', N'Registration', N'LateRegistration', N'LastRegistrationDay', N'AttendanceLock', N'ExamEntryForm', N'LateExamEntryForm', N'PreparatoryLeave', N'ExaminationPeriod', N'MakeUpDays', N'ResultDue', N'SemesterFeeDue', N'ExaminationFeeDue', N'Holiday')");
+                            t.HasCheckConstraint("CK_CalendarEvent_EventType", "[EventType] IN (N'Teaching', N'Registration', N'LateRegistration', N'LastRegistrationDay', N'AttendanceLock', N'ExamEntryForm', N'LateExamEntryForm', N'PreparatoryLeave', N'ExaminationPeriod', N'MakeUpDays', N'ResultDue', N'SemesterFeeDue', N'ExaminationFeeDue', N'Holiday', N'SpecialExamEntryForm', N'SpecialExamination')");
 
                             t.HasCheckConstraint("CK_CalendarEvent_SingleDay", "[EventType] NOT IN (N'LastRegistrationDay', N'AttendanceLock', N'ResultDue', N'SemesterFeeDue', N'ExaminationFeeDue') OR [EndDate] = [StartDate]");
 
@@ -9072,6 +9072,190 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsExport = true,
                             Name = "Export finance reports"
+                        },
+                        new
+                        {
+                            Id = 501,
+                            Code = "EXM.Scale.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Change the grading scale"
+                        },
+                        new
+                        {
+                            Id = 502,
+                            Code = "EXM.Event.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Create examinations"
+                        },
+                        new
+                        {
+                            Id = 503,
+                            Code = "EXM.Schedule.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Prepare the exam routine, halls, seats and invigilators"
+                        },
+                        new
+                        {
+                            Id = 504,
+                            Code = "EXM.Schedule.Publish",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Publish the exam routine and seat plan"
+                        },
+                        new
+                        {
+                            Id = 505,
+                            Code = "EXM.Schedule.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See exam routines and seat plans"
+                        },
+                        new
+                        {
+                            Id = 506,
+                            Code = "EXM.Committee.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Record examination committees"
+                        },
+                        new
+                        {
+                            Id = 507,
+                            Code = "EXM.Committee.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See examination committees"
+                        },
+                        new
+                        {
+                            Id = 508,
+                            Code = "EXM.Duty.Assign",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Assign setters, examiners and tabulators"
+                        },
+                        new
+                        {
+                            Id = 509,
+                            Code = "EXM.Entry.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See exam entry forms and admit cards"
+                        },
+                        new
+                        {
+                            Id = 510,
+                            Code = "EXM.Attendance.Record",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Record the attendance at examinations"
+                        },
+                        new
+                        {
+                            Id = 511,
+                            Code = "EXM.InCourseMark.Enter",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Enter in-course marks"
+                        },
+                        new
+                        {
+                            Id = 512,
+                            Code = "EXM.MakeUpTest.Request",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Enter requests for make-up tests"
+                        },
+                        new
+                        {
+                            Id = 513,
+                            Code = "EXM.MakeUpTest.Approve",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Approve make-up tests"
+                        },
+                        new
+                        {
+                            Id = 514,
+                            Code = "EXM.ExaminerMark.Enter",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Enter marks as an examiner"
+                        },
+                        new
+                        {
+                            Id = 515,
+                            Code = "EXM.Tabulation.Check",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Check results as a tabulator"
+                        },
+                        new
+                        {
+                            Id = 516,
+                            Code = "EXM.Result.Submit",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Submit results"
+                        },
+                        new
+                        {
+                            Id = 517,
+                            Code = "EXM.Result.Publish",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Publish results"
+                        },
+                        new
+                        {
+                            Id = 518,
+                            Code = "EXM.Result.Correct",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Correct published results"
+                        },
+                        new
+                        {
+                            Id = 519,
+                            Code = "EXM.Result.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See published results"
+                        },
+                        new
+                        {
+                            Id = 520,
+                            Code = "EXM.Result.Export",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = true,
+                            Name = "Export results"
+                        },
+                        new
+                        {
+                            Id = 521,
+                            Code = "EXM.UnfairMeans.Record",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Record unfair means"
+                        },
+                        new
+                        {
+                            Id = 522,
+                            Code = "EXM.Rescrutiny.Decide",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Decide on re-scrutiny"
+                        },
+                        new
+                        {
+                            Id = 523,
+                            Code = "EXM.Document.Issue",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Issue grade sheets, transcripts and certificates"
                         });
                 });
 
@@ -10848,6 +11032,342 @@ namespace UA.DataAccess.Migrations
                             IsAllowed = true,
                             PermissionId = 413,
                             RoleId = 15
+                        },
+                        new
+                        {
+                            Id = 50111,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 501,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 50211,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 502,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 50311,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 503,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 50312,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 503,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 50411,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 504,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 50511,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 505,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 50512,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 505,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 50513,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 505,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 50505,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 505,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 50506,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 505,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 50605,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 506,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 50711,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 507,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 50712,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 507,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 50705,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 507,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 50706,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 507,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 50807,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 508,
+                            RoleId = 7
+                        },
+                        new
+                        {
+                            Id = 50911,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 509,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 50912,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 509,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 50905,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 509,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 50906,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 509,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 51012,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 510,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 51103,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 511,
+                            RoleId = 3
+                        },
+                        new
+                        {
+                            Id = 51206,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 512,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 51305,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 513,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 51409,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 514,
+                            RoleId = 9
+                        },
+                        new
+                        {
+                            Id = 51403,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 514,
+                            RoleId = 3
+                        },
+                        new
+                        {
+                            Id = 51510,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 515,
+                            RoleId = 10
+                        },
+                        new
+                        {
+                            Id = 51607,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 516,
+                            RoleId = 7
+                        },
+                        new
+                        {
+                            Id = 51711,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 517,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 51811,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 518,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 51911,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 519,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 51912,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 519,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 51913,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 519,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 51905,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 519,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 51906,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 519,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 52011,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 520,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 52012,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 520,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 52005,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 520,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 52112,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 521,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 52111,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 521,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 52207,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 522,
+                            RoleId = 7
+                        },
+                        new
+                        {
+                            Id = 52311,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 523,
+                            RoleId = 11
                         });
                 });
 
@@ -11267,6 +11787,2398 @@ namespace UA.DataAccess.Migrations
                             t.HasCheckConstraint("CK_VerificationToken_Issued", "([TokenHash] IS NULL AND [ExpiresAt] IS NULL) OR ([TokenHash] IS NOT NULL AND [ExpiresAt] IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_VerificationToken_Purpose", "[Purpose] IN (N'PasswordReset', N'EmailVerification', N'MobileVerification', N'SignIn')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.AdmitCard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CardNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEntryFormId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("IssuedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("RevocationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AdmitCard_CardNo");
+
+                    b.HasIndex("ExamEntryFormId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AdmitCard_ExamEntryFormId")
+                        .HasFilter("[RevokedAt] IS NULL");
+
+                    b.HasIndex(new[] { "ExamEntryFormId" }, "IX_AdmitCard_ExamEntryFormId");
+
+                    b.ToTable("AdmitCard", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_AdmitCard_Revoked", "([RevokedAt] IS NULL AND [RevocationReason] IS NULL) OR ([RevokedAt] IS NOT NULL AND [RevocationReason] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.CgpaDifference", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("ComputedCgpa")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ImportBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("OfficialCgpa")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SemesterResultId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("SettledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("SettledBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SettlementNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SemesterResultId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CgpaDifference_SemesterResultId");
+
+                    b.HasIndex("SettledBy");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("ImportBatchId", "SettledAt");
+
+                    b.ToTable("CgpaDifference", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_CgpaDifference_Differs", "[OfficialCgpa] <> [ComputedCgpa]");
+
+                            t.HasCheckConstraint("CK_CgpaDifference_Points", "[OfficialCgpa] BETWEEN 0 AND 4 AND [ComputedCgpa] BETWEEN 0 AND 4");
+
+                            t.HasCheckConstraint("CK_CgpaDifference_Settled", "([SettledBy] IS NULL AND [SettledAt] IS NULL AND [SettlementNote] IS NULL) OR ([SettledBy] IS NOT NULL AND [SettledAt] IS NOT NULL AND [SettlementNote] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.CourseResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("AttemptNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int?>("AttendanceScaleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Cause")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Credits")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("decimal(4,1)");
+
+                    b.Property<int>("CurriculumCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EntryType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("ExamEntryCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("GradePoint")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
+                    b.Property<int?>("GradingScaleId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ImportBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsReplaced")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LetterGrade")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("ResultSheetId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("TotalMarks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcademicTermId");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("AttendanceScaleId");
+
+                    b.HasIndex("ExamEntryCourseId");
+
+                    b.HasIndex("GradingScaleId");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("ResultSheetId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("SupersedesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CourseResult_SupersedesId")
+                        .HasFilter("[SupersedesId] IS NOT NULL");
+
+                    b.HasIndex("CurriculumCourseId", "LetterGrade");
+
+                    b.HasIndex("StudentId", "AcademicTermId");
+
+                    b.HasIndex(new[] { "StudentId", "CurriculumCourseId", "AttemptNo" }, "UX_CourseResult_Current")
+                        .IsUnique()
+                        .HasFilter("[IsCurrent] = 1");
+
+                    b.HasIndex(new[] { "StudentId", "CurriculumCourseId", "AttemptNo", "VersionNo" }, "UX_CourseResult_Version")
+                        .IsUnique();
+
+                    b.ToTable("CourseResult", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseResult_Approval", "[Cause] IN (N'Publication', N'Completion', N'Migration', N'UnfairMeansReport') OR [ApprovalRecordId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_CourseResult_AttemptNo", "[AttemptNo] >= 1");
+
+                            t.HasCheckConstraint("CK_CourseResult_Cause", "[Cause] IN (N'Publication', N'Completion', N'Migration', N'UnfairMeansReport', N'Release', N'Correction', N'Rescrutiny', N'UnfairMeans', N'Readmission')");
+
+                            t.HasCheckConstraint("CK_CourseResult_EntryType", "[EntryType] IN (N'Regular', N'Retake', N'Improvement', N'Special')");
+
+                            t.HasCheckConstraint("CK_CourseResult_Grade", "([Status] = N'Graded' AND [TotalMarks] IS NOT NULL AND [LetterGrade] IS NOT NULL AND [GradePoint] IS NOT NULL AND [GradingScaleId] IS NOT NULL) OR ([Status] IN (N'Absent', N'Expelled') AND [LetterGrade] IS NOT NULL AND [LetterGrade] = N'F' AND [GradePoint] IS NOT NULL AND [GradePoint] = 0) OR ([Status] IN (N'Withheld', N'Incomplete') AND [TotalMarks] IS NULL AND [LetterGrade] IS NULL AND [GradePoint] IS NULL) OR [Status] = N'Cancelled'");
+
+                            t.HasCheckConstraint("CK_CourseResult_GradePoint", "[GradePoint] IS NULL OR [GradePoint] BETWEEN 0 AND 4");
+
+                            t.HasCheckConstraint("CK_CourseResult_Reason", "[Cause] IN (N'Publication', N'Completion', N'Migration') OR [Reason] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_CourseResult_Report", "[Cause] <> N'UnfairMeansReport' OR [Status] = N'Withheld'");
+
+                            t.HasCheckConstraint("CK_CourseResult_Source", "[ImportBatchId] IS NOT NULL OR ([ExamEntryCourseId] IS NOT NULL AND [ResultSheetId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_CourseResult_Status", "[Status] IN (N'Graded', N'Absent', N'Expelled', N'Withheld', N'Incomplete', N'Cancelled')");
+
+                            t.HasCheckConstraint("CK_CourseResult_Total", "[TotalMarks] IS NULL OR [TotalMarks] BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_CourseResult_Version", "([VersionNo] = 1 AND [SupersedesId] IS NULL) OR ([VersionNo] <> 1 AND [SupersedesId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_CourseResult_VersionNo", "[VersionNo] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.CourseResultComponent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ComponentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("CourseResultId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Marks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("MaxMarks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseResultId", "ComponentType")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CourseResultComponent_CourseResultId_ComponentType");
+
+                    b.ToTable("CourseResultComponent", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseResultComponent_ComponentType", "[ComponentType] IN (N'Attendance', N'ContinuousAssessment', N'SemesterFinal', N'LabPerformance', N'FinalLabTest', N'VivaVoce', N'Report', N'Presentation')");
+
+                            t.HasCheckConstraint("CK_CourseResultComponent_Marks", "[Marks] BETWEEN 0 AND [MaxMarks]");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamBar", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEventId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LiftApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LiftReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("LiftedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("ExamEventId");
+
+                    b.HasIndex("LiftApprovalRecordId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("StudentId", "ExamEventId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamBar_StudentId_ExamEventId")
+                        .HasFilter("[LiftedAt] IS NULL");
+
+                    b.ToTable("ExamBar", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamBar_Lifted", "([LiftedAt] IS NULL AND [LiftReason] IS NULL AND [LiftApprovalRecordId] IS NULL) OR ([LiftedAt] IS NOT NULL AND [LiftReason] IS NOT NULL AND [LiftApprovalRecordId] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamCommittee", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BatchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcademicTermId");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("BatchId", "AcademicTermId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamCommittee_BatchId_AcademicTermId");
+
+                    b.ToTable("ExamCommittee", "exm");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamCommitteeMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Affiliation")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset>("AppointedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Designation")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("EndCause")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("EndReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("ExamCommitteeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ExternalExaminerId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MemberRole")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("ReplacesId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("ReplacesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamCommitteeMember_ReplacesId")
+                        .HasFilter("[ReplacesId] IS NOT NULL");
+
+                    b.HasIndex("ExternalExaminerId", "EndedAt");
+
+                    b.HasIndex("FacultyId", "EndedAt");
+
+                    b.HasIndex(new[] { "ExamCommitteeId" }, "IX_ExamCommitteeMember_ExamCommitteeId");
+
+                    b.HasIndex(new[] { "ExamCommitteeId" }, "UX_ExamCommitteeMember_Chairman")
+                        .IsUnique()
+                        .HasFilter("[MemberRole] = N'Chairman' AND [EndedAt] IS NULL");
+
+                    b.HasIndex(new[] { "ExamCommitteeId" }, "UX_ExamCommitteeMember_External")
+                        .IsUnique()
+                        .HasFilter("[MemberRole] = N'External' AND [EndedAt] IS NULL");
+
+                    b.HasIndex(new[] { "ExamCommitteeId", "FacultyId" }, "UX_ExamCommitteeMember_Faculty")
+                        .IsUnique()
+                        .HasFilter("[FacultyId] IS NOT NULL AND [EndedAt] IS NULL");
+
+                    b.ToTable("ExamCommitteeMember", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamCommitteeMember_Designation", "[Designation] IN (N'Lecturer', N'AssistantProfessor', N'AssociateProfessor', N'Professor')");
+
+                            t.HasCheckConstraint("CK_ExamCommitteeMember_EndCause", "[EndCause] IN (N'ConflictOfInterest', N'Unavailable', N'EnteredByMistake')");
+
+                            t.HasCheckConstraint("CK_ExamCommitteeMember_Ended", "([EndedAt] IS NULL AND [EndCause] IS NULL AND [EndReason] IS NULL) OR ([EndedAt] IS NOT NULL AND [EndCause] IS NOT NULL AND [EndReason] IS NOT NULL AND [EndedAt] >= [AppointedAt])");
+
+                            t.HasCheckConstraint("CK_ExamCommitteeMember_MemberRole", "[MemberRole] IN (N'Chairman', N'Internal', N'External')");
+
+                            t.HasCheckConstraint("CK_ExamCommitteeMember_Person", "([FacultyId] IS NOT NULL AND [ExternalExaminerId] IS NULL) OR ([FacultyId] IS NULL AND [ExternalExaminerId] IS NOT NULL AND [MemberRole] = N'External')");
+
+                            t.HasCheckConstraint("CK_ExamCommitteeMember_Replaces", "[ReplacesId] IS NULL OR [ApprovalRecordId] IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamCourse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurriculumCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamCommitteeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEventId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("HasTwoParts")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSeparatePaper")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MarkSchemeVersionId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "ExamEventId")
+                        .HasName("UX_ExamCourse_Id_ExamEventId");
+
+                    b.HasIndex("CurriculumCourseId");
+
+                    b.HasIndex("ExamCommitteeId");
+
+                    b.HasIndex("ExamEventId");
+
+                    b.HasIndex("MarkSchemeVersionId");
+
+                    b.HasIndex("ExamEventId", "CurriculumCourseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamCourse_ExamEventId_CurriculumCourseId")
+                        .HasFilter("[CancelledAt] IS NULL");
+
+                    b.ToTable("ExamCourse", "exm");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamDuty", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("AssignedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DutyType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("EndReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("ExamCommitteeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ExamCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ExternalExaminerId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PaperPart")
+                        .HasMaxLength(1)
+                        .HasColumnType("nvarchar(1)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("SectionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamCourseId");
+
+                    b.HasIndex("SectionId");
+
+                    b.HasIndex("ExamCommitteeId", "DutyType");
+
+                    b.HasIndex("ExternalExaminerId", "EndedAt");
+
+                    b.HasIndex("FacultyId", "EndedAt");
+
+                    b.HasIndex(new[] { "ExamCourseId", "DutyType", "PaperPart", "SectionId" }, "UX_ExamDuty_Examiner")
+                        .IsUnique()
+                        .HasFilter("[EndedAt] IS NULL AND [DutyType] IN (N'FirstExaminer', N'SecondExaminer')");
+
+                    b.HasIndex(new[] { "ExamCommitteeId", "ExamCourseId", "DutyType", "PaperPart", "SectionId", "ExternalExaminerId" }, "UX_ExamDuty_External")
+                        .IsUnique()
+                        .HasFilter("[EndedAt] IS NULL AND [ExternalExaminerId] IS NOT NULL");
+
+                    b.HasIndex(new[] { "ExamCommitteeId", "ExamCourseId", "DutyType", "PaperPart", "SectionId", "FacultyId" }, "UX_ExamDuty_Faculty")
+                        .IsUnique()
+                        .HasFilter("[EndedAt] IS NULL AND [FacultyId] IS NOT NULL");
+
+                    b.ToTable("ExamDuty", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamDuty_Course", "([DutyType] = N'Tabulator' AND [ExamCourseId] IS NULL) OR ([DutyType] <> N'Tabulator' AND [ExamCourseId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ExamDuty_DutyType", "[DutyType] IN (N'QuestionSetter', N'FirstExaminer', N'SecondExaminer', N'ThirdExaminer', N'VivaExaminer', N'Tabulator')");
+
+                            t.HasCheckConstraint("CK_ExamDuty_Ended", "([EndedAt] IS NULL AND [EndReason] IS NULL) OR ([EndedAt] IS NOT NULL AND [EndReason] IS NOT NULL AND [EndedAt] >= [AssignedAt])");
+
+                            t.HasCheckConstraint("CK_ExamDuty_PaperPart", "[PaperPart] IS NULL OR ([PaperPart] IN (N'A', N'B') AND [DutyType] IN (N'QuestionSetter', N'FirstExaminer', N'SecondExaminer', N'ThirdExaminer'))");
+
+                            t.HasCheckConstraint("CK_ExamDuty_Person", "([FacultyId] IS NOT NULL AND [ExternalExaminerId] IS NULL) OR ([FacultyId] IS NULL AND [ExternalExaminerId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ExamDuty_Section", "[SectionId] IS NULL OR [DutyType] IN (N'FirstExaminer', N'SecondExaminer')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamEntryCourse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("AbsenceRecordedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CourseFeeDueId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EarlierResultId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EntryType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("ExamCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEntryFormId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEventId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("IsAbsent")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MakeUpSittingId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MarkingSectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("OfferingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("RemovedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseFeeDueId");
+
+                    b.HasIndex("EarlierResultId");
+
+                    b.HasIndex("EntryType");
+
+                    b.HasIndex("MarkingSectionId");
+
+                    b.HasIndex("OfferingId");
+
+                    b.HasIndex("ExamCourseId", "ExamEventId");
+
+                    b.HasIndex("ExamEntryFormId", "ExamEventId");
+
+                    b.HasIndex("MakeUpSittingId", "ExamCourseId");
+
+                    b.HasIndex(new[] { "ExamEntryFormId", "ExamCourseId", "EarlierResultId" }, "UX_ExamEntryCourse_Line")
+                        .IsUnique()
+                        .HasFilter("[RemovedAt] IS NULL");
+
+                    b.ToTable("ExamEntryCourse", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamEntryCourse_Absence", "([IsAbsent] IS NULL AND [AbsenceRecordedAt] IS NULL) OR ([IsAbsent] IS NOT NULL AND [AbsenceRecordedAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ExamEntryCourse_EntryType", "[EntryType] IN (N'Regular', N'Retake', N'Improvement', N'Special')");
+
+                            t.HasCheckConstraint("CK_ExamEntryCourse_Source", "([EntryType] = N'Regular' AND [OfferingId] IS NOT NULL AND [EarlierResultId] IS NULL) OR ([EntryType] <> N'Regular' AND [OfferingId] IS NULL AND [EarlierResultId] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamEntryForm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEventId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ExamFeeDueId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsLate")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("LateFineDueId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<DateTimeOffset>("SubmittedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "ExamEventId")
+                        .HasName("UX_ExamEntryForm_Id_ExamEventId");
+
+                    b.HasIndex("ExamEventId");
+
+                    b.HasIndex("ExamFeeDueId");
+
+                    b.HasIndex("LateFineDueId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("ExamEventId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamEntryForm_ExamEventId_StudentId")
+                        .HasFilter("[CancelledAt] IS NULL");
+
+                    b.ToTable("ExamEntryForm", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamEntryForm_Cancelled", "([CancelledAt] IS NULL AND [CancellationReason] IS NULL) OR ([CancelledAt] IS NOT NULL AND [CancellationReason] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ExamEntryForm_LateFine", "[LateFineDueId] IS NULL OR [IsLate] = 1");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset?>("RoutinePublishedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("SeatPlanPublishedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcademicTermId");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamEvent_Name")
+                        .HasFilter("[CancelledAt] IS NULL");
+
+                    b.HasIndex("AcademicTermId", "EventType")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamEvent_AcademicTermId_EventType")
+                        .HasFilter("[CancelledAt] IS NULL");
+
+                    b.ToTable("ExamEvent", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamEvent_Cancelled", "([CancelledAt] IS NULL AND [CancellationReason] IS NULL) OR ([CancelledAt] IS NOT NULL AND [CancellationReason] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ExamEvent_EventType", "[EventType] IN (N'SemesterFinal', N'Special')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamHall", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamSlotId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("ReleasedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("RoomId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte>("SeatColumns")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("SeatRows")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "ExamSlotId")
+                        .HasName("UX_ExamHall_Id_ExamSlotId");
+
+                    b.HasIndex("ExamSlotId");
+
+                    b.HasIndex("RoomId");
+
+                    b.HasIndex("ExamSlotId", "RoomId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamHall_ExamSlotId_RoomId")
+                        .HasFilter("[ReleasedAt] IS NULL");
+
+                    b.ToTable("ExamHall", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamHall_Seats", "[SeatRows] >= 1 AND [SeatColumns] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamSitting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEventId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamSlotId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsMakeUp")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "ExamCourseId")
+                        .HasName("UX_ExamSitting_Id_ExamCourseId");
+
+                    b.HasAlternateKey("Id", "ExamSlotId")
+                        .HasName("UX_ExamSitting_Id_ExamSlotId");
+
+                    b.HasIndex("ExamCourseId", "ExamEventId");
+
+                    b.HasIndex("ExamSlotId", "ExamCourseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamSitting_ExamSlotId_ExamCourseId")
+                        .HasFilter("[CancelledAt] IS NULL");
+
+                    b.HasIndex("ExamSlotId", "ExamEventId");
+
+                    b.HasIndex(new[] { "ExamCourseId" }, "UX_ExamSitting_ExamCourseId_Ordinary")
+                        .IsUnique()
+                        .HasFilter("[IsMakeUp] = 0 AND [CancelledAt] IS NULL");
+
+                    b.ToTable("ExamSitting", "exm");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamSlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasPrecision(0)
+                        .HasColumnType("time(0)");
+
+                    b.Property<DateOnly>("ExamDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ExamEventId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsMakeUp")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasPrecision(0)
+                        .HasColumnType("time(0)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "ExamEventId")
+                        .HasName("UX_ExamSlot_Id_ExamEventId");
+
+                    b.HasIndex("ExamDate");
+
+                    b.HasIndex("ExamEventId");
+
+                    b.HasIndex("ExamEventId", "ExamDate", "StartTime", "EndTime")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamSlot_ExamEventId_ExamDate_StartTime_EndTime")
+                        .HasFilter("[CancelledAt] IS NULL");
+
+                    b.ToTable("ExamSlot", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamSlot_Time", "[EndTime] > [StartTime]");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExaminerMark", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ComponentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamDutyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEntryCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<decimal>("Marks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamEntryCourseId");
+
+                    b.HasIndex("SupersedesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExaminerMark_SupersedesId")
+                        .HasFilter("[SupersedesId] IS NOT NULL");
+
+                    b.HasIndex("ExamDutyId", "SubmittedAt");
+
+                    b.HasIndex(new[] { "ExamEntryCourseId", "ExamDutyId", "ComponentType" }, "UX_ExaminerMark_Current")
+                        .IsUnique()
+                        .HasFilter("[IsCurrent] = 1");
+
+                    b.ToTable("ExaminerMark", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExaminerMark_Change", "([SupersedesId] IS NULL AND [ChangeReason] IS NULL) OR ([SupersedesId] IS NOT NULL AND [ChangeReason] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ExaminerMark_ComponentType", "[ComponentType] IN (N'SemesterFinal', N'FinalLabTest', N'VivaVoce')");
+
+                            t.HasCheckConstraint("CK_ExaminerMark_Marks", "[Marks] >= 0 AND [Marks] = FLOOR([Marks])");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.GradingScale", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("SupersedesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GradingScale_SupersedesId")
+                        .HasFilter("[SupersedesId] IS NOT NULL");
+
+                    b.HasIndex("DepartmentId", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GradingScale_DepartmentId_EffectiveFrom")
+                        .HasFilter("[IsCurrent] = 1");
+
+                    b.HasIndex("DepartmentId", "VersionNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GradingScale_DepartmentId_VersionNo");
+
+                    b.ToTable("GradingScale", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_GradingScale_EffectiveFrom", "DAY([EffectiveFrom]) = 1 AND MONTH([EffectiveFrom]) IN (1, 7)");
+
+                            t.HasCheckConstraint("CK_GradingScale_VersionNo", "[VersionNo] >= 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            VersionNo = 1
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.GradingScaleGrade", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("GradePoint")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
+                    b.Property<int>("GradingScaleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LetterGrade")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<decimal>("LowerBound")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GradingScaleId", "LetterGrade")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GradingScaleGrade_GradingScaleId_LetterGrade");
+
+                    b.HasIndex("GradingScaleId", "LowerBound")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GradingScaleGrade_GradingScaleId_LowerBound");
+
+                    b.ToTable("GradingScaleGrade", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_GradingScaleGrade_GradePoint", "[GradePoint] BETWEEN 0 AND 4");
+
+                            t.HasCheckConstraint("CK_GradingScaleGrade_LowerBound", "[LowerBound] >= 0 AND [LowerBound] < 100");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 4.00m,
+                            GradingScaleId = 1,
+                            LetterGrade = "A+",
+                            LowerBound = 80m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.75m,
+                            GradingScaleId = 1,
+                            LetterGrade = "A",
+                            LowerBound = 75m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.50m,
+                            GradingScaleId = 1,
+                            LetterGrade = "A-",
+                            LowerBound = 70m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.25m,
+                            GradingScaleId = 1,
+                            LetterGrade = "B+",
+                            LowerBound = 65m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.00m,
+                            GradingScaleId = 1,
+                            LetterGrade = "B",
+                            LowerBound = 60m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.75m,
+                            GradingScaleId = 1,
+                            LetterGrade = "B-",
+                            LowerBound = 55m
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.50m,
+                            GradingScaleId = 1,
+                            LetterGrade = "C+",
+                            LowerBound = 50m
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.25m,
+                            GradingScaleId = 1,
+                            LetterGrade = "C",
+                            LowerBound = 45m
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.00m,
+                            GradingScaleId = 1,
+                            LetterGrade = "D",
+                            LowerBound = 40m
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 0.00m,
+                            GradingScaleId = 1,
+                            LetterGrade = "F",
+                            LowerBound = 0m
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 4.00m,
+                            GradingScaleId = 2,
+                            LetterGrade = "A+",
+                            LowerBound = 80m
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.75m,
+                            GradingScaleId = 2,
+                            LetterGrade = "A",
+                            LowerBound = 75m
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.50m,
+                            GradingScaleId = 2,
+                            LetterGrade = "A-",
+                            LowerBound = 70m
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.25m,
+                            GradingScaleId = 2,
+                            LetterGrade = "B+",
+                            LowerBound = 65m
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.00m,
+                            GradingScaleId = 2,
+                            LetterGrade = "B",
+                            LowerBound = 60m
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.75m,
+                            GradingScaleId = 2,
+                            LetterGrade = "B-",
+                            LowerBound = 55m
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.50m,
+                            GradingScaleId = 2,
+                            LetterGrade = "C+",
+                            LowerBound = 50m
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.25m,
+                            GradingScaleId = 2,
+                            LetterGrade = "C",
+                            LowerBound = 45m
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.00m,
+                            GradingScaleId = 2,
+                            LetterGrade = "D",
+                            LowerBound = 40m
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 0.00m,
+                            GradingScaleId = 2,
+                            LetterGrade = "F",
+                            LowerBound = 0m
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 4.00m,
+                            GradingScaleId = 3,
+                            LetterGrade = "A+",
+                            LowerBound = 80m
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.75m,
+                            GradingScaleId = 3,
+                            LetterGrade = "A",
+                            LowerBound = 75m
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.50m,
+                            GradingScaleId = 3,
+                            LetterGrade = "A-",
+                            LowerBound = 70m
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.25m,
+                            GradingScaleId = 3,
+                            LetterGrade = "B+",
+                            LowerBound = 65m
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.00m,
+                            GradingScaleId = 3,
+                            LetterGrade = "B",
+                            LowerBound = 60m
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.75m,
+                            GradingScaleId = 3,
+                            LetterGrade = "B-",
+                            LowerBound = 55m
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.50m,
+                            GradingScaleId = 3,
+                            LetterGrade = "C+",
+                            LowerBound = 50m
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.25m,
+                            GradingScaleId = 3,
+                            LetterGrade = "C",
+                            LowerBound = 45m
+                        },
+                        new
+                        {
+                            Id = 29,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.00m,
+                            GradingScaleId = 3,
+                            LetterGrade = "D",
+                            LowerBound = 40m
+                        },
+                        new
+                        {
+                            Id = 30,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 0.00m,
+                            GradingScaleId = 3,
+                            LetterGrade = "F",
+                            LowerBound = 0m
+                        },
+                        new
+                        {
+                            Id = 31,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 4.00m,
+                            GradingScaleId = 4,
+                            LetterGrade = "A+",
+                            LowerBound = 80m
+                        },
+                        new
+                        {
+                            Id = 32,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.75m,
+                            GradingScaleId = 4,
+                            LetterGrade = "A",
+                            LowerBound = 75m
+                        },
+                        new
+                        {
+                            Id = 33,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.50m,
+                            GradingScaleId = 4,
+                            LetterGrade = "A-",
+                            LowerBound = 70m
+                        },
+                        new
+                        {
+                            Id = 34,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.25m,
+                            GradingScaleId = 4,
+                            LetterGrade = "B+",
+                            LowerBound = 65m
+                        },
+                        new
+                        {
+                            Id = 35,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 3.00m,
+                            GradingScaleId = 4,
+                            LetterGrade = "B",
+                            LowerBound = 60m
+                        },
+                        new
+                        {
+                            Id = 36,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.75m,
+                            GradingScaleId = 4,
+                            LetterGrade = "B-",
+                            LowerBound = 55m
+                        },
+                        new
+                        {
+                            Id = 37,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.50m,
+                            GradingScaleId = 4,
+                            LetterGrade = "C+",
+                            LowerBound = 50m
+                        },
+                        new
+                        {
+                            Id = 38,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.25m,
+                            GradingScaleId = 4,
+                            LetterGrade = "C",
+                            LowerBound = 45m
+                        },
+                        new
+                        {
+                            Id = 39,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 2.00m,
+                            GradingScaleId = 4,
+                            LetterGrade = "D",
+                            LowerBound = 40m
+                        },
+                        new
+                        {
+                            Id = 40,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            GradePoint = 0.00m,
+                            GradingScaleId = 4,
+                            LetterGrade = "F",
+                            LowerBound = 0m
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.InCourseAssessment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte>("AssessmentNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("ComponentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("HeldOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal>("MaxMarks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("OfferingId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "OfferingId")
+                        .HasName("UX_InCourseAssessment_Id_OfferingId");
+
+                    b.HasIndex("OfferingId");
+
+                    b.HasIndex("OfferingId", "ComponentType", "AssessmentNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_InCourseAssessment_OfferingId_ComponentType_AssessmentNo")
+                        .HasFilter("[CancelledAt] IS NULL");
+
+                    b.ToTable("InCourseAssessment", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_InCourseAssessment_AssessmentNo", "[AssessmentNo] >= 1");
+
+                            t.HasCheckConstraint("CK_InCourseAssessment_ComponentType", "[ComponentType] IN (N'ContinuousAssessment', N'LabPerformance', N'FinalLabTest', N'VivaVoce', N'Report', N'Presentation')");
+
+                            t.HasCheckConstraint("CK_InCourseAssessment_Kind", "[Kind] IN (N'ClassTest', N'MidSemesterTest', N'Assignment', N'WholeComponent')");
+
+                            t.HasCheckConstraint("CK_InCourseAssessment_KindOfComponent", "([Kind] = N'WholeComponent' AND [ComponentType] <> N'ContinuousAssessment') OR ([Kind] <> N'WholeComponent' AND [ComponentType] = N'ContinuousAssessment')");
+
+                            t.HasCheckConstraint("CK_InCourseAssessment_MaxMarks", "[MaxMarks] > 0 AND [MaxMarks] <= 100");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.InCourseMark", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InCourseAssessmentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsAbsent")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MakeUpTestId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Marks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MakeUpTestId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_InCourseMark_MakeUpTestId")
+                        .HasFilter("[MakeUpTestId] IS NOT NULL");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("InCourseAssessmentId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_InCourseMark_InCourseAssessmentId_StudentId");
+
+                    b.ToTable("InCourseMark", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_InCourseMark_MakeUp", "[MakeUpTestId] IS NULL OR [IsAbsent] = 0");
+
+                            t.HasCheckConstraint("CK_InCourseMark_Marks", "([IsAbsent] = 1 AND [Marks] IS NULL) OR ([IsAbsent] = 0 AND [Marks] IS NOT NULL AND [Marks] >= 0)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.InvigilationDuty", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("AssignedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EndReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("ExamHallId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamSlotId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamHallId", "ExamSlotId");
+
+                    b.HasIndex("ExamSlotId", "FacultyId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_InvigilationDuty_ExamSlotId_FacultyId")
+                        .HasFilter("[EndedAt] IS NULL");
+
+                    b.HasIndex("FacultyId", "EndedAt");
+
+                    b.ToTable("InvigilationDuty", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_InvigilationDuty_Ended", "([EndedAt] IS NULL AND [EndReason] IS NULL) OR ([EndedAt] IS NOT NULL AND [EndReason] IS NOT NULL AND [EndedAt] >= [AssignedAt])");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.IssuedDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("Cgpa")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DegreeName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("DocumentNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("FileDocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("HasDistinction")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDuplicate")
+                        .HasColumnType("bit");
+
+                    b.Property<DateOnly>("IssueDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ProgramName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("QrToken")
+                        .IsRequired()
+                        .HasColumnType("char(32)");
+
+                    b.Property<int?>("ReplacesId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RevocationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("SemesterResultId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<string>("StudentName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_IssuedDocument_DocumentNo");
+
+                    b.HasIndex("FileDocumentId");
+
+                    b.HasIndex("QrToken")
+                        .IsUnique()
+                        .HasDatabaseName("UX_IssuedDocument_QrToken");
+
+                    b.HasIndex("ReplacesId");
+
+                    b.HasIndex("SemesterResultId");
+
+                    b.HasIndex("StudentId", "DocumentType");
+
+                    b.ToTable("IssuedDocument", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_IssuedDocument_Cgpa", "[Cgpa] IS NULL OR [Cgpa] BETWEEN 0 AND 4");
+
+                            t.HasCheckConstraint("CK_IssuedDocument_Degree", "[DocumentType] NOT IN (N'ProvisionalCertificate', N'OriginalCertificate') OR [DegreeName] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_IssuedDocument_DocumentType", "[DocumentType] IN (N'GradeSheet', N'Transcript', N'Testimonial', N'ProvisionalCertificate', N'OriginalCertificate')");
+
+                            t.HasCheckConstraint("CK_IssuedDocument_Revoked", "([RevokedAt] IS NULL AND [RevocationReason] IS NULL) OR ([RevokedAt] IS NOT NULL AND [RevocationReason] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.MakeUpTest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Cause")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("DecidedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DecisionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("EvidenceDocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InCourseAssessmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OfferingId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("DecidedBy");
+
+                    b.HasIndex("EvidenceDocumentId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("InCourseAssessmentId", "OfferingId");
+
+                    b.HasIndex("OfferingId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_MakeUpTest_OfferingId_StudentId")
+                        .HasFilter("[Status] <> N'Refused'");
+
+                    b.ToTable("MakeUpTest", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_MakeUpTest_Approved", "[Status] <> N'Approved' OR [ApprovalRecordId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_MakeUpTest_Cause", "[Cause] IN (N'Illness', N'Accident', N'Bereavement')");
+
+                            t.HasCheckConstraint("CK_MakeUpTest_Decided", "([Status] = N'Requested' AND [DecidedBy] IS NULL AND [DecidedAt] IS NULL) OR ([Status] <> N'Requested' AND [DecidedBy] IS NOT NULL AND [DecidedAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_MakeUpTest_NotOwnApproval", "[DecidedBy] <> [CreatedBy]");
+
+                            t.HasCheckConstraint("CK_MakeUpTest_Refused", "[Status] <> N'Refused' OR [DecisionReason] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_MakeUpTest_Status", "[Status] IN (N'Requested', N'Approved', N'Refused')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.MarkQuery", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Answer")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTimeOffset?>("AnsweredAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("AskedUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ComponentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamDutyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEntryCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("ResultSheetId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamDutyId");
+
+                    b.HasIndex("ExamEntryCourseId");
+
+                    b.HasIndex("AskedUserId", "AnsweredAt");
+
+                    b.HasIndex("ResultSheetId", "AnsweredAt");
+
+                    b.ToTable("MarkQuery", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_MarkQuery_Answered", "([Answer] IS NULL AND [AnsweredAt] IS NULL) OR ([Answer] IS NOT NULL AND [AnsweredAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_MarkQuery_ComponentType", "[ComponentType] IN (N'Attendance', N'ContinuousAssessment', N'SemesterFinal', N'LabPerformance', N'FinalLabTest', N'VivaVoce', N'Report', N'Presentation')");
                         });
                 });
 
@@ -12262,6 +15174,956 @@ namespace UA.DataAccess.Migrations
                             IsCurrent = true,
                             MarkSchemeId = 20,
                             VersionNo = 1
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.OutcomeAttainment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("ComputedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("CourseOutcomeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OfferingId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("StudentsCounted")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentsReached")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TargetPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseOutcomeId");
+
+                    b.HasIndex("OfferingId", "CourseOutcomeId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_OutcomeAttainment_OfferingId_CourseOutcomeId");
+
+                    b.ToTable("OutcomeAttainment", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_OutcomeAttainment_Students", "[StudentsReached] BETWEEN 0 AND [StudentsCounted]");
+
+                            t.HasCheckConstraint("CK_OutcomeAttainment_Target", "[TargetPercent] BETWEEN 0 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.OutcomeItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ComponentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("CourseOutcomeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("InCourseAssessmentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<decimal>("MaxMarks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("OfferingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("QuestionLabel")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseOutcomeId");
+
+                    b.HasIndex("InCourseAssessmentId");
+
+                    b.HasIndex(new[] { "OfferingId", "CourseOutcomeId", "ComponentType", "InCourseAssessmentId", "QuestionLabel" }, "UX_OutcomeItem")
+                        .IsUnique();
+
+                    b.ToTable("OutcomeItem", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_OutcomeItem_ComponentType", "[ComponentType] IN (N'ContinuousAssessment', N'SemesterFinal', N'LabPerformance', N'FinalLabTest', N'VivaVoce', N'Report', N'Presentation')");
+
+                            t.HasCheckConstraint("CK_OutcomeItem_MaxMarks", "[MaxMarks] > 0 AND [MaxMarks] <= 100");
+
+                            t.HasCheckConstraint("CK_OutcomeItem_Question", "[QuestionLabel] IS NULL OR [ComponentType] = N'SemesterFinal'");
+
+                            t.HasCheckConstraint("CK_OutcomeItem_Source", "[InCourseAssessmentId] IS NULL OR [QuestionLabel] IS NULL");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.OutcomeItemMark", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Marks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("OutcomeItemId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("OutcomeItemId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_OutcomeItemMark_OutcomeItemId_StudentId");
+
+                    b.ToTable("OutcomeItemMark", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_OutcomeItemMark_Marks", "[Marks] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.RescrutinyRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("AppliedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("CourseResultId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("FeeDueId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NewCourseResultId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Outcome")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("OutcomeNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FeeDueId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_RescrutinyRequest_FeeDueId");
+
+                    b.HasIndex("NewCourseResultId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_RescrutinyRequest_NewCourseResultId")
+                        .HasFilter("[NewCourseResultId] IS NOT NULL");
+
+                    b.HasIndex("Outcome");
+
+                    b.HasIndex(new[] { "CourseResultId" }, "IX_RescrutinyRequest_CourseResultId");
+
+                    b.HasIndex(new[] { "CourseResultId" }, "UX_RescrutinyRequest_CourseResultId_Open")
+                        .IsUnique()
+                        .HasFilter("[Outcome] IS NULL");
+
+                    b.ToTable("RescrutinyRequest", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_RescrutinyRequest_Decided", "([Outcome] IS NULL AND [DecidedAt] IS NULL) OR ([Outcome] IS NOT NULL AND [DecidedAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_RescrutinyRequest_New", "[NewCourseResultId] IS NULL OR [Outcome] = N'Changed'");
+
+                            t.HasCheckConstraint("CK_RescrutinyRequest_Outcome", "[Outcome] IN (N'Unchanged', N'Changed', N'Lapsed')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ResultSheet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamCommitteeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEventId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("PublishedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReturnReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("RoundNo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("SubmittedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamCommitteeId");
+
+                    b.HasIndex("PublishedBy");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("SubmittedBy");
+
+                    b.HasIndex("ExamEventId", "ExamCommitteeId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ResultSheet_ExamEventId_ExamCommitteeId");
+
+                    b.ToTable("ResultSheet", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ResultSheet_NotOwnApproval", "[PublishedBy] <> [SubmittedBy]");
+
+                            t.HasCheckConstraint("CK_ResultSheet_Published", "([Status] = N'Published' AND [PublishedBy] IS NOT NULL AND [PublishedAt] IS NOT NULL) OR ([Status] <> N'Published' AND [PublishedBy] IS NULL AND [PublishedAt] IS NULL)");
+
+                            t.HasCheckConstraint("CK_ResultSheet_RoundNo", "[RoundNo] >= 1");
+
+                            t.HasCheckConstraint("CK_ResultSheet_Status", "[Status] IN (N'Open', N'Tabulation', N'Submitted', N'Published')");
+
+                            t.HasCheckConstraint("CK_ResultSheet_Submitted", "([Status] IN (N'Submitted', N'Published') AND [SubmittedBy] IS NOT NULL AND [SubmittedAt] IS NOT NULL) OR ([Status] NOT IN (N'Submitted', N'Published') AND [SubmittedBy] IS NULL AND [SubmittedAt] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.SeatAllocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEntryCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ExamHallId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamSittingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamSlotId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte?>("SeatColumn")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte?>("SeatRow")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamEntryCourseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_SeatAllocation_ExamEntryCourseId");
+
+                    b.HasIndex("ExamHallId", "ExamSlotId");
+
+                    b.HasIndex("ExamSittingId", "ExamSlotId");
+
+                    b.HasIndex(new[] { "ExamHallId", "SeatRow", "SeatColumn" }, "UX_SeatAllocation_Seat")
+                        .IsUnique()
+                        .HasFilter("[ExamHallId] IS NOT NULL");
+
+                    b.ToTable("SeatAllocation", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_SeatAllocation_Seat", "([ExamHallId] IS NULL AND [SeatRow] IS NULL AND [SeatColumn] IS NULL) OR ([ExamHallId] IS NOT NULL AND [SeatRow] IS NOT NULL AND [SeatColumn] IS NOT NULL AND [SeatRow] >= 1 AND [SeatColumn] >= 1)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.SemesterResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Cause")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal?>("Cgpa")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CreditsCounted")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<decimal>("CreditsEarned")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<decimal?>("Gpa")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
+                    b.Property<int?>("ImportBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsSpecial")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("ResultSheetId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte?>("SemesterNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.Property<byte?>("YearNo")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("ResultSheetId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("SupersedesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_SemesterResult_SupersedesId")
+                        .HasFilter("[SupersedesId] IS NOT NULL");
+
+                    b.HasIndex("AcademicTermId", "YearNo", "SemesterNo");
+
+                    b.HasIndex(new[] { "StudentId", "AcademicTermId", "IsSpecial" }, "UX_SemesterResult_Current")
+                        .IsUnique()
+                        .HasFilter("[IsCurrent] = 1");
+
+                    b.HasIndex(new[] { "StudentId", "AcademicTermId", "IsSpecial", "VersionNo" }, "UX_SemesterResult_Version")
+                        .IsUnique();
+
+                    b.ToTable("SemesterResult", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_SemesterResult_Cancelled", "([Status] = N'Cancelled' AND [Cause] = N'Readmission') OR ([Status] <> N'Cancelled' AND [Cause] <> N'Readmission')");
+
+                            t.HasCheckConstraint("CK_SemesterResult_Cause", "[Cause] IN (N'Publication', N'Migration', N'Release', N'Correction', N'Retake', N'Readmission')");
+
+                            t.HasCheckConstraint("CK_SemesterResult_Credits", "[CreditsEarned] >= 0 AND [CreditsEarned] <= [CreditsCounted]");
+
+                            t.HasCheckConstraint("CK_SemesterResult_Points", "([Gpa] IS NULL OR [Gpa] BETWEEN 0 AND 4) AND ([Cgpa] IS NULL OR [Cgpa] BETWEEN 0 AND 4) AND ([Status] <> N'Pending' OR ([Gpa] IS NULL AND [Cgpa] IS NULL)) AND ([Status] <> N'Published' OR [Cgpa] IS NOT NULL) AND ([Gpa] IS NULL OR [YearNo] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_SemesterResult_Semester", "([YearNo] IS NULL AND [SemesterNo] IS NULL) OR ([YearNo] IS NOT NULL AND [SemesterNo] IS NOT NULL AND [YearNo] BETWEEN 1 AND 4 AND [SemesterNo] IN (1, 2))");
+
+                            t.HasCheckConstraint("CK_SemesterResult_Source", "[ImportBatchId] IS NOT NULL OR [ResultSheetId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_SemesterResult_Status", "[Status] IN (N'Published', N'Pending', N'Cancelled')");
+
+                            t.HasCheckConstraint("CK_SemesterResult_Version", "([VersionNo] = 1 AND [SupersedesId] IS NULL) OR ([VersionNo] > 1 AND [SupersedesId] IS NOT NULL AND [Reason] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.StudentWorkDuty", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("AssignedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurriculumCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DutyType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("EndReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("ExternalExaminerId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurriculumCourseId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("ExternalExaminerId", "EndedAt");
+
+                    b.HasIndex("FacultyId", "EndedAt");
+
+                    b.HasIndex(new[] { "StudentId", "CurriculumCourseId", "DutyType" }, "UX_StudentWorkDuty_Examiner")
+                        .IsUnique()
+                        .HasFilter("[EndedAt] IS NULL AND [DutyType] <> N'BoardMember'");
+
+                    b.HasIndex(new[] { "StudentId", "CurriculumCourseId", "DutyType", "ExternalExaminerId" }, "UX_StudentWorkDuty_External")
+                        .IsUnique()
+                        .HasFilter("[EndedAt] IS NULL AND [ExternalExaminerId] IS NOT NULL");
+
+                    b.HasIndex(new[] { "StudentId", "CurriculumCourseId", "DutyType", "FacultyId" }, "UX_StudentWorkDuty_Faculty")
+                        .IsUnique()
+                        .HasFilter("[EndedAt] IS NULL AND [FacultyId] IS NOT NULL");
+
+                    b.ToTable("StudentWorkDuty", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_StudentWorkDuty_DutyType", "[DutyType] IN (N'Supervisor', N'SecondExaminer', N'ThirdExaminer', N'BoardMember')");
+
+                            t.HasCheckConstraint("CK_StudentWorkDuty_Ended", "([EndedAt] IS NULL AND [EndReason] IS NULL) OR ([EndedAt] IS NOT NULL AND [EndReason] IS NOT NULL AND [EndedAt] >= [AssignedAt])");
+
+                            t.HasCheckConstraint("CK_StudentWorkDuty_Person", "([FacultyId] IS NOT NULL AND [ExternalExaminerId] IS NULL) OR ([FacultyId] IS NULL AND [ExternalExaminerId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_StudentWorkDuty_Title", "[Title] IS NULL OR [DutyType] = N'Supervisor'");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.StudentWorkMark", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ComponentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEntryCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<decimal>("Marks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("StudentWorkDutyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamEntryCourseId");
+
+                    b.HasIndex("StudentWorkDutyId");
+
+                    b.HasIndex("SupersedesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_StudentWorkMark_SupersedesId")
+                        .HasFilter("[SupersedesId] IS NOT NULL");
+
+                    b.HasIndex(new[] { "ExamEntryCourseId", "StudentWorkDutyId", "ComponentType" }, "UX_StudentWorkMark_Current")
+                        .IsUnique()
+                        .HasFilter("[IsCurrent] = 1");
+
+                    b.ToTable("StudentWorkMark", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_StudentWorkMark_Change", "([SupersedesId] IS NULL AND [ChangeReason] IS NULL) OR ([SupersedesId] IS NOT NULL AND [ChangeReason] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_StudentWorkMark_ComponentType", "[ComponentType] IN (N'Report', N'Presentation')");
+
+                            t.HasCheckConstraint("CK_StudentWorkMark_Marks", "[Marks] >= 0 AND [Marks] = FLOOR([Marks])");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.TabulationCheck", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("ConfirmedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamDutyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ResultSheetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoundNo")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamDutyId");
+
+                    b.HasIndex("ResultSheetId", "RoundNo", "ExamDutyId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TabulationCheck_ResultSheetId_RoundNo_ExamDutyId");
+
+                    b.ToTable("TabulationCheck", "exm");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ThirdExaminerCase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ExamDutyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamEntryCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FirstMarkId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PaperPart")
+                        .HasMaxLength(1)
+                        .HasColumnType("nvarchar(1)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SecondMarkId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamDutyId");
+
+                    b.HasIndex("ExamEntryCourseId");
+
+                    b.HasIndex("FirstMarkId");
+
+                    b.HasIndex("SecondMarkId");
+
+                    b.HasIndex("ExamEntryCourseId", "PaperPart")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ThirdExaminerCase_ExamEntryCourseId_PaperPart")
+                        .HasFilter("[ClosedAt] IS NULL");
+
+                    b.ToTable("ThirdExaminerCase", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_ThirdExaminerCase_Marks", "[FirstMarkId] <> [SecondMarkId]");
+
+                            t.HasCheckConstraint("CK_ThirdExaminerCase_PaperPart", "[PaperPart] IS NULL OR [PaperPart] IN (N'A', N'B')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.UnfairMeansCase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Effect")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("ExamEntryCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ReportDocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("ReportedOn")
+                        .HasColumnType("date");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("StudentStatusHistoryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("Effect");
+
+                    b.HasIndex("ExamEntryCourseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_UnfairMeansCase_ExamEntryCourseId")
+                        .HasFilter("[Effect] IS NULL");
+
+                    b.HasIndex("ReportDocumentId");
+
+                    b.HasIndex("StudentStatusHistoryId");
+
+                    b.HasIndex(new[] { "ExamEntryCourseId" }, "IX_UnfairMeansCase_ExamEntryCourseId");
+
+                    b.ToTable("UnfairMeansCase", "exm", t =>
+                        {
+                            t.HasCheckConstraint("CK_UnfairMeansCase_Decided", "([Effect] IS NULL AND [ApprovalRecordId] IS NULL) OR ([Effect] IS NOT NULL AND [ApprovalRecordId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_UnfairMeansCase_Effect", "[Effect] IN (N'CourseCancelled', N'SemesterCancelled', N'SuspendedForPeriod', N'Expelled', N'NotProven')");
+
+                            t.HasCheckConstraint("CK_UnfairMeansCase_Status", "[StudentStatusHistoryId] IS NULL OR [Effect] IN (N'SemesterCancelled', N'SuspendedForPeriod', N'Expelled')");
                         });
                 });
 
@@ -17894,6 +21756,1059 @@ namespace UA.DataAccess.Migrations
                     b.Navigation("UserAccount");
                 });
 
+            modelBuilder.Entity("UA.Entities.Examinations.AdmitCard", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AdmitCard_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEntryForm", "ExamEntryForm")
+                        .WithMany("AdmitCards")
+                        .HasForeignKey("ExamEntryFormId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AdmitCard_ExamEntryForm");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AdmitCard_UserAccount_UpdatedBy");
+
+                    b.Navigation("ExamEntryForm");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.CgpaDifference", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CgpaDifference_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.ImportBatch", "ImportBatch")
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CgpaDifference_ImportBatch");
+
+                    b.HasOne("UA.Entities.Examinations.SemesterResult", "SemesterResult")
+                        .WithOne()
+                        .HasForeignKey("UA.Entities.Examinations.CgpaDifference", "SemesterResultId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CgpaDifference_SemesterResult");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "SettledByUser")
+                        .WithMany()
+                        .HasForeignKey("SettledBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CgpaDifference_UserAccount_SettledBy");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CgpaDifference_Student");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CgpaDifference_UserAccount_UpdatedBy");
+
+                    b.Navigation("ImportBatch");
+
+                    b.Navigation("SemesterResult");
+
+                    b.Navigation("SettledByUser");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.CourseResult", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
+                        .WithMany()
+                        .HasForeignKey("AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseResult_AcademicTerm");
+
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResult_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Academics.AttendanceScale", "AttendanceScale")
+                        .WithMany()
+                        .HasForeignKey("AttendanceScaleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResult_AttendanceScale");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResult_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumCourse", "CurriculumCourse")
+                        .WithMany()
+                        .HasForeignKey("CurriculumCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseResult_CurriculumCourse");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEntryCourse", "ExamEntryCourse")
+                        .WithMany()
+                        .HasForeignKey("ExamEntryCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResult_ExamEntryCourse");
+
+                    b.HasOne("UA.Entities.Examinations.GradingScale", "GradingScale")
+                        .WithMany()
+                        .HasForeignKey("GradingScaleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResult_GradingScale");
+
+                    b.HasOne("UA.Entities.Administration.ImportBatch", "ImportBatch")
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResult_ImportBatch");
+
+                    b.HasOne("UA.Entities.Examinations.ResultSheet", "ResultSheet")
+                        .WithMany("CourseResults")
+                        .HasForeignKey("ResultSheetId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResult_ResultSheet");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseResult_Student");
+
+                    b.HasOne("UA.Entities.Examinations.CourseResult", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResult_CourseResult_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResult_UserAccount_UpdatedBy");
+
+                    b.Navigation("AcademicTerm");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("AttendanceScale");
+
+                    b.Navigation("CurriculumCourse");
+
+                    b.Navigation("ExamEntryCourse");
+
+                    b.Navigation("GradingScale");
+
+                    b.Navigation("ImportBatch");
+
+                    b.Navigation("ResultSheet");
+
+                    b.Navigation("Student");
+
+                    b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.CourseResultComponent", b =>
+                {
+                    b.HasOne("UA.Entities.Examinations.CourseResult", "CourseResult")
+                        .WithMany("Components")
+                        .HasForeignKey("CourseResultId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseResultComponent_CourseResult");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResultComponent_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseResultComponent_UserAccount_UpdatedBy");
+
+                    b.Navigation("CourseResult");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamBar", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamBar_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamBar_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEvent", "ExamEvent")
+                        .WithMany()
+                        .HasForeignKey("ExamEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamBar_ExamEvent");
+
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "LiftApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("LiftApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamBar_ApprovalRecord_LiftApprovalRecordId");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamBar_Student");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamBar_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("ExamEvent");
+
+                    b.Navigation("LiftApprovalRecord");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamCommittee", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
+                        .WithMany()
+                        .HasForeignKey("AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamCommittee_AcademicTerm");
+
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamCommittee_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Academics.Batch", "Batch")
+                        .WithMany()
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamCommittee_Batch");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamCommittee_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamCommittee_UserAccount_UpdatedBy");
+
+                    b.Navigation("AcademicTerm");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("Batch");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamCommitteeMember", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamCommitteeMember_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamCommitteeMember_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamCommittee", "ExamCommittee")
+                        .WithMany("Members")
+                        .HasForeignKey("ExamCommitteeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamCommitteeMember_ExamCommittee");
+
+                    b.HasOne("UA.Entities.Faculty.ExternalExaminer", "ExternalExaminer")
+                        .WithMany()
+                        .HasForeignKey("ExternalExaminerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamCommitteeMember_ExternalExaminer");
+
+                    b.HasOne("UA.Entities.Faculty.Faculty", "Faculty")
+                        .WithMany()
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamCommitteeMember_Faculty");
+
+                    b.HasOne("UA.Entities.Examinations.ExamCommitteeMember", "Replaces")
+                        .WithMany()
+                        .HasForeignKey("ReplacesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamCommitteeMember_ExamCommitteeMember_ReplacesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamCommitteeMember_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("ExamCommittee");
+
+                    b.Navigation("ExternalExaminer");
+
+                    b.Navigation("Faculty");
+
+                    b.Navigation("Replaces");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamCourse", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamCourse_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumCourse", "CurriculumCourse")
+                        .WithMany()
+                        .HasForeignKey("CurriculumCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamCourse_CurriculumCourse");
+
+                    b.HasOne("UA.Entities.Examinations.ExamCommittee", "ExamCommittee")
+                        .WithMany("Courses")
+                        .HasForeignKey("ExamCommitteeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamCourse_ExamCommittee");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEvent", "ExamEvent")
+                        .WithMany("Courses")
+                        .HasForeignKey("ExamEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamCourse_ExamEvent");
+
+                    b.HasOne("UA.Entities.Examinations.MarkSchemeVersion", "MarkSchemeVersion")
+                        .WithMany()
+                        .HasForeignKey("MarkSchemeVersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamCourse_MarkSchemeVersion");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamCourse_UserAccount_UpdatedBy");
+
+                    b.Navigation("CurriculumCourse");
+
+                    b.Navigation("ExamCommittee");
+
+                    b.Navigation("ExamEvent");
+
+                    b.Navigation("MarkSchemeVersion");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamDuty", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamDuty_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamCommittee", "ExamCommittee")
+                        .WithMany("Duties")
+                        .HasForeignKey("ExamCommitteeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamDuty_ExamCommittee");
+
+                    b.HasOne("UA.Entities.Examinations.ExamCourse", "ExamCourse")
+                        .WithMany("Duties")
+                        .HasForeignKey("ExamCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamDuty_ExamCourse");
+
+                    b.HasOne("UA.Entities.Faculty.ExternalExaminer", "ExternalExaminer")
+                        .WithMany()
+                        .HasForeignKey("ExternalExaminerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamDuty_ExternalExaminer");
+
+                    b.HasOne("UA.Entities.Faculty.Faculty", "Faculty")
+                        .WithMany()
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamDuty_Faculty");
+
+                    b.HasOne("UA.Entities.Academics.Section", "Section")
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamDuty_Section");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamDuty_UserAccount_UpdatedBy");
+
+                    b.Navigation("ExamCommittee");
+
+                    b.Navigation("ExamCourse");
+
+                    b.Navigation("ExternalExaminer");
+
+                    b.Navigation("Faculty");
+
+                    b.Navigation("Section");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamEntryCourse", b =>
+                {
+                    b.HasOne("UA.Entities.Finance.Due", "CourseFeeDue")
+                        .WithMany()
+                        .HasForeignKey("CourseFeeDueId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryCourse_Due_CourseFeeDueId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryCourse_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.CourseResult", "EarlierResult")
+                        .WithMany()
+                        .HasForeignKey("EarlierResultId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryCourse_CourseResult_EarlierResultId");
+
+                    b.HasOne("UA.Entities.Academics.Section", "MarkingSection")
+                        .WithMany()
+                        .HasForeignKey("MarkingSectionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryCourse_Section_MarkingSectionId");
+
+                    b.HasOne("UA.Entities.Academics.Offering", "Offering")
+                        .WithMany()
+                        .HasForeignKey("OfferingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryCourse_Offering");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryCourse_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamCourse", "ExamCourse")
+                        .WithMany("Entries")
+                        .HasForeignKey("ExamCourseId", "ExamEventId")
+                        .HasPrincipalKey("Id", "ExamEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamEntryCourse_ExamCourse");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEntryForm", "ExamEntryForm")
+                        .WithMany("Courses")
+                        .HasForeignKey("ExamEntryFormId", "ExamEventId")
+                        .HasPrincipalKey("Id", "ExamEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamEntryCourse_ExamEntryForm");
+
+                    b.HasOne("UA.Entities.Examinations.ExamSitting", "MakeUpSitting")
+                        .WithMany()
+                        .HasForeignKey("MakeUpSittingId", "ExamCourseId")
+                        .HasPrincipalKey("Id", "ExamCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryCourse_ExamSitting");
+
+                    b.Navigation("CourseFeeDue");
+
+                    b.Navigation("EarlierResult");
+
+                    b.Navigation("ExamCourse");
+
+                    b.Navigation("ExamEntryForm");
+
+                    b.Navigation("MakeUpSitting");
+
+                    b.Navigation("MarkingSection");
+
+                    b.Navigation("Offering");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamEntryForm", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryForm_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEvent", "ExamEvent")
+                        .WithMany()
+                        .HasForeignKey("ExamEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamEntryForm_ExamEvent");
+
+                    b.HasOne("UA.Entities.Finance.Due", "ExamFeeDue")
+                        .WithMany()
+                        .HasForeignKey("ExamFeeDueId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryForm_Due_ExamFeeDueId");
+
+                    b.HasOne("UA.Entities.Finance.Due", "LateFineDue")
+                        .WithMany()
+                        .HasForeignKey("LateFineDueId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryForm_Due_LateFineDueId");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamEntryForm_Student");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEntryForm_UserAccount_UpdatedBy");
+
+                    b.Navigation("ExamEvent");
+
+                    b.Navigation("ExamFeeDue");
+
+                    b.Navigation("LateFineDue");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamEvent", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
+                        .WithMany()
+                        .HasForeignKey("AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamEvent_AcademicTerm");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEvent_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamEvent_UserAccount_UpdatedBy");
+
+                    b.Navigation("AcademicTerm");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamHall", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamHall_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamSlot", "ExamSlot")
+                        .WithMany("Halls")
+                        .HasForeignKey("ExamSlotId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamHall_ExamSlot");
+
+                    b.HasOne("UA.Entities.Academics.Room", "Room")
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamHall_Room");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamHall_UserAccount_UpdatedBy");
+
+                    b.Navigation("ExamSlot");
+
+                    b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamSitting", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamSitting_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamSitting_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamCourse", "ExamCourse")
+                        .WithMany("Sittings")
+                        .HasForeignKey("ExamCourseId", "ExamEventId")
+                        .HasPrincipalKey("Id", "ExamEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamSitting_ExamCourse");
+
+                    b.HasOne("UA.Entities.Examinations.ExamSlot", "ExamSlot")
+                        .WithMany("Sittings")
+                        .HasForeignKey("ExamSlotId", "ExamEventId")
+                        .HasPrincipalKey("Id", "ExamEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamSitting_ExamSlot");
+
+                    b.Navigation("ExamCourse");
+
+                    b.Navigation("ExamSlot");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamSlot", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamSlot_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEvent", "ExamEvent")
+                        .WithMany("Slots")
+                        .HasForeignKey("ExamEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExamSlot_ExamEvent");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExamSlot_UserAccount_UpdatedBy");
+
+                    b.Navigation("ExamEvent");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExaminerMark", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExaminerMark_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamDuty", "ExamDuty")
+                        .WithMany()
+                        .HasForeignKey("ExamDutyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExaminerMark_ExamDuty");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEntryCourse", "ExamEntryCourse")
+                        .WithMany("ExaminerMarks")
+                        .HasForeignKey("ExamEntryCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExaminerMark_ExamEntryCourse");
+
+                    b.HasOne("UA.Entities.Examinations.ExaminerMark", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExaminerMark_ExaminerMark_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExaminerMark_UserAccount_UpdatedBy");
+
+                    b.Navigation("ExamDuty");
+
+                    b.Navigation("ExamEntryCourse");
+
+                    b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.GradingScale", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GradingScale_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GradingScale_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_GradingScale_Department");
+
+                    b.HasOne("UA.Entities.Examinations.GradingScale", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GradingScale_GradingScale_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GradingScale_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.GradingScaleGrade", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GradingScaleGrade_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.GradingScale", "GradingScale")
+                        .WithMany("Grades")
+                        .HasForeignKey("GradingScaleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_GradingScaleGrade_GradingScale");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_GradingScaleGrade_UserAccount_UpdatedBy");
+
+                    b.Navigation("GradingScale");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.InCourseAssessment", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_InCourseAssessment_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Offering", "Offering")
+                        .WithMany()
+                        .HasForeignKey("OfferingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_InCourseAssessment_Offering");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_InCourseAssessment_UserAccount_UpdatedBy");
+
+                    b.Navigation("Offering");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.InCourseMark", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_InCourseMark_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.InCourseAssessment", "InCourseAssessment")
+                        .WithMany("Marks")
+                        .HasForeignKey("InCourseAssessmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_InCourseMark_InCourseAssessment");
+
+                    b.HasOne("UA.Entities.Examinations.MakeUpTest", "MakeUpTest")
+                        .WithMany()
+                        .HasForeignKey("MakeUpTestId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_InCourseMark_MakeUpTest");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_InCourseMark_Student");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_InCourseMark_UserAccount_UpdatedBy");
+
+                    b.Navigation("InCourseAssessment");
+
+                    b.Navigation("MakeUpTest");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.InvigilationDuty", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_InvigilationDuty_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Faculty.Faculty", "Faculty")
+                        .WithMany()
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_InvigilationDuty_Faculty");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_InvigilationDuty_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamHall", "ExamHall")
+                        .WithMany("Invigilators")
+                        .HasForeignKey("ExamHallId", "ExamSlotId")
+                        .HasPrincipalKey("Id", "ExamSlotId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_InvigilationDuty_ExamHall");
+
+                    b.Navigation("ExamHall");
+
+                    b.Navigation("Faculty");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.IssuedDocument", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_IssuedDocument_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UploadedDocument", "FileDocument")
+                        .WithMany()
+                        .HasForeignKey("FileDocumentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_IssuedDocument_UploadedDocument_FileDocumentId");
+
+                    b.HasOne("UA.Entities.Examinations.IssuedDocument", "Replaces")
+                        .WithMany()
+                        .HasForeignKey("ReplacesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_IssuedDocument_IssuedDocument_ReplacesId");
+
+                    b.HasOne("UA.Entities.Examinations.SemesterResult", "SemesterResult")
+                        .WithMany()
+                        .HasForeignKey("SemesterResultId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_IssuedDocument_SemesterResult");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_IssuedDocument_Student");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_IssuedDocument_UserAccount_UpdatedBy");
+
+                    b.Navigation("FileDocument");
+
+                    b.Navigation("Replaces");
+
+                    b.Navigation("SemesterResult");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.MakeUpTest", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MakeUpTest_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MakeUpTest_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "DecidedByUser")
+                        .WithMany()
+                        .HasForeignKey("DecidedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MakeUpTest_UserAccount_DecidedBy");
+
+                    b.HasOne("UA.Entities.Administration.UploadedDocument", "EvidenceDocument")
+                        .WithMany()
+                        .HasForeignKey("EvidenceDocumentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MakeUpTest_UploadedDocument_EvidenceDocumentId");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_MakeUpTest_Student");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MakeUpTest_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.InCourseAssessment", "InCourseAssessment")
+                        .WithMany()
+                        .HasForeignKey("InCourseAssessmentId", "OfferingId")
+                        .HasPrincipalKey("Id", "OfferingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_MakeUpTest_InCourseAssessment");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("DecidedByUser");
+
+                    b.Navigation("EvidenceDocument");
+
+                    b.Navigation("InCourseAssessment");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.MarkQuery", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", "AskedUser")
+                        .WithMany()
+                        .HasForeignKey("AskedUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_MarkQuery_UserAccount_AskedUserId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MarkQuery_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamDuty", "ExamDuty")
+                        .WithMany()
+                        .HasForeignKey("ExamDutyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_MarkQuery_ExamDuty");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEntryCourse", "ExamEntryCourse")
+                        .WithMany()
+                        .HasForeignKey("ExamEntryCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_MarkQuery_ExamEntryCourse");
+
+                    b.HasOne("UA.Entities.Examinations.ResultSheet", "ResultSheet")
+                        .WithMany("Queries")
+                        .HasForeignKey("ResultSheetId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_MarkQuery_ResultSheet");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_MarkQuery_UserAccount_UpdatedBy");
+
+                    b.Navigation("AskedUser");
+
+                    b.Navigation("ExamDuty");
+
+                    b.Navigation("ExamEntryCourse");
+
+                    b.Navigation("ResultSheet");
+                });
+
             modelBuilder.Entity("UA.Entities.Examinations.MarkScheme", b =>
                 {
                     b.HasOne("UA.Entities.Administration.UserAccount", null)
@@ -17980,6 +22895,524 @@ namespace UA.DataAccess.Migrations
                     b.Navigation("MarkScheme");
 
                     b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.OutcomeAttainment", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.CourseOutcome", "CourseOutcome")
+                        .WithMany()
+                        .HasForeignKey("CourseOutcomeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_OutcomeAttainment_CourseOutcome");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_OutcomeAttainment_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Offering", "Offering")
+                        .WithMany()
+                        .HasForeignKey("OfferingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_OutcomeAttainment_Offering");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_OutcomeAttainment_UserAccount_UpdatedBy");
+
+                    b.Navigation("CourseOutcome");
+
+                    b.Navigation("Offering");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.OutcomeItem", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.CourseOutcome", "CourseOutcome")
+                        .WithMany()
+                        .HasForeignKey("CourseOutcomeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_OutcomeItem_CourseOutcome");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_OutcomeItem_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.InCourseAssessment", "InCourseAssessment")
+                        .WithMany()
+                        .HasForeignKey("InCourseAssessmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_OutcomeItem_InCourseAssessment");
+
+                    b.HasOne("UA.Entities.Academics.Offering", "Offering")
+                        .WithMany()
+                        .HasForeignKey("OfferingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_OutcomeItem_Offering");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_OutcomeItem_UserAccount_UpdatedBy");
+
+                    b.Navigation("CourseOutcome");
+
+                    b.Navigation("InCourseAssessment");
+
+                    b.Navigation("Offering");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.OutcomeItemMark", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_OutcomeItemMark_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.OutcomeItem", "OutcomeItem")
+                        .WithMany("Marks")
+                        .HasForeignKey("OutcomeItemId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_OutcomeItemMark_OutcomeItem");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_OutcomeItemMark_Student");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_OutcomeItemMark_UserAccount_UpdatedBy");
+
+                    b.Navigation("OutcomeItem");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.RescrutinyRequest", b =>
+                {
+                    b.HasOne("UA.Entities.Examinations.CourseResult", "CourseResult")
+                        .WithMany()
+                        .HasForeignKey("CourseResultId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RescrutinyRequest_CourseResult");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_RescrutinyRequest_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Finance.Due", "FeeDue")
+                        .WithOne()
+                        .HasForeignKey("UA.Entities.Examinations.RescrutinyRequest", "FeeDueId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RescrutinyRequest_Due_FeeDueId");
+
+                    b.HasOne("UA.Entities.Examinations.CourseResult", "NewCourseResult")
+                        .WithOne()
+                        .HasForeignKey("UA.Entities.Examinations.RescrutinyRequest", "NewCourseResultId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_RescrutinyRequest_CourseResult_NewCourseResultId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_RescrutinyRequest_UserAccount_UpdatedBy");
+
+                    b.Navigation("CourseResult");
+
+                    b.Navigation("FeeDue");
+
+                    b.Navigation("NewCourseResult");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ResultSheet", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ResultSheet_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamCommittee", "ExamCommittee")
+                        .WithMany()
+                        .HasForeignKey("ExamCommitteeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ResultSheet_ExamCommittee");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEvent", "ExamEvent")
+                        .WithMany()
+                        .HasForeignKey("ExamEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ResultSheet_ExamEvent");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "PublishedByUser")
+                        .WithMany()
+                        .HasForeignKey("PublishedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ResultSheet_UserAccount_PublishedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "SubmittedByUser")
+                        .WithMany()
+                        .HasForeignKey("SubmittedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ResultSheet_UserAccount_SubmittedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ResultSheet_UserAccount_UpdatedBy");
+
+                    b.Navigation("ExamCommittee");
+
+                    b.Navigation("ExamEvent");
+
+                    b.Navigation("PublishedByUser");
+
+                    b.Navigation("SubmittedByUser");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.SeatAllocation", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_SeatAllocation_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEntryCourse", "ExamEntryCourse")
+                        .WithOne()
+                        .HasForeignKey("UA.Entities.Examinations.SeatAllocation", "ExamEntryCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SeatAllocation_ExamEntryCourse");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_SeatAllocation_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamHall", "ExamHall")
+                        .WithMany("Seats")
+                        .HasForeignKey("ExamHallId", "ExamSlotId")
+                        .HasPrincipalKey("Id", "ExamSlotId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_SeatAllocation_ExamHall");
+
+                    b.HasOne("UA.Entities.Examinations.ExamSitting", "ExamSitting")
+                        .WithMany()
+                        .HasForeignKey("ExamSittingId", "ExamSlotId")
+                        .HasPrincipalKey("Id", "ExamSlotId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SeatAllocation_ExamSitting");
+
+                    b.Navigation("ExamEntryCourse");
+
+                    b.Navigation("ExamHall");
+
+                    b.Navigation("ExamSitting");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.SemesterResult", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
+                        .WithMany()
+                        .HasForeignKey("AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SemesterResult_AcademicTerm");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_SemesterResult_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.ImportBatch", "ImportBatch")
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_SemesterResult_ImportBatch");
+
+                    b.HasOne("UA.Entities.Examinations.ResultSheet", "ResultSheet")
+                        .WithMany()
+                        .HasForeignKey("ResultSheetId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_SemesterResult_ResultSheet");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SemesterResult_Student");
+
+                    b.HasOne("UA.Entities.Examinations.SemesterResult", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_SemesterResult_SemesterResult_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_SemesterResult_UserAccount_UpdatedBy");
+
+                    b.Navigation("AcademicTerm");
+
+                    b.Navigation("ImportBatch");
+
+                    b.Navigation("ResultSheet");
+
+                    b.Navigation("Student");
+
+                    b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.StudentWorkDuty", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_StudentWorkDuty_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.CurriculumCourse", "CurriculumCourse")
+                        .WithMany()
+                        .HasForeignKey("CurriculumCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_StudentWorkDuty_CurriculumCourse");
+
+                    b.HasOne("UA.Entities.Faculty.ExternalExaminer", "ExternalExaminer")
+                        .WithMany()
+                        .HasForeignKey("ExternalExaminerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_StudentWorkDuty_ExternalExaminer");
+
+                    b.HasOne("UA.Entities.Faculty.Faculty", "Faculty")
+                        .WithMany()
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_StudentWorkDuty_Faculty");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_StudentWorkDuty_Student");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_StudentWorkDuty_UserAccount_UpdatedBy");
+
+                    b.Navigation("CurriculumCourse");
+
+                    b.Navigation("ExternalExaminer");
+
+                    b.Navigation("Faculty");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.StudentWorkMark", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_StudentWorkMark_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEntryCourse", "ExamEntryCourse")
+                        .WithMany("WorkMarks")
+                        .HasForeignKey("ExamEntryCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_StudentWorkMark_ExamEntryCourse");
+
+                    b.HasOne("UA.Entities.Examinations.StudentWorkDuty", "StudentWorkDuty")
+                        .WithMany("Marks")
+                        .HasForeignKey("StudentWorkDutyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_StudentWorkMark_StudentWorkDuty");
+
+                    b.HasOne("UA.Entities.Examinations.StudentWorkMark", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_StudentWorkMark_StudentWorkMark_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_StudentWorkMark_UserAccount_UpdatedBy");
+
+                    b.Navigation("ExamEntryCourse");
+
+                    b.Navigation("StudentWorkDuty");
+
+                    b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.TabulationCheck", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_TabulationCheck_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamDuty", "ExamDuty")
+                        .WithMany()
+                        .HasForeignKey("ExamDutyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_TabulationCheck_ExamDuty");
+
+                    b.HasOne("UA.Entities.Examinations.ResultSheet", "ResultSheet")
+                        .WithMany("Checks")
+                        .HasForeignKey("ResultSheetId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_TabulationCheck_ResultSheet");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_TabulationCheck_UserAccount_UpdatedBy");
+
+                    b.Navigation("ExamDuty");
+
+                    b.Navigation("ResultSheet");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ThirdExaminerCase", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ThirdExaminerCase_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamDuty", "ExamDuty")
+                        .WithMany()
+                        .HasForeignKey("ExamDutyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ThirdExaminerCase_ExamDuty");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEntryCourse", "ExamEntryCourse")
+                        .WithMany()
+                        .HasForeignKey("ExamEntryCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ThirdExaminerCase_ExamEntryCourse");
+
+                    b.HasOne("UA.Entities.Examinations.ExaminerMark", "FirstMark")
+                        .WithMany()
+                        .HasForeignKey("FirstMarkId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ThirdExaminerCase_ExaminerMark_FirstMarkId");
+
+                    b.HasOne("UA.Entities.Examinations.ExaminerMark", "SecondMark")
+                        .WithMany()
+                        .HasForeignKey("SecondMarkId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ThirdExaminerCase_ExaminerMark_SecondMarkId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ThirdExaminerCase_UserAccount_UpdatedBy");
+
+                    b.Navigation("ExamDuty");
+
+                    b.Navigation("ExamEntryCourse");
+
+                    b.Navigation("FirstMark");
+
+                    b.Navigation("SecondMark");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.UnfairMeansCase", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_UnfairMeansCase_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_UnfairMeansCase_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Examinations.ExamEntryCourse", "ExamEntryCourse")
+                        .WithMany()
+                        .HasForeignKey("ExamEntryCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_UnfairMeansCase_ExamEntryCourse");
+
+                    b.HasOne("UA.Entities.Administration.UploadedDocument", "ReportDocument")
+                        .WithMany()
+                        .HasForeignKey("ReportDocumentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_UnfairMeansCase_UploadedDocument_ReportDocumentId");
+
+                    b.HasOne("UA.Entities.Students.StudentStatusHistory", "StudentStatusHistory")
+                        .WithMany()
+                        .HasForeignKey("StudentStatusHistoryId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_UnfairMeansCase_StudentStatusHistory");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_UnfairMeansCase_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("ExamEntryCourse");
+
+                    b.Navigation("ReportDocument");
+
+                    b.Navigation("StudentStatusHistory");
                 });
 
             modelBuilder.Entity("UA.Entities.Faculty.Employee", b =>
@@ -19254,6 +24687,74 @@ namespace UA.DataAccess.Migrations
                     b.Navigation("Roles");
                 });
 
+            modelBuilder.Entity("UA.Entities.Examinations.CourseResult", b =>
+                {
+                    b.Navigation("Components");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamCommittee", b =>
+                {
+                    b.Navigation("Courses");
+
+                    b.Navigation("Duties");
+
+                    b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamCourse", b =>
+                {
+                    b.Navigation("Duties");
+
+                    b.Navigation("Entries");
+
+                    b.Navigation("Sittings");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamEntryCourse", b =>
+                {
+                    b.Navigation("ExaminerMarks");
+
+                    b.Navigation("WorkMarks");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamEntryForm", b =>
+                {
+                    b.Navigation("AdmitCards");
+
+                    b.Navigation("Courses");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamEvent", b =>
+                {
+                    b.Navigation("Courses");
+
+                    b.Navigation("Slots");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamHall", b =>
+                {
+                    b.Navigation("Invigilators");
+
+                    b.Navigation("Seats");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ExamSlot", b =>
+                {
+                    b.Navigation("Halls");
+
+                    b.Navigation("Sittings");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.GradingScale", b =>
+                {
+                    b.Navigation("Grades");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.InCourseAssessment", b =>
+                {
+                    b.Navigation("Marks");
+                });
+
             modelBuilder.Entity("UA.Entities.Examinations.MarkScheme", b =>
                 {
                     b.Navigation("Versions");
@@ -19262,6 +24763,25 @@ namespace UA.DataAccess.Migrations
             modelBuilder.Entity("UA.Entities.Examinations.MarkSchemeVersion", b =>
                 {
                     b.Navigation("Components");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.OutcomeItem", b =>
+                {
+                    b.Navigation("Marks");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.ResultSheet", b =>
+                {
+                    b.Navigation("Checks");
+
+                    b.Navigation("CourseResults");
+
+                    b.Navigation("Queries");
+                });
+
+            modelBuilder.Entity("UA.Entities.Examinations.StudentWorkDuty", b =>
+                {
+                    b.Navigation("Marks");
                 });
 
             modelBuilder.Entity("UA.Entities.Faculty.Employee", b =>

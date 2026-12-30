@@ -2,14 +2,14 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**██████░░░░░░░░░░░░░░ 32% done** (58 of 180 items, 14 blocked)
+**██████░░░░░░░░░░░░░░ 32% done** (59 of 180 items, 14 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 84% | 37 of 44 | 4 |
 | Release 2: Academics and fees | ████░░░░░░░░░░░░░░░░ 22% | 11 of 48 | 0 |
-| Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 2% | 1 of 48 | 0 |
+| Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 4% | 2 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
 <!-- status bar: end -->
@@ -180,7 +180,7 @@
 
 ### Examination and Results — `docs/requirements/04-examination-results.md`
 
-- [ ] **SCHEMA EXM1** Design the tables for examination events, committees, duties, entry forms, holds, sittings, seats, marks, results, scales, cases, issued documents (FR-WEB-09) in `docs/database/schema/04-examination-results.md` → **stop and wait for approval** of `EXM1` in `docs/database/approvals.md` (design ready, waiting for approval)
+- [x] **SCHEMA EXM1** Design the tables for examination events, committees, duties, entry forms, holds, sittings, seats, marks, results, scales, cases, issued documents (FR-WEB-09) in `docs/database/schema/04-examination-results.md` → **stop and wait for approval** of `EXM1` in `docs/database/approvals.md` (migration `EXM1_ExaminationResults`; new tests owed until 50%)
 - [ ] **FR-EXM-01** (M) Only the Controller shall create examination events (semester-final, special examination) inside…
 - [ ] **FR-EXM-02** (M) Record each Examination Committee (BR-30)
 - [ ] **FR-EXM-03** (M) The committee chairman shall assign, per course, 2 question setters, the first and second…

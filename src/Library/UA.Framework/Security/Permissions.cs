@@ -94,6 +94,31 @@ public static class Permissions
     public const string FinanceReportView = "FIN.Report.View";
     public const string FinanceReportExport = "FIN.Report.Export";
 
+    // EXM1
+    public const string GradingScaleManage = "EXM.Scale.Manage";
+    public const string ExamEventManage = "EXM.Event.Manage";
+    public const string ExamScheduleManage = "EXM.Schedule.Manage";
+    public const string ExamSchedulePublish = "EXM.Schedule.Publish";
+    public const string ExamScheduleView = "EXM.Schedule.View";
+    public const string ExamCommitteeManage = "EXM.Committee.Manage";
+    public const string ExamCommitteeView = "EXM.Committee.View";
+    public const string ExamDutyAssign = "EXM.Duty.Assign";
+    public const string ExamEntryView = "EXM.Entry.View";
+    public const string ExamAttendanceRecord = "EXM.Attendance.Record";
+    public const string InCourseMarkEnter = "EXM.InCourseMark.Enter";
+    public const string MakeUpTestRequest = "EXM.MakeUpTest.Request";
+    public const string MakeUpTestApprove = "EXM.MakeUpTest.Approve";
+    public const string ExaminerMarkEnter = "EXM.ExaminerMark.Enter";
+    public const string TabulationCheck = "EXM.Tabulation.Check";
+    public const string ResultSubmit = "EXM.Result.Submit";
+    public const string ResultPublish = "EXM.Result.Publish";
+    public const string ResultCorrect = "EXM.Result.Correct";
+    public const string ResultView = "EXM.Result.View";
+    public const string ResultExport = "EXM.Result.Export";
+    public const string UnfairMeansRecord = "EXM.UnfairMeans.Record";
+    public const string RescrutinyDecide = "EXM.Rescrutiny.Decide";
+    public const string DocumentIssue = "EXM.Document.Issue";
+
     public static IReadOnlyList<string> All { get; } =
     [
         UserView, UserManage, PermissionManage, ActingAppointmentManage, AppointingAuthorityManage, AuditView, AuditExport,
@@ -109,6 +134,10 @@ public static class Permissions
         StudentView, StudentPersonalDataView, StudentExport, StudentEdit, StudentIdentityNumberView, StudentStatusChange,
         StudentSectionChange,
         FeeRateView, FeeRateManage, LedgerView, DueView, DueExport, BankDepositRecord, PaymentReverse, GatewayReconcile, RefundManage,
-        WaiverView, WaiverManage, FinanceReportView, FinanceReportExport
+        WaiverView, WaiverManage, FinanceReportView, FinanceReportExport,
+        GradingScaleManage, ExamEventManage, ExamScheduleManage, ExamSchedulePublish, ExamScheduleView, ExamCommitteeManage,
+        ExamCommitteeView, ExamDutyAssign, ExamEntryView, ExamAttendanceRecord, InCourseMarkEnter, MakeUpTestRequest,
+        MakeUpTestApprove, ExaminerMarkEnter, TabulationCheck, ResultSubmit, ResultPublish, ResultCorrect, ResultView,
+        ResultExport, UnfairMeansRecord, RescrutinyDecide, DocumentIssue
     ];
 }

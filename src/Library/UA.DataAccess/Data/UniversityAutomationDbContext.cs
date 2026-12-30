@@ -130,6 +130,44 @@ public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomation
     public DbSet<Refund> Refunds => Set<Refund>();
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
 
+    // EXM1
+    public DbSet<GradingScale> GradingScales => Set<GradingScale>();
+    public DbSet<GradingScaleGrade> GradingScaleGrades => Set<GradingScaleGrade>();
+    public DbSet<ExamEvent> ExamEvents => Set<ExamEvent>();
+    public DbSet<ExamCommittee> ExamCommittees => Set<ExamCommittee>();
+    public DbSet<ExamCommitteeMember> ExamCommitteeMembers => Set<ExamCommitteeMember>();
+    public DbSet<ExamCourse> ExamCourses => Set<ExamCourse>();
+    public DbSet<ExamDuty> ExamDuties => Set<ExamDuty>();
+    public DbSet<ExamEntryForm> ExamEntryForms => Set<ExamEntryForm>();
+    public DbSet<ExamEntryCourse> ExamEntryCourses => Set<ExamEntryCourse>();
+    public DbSet<ExamBar> ExamBars => Set<ExamBar>();
+    public DbSet<AdmitCard> AdmitCards => Set<AdmitCard>();
+    public DbSet<ExamSlot> ExamSlots => Set<ExamSlot>();
+    public DbSet<ExamSitting> ExamSittings => Set<ExamSitting>();
+    public DbSet<ExamHall> ExamHalls => Set<ExamHall>();
+    public DbSet<SeatAllocation> SeatAllocations => Set<SeatAllocation>();
+    public DbSet<InvigilationDuty> InvigilationDuties => Set<InvigilationDuty>();
+    public DbSet<InCourseAssessment> InCourseAssessments => Set<InCourseAssessment>();
+    public DbSet<InCourseMark> InCourseMarks => Set<InCourseMark>();
+    public DbSet<MakeUpTest> MakeUpTests => Set<MakeUpTest>();
+    public DbSet<ExaminerMark> ExaminerMarks => Set<ExaminerMark>();
+    public DbSet<ThirdExaminerCase> ThirdExaminerCases => Set<ThirdExaminerCase>();
+    public DbSet<StudentWorkDuty> StudentWorkDuties => Set<StudentWorkDuty>();
+    public DbSet<StudentWorkMark> StudentWorkMarks => Set<StudentWorkMark>();
+    public DbSet<ResultSheet> ResultSheets => Set<ResultSheet>();
+    public DbSet<TabulationCheck> TabulationChecks => Set<TabulationCheck>();
+    public DbSet<MarkQuery> MarkQueries => Set<MarkQuery>();
+    public DbSet<CourseResult> CourseResults => Set<CourseResult>();
+    public DbSet<CourseResultComponent> CourseResultComponents => Set<CourseResultComponent>();
+    public DbSet<SemesterResult> SemesterResults => Set<SemesterResult>();
+    public DbSet<CgpaDifference> CgpaDifferences => Set<CgpaDifference>();
+    public DbSet<UnfairMeansCase> UnfairMeansCases => Set<UnfairMeansCase>();
+    public DbSet<RescrutinyRequest> RescrutinyRequests => Set<RescrutinyRequest>();
+    public DbSet<IssuedDocument> IssuedDocuments => Set<IssuedDocument>();
+    public DbSet<OutcomeItem> OutcomeItems => Set<OutcomeItem>();
+    public DbSet<OutcomeItemMark> OutcomeItemMarks => Set<OutcomeItemMark>();
+    public DbSet<OutcomeAttainment> OutcomeAttainments => Set<OutcomeAttainment>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(30);
