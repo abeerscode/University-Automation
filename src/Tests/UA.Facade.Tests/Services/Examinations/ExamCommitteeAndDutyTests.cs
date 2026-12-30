@@ -34,6 +34,7 @@ public class ExamCommitteeAndDutyTests
     private readonly List<ExamCommittee> _committees = [];
     private readonly List<ExamCommitteeMember> _members = [];
     private readonly List<ExamDuty> _duties = [];
+    private readonly List<ExamSitting> _sittings = [];
     private readonly List<OfferingTeacher> _teaching = [];
     private readonly List<FacultyMember> _teachers = [];
     private readonly List<ExternalExaminer> _externals = [];
@@ -60,19 +61,21 @@ public class ExamCommitteeAndDutyTests
 
         var head = new UserRole { Id = 1, UserAccountId = Head, DepartmentId = Cse, StartDate = new(2026, 1, 1), Role = new Role { Code = Roles.DepartmentChairman } };
         var people = new ExamPeople(_teachers.AsRepository(), _externals.AsRepository(), new List<UserRole> { head }.AsRepository(), _user, _campus.Clock);
-        var examined = new ExamCourseBook(_campus.Exams.AsRepository(), _committees.AsRepository(), _campus.ExamCourses.AsRepository(), _campus.Offerings.AsRepository(), _campus.Clock);
+        var routine = new ExamRoutineBook(_campus.ExamCourses.AsRepository(), Empty<ExamSlot>(), _sittings.AsRepository(), _campus.Offerings.AsRepository(), Empty<RegistrationCourse>(), Empty<Room>(),
+            _campus.CalendarEvents.AsRepository(), Empty<WeeklyHoliday>(), _campus.Students.AsRepository(), _campus.Notifications, _campus.Clock);
+        var examined = new ExamCourseBook(_campus.Exams.AsRepository(), _committees.AsRepository(), _campus.ExamCourses.AsRepository(), _campus.Offerings.AsRepository(), routine, _campus.Clock);
         var book = new ExamCommitteeBook(_committees.AsRepository(), _members.AsRepository(), _campus.ExamCourses.AsRepository(), _duties.AsRepository(), _campus.Offerings.AsRepository(), examined, people,
             _campus.Parameters, _campus.Access);
         var semesters = new AttendanceBook(_campus.Terms.AsRepository(), _campus.CalendarEvents.AsRepository(), _campus.Registrations.AsRepository(), Empty<RegistrationCourse>(), Empty<AttendanceRecord>(),
             Empty<ExcusedAbsence>(), Empty<AttendanceStanding>(), Empty<AttendanceScale>(), Empty<MentorAssignment>(), Empty<Notification>(), _campus.Parameters, _campus.Notifications, _campus.Clock);
         var batches = new List<Batch> { _campus.Batch }.AsRepository();
         _events = new ExamEventService(_campus.Exams.AsRepository(), _campus.Terms.AsRepository(), _campus.CalendarEvents.AsRepository(), batches, _committees.AsRepository(), _campus.ExamCourses.AsRepository(),
-            _campus.Forms.AsRepository(), examined, _campus.Access, _campus.Clock, _campus.UnitOfWork);
+            _campus.Forms.AsRepository(), examined, routine, _campus.Access, _campus.Clock, _campus.UnitOfWork);
         _service = new ExamCommitteeService(_committees.AsRepository(), _members.AsRepository(), _duties.AsRepository(), batches, _campus.Terms.AsRepository(), new List<ApprovalRecord> { _approval }.AsRepository(),
             book, examined, people, semesters, _campus.Approvals, _campus.Access, _campus.Clock, _campus.UnitOfWork);
         var accounts = _teachers.Select(t => t.Employee.UserAccount).Concat(_externals.Select(e => e.UserAccount)).ToList();
         _dutyService = new ExamDutyService(_duties.AsRepository(), _members.AsRepository(), _teaching.AsRepository(), _campus.ExamCourses.AsRepository(), _campus.CalendarEvents.AsRepository(), accounts.AsRepository(),
-            book, examined, _campus.Entry, people, _campus.Notifications, _campus.Clock, _campus.UnitOfWork);
+            book, examined, routine, _campus.Entry, people, _campus.Notifications, _campus.Clock, _campus.UnitOfWork);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

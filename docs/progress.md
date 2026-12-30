@@ -2,14 +2,14 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**██████████░░░░░░░░░░ 50% done** (91 of 180 items, 14 blocked)
+**██████████░░░░░░░░░░ 51% done** (93 of 180 items, 14 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 84% | 37 of 44 | 4 |
 | Release 2: Academics and fees | ████████████████░░░░ 81% | 39 of 48 | 0 |
-| Release 3: Examinations and results | ██░░░░░░░░░░░░░░░░░░ 12% | 6 of 48 | 0 |
+| Release 3: Examinations and results | ███░░░░░░░░░░░░░░░░░ 16% | 8 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
 <!-- status bar: end -->
@@ -139,8 +139,8 @@
 - [x] **SCHEMA FAC2** Design the tables for offering teachers, mentors in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC2` in `docs/database/approvals.md` (migrations `FAC2_TeachersMentors`, `FAC2_KeyName`)
 - [x] **FR-FAC-05** (M) The department shall assign one or more teachers to each offering, including teachers of other… (page Faculty → Teachers of offerings)
 - [x] **FR-FAC-06** (M) Record external examiners and external committee members from other universities, with limited…
-- [ ] **FR-FAC-07** (M) The faculty portal shall show assigned offerings, class lists (regular students only), personal… (part done: offerings, class lists, routine, attendance, notices, committees and examiner duties are built; the marks come with FR-EXM-12, the invigilation with FR-EXM-10)
-- [ ] **FR-FAC-08** (M) Only the assigned teacher shall enter attendance and in-course marks for an offering, and only… (part done: the attendance is built; the marks come with FR-EXM-12 and FR-EXM-13)
+- [ ] **FR-FAC-07** (M) The faculty portal shall show assigned offerings, class lists (regular students only), personal… (part done: offerings, class lists, routine, attendance, notices, committees, examiner duties and in-course marks are built; the semester-final marks come with FR-EXM-13, the invigilation with FR-EXM-10)
+- [ ] **FR-FAC-08** (M) Only the assigned teacher shall enter attendance and in-course marks for an offering, and only… (part done: the attendance and the in-course marks are built; the semester-final marks come with FR-EXM-13)
 - [x] **FR-FAC-09** (M) Keep faculty status (Active, On leave, Left), which controls new assignments, and support… (replacing and taking off with history on the same page; the weekly classes go with it)
 
 *Should / Could items, after the Musts above:*
@@ -186,12 +186,12 @@
 - [x] **FR-EXM-03** (M) The committee chairman shall assign, per course, 2 question setters, the first and second…
 - [x] **FR-EXM-04** (M) In the window of the calendar, each registered student shall submit the exam entry form (BR-33)
 - [ ] **FR-EXM-05** (M) Check eligibility for each student under BR-33 and issue the admit card (PDF) with photo,…
-- [ ] **FR-EXM-06** (M) Generate the semester-final routine from the registered courses and the examination period, with…
+- [x] **FR-EXM-06** (M) Generate the semester-final routine from the registered courses and the examination period, with… (Examinations → an examination → Open the routine; sittings, length of the papers and rooms: Q-92)
 - [ ] **FR-EXM-07** (M) Detect each clash between a student’s regular and retake, improvement or special examinations (Q-35: when a holiday is declared on a make-up day, its papers move to the next working day and the students are told)
 - [ ] **FR-EXM-08** (M) Generate seat plans from hall rows, columns and capacity, so that side-by-side seats hold…
 - [ ] **FR-EXM-09** (M) Print an attendance sheet per sitting and hall
 - [x] **FR-EXM-11** (M) Store mark schemes per department and course type (BR-13 to BR-15), versioned, with components…
-- [ ] **FR-EXM-12** (M) The course teacher shall enter in-course marks per component, by screen or Excel import, with…
+- [x] **FR-EXM-12** (M) The course teacher shall enter in-course marks per component, by screen or Excel import, with… (Examinations → In-course marks, with Excel import and make-up tests; open points: Q-91)
 - [ ] **FR-EXM-13** (M) Each examiner shall enter whole marks per script for their own part
 - [ ] **FR-EXM-14** (M) For project, thesis, internship and viva voce courses, the system shall take marks from the…
 - [ ] **FR-EXM-15** (M) Compute totals, grades, grade points, GPA and CGPA, and produce the tabulation sheet

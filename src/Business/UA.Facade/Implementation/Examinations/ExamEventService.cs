@@ -20,7 +20,7 @@ namespace UA.Facade.Implementation.Examinations;
 /// <summary>FR-EXM-01. An examination stores no dates: they are those of the academic calendar (SR-05).</summary>
 internal sealed class ExamEventService(
     IRepository<ExamEvent> events, IRepository<AcademicTerm> terms, IRepository<CalendarEvent> calendar, IRepository<Batch> batches, IRepository<ExamCommittee> committees,
-    IRepository<ExamCourse> courses, IRepository<ExamEntryForm> forms, ExamCourseBook book, IAccessService access, IClock clock, IUnitOfWork unitOfWork) : IExamEventService
+    IRepository<ExamCourse> courses, IRepository<ExamEntryForm> forms, ExamCourseBook book, ExamRoutineBook routine, IAccessService access, IClock clock, IUnitOfWork unitOfWork) : IExamEventService
 {
     public async Task<PagedResult<ExamEventListItemDto>> ListAsync(int pageNumber, CancellationToken cancellationToken = default)
     {
@@ -141,8 +141,12 @@ internal sealed class ExamEventService(
                 throw Refuse("Students have submitted entry forms for this examination, so it can no longer be cancelled. Change its dates in the academic calendar instead.");
             exam.CancelledAt = clock.Now;
             exam.CancellationReason = reason.Trim();
-            foreach (var course in await courses.Query().Include(c => c.Duties).Where(c => c.ExamEventId == id && c.CancelledAt == null).ToListAsync(cancellationToken))
+            foreach (var course in await courses.Query().Include(c => c.Duties).Include(c => c.Sittings).AsSplitQuery().Where(c => c.ExamEventId == id && c.CancelledAt == null).ToListAsync(cancellationToken))
+            {
                 book.Cancel(course, "The examination was cancelled.");
+                await routine.DropAsync(exam, course, cancellationToken);
+            }
+
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }, cancellationToken);
     }

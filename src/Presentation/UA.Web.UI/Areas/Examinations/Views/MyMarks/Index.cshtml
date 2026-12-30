@@ -1,0 +1,56 @@
+@model MyMarksDto?
+@{
+    ViewData["Title"] = "My marks";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My marks").Under("Examinations", Url.Action("Index", "Home"))' />
+@if (Model is not { Term: { } term })
+{
+    <div class="uas-box"><empty-list>You are not registered in a semester, so there are no marks. See My registration.</empty-list></div>
+    return;
+}
+<h2 class="h5 mb-3">@CalendarText.Semester(term.CalendarYear, term.SemesterNo)</h2>
+@if (Model.Courses.Count == 0)
+{
+    <div class="uas-box mb-3"><empty-list>None of your courses of this semester has marks from a teacher. Courses appear here once your registration is confirmed.</empty-list></div>
+}
+@foreach (var course in Model.Courses)
+{
+    <div class="uas-box mb-3">
+        <h3 class="uas-box-title">@course.Code, @course.Title</h3>
+        <table class="table uas-table-cards mb-0">
+            <thead><tr><th scope="col">Part</th><th scope="col">Held on</th><th scope="col" class="text-end">Marks</th><th scope="col" class="text-end">Out of</th></tr></thead>
+            <tbody>
+                @foreach (var part in course.Parts)
+                {
+                    @if (part.HasTests)
+                    {
+                        @foreach (var test in part.Tests)
+                        {
+                            <tr>
+                                <td class="text-break">@test.Name</td>
+                                <td data-label="Held on">@(test.HeldOn is null ? "–" : DisplayText.Show(test.HeldOn))</td>
+                                <td data-label="Marks" class="text-end">@MarkText.Mark(test.Mark)</td>
+                                <td data-label="Out of" class="text-end">@DisplayText.Marks(test.MaxMarks)</td>
+                            </tr>
+                        }
+                    }
+                    <tr>
+                        <td class="text-break fw-semibold">@part.Name@if (part.HasTests) {<text><br /></text><span class="small uas-muted fw-normal">The best @part.Counted of @part.Held tests count</span>}</td>
+                        <td data-label="Held on">–</td>
+                        <td data-label="Marks" class="text-end fw-semibold">@(!part.HasTests && part.Tests is [{ Mark.IsAbsent: true }] ? "Absent" : part.Marks is null ? "–" : DisplayText.Marks(part.Marks))</td>
+                        <td data-label="Out of" class="text-end">@DisplayText.Marks(part.MaxMarks)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+@if (Model.Courses.Count > 0)
+{
+    <p>A dash means that the marks are not complete yet. If a mark looks wrong, ask the teacher of the course. Your attendance marks are under <a asp-area="Academics" asp-controller="MyAttendance" asp-action="Index">My attendance</a>.</p>
+}
+@if (Model.Terms.Count > 1)
+{
+    <p>Other semesters: @foreach (var other in Model.Terms.Where(t => t.Id != term.Id)) {<a class="me-2" asp-action="Index" asp-route-termId="@other.Id">@CalendarText.Semester(other.CalendarYear, other.SemesterNo)</a>}</p>
+}

@@ -1,13 +1,12 @@
 @model ExcusedAbsenceDto
 @{
-    ViewData["Title"] = "Excused absence";
+    ViewData["Title"] = $"Excused absence of {Model.StudentName}";
 }
 
-<partial name="_PageTop" model='new PageTopViewModel("Excused absence").Under("Excused absences", Url.Action("Index"))' />
-<div class="uas-box">
-    <p><status-label state="@StatusLabels.For(Model.State)">@Model.State</status-label></p>
-    <partial name="_Request" model="Model" />
-    <div class="d-flex flex-wrap gap-2 mt-3">
+<partial name="_PageTop" model='new PageTopViewModel($"Excused absence of {Model.StudentName}").Under("Excused absences", Url.Action("Index"))' />
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>@Model.StudentId <status-label state="@StatusLabels.For(Model.State)">@Model.State</status-label></div>
+    <div class="d-flex flex-wrap gap-2">
         @if (Model.MayDecide)
         {
             <a class="btn btn-primary" asp-action="Approve" asp-route-id="@Model.Id">Approve</a>
@@ -26,4 +25,7 @@
             <a class="btn btn-outline-danger" asp-action="Withdraw" asp-route-id="@Model.Id">Withdraw</a>
         }
     </div>
+</div>
+<div class="uas-box">
+    <partial name="_Request" model="Model" />
 </div>

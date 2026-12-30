@@ -64,6 +64,7 @@ public sealed record ExamSectionDto(int Id, string Name);
 /// <summary>A duty or a seat of the user, for "My examination duties".</summary>
 /// <param name="Type">A value of <c>ExamDutyType</c>, or CommitteeChairman or CommitteeMember.</param>
 /// <param name="CommitteeId">Set for a seat in a committee, which its members may open.</param>
+/// <param name="PaperDate">When the paper is sat, once the routine is published (FR-EXM-06).</param>
 public sealed record MyExamDutyDto(
     string Type, int? CommitteeId, string ProgramCode, int AdmissionYear, int CalendarYear, int TermSemesterNo, string? CourseCode, string? CourseTitle, string? Part, string? Section,
-    DateOnly? ExaminationsFrom, DateOnly? ExaminationsTo, DateTimeOffset AssignedAt);
+    DateOnly? ExaminationsFrom, DateOnly? ExaminationsTo, DateTimeOffset AssignedAt, DateOnly? PaperDate = null, ExamTimeDto? PaperTime = null);

@@ -16,7 +16,7 @@ namespace UA.Facade.Implementation.Examinations;
 /// TODO FR-EXM-20, FR-EXM-21: the courses of a special examination and the separate papers of old courses.
 /// </summary>
 internal sealed class ExamCourseBook(
-    IRepository<ExamEvent> events, IRepository<ExamCommittee> committees, IRepository<ExamCourse> courses, IRepository<Offering> offerings, IClock clock)
+    IRepository<ExamEvent> events, IRepository<ExamCommittee> committees, IRepository<ExamCourse> courses, IRepository<Offering> offerings, ExamRoutineBook routine, IClock clock)
 {
     private const string NoLongerOffered = "The course is no longer offered in this semester.";
 
@@ -69,7 +69,10 @@ internal sealed class ExamCourseBook(
         }
 
         foreach (var gone in present.Where(c => CanGo(c) && !wanted.Exists(w => w.CurriculumCourseId == c.CurriculumCourseId)))
+        {
             Cancel(gone, NoLongerOffered);
+            await routine.DropAsync(exam, gone, cancellationToken);
+        }
     }
 
     /// <summary>Takes a course off its examination and ends the duties for it.</summary>
@@ -94,7 +97,7 @@ internal sealed class ExamCourseBook(
             .GroupBy(o => o.CurriculumCourseId).Select(g => new WantedCourse(g.Key, g.First().MarkSchemeVersionId, g.Any(o => o.HasParts)))];
 
     private Task<List<ExamCourse>> FindPresentAsync(int committeeId, int eventId, CancellationToken cancellationToken) =>
-        courses.Query().Include(c => c.Duties).Include(c => c.Entries).Include(c => c.CurriculumCourse).ThenInclude(c => c.Course).AsSplitQuery()
+        courses.Query().Include(c => c.Duties).Include(c => c.Entries).Include(c => c.Sittings).Include(c => c.CurriculumCourse).ThenInclude(c => c.Course).AsSplitQuery()
             .Where(c => c.ExamEventId == eventId && c.ExamCommitteeId == committeeId && c.CancelledAt == null).ToListAsync(cancellationToken);
 
     /// <summary>A course is examined once per examination, also when two batches take it: the committee that came first examines it.</summary>

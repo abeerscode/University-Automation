@@ -7,8 +7,8 @@ using UA.Facade.Rules.Common;
 
 namespace UA.Facade.Implementation.Examinations;
 
-/// <summary>The committees, their new members and the grading scales that an approval authorises (FR-SEC-09).</summary>
-internal sealed class ExaminationsApprovalUses(IRepository<ExamCommittee> committees, IRepository<ExamCommitteeMember> members, IRepository<GradingScale> scales) : IApprovalUses
+/// <summary>The committees, their new members, the grading scales and the make-up tests that an approval authorises (FR-SEC-09).</summary>
+internal sealed class ExaminationsApprovalUses(IRepository<ExamCommittee> committees, IRepository<ExamCommitteeMember> members, IRepository<GradingScale> scales, IRepository<MakeUpTest> makeUps) : IApprovalUses
 {
     public async Task<IReadOnlyList<string>> FindAsync(IReadOnlyCollection<int> recordIds, CancellationToken cancellationToken)
     {
@@ -22,11 +22,14 @@ internal sealed class ExaminationsApprovalUses(IRepository<ExamCommittee> commit
             }).ToListAsync(cancellationToken);
         var changed = await scales.Query().AsNoTracking().Where(s => s.ApprovalRecordId != null && recordIds.Contains(s.ApprovalRecordId.Value)).OrderBy(s => s.Id)
             .Select(s => new { s.Department.Code, s.EffectiveFrom }).ToListAsync(cancellationToken);
+        var madeUp = await makeUps.Query().AsNoTracking().Where(m => m.ApprovalRecordId != null && recordIds.Contains(m.ApprovalRecordId.Value)).OrderBy(m => m.Id)
+            .Select(m => new { m.StudentId, m.InCourseAssessment.Offering.CurriculumCourse.Course.Code }).ToListAsync(cancellationToken);
         return
         [
             .. formed.Select(c => string.Create(CultureInfo.InvariantCulture, $"Examination committee of {c.Code} {c.AdmissionYear}, {c.CalendarYear}, Semester {c.SemesterNo}")),
             .. named.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.Name} as a new member of the examination committee of {m.Code} {m.AdmissionYear}, {m.CalendarYear}, Semester {m.SemesterNo}")),
-            .. changed.Select(s => $"Grading scale of {s.Code} from {DateText.Show(s.EffectiveFrom)}")
+            .. changed.Select(s => $"Grading scale of {s.Code} from {DateText.Show(s.EffectiveFrom)}"),
+            .. madeUp.Select(m => $"Make-up test of student {m.StudentId} in {m.Code}")
         ];
     }
 }

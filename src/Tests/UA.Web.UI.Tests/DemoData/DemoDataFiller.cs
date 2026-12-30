@@ -110,8 +110,10 @@ internal sealed partial class DemoDataFiller : IAsyncDisposable
         await AddPaymentsAsync();
         await AddRegistrationsAsync();
         await AddAttendanceAsync();
+        await AddInCourseMarksAsync();
         await AddExaminationsAsync();
         await AddEntryFormsAsync();
+        await AddExamRoutinesAsync();
         await AddSettlementAsync();
         await AddOpeningBalancesAsync();
         await AddNoticesAsync();

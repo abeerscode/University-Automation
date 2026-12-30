@@ -1,0 +1,25 @@
+@model DecideMakeUpViewModel
+@{
+    ViewData["Title"] = "Approve a make-up test";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Approve a make-up test").Under("Make-up tests", Url.Action("Index"))' />
+<form asp-action="Approve" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_Request" model="Model.Request" />
+    <hr />
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <p>The student gets one make-up test in this course. After your approval the teacher can enter its marks.</p>
+    <div class="mb-3">
+        <label asp-for="ApprovalNo" class="form-label uas-required"></label>
+        <input asp-for="ApprovalNo" class="form-control" autocomplete="off" aria-describedby="approval-help" />
+        <span asp-validation-for="ApprovalNo" class="text-danger"></span>
+        <div id="approval-help" class="form-text">Of an approval record of the type "Make-up test" of your department.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Approve</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>

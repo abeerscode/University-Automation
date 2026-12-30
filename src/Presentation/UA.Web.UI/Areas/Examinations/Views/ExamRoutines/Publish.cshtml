@@ -1,0 +1,23 @@
+@model PublishExamRoutineViewModel
+@{
+    var routine = Model.Routine!;
+    ViewData["Title"] = "Publish the routine";
+    var back = Url.Action("Details", new { id = Model.Id });
+    var clashes = routine.Papers.Where(p => p.Clashes > 0).Select(p => p.Code).ToList();
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Publish the routine").Under("Examinations", Url.Action("Index", "Events")).Under(routine.Name, Url.Action("Details", "Events", new { id = Model.Id })).Under("Examination routine", back)' />
+<form asp-action="Publish" method="post" class="uas-box uas-form">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <p>The departments see the @(routine.Papers.Count == 1 ? "paper" : $"{routine.Papers.Count} papers") of @routine.Name, and every student and teacher concerned gets a message. After this only the Controller changes the routine, and each change is told at once.</p>
+    @if (clashes.Count > 0)
+    {
+        <p>Some students sit two papers at the same time, in @string.Join(", ", clashes). Their second paper belongs on a make-up day after the examination period.</p>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Publish</button>
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>

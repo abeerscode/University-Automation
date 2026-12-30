@@ -16,15 +16,20 @@ public class ExamEntryBookTests
 {
     private readonly Campus _campus = new();
     private readonly FakeUser _user = new(NusratUser);
+    private readonly List<ExamSitting> _sittings = [];
     private readonly MyExamEntryService _mine;
 
     public ExamEntryBookTests()
     {
-        _mine = new MyExamEntryService(_campus.Students.AsRepository(), _campus.Exams.AsRepository(), _campus.Accounts.AsRepository(), _campus.Entry, _campus.Ledger, _user,
+        var routine = new ExamRoutineBook(_campus.ExamCourses.AsRepository(), Empty<ExamSlot>(), _sittings.AsRepository(), _campus.Offerings.AsRepository(), Empty<RegistrationCourse>(), Empty<Room>(),
+            _campus.CalendarEvents.AsRepository(), Empty<WeeklyHoliday>(), _campus.Students.AsRepository(), _campus.Notifications, _campus.Clock);
+        _mine = new MyExamEntryService(_campus.Students.AsRepository(), _campus.Exams.AsRepository(), _campus.Accounts.AsRepository(), _campus.Entry, routine, _campus.Ledger, _user,
             _campus.Clock, _campus.UnitOfWork);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private static DataAccess.Interface.Common.IRepository<T> Empty<T>() where T : Entities.Common.EntityBase => TeachingCampus.Empty<T>();
 
     private ExamEntryForm Form => _campus.Forms.Single(f => f.CancelledAt is null);
 
@@ -71,6 +76,23 @@ public class ExamEntryBookTests
         _campus.Examine(exam, _campus.AlgorithmsLab);
         await SubmitAsync(exam);
         Assert.Equal(2, Form.Courses.Count);
+    }
+
+    [Fact]
+    public async Task FREXM06_The_student_sees_the_day_of_each_paper_once_the_routine_is_published()
+    {
+        await ConfirmAsync();
+        var exam = _campus.AddExam(_campus.Algorithms, _campus.AlgorithmsLab);
+        await SubmitAsync(exam);
+        var paper = exam.Courses.Single(c => c.CurriculumCourseId == _campus.Algorithms.Id);
+        var slot = new ExamSlot { ExamEventId = exam.Id, ExamEvent = exam, ExamDate = new(2027, 5, 24), StartTime = new(10, 0), EndTime = new(13, 0) };
+        _sittings.Add(new ExamSitting { ExamEventId = exam.Id, ExamCourseId = paper.Id, ExamCourse = paper, ExamSlot = slot });
+        Assert.False(Assert.Single(await _mine.GetAsync(Token)).HasDates); // a draft
+
+        exam.RoutinePublishedAt = _campus.Clock.Now;
+        var courses = Assert.Single(await _mine.GetAsync(Token)).Courses.ToDictionary(c => c.Code);
+        Assert.Equal((new DateOnly(2027, 5, 24), new TimeOnly(10, 0)), (courses["CSE-2101"].ExamDate!.Value, courses["CSE-2101"].ExamTime!.Start));
+        Assert.Null(courses["CSE-2102"].ExamDate); // the lab has no written paper
     }
 
     [Fact]

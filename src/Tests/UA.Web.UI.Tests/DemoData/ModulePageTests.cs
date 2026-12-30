@@ -38,6 +38,9 @@ public sealed partial class ModulePageTests(DemoSite demo) : IClassFixture<DemoS
         ("/Examinations/Committees", [Chairman, DemoPeople.Controller], [DemoPeople.Registrar, ExternalExaminer]),
         ("/Examinations/GradingScales", [DemoPeople.Controller], [Chairman]),
         ("/Examinations/MyDuties", [ExternalExaminer, FullTimeTeacher], [Accountant]),
+        ("/Examinations/InCourseMarks", [FullTimeTeacher, PartTimeTeacher], [DemoPeople.Controller, DemoPeople.Registrar, ExternalExaminer]),
+        ("/Examinations/MakeUpTests", [Coordinator, Chairman], [FullTimeTeacher, DemoPeople.Controller]),
+        ("/Examinations/MakeUpTests/Create", [Coordinator], [FullTimeTeacher, DemoPeople.Controller]),
         ("/Finance/Ledgers", [Accountant], [Chairman, DemoPeople.Registrar]),
         ("/Finance/Refunds", [Accountant], [Chairman]),
         ("/Finance/Reconciliation", [Accountant], [DemoPeople.Administrator]),
@@ -49,7 +52,7 @@ public sealed partial class ModulePageTests(DemoSite demo) : IClassFixture<DemoS
 
     /// <summary>The pages in which a student sees the own data.</summary>
     private static readonly string[] StudentPages =
-        ["/Academics/MyRegistration", "/Academics/MyRoutine", "/Academics/MyAttendance", "/Examinations/MyEntryForm", "/Finance/MyFees"];
+        ["/Academics/MyRegistration", "/Academics/MyRoutine", "/Academics/MyAttendance", "/Examinations/MyEntryForm", "/Examinations/MyMarks", "/Finance/MyFees"];
 
     [Fact]
     public async Task SR04_Each_page_opens_for_its_roles_and_for_nobody_else()
@@ -192,6 +195,91 @@ public sealed partial class ModulePageTests(DemoSite demo) : IClassFixture<DemoS
     }
 
     [Fact]
+    public async Task FREXM12_The_teacher_enters_marks_that_the_student_sees_and_nobody_else_opens()
+    {
+        var teacher = await demo.SignInAsync(FullTimeTeacher);
+        string course = "", sheet = "", form = "";
+        foreach (Match link in MarkedCourse().Matches(await teacher.ReadAsync("/Examinations/InCourseMarks"))) // some courses have no student
+            if (MarkSheet().Match(await teacher.ReadAsync(course = link.Value)) is { Success: true } found)
+            {
+                form = await teacher.ReadAsync(sheet = found.Value.Replace("&amp;", "&", StringComparison.Ordinal));
+                if (form.Contains("Rows[0].Marks", StringComparison.Ordinal))
+                    break;
+            }
+
+        var studentId = Regex.Match(form, "name=\"Rows\\[0\\]\\.StudentId\" value=\"([0-9]{8})\"").Groups[1].Value;
+        Assert.NotEmpty(studentId);
+
+        var tooMany = await teacher.SubmitToAsync("/Examinations/InCourseMarks/Sheet", sheet, ("Rows[0].Marks", "99"));
+        Assert.Null(Visitor.RedirectOf(tooMany));
+        Assert.Contains("between 0 and", await Visitor.TextOf(tooMany), StringComparison.Ordinal);
+        var missing = await teacher.SubmitToAsync("/Examinations/InCourseMarks/Sheet", sheet, ("Rows[0].Marks", ""));
+        Assert.Null(Visitor.RedirectOf(missing));
+        await AssertSavedAsync(await teacher.SubmitToAsync("/Examinations/InCourseMarks/Sheet", sheet, ("Rows[0].Marks", "13.25")));
+
+        Assert.Contains("13.25", await teacher.ReadAsync(course), StringComparison.Ordinal);
+        Assert.Contains("13.25", await (await demo.SignInAsync(studentId)).ReadAsync("/Examinations/MyMarks"), StringComparison.Ordinal);
+        var import = sheet.Replace("/Sheet", "/Import", StringComparison.Ordinal);
+        await teacher.ReadAsync(import);
+        Assert.Equal(HttpStatusCode.OK, (await teacher.GetAsync(sheet.Replace("/Sheet", "/Template", StringComparison.Ordinal))).StatusCode);
+        foreach (var page in new[] { course, sheet, import })
+        {
+            await (await demo.SignInAsync("ziaul.haque")).AssertRefusedAsync(page); // a teacher of BBA
+            await (await demo.SignInAsync(Chairman)).AssertRefusedAsync(page);
+        }
+    }
+
+    [Fact]
+    public async Task FREXM06_The_office_prepares_the_routine_and_the_Controller_publishes_it()
+    {
+        var (office, controller, department) = (await demo.SignInAsync(ExamOffice), await demo.SignInAsync(DemoPeople.Controller), await demo.SignInAsync(Coordinator));
+        string routine = "", page = "";
+        foreach (Match exam in ExamLink().Matches(await office.ReadAsync("/Examinations/Events")))
+            if ((page = await office.ReadAsync(routine = $"/Examinations/ExamRoutines/Details/{exam.Groups[1].Value}")).Contains("This is a draft", StringComparison.Ordinal))
+                break;
+        Assert.Contains("This is a draft", page, StringComparison.Ordinal);
+        Assert.Contains("has not published the routine yet", await department.ReadAsync(routine), StringComparison.Ordinal);
+        await (await demo.SignInAsync(Accountant)).AssertRefusedAsync(routine);
+        await office.ReadAsync(routine.Replace("/Details/", "/Plan/", StringComparison.Ordinal));
+
+        var move = PaperToMove().Match(page).Value.Replace("&amp;", "&", StringComparison.Ordinal);
+        var form = await office.ReadAsync(move);
+        var friday = DateOnly.ParseExact(Regex.Match(form, "min=\"([0-9-]{10})\"").Groups[1].Value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        while (friday.DayOfWeek != DayOfWeek.Friday)
+            friday = friday.AddDays(1);
+        var refused = await office.SubmitToAsync("/Examinations/ExamRoutines/Move", move, ("Date", friday.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+        Assert.Null(Visitor.RedirectOf(refused));
+        Assert.Contains("is a holiday", await Visitor.TextOf(refused), StringComparison.Ordinal);
+
+        var publish = routine.Replace("/Details/", "/Publish/", StringComparison.Ordinal);
+        var outdated = RowVersionField().Match(await controller.ReadAsync(publish)).Groups[1].Value;
+        var swapped = false; // a paper at the same time cannot change places
+        foreach (Match other in Regex.Matches(form, "<option value=\"([0-9]+)\">CSE "))
+            if (swapped = Visitor.RedirectOf(await office.SubmitToAsync("/Examinations/ExamRoutines/Swap", move, ("OtherId", other.Groups[1].Value))) is not null)
+                break;
+        Assert.True(swapped);
+        await AssertSavedAsync(await office.SubmitToAsync("/Examinations/ExamRoutines/Move", move, ("Start", "09:30"), ("End", "12:30")));
+        Assert.Contains("9:30 AM to 12:30 PM", await office.ReadAsync(routine), StringComparison.Ordinal);
+
+        await office.AssertRefusedAsync(publish);
+        Assert.Null(Visitor.RedirectOf(await controller.SubmitToAsync("/Examinations/ExamRoutines/Publish", publish, ("RowVersion", outdated)))); // SR-12
+        await AssertSavedAsync(await controller.SubmitToAsync("/Examinations/ExamRoutines/Publish", publish));
+        Assert.Contains("9:30 AM to 12:30 PM", await department.ReadAsync(routine), StringComparison.Ordinal);
+        Assert.DoesNotContain("/ExamRoutines/Move/", await office.ReadAsync(routine), StringComparison.Ordinal);
+
+        Assert.Contains("PM", ExamDay().Match(await (await SignInStudentAsync("Tahsin Rahman")).ReadAsync("/Examinations/MyEntryForm")).Value, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FRSEC07_The_system_administrator_reads_that_a_mark_changed_but_not_its_value()
+    {
+        var administrator = await demo.SignInAsync(DemoPeople.Administrator);
+        var entry = Regex.Match(await administrator.ReadAsync("/Administration/AuditLog?Entity=exm.InCourseMark"), "/Administration/AuditLog/Details/[0-9]+").Value;
+        Assert.NotEmpty(entry);
+        Assert.Matches("<th scope=\"row\">Marks</th>\\s*<td[^>]*>–</td>\\s*<td[^>]*>(changed|Unchanged|not changed)</td>", await administrator.ReadAsync(entry));
+    }
+
+    [Fact]
     public async Task BR18_The_controller_cannot_save_a_scale_that_does_not_fall()
     {
         var controller = await demo.SignInAsync(DemoPeople.Controller);
@@ -239,9 +327,27 @@ public sealed partial class ModulePageTests(DemoSite demo) : IClassFixture<DemoS
     [GeneratedRegex("/Finance/Fees/Details/[0-9]+(\\?departmentId=[0-9]+)?")]
     private static partial Regex FeeLink();
 
+    [GeneratedRegex("/Examinations/InCourseMarks/Course\\?offeringId=[0-9]+")]
+    private static partial Regex MarkedCourse();
+
+    [GeneratedRegex("/Examinations/InCourseMarks/Sheet\\?[^\"]*AssessmentId=[0-9]+")]
+    private static partial Regex MarkSheet();
+
     [GeneratedRegex("/Academics/ClassLists/Details/[0-9]+")]
     private static partial Regex ClassList();
 
     [GeneratedRegex("/Examinations/Committees/Details/[0-9]+")]
     private static partial Regex Committee();
+
+    [GeneratedRegex("/Examinations/Events/Details/([0-9]+)")]
+    private static partial Regex ExamLink();
+
+    [GeneratedRegex("/Examinations/ExamRoutines/Move/[0-9]+\\?courseId=[0-9]+(?=\"[^<]*<span class=\"visually-hidden\"> of CSE )")]
+    private static partial Regex PaperToMove();
+
+    [GeneratedRegex("name=\"RowVersion\"[^>]*value=\"([^\"]+)\"")]
+    private static partial Regex RowVersionField();
+
+    [GeneratedRegex("data-label=\"Examination\"[^>]*>[^<]*(AM|PM) to [^<]*<")]
+    private static partial Regex ExamDay();
 }

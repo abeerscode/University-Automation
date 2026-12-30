@@ -10,6 +10,7 @@ using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
 using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Administration;
+using UA.Facade.Rules.Examinations;
 using UA.Facade.Rules.Students;
 using UA.Framework.Common;
 using UA.Framework.Constants;
@@ -133,8 +134,8 @@ internal sealed class AuditLogService(
         var hidesStudentData = changes.Any(c => StudentPersonalData.IsPersonal(item.EntityName, c.FieldName))
             && !(await access.FindScopeAsync(Permissions.StudentPersonalDataView, cancellationToken)).IsUniversityWide;
 
-        // TODO FR-EXM-12, FR-EXM-13: show marks as "changed" to the System Administrator, and semester-final marks to
-        // everyone until both examiners have submitted (Q-05).
+        // TODO FR-EXM-13: show semester-final marks as "changed" to everyone until both examiners have submitted (Q-05).
+        var hidesMarks = changes.Any(c => MarkSecrecy.IsMark(item.EntityName, c.FieldName)) && !MarkSecrecy.MaySee((await access.FindScopeAsync(Permissions.AuditView, cancellationToken)).Roles);
         var names = new Dictionary<string, IReadOnlyDictionary<string, string>>
         {
             [nameof(UserRole.UserAccountId)] = await NamesAsync(accounts, changes, nameof(UserRole.UserAccountId), a => a.UserName, cancellationToken),
@@ -146,7 +147,7 @@ internal sealed class AuditLogService(
             [nameof(AppointingAuthorityChange.DecidedById)] = await NamesAsync(accounts, changes, nameof(AppointingAuthorityChange.DecidedById), a => a.UserName, cancellationToken)
         };
         return new AuditDetailsDto(item, sourceAddress,
-            [.. changes.Select(c => hidesStudentData && StudentPersonalData.IsPersonal(item.EntityName, c.FieldName)
+            [.. changes.Select(c => (hidesStudentData && StudentPersonalData.IsPersonal(item.EntityName, c.FieldName)) || (hidesMarks && MarkSecrecy.IsMark(item.EntityName, c.FieldName))
                 ? new AuditChangeDto(c.FieldName, null, c.OldValue == c.NewValue ? "not changed" : "changed")
                 : new AuditChangeDto(c.FieldName, WithName(c.FieldName, c.OldValue), WithName(c.FieldName, c.NewValue)))]);
 

@@ -1,0 +1,19 @@
+@model MakeUpTestDto
+@{
+    ViewData["Title"] = $"Make-up test of {Model.Name}";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel($"Make-up test of {Model.Name}").Under("Make-up tests", Url.Action("Index"))' />
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>@Model.StudentId <status-label state="@StatusLabels.For(Model.Status)">@Model.Status</status-label></div>
+    @if (Model.MayDecide)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" asp-action="Approve" asp-route-id="@Model.Id">Approve</a>
+            <a class="btn btn-outline-danger" asp-action="Refuse" asp-route-id="@Model.Id">Refuse</a>
+        </div>
+    }
+</div>
+<div class="uas-box">
+    <partial name="_Request" model="Model" />
+</div>

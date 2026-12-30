@@ -1,0 +1,17 @@
+@model TakeOutTestViewModel
+@{
+    var course = Model.Course!;
+    var title = $"Take out {Model.Test!.Name} of {course.Code}";
+    ViewData["Title"] = title;
+    var back = Url.Action("Course", new { course.OfferingId });
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under($"Marks of {course.Code}", back)' />
+<form asp-action="TakeOut" asp-route-id="" method="post" class="uas-box">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="OfferingId" />
+    <input type="hidden" asp-for="AssessmentId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="The test disappears for you and for the students. This is only for a test that was entered by mistake and has no marks." button="Take the test out" cancel-url="@back">
+    </confirmation>
+</form>

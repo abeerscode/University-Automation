@@ -197,7 +197,8 @@ internal sealed class ImportService(
 
     private static string NameOf(int? id, Dictionary<int, string> names) => id is { } one ? names.GetValueOrDefault(one, "Unknown") : "System";
 
-    private static string? Shorten(string? text) => text is { Length: > 500 } ? text[..499] + "…" : text;
+    /// <summary>To the length that the log of an import keeps.</summary>
+    internal static string? Shorten(string? text) => text is { Length: > 500 } ? text[..499] + "…" : text;
 
     private static NotFoundException NotFound() => new("This import does not exist. Choose one from the list.");
 }

@@ -37,7 +37,7 @@
                                 }
                             </td>
                             <td>@duty.ProgramCode @duty.AdmissionYear</td>
-                            <td>@(duty.ExaminationsFrom is null ? "Not set" : $"{DisplayText.Show(duty.ExaminationsFrom)} to {DisplayText.Show(duty.ExaminationsTo)}")</td>
+                            <td>@(duty is { PaperDate: { } day, PaperTime: { } time } ? $"{DisplayText.Show(day)}, {DisplayText.Show(time.Start)} to {DisplayText.Show(time.End)}" : duty.ExaminationsFrom is null ? "Not set" : $"{DisplayText.Show(duty.ExaminationsFrom)} to {DisplayText.Show(duty.ExaminationsTo)}")</td>
                             <td>@DisplayText.Show(duty.AssignedAt)</td>
                         </tr>
                     }

@@ -57,12 +57,18 @@ public static class DependencyInjection
         services.AddScoped<ExamCourseBook>();
         services.AddScoped<ExamCommitteeBook>();
         services.AddScoped<IExamEventService, ExamEventService>();
+        services.AddScoped<ExamRoutineBook>();
+        services.AddScoped<IExamRoutineService, ExamRoutineService>();
         services.AddScoped<IExamCommitteeService, ExamCommitteeService>();
         services.AddScoped<IExamDutyService, ExamDutyService>();
         services.AddScoped<ExamEntryBook>();
         services.AddScoped<IMyExamEntryService, MyExamEntryService>();
         services.AddScoped<IExamEntryService, ExamEntryService>();
         services.AddScoped<IExamEntryOpeningService, ExamEntryOpeningService>();
+        services.AddScoped<InCourseMarkBook>();
+        services.AddScoped<IInCourseMarkService, InCourseMarkService>();
+        services.AddScoped<IMyMarksService, MyMarksService>();
+        services.AddScoped<IMakeUpTestService, MakeUpTestService>();
         services.AddScoped<IApprovalUses, ExaminationsApprovalUses>();
         services.AddScoped<IImportHandler, CurriculumImport>();
         services.AddScoped<IImportHandler, BatchImport>();

@@ -1,0 +1,61 @@
+@model MyMarkingDto
+@{
+    ViewData["Title"] = "In-course marks";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("In-course marks").Under("Examinations", Url.Action("Index", "Home"))' />
+<div class="uas-box">
+    @if (Model.Term is not { } term)
+    {
+        <empty-list>No semester is published yet.</empty-list>
+    }
+    else
+    {
+        <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+            <div class="col-12 col-md-3">
+                <label for="TermId" class="form-label">Semester</label>
+                <select id="TermId" name="termId" class="form-select form-select-sm">
+                    @foreach (var choice in Model.Terms)
+                    {
+                        <option value="@choice.Id" selected="@(choice.Id == term.Id)">@CalendarText.Semester(choice.CalendarYear, choice.SemesterNo)</option>
+                    }
+                </select>
+            </div>
+            <partial name="_FilterButtons" />
+        </form>
+        @if (Model.Offerings.Count == 0)
+        {
+            <empty-list>No theory or sessional course is assigned to you in this semester. The Coordinator assigns the teachers.</empty-list>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Course</th>
+                            <th scope="col">Class</th>
+                            <th scope="col">Type</th>
+                            <th scope="col" class="text-end">Students</th>
+                            <th scope="col" class="text-end">Tests and parts</th>
+                            <th scope="col" class="text-end">Marks missing</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Offerings)
+                        {
+                            <tr>
+                                <td class="text-break"><a asp-action="Course" asp-route-offeringId="@row.OfferingId">@row.Code</a><br /><span class="small uas-muted">@row.Title</span></td>
+                                <td>@row.Class</td>
+                                <td>@row.Type</td>
+                                <td class="text-end">@DisplayText.Count(row.Students)</td>
+                                <td class="text-end">@DisplayText.Count(row.Tests)</td>
+                                <td class="text-end">@DisplayText.Count(row.Missing)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</div>

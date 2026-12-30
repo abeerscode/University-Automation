@@ -16,6 +16,7 @@ using UA.Facade.Interface.Common;
 using UA.Facade.Interface.Faculty;
 using UA.Facade.Rules.Academics;
 using UA.Facade.Rules.Administration;
+using UA.Facade.Rules.Examinations;
 using UA.Facade.Rules.Faculty;
 using UA.Framework.Common;
 using UA.Framework.Constants;
@@ -334,15 +335,7 @@ internal sealed class OfferingTeacherService(
 
     private static string PartKey(TeachingDuty part) => part.PaperPart is null ? part.Component.ToString() : $"{part.Component}-{part.PaperPart}";
 
-    private static string PartName(TeachingDuty part) => part.Component switch
-    {
-        MarkComponentType.ContinuousAssessment => "Continuous assessment",
-        MarkComponentType.SemesterFinal => $"Semester final, Part {part.PaperPart}",
-        MarkComponentType.LabPerformance => "Lab performance",
-        MarkComponentType.FinalLabTest => "Final lab test",
-        MarkComponentType.VivaVoce => "Viva voce",
-        _ => part.Component.ToString()
-    };
+    private static string PartName(TeachingDuty part) => part.PaperPart is null ? InCourseMarkRule.NameOf(part.Component) : $"{InCourseMarkRule.NameOf(part.Component)}, Part {part.PaperPart}";
 
     private static string StatusNote(EmployeeStatus status, bool isActive) =>
         !isActive || status == EmployeeStatus.Left ? " (left)" : status == EmployeeStatus.OnLeave ? " (on leave)" : "";

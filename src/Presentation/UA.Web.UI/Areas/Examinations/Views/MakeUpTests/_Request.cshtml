@@ -1,0 +1,37 @@
+@model MakeUpTestDto
+<dl class="row mb-0">
+    <dt class="col-sm-4">Student</dt>
+    <dd class="col-sm-8">@Model.Name, @Model.StudentId, @Model.Class</dd>
+    <dt class="col-sm-4">Missed test</dt>
+    <dd class="col-sm-8">@Model.Test of @Model.CourseCode, @Model.CourseTitle, on @DisplayText.Show(Model.HeldOn)</dd>
+    <dt class="col-sm-4">Cause</dt>
+    <dd class="col-sm-8">@Model.Cause</dd>
+    <dt class="col-sm-4">Evidence</dt>
+    <dd class="col-sm-8">
+        @if (Model.HasEvidence)
+        {
+            <a asp-action="Evidence" asp-route-id="@Model.Id">Open the evidence</a><text> (each opening is logged)</text>
+        }
+        else
+        {
+            <text>None attached</text>
+        }
+    </dd>
+    <dt class="col-sm-4">Requested</dt>
+    <dd class="col-sm-8">@Model.RequestedBy, @DisplayText.Show(Model.RequestedAt)</dd>
+    @if (Model.FinalStarts is not null)
+    {
+        <dt class="col-sm-4">To be held before</dt>
+        <dd class="col-sm-8">@DisplayText.Show(Model.FinalStarts), the start of the semester-final examination</dd>
+    }
+    @if (Model.DecidedAt is not null)
+    {
+        <dt class="col-sm-4">Decided</dt>
+        <dd class="col-sm-8">@Model.DecidedBy, @DisplayText.Show(Model.DecidedAt)@(Model.ApprovalReference is null ? "" : $", approval {Model.ApprovalReference}")@(Model.Reason is null ? "" : $": {Model.Reason}")</dd>
+    }
+    @if (Model.Status == "Approved")
+    {
+        <dt class="col-sm-4">Marks</dt>
+        <dd class="col-sm-8">@(Model.IsMarked ? "Entered by the teacher" : "Not entered yet")</dd>
+    }
+</dl>

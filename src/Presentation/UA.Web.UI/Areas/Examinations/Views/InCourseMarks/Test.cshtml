@@ -1,0 +1,44 @@
+@model TestViewModel
+@{
+    var course = Model.Course!;
+    var title = Model.Test is null ? $"Add a test of {course.Code}" : $"{Model.Test.Name} of {course.Code}";
+    ViewData["Title"] = title;
+    var back = Url.Action("Course", new { course.OfferingId });
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under($"Marks of {course.Code}", back)' />
+<form asp-action="Test" asp-route-id="" method="post" class="uas-box uas-form">
+    <p>@course.Title, @course.Class. One of the class tests can be replaced by a mid-semester test or an assignment.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="OfferingId" />
+    <input type="hidden" asp-for="AssessmentId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Kind" class="form-label"></label>
+            <select asp-for="Kind" asp-items="MarkText.Kinds" class="form-select"></select>
+            <span asp-validation-for="Kind" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="HeldOn" class="form-label"></label>
+            <input asp-for="HeldOn" class="form-control" aria-describedby="held-help" />
+            <span asp-validation-for="HeldOn" class="text-danger"></span>
+            <div id="held-help" class="form-text">The students see the day at once. The marks can be entered from this day on.</div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="MaxMarks" class="form-label"></label>
+            <input asp-for="MaxMarks" asp-format="{0:0.##}" class="form-control" inputmode="decimal" autocomplete="off" aria-describedby="max-help" />
+            <span asp-validation-for="MaxMarks" class="text-danger"></span>
+            <div id="max-help" class="form-text">For example 20. The system scales the marks to the part of the course.</div>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

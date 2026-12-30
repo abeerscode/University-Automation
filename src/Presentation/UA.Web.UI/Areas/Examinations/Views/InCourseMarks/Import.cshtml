@@ -1,0 +1,54 @@
+@model MarkImportViewModel
+@{
+    var sheet = Model.Sheet!;
+    var title = $"Import the marks of {sheet.Assessment.Name}";
+    ViewData["Title"] = title;
+    var back = Url.Action("Course", new { sheet.OfferingId });
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under($"Marks of {sheet.Code}", back)' />
+<form asp-action="Import" asp-route-id="" method="post" enctype="multipart/form-data" class="uas-box uas-form mb-3">
+    <p>
+        Start from the <a asp-action="Template" asp-all-route-data="@MarkText.Route(sheet.OfferingId, sheet.Assessment)">list of @sheet.Class</a>, fill in the marks out of @DisplayText.Marks(sheet.Assessment.MaxMarks) or A for absent, and upload it.
+        Marks that are there already are replaced. Nothing is saved while one row is wrong or a student is missing.
+    </p>
+    @if (sheet.Assessment.CannotEnter is not null)
+    {
+        <div class="uas-message">@sheet.Assessment.CannotEnter</div>
+    }
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <partial name="_Key" model="Model" />
+    <div class="mb-3">
+        <label asp-for="File" class="form-label"></label>
+        <input asp-for="File" class="form-control" accept=".xlsx,.csv" aria-describedby="file-help" />
+        <div id="file-help" class="form-text">An Excel file (.xlsx) or a CSV file in UTF-8, of at most 20 MB. If the form comes back with an error, choose the file again.</div>
+        <span asp-validation-for="File" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Import</button>
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>
+@if (Model.Result is { Problems.Count: > 0 } result)
+{
+    <div class="uas-box">
+        <h2 class="uas-box-title">Nothing was imported</h2>
+        <p>Correct these rows in the file and upload it again.</p>
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead><tr><th scope="col">Row</th><th scope="col">Column</th><th scope="col">Value</th><th scope="col">What is wrong</th></tr></thead>
+                <tbody>
+                    @foreach (var problem in result.Problems)
+                    {
+                        <tr><td>@problem.RowNo</td><td>@problem.Column</td><td class="text-break">@problem.Value</td><td class="text-break">@problem.Message</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

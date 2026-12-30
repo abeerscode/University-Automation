@@ -30,7 +30,8 @@ internal sealed class DashboardService(
     IRepository<Student> students, IReferenceDataService reference, IBackupService backups, IAuditLogService auditLog, INoticeService notices,
     INoticeBoardService noticeBoard, IOfferingTeacherService offeringTeachers, IFinanceReportService financeReports, IMyFeesService myFees,
     IMyRegistrationService myRegistration, IRegistrationService registrations, IMyRoutineService myRoutine, IClassService classes, IAttendanceService attendance, IExcusedAbsenceService excuses,
-    IExamEventService examinations, IExamCommitteeService committees, IExamDutyService examDuties, IMyExamEntryService myEntries, IClock clock) : IDashboardService
+    IExamEventService examinations, IExamCommitteeService committees, IExamDutyService examDuties, IMyExamEntryService myEntries, IInCourseMarkService marks,
+    IMakeUpTestService makeUpTests, IClock clock) : IDashboardService
 {
     public async Task<DashboardDto> GetAsync(CancellationToken cancellationToken = default)
     {
@@ -136,7 +137,10 @@ internal sealed class DashboardService(
         var open = await offeringTeachers.FindWithoutTeacherAsync(cancellationToken);
         var absences = currentUser.IsInRole(Roles.DepartmentChairman) ? await excuses.CountWaitingAsync(cancellationToken) : null;
         var unformed = currentUser.IsInRole(Roles.DepartmentChairman) ? await committees.FindMissingAsync(cancellationToken) : null;
-        return waiting is null && gaps is null && open is null && absences is null && unformed is null ? null : new DashboardToDoDto(waiting, gaps, open, absences, unformed);
+        var makeUps = currentUser.IsInRole(Roles.DepartmentChairman) ? await makeUpTests.CountWaitingAsync(cancellationToken) : null;
+        var toMark = currentUser.IsInRole(Roles.Teacher) ? await marks.CountMissingAsync(cancellationToken) : null;
+        return waiting is null && gaps is null && open is null && absences is null && unformed is null && makeUps is null && toMark is null
+            ? null : new DashboardToDoDto(waiting, gaps, open, absences, unformed, makeUps, toMark);
     }
 
     private async Task<AdministratorDashboardDto> GetAdministratorAsync(CancellationToken cancellationToken)

@@ -1,0 +1,134 @@
+@model MarkingCourseDto
+@{
+    var title = $"Marks of {Model.Code}";
+    ViewData["Title"] = title;
+    var tests = Model.Parts.SelectMany(p => p.Assessments).ToList();
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("In-course marks", Url.Action("Index", new { Model.TermId }))' />
+<p class="uas-muted">@Model.Title, @Model.Class, @CalendarText.Semester(Model.CalendarYear, Model.SemesterNo). Attendance marks are computed and not entered.</p>
+@if (Model.Locked is not null)
+{
+    <div class="uas-message">@Model.Locked</div>
+}
+@foreach (var part in Model.Parts)
+{
+    <div class="uas-box mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <h2 class="uas-box-title">@part.Name</h2>
+            @if (part.MayAddTest)
+            {
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Test" asp-route-offeringId="@Model.OfferingId">Add a test</a>
+            }
+        </div>
+        <p class="uas-muted">@MarkText.Rule(part.HasTests, part.Held, part.Counted, part.MaxMarks).@(Model.Locked is null && part.CannotEnter is not null ? $" {part.CannotEnter}" : "")</p>
+        @if (part.Assessments.Count == 0)
+        {
+            <empty-list>No test is entered yet.@(part.MayAddTest ? " Add the first one with its day and marks." : "")</empty-list>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Marks of</th>
+                            <th scope="col">Held on</th>
+                            <th scope="col">Show by</th>
+                            <th scope="col" class="text-end">Marked out of</th>
+                            <th scope="col" class="text-end">Entered</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var test in part.Assessments)
+                        {
+                            <tr>
+                                <td>@test.Name</td>
+                                <td>@(test.HeldOn is null ? "–" : DisplayText.Show(test.HeldOn))</td>
+                                <td>@(test.ShowUntil is null ? "–" : DisplayText.Show(test.ShowUntil))</td>
+                                <td class="text-end">@DisplayText.Marks(test.MaxMarks)</td>
+                                <td class="text-end">@DisplayText.Count(test.Entered) of @DisplayText.Count(Model.Rows.Count)</td>
+                                <td class="uas-actions">
+                                    @if (test.CannotEnter is null)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Sheet" asp-all-route-data="@MarkText.Route(Model.OfferingId, test)">Enter marks<span class="visually-hidden"> of @test.Name</span></a>
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Import" asp-all-route-data="@MarkText.Route(Model.OfferingId, test)">Import<span class="visually-hidden"> the marks of @test.Name</span></a>
+                                    }
+                                    @if (test.MayChange)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Test" asp-route-offeringId="@Model.OfferingId" asp-route-assessmentId="@test.Id">Edit<span class="visually-hidden"> @test.Name</span></a>
+                                    }
+                                    @if (test.MayTakeOut)
+                                    {
+                                        <a class="btn btn-sm btn-outline-danger" asp-action="TakeOut" asp-route-offeringId="@Model.OfferingId" asp-route-assessmentId="@test.Id">Take out<span class="visually-hidden"> @test.Name</span></a>
+                                    }
+                                </td>
+                            </tr>
+                            @if (test.CannotEnter is not null && part.CannotEnter is null)
+                            {
+                                <tr><td colspan="6" class="small uas-muted">@test.CannotEnter</td></tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+<div class="uas-box">
+    <h2 class="uas-box-title">The class</h2>
+    @if (Model.Rows.Count == 0)
+    {
+        <empty-list>Nobody is on the class list. The students come onto it with their registration.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive uas-entry-table">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        @foreach (var part in Model.Parts)
+                        {
+                            if (part.HasTests)
+                            {
+                                foreach (var test in part.Assessments)
+                                {
+                                    <th scope="col" class="text-end">@test.Name<br /><span class="small uas-muted fw-normal">of @DisplayText.Marks(test.MaxMarks)</span></th>
+                                }
+                            }
+                            <th scope="col" class="text-end">@part.Name<br /><span class="small uas-muted fw-normal">of @DisplayText.Marks(part.MaxMarks)</span></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        var cell = 0;
+                        <tr>
+                            <th scope="row" class="text-break">@row.Name<br /><span class="small uas-muted fw-normal">@row.StudentId</span></th>
+                            @for (var i = 0; i < Model.Parts.Count; i++)
+                            {
+                                var part = Model.Parts[i];
+                                if (part.HasTests)
+                                {
+                                    foreach (var test in part.Assessments)
+                                    {
+                                        <td class="text-end">@MarkText.Mark(row.Cells[cell++])</td>
+                                    }
+                                    <td class="text-end fw-semibold">@(row.PartMarks[i] is null ? "–" : DisplayText.Marks(row.PartMarks[i]))</td>
+                                }
+                                else
+                                {
+                                    <td class="text-end fw-semibold">@MarkText.Mark(row.Cells[cell++])</td>
+                                }
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="small uas-muted mt-2 mb-0">The marks of continuous assessment appear when every test has its marks. An absent student gets 0 in the test.</p>
+    }
+</div>

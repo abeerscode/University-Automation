@@ -1,0 +1,54 @@
+@model MakeUpTestsViewModel
+@inject IAuthorizationService Authorization
+@{
+    ViewData["Title"] = "Make-up tests";
+    var found = Model.Result!;
+    var states = new[] { "Requested", "Approved", "Refused" }.Select(s => new SelectListItem(s, s));
+    var mayAsk = (await Authorization.AuthorizeAsync(User, Permissions.MakeUpTestRequest)).Succeeded;
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Make-up tests") { ButtonText = mayAsk ? "Enter a request" : null, ButtonUrl = mayAsk ? Url.Action("Create") : null }.Under("Examinations", Url.Action("Index", "Home"))' />
+<div class="uas-box">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-3">
+            <label asp-for="State" class="form-label"></label>
+            <select asp-for="State" asp-items="states" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+    @if (found.Items.Count == 0)
+    {
+        <empty-list>No request matches. The Coordinator enters one when a student missed a test for an illness, an accident or a bereavement.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Missed test</th>
+                        <th scope="col">Cause</th>
+                        <th scope="col">Requested</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in found.Items)
+                    {
+                        <tr>
+                            <td class="text-break"><a asp-action="Details" asp-route-id="@row.Id">@row.Name</a><br /><span class="small uas-muted">@row.StudentId</span></td>
+                            <td class="text-break">@row.CourseCode<br /><span class="small uas-muted">@row.Class</span></td>
+                            <td>@row.Test<br /><span class="small uas-muted">@DisplayText.Show(row.HeldOn)</span></td>
+                            <td>@row.Cause</td>
+                            <td class="text-break">@row.RequestedBy<br /><span class="small uas-muted">@DisplayText.Show(row.RequestedAt)</span></td>
+                            <td><status-label state="@StatusLabels.For(row.Status)">@row.Status</status-label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="PagerViewModel.For(found)" />
+</div>

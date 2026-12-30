@@ -1,0 +1,89 @@
+@model MarkSheetViewModel
+@{
+    var sheet = Model.Sheet!;
+    var test = sheet.Assessment;
+    var title = $"{test.Name} of {sheet.Code}";
+    ViewData["Title"] = title;
+    var back = Url.Action("Course", new { sheet.OfferingId });
+    var students = sheet.Students.ToDictionary(s => s.StudentId);
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under($"Marks of {sheet.Code}", back)' />
+<p class="uas-muted">@sheet.Title, @sheet.Class.@(test.HeldOn is null ? "" : $" Held on {DisplayText.Show(test.HeldOn)}; show the result by {DisplayText.Show(test.ShowUntil)}.") Marked out of @DisplayText.Marks(test.MaxMarks).</p>
+@if (test.CannotEnter is not null)
+{
+    <div class="uas-message">@test.CannotEnter</div>
+}
+<form asp-action="Sheet" asp-route-id="" method="post" class="uas-box">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <partial name="_Key" model="Model" />
+    @if (Model.Rows.Count == 0)
+    {
+        <empty-list>Nobody is on the class list. The students come onto it with their registration.</empty-list>
+    }
+    else
+    {
+        <p>Every student needs marks, or the mark for absent. A student who was absent gets 0. Marks in place of an absence are only for a mistake in the entry; a make-up test needs the approval of the Chairman first.</p>
+        <div class="table-responsive uas-entry-table">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col" class="text-end">Marks (@DisplayText.Marks(test.MaxMarks))</th>
+                        <th scope="col">Absent</th>
+                        <th scope="col">Make-up test</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Rows.Count; i++)
+                    {
+                        var row = Model.Rows[i];
+                        var student = students.GetValueOrDefault(row.StudentId);
+                        var name = student?.Name ?? row.StudentId;
+                        <tr>
+                            <th scope="row" class="text-break">@name<br /><span class="small uas-muted fw-normal">@row.StudentId</span></th>
+                            <td>
+                                @if (test.CannotEnter is null)
+                                {
+                                    <input type="hidden" name="Rows[@i].StudentId" value="@row.StudentId" />
+                                    <entry-cell name="@($"Rows[{i}].Marks")" value="row.Marks" max="test.MaxMarks" decimals="2" label="@($"Marks of {name}")" />
+                                }
+                                else
+                                {
+                                    @DisplayText.Marks(row.Marks)
+                                }
+                            </td>
+                            <td>
+                                @if (test.CannotEnter is null)
+                                {
+                                    <input type="checkbox" class="form-check-input" name="Rows[@i].IsAbsent" value="true" checked="@row.IsAbsent" aria-label="@name was absent" />
+                                }
+                                else
+                                {
+                                    @(row.IsAbsent ? "Absent" : "")
+                                }
+                            </td>
+                            <td>
+                                @if (student?.MakeUp is { } makeUp)
+                                {
+                                    <status-label state="@StatusLabels.For(makeUp)">@makeUp</status-label>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        @if (test.CannotEnter is null)
+        {
+            <button type="submit" class="btn btn-primary">Save the marks</button>
+        }
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/entry-table.js" asp-append-version="true"></script>
+}

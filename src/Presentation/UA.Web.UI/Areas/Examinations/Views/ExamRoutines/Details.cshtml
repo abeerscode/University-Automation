@@ -1,0 +1,103 @@
+@model ExamRoutineDto
+@{
+    const string title = "Examination routine";
+    ViewData["Title"] = $"{title}: {Model.Name}";
+    var planned = Model.Papers.Any(p => p.Date is not null);
+    var open = Model.Papers.Count(p => p.Date is null);
+    var mayPlan = Model.MayPrepare && (Model.PublishedAt is null || open > 0);
+    var top = new PageTopViewModel(title)
+    {
+        ButtonText = Model.MayPublish ? "Publish" : mayPlan ? "Place the papers" : null,
+        ButtonUrl = Model.MayPublish ? Url.Action("Publish", new { id = Model.ExamEventId }) : mayPlan ? Url.Action("Plan", new { id = Model.ExamEventId }) : null
+    }.Under("Examinations", Url.Action("Index", "Events")).Under(Model.Name, Url.Action("Details", "Events", new { id = Model.ExamEventId }));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">
+    @if (Model.From is { } from && Model.To is { } to)
+    {
+        <text>Examinations from @DisplayText.Show(from) to @DisplayText.Show(to). </text>
+    }
+    @(Model.PublishedAt is not null ? $"Published on {DisplayText.Show(Model.PublishedAt)}. A change is shown and told at once." : Model.IsHidden ? "" : "This is a draft: only the examination office sees it.")
+</p>
+@if (Model.CannotPrepare is not null)
+{
+    <div class="uas-message">@Model.CannotPrepare</div>
+}
+@if (Model.IsHidden)
+{
+    <div class="uas-box"><empty-list>The Controller of Examinations has not published the routine yet. You see it here as soon as it is published.</empty-list></div>
+    return;
+}
+@if (planned && open > 0)
+{
+    <div class="uas-message">@(open == 1 ? "1 paper has" : $"{open} papers have") no day yet. They are at the end of the list.</div>
+}
+<div class="uas-box">
+    @if (Model.Papers.Count == 0)
+    {
+        <empty-list>No written paper of your departments is in this examination. The papers come with the examination committees of the batches.</empty-list>
+    }
+    else
+    {
+        <table class="table uas-table-cards mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Day</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Paper</th>
+                    <th scope="col">Batch</th>
+                    <th scope="col" class="text-end">Students</th>
+                    @if (Model.MayPrepare)
+                    {
+                        <th scope="col" class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var paper in Model.Papers)
+                {
+                    <tr>
+                        <td data-label="Day">
+                            @if (paper.Date is { } day)
+                            {
+                                @day.DayOfWeek<br />@DisplayText.Show(day)
+                            }
+                            else
+                            {
+                                <status-label state="Wait">No day yet</status-label>
+                            }
+                        </td>
+                        <td data-label="Time">@(paper.Time is null ? "–" : $"{DisplayText.Show(paper.Time.Start)} to {DisplayText.Show(paper.Time.End)}")</td>
+                        <td data-label="Paper" class="text-break">
+                            <span class="fw-semibold">@paper.Code</span><br /><span class="small uas-muted">@paper.Title</span>
+                            @if (paper.Problem is not null)
+                            {
+                                <br /><span class="text-danger">@paper.Problem</span>
+                            }
+                            @if (Model.MayPrepare && paper.Clashes > 0)
+                            {
+                                <br /><span class="small">@(paper.Clashes == 1 ? "1 student sits" : $"{paper.Clashes} students sit") another paper at this time</span>
+                            }
+                        </td>
+                        <td data-label="Batch" class="text-break">@(paper.Batches.Count == 0 ? "Retake and improvement only" : string.Join(", ", paper.Batches))</td>
+                        <td data-label="Students" class="text-end">@DisplayText.Count(paper.Students)</td>
+                        @if (Model.MayPrepare)
+                        {
+                            <td class="uas-actions">
+                                @if (paper.MayChange)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Move" asp-route-id="@Model.ExamEventId" asp-route-courseId="@paper.ExamCourseId">@(paper.Date is null ? "Choose the day" : "Move")<span class="visually-hidden"> of @paper.Code</span></a>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+@if (Model.MayPublish && Model.MayPrepare)
+{
+    <p class="mt-3"><a asp-action="Plan" asp-route-id="@Model.ExamEventId">Make the draft anew</a></p>
+}

@@ -11,7 +11,7 @@ using UA.Framework.Security;
 
 namespace UA.Web.UI.Tests.DemoData;
 
-/// <summary>The examinations, their committees and duties, and the examiners of other universities (FR-EXM-01 to FR-EXM-04, FR-FAC-06).</summary>
+/// <summary>The examinations, their committees and duties, and the examiners of other universities (FR-EXM-01 to FR-EXM-04, FR-EXM-06, FR-FAC-06).</summary>
 internal sealed partial class DemoDataFiller
 {
     private const string ExamOffice = "nasrin.sultana";
@@ -115,6 +115,39 @@ internal sealed partial class DemoDataFiller
         {
             _clock.Reset();
         }
+    }
+
+    /// <summary>The office plans each routine three weeks before the examinations, and the Controller publishes it. The routine of a later semester is still a draft (FR-EXM-06).</summary>
+    private async Task AddExamRoutinesAsync()
+    {
+        var (controller, office) = (await AsAsync(DemoPeople.Controller), await AsAsync(ExamOffice));
+        var exams = (await GetAsync<IExamEventService, PagedResult<ExamEventListItemDto>>(controller, s => s.ListAsync(1, _cancellation))).Items;
+        try
+        {
+            foreach (var item in exams.Where(e => e.State != "Cancelled" && e.From is not null))
+            {
+                var isDue = item.From!.Value.AddDays(-20) <= _today;
+                if (isDue)
+                    _clock.Set(item.From.Value.AddDays(-22), 11);
+                else
+                    _clock.Reset();
+                var routine = await ReadAsync(item.Id);
+                if (!routine.MayPrepare || routine.Papers.Any(p => p.Date is not null))
+                    continue;
+                await GetAsync<IExamRoutineService, PlanResultDto>(office, s => s.PlanAsync(new PlanRoutineRequest(item.Id, routine.RowVersion,
+                    [new(new(10, 0), new(13, 0)), new(new(14, 0), new(17, 0))], true), _cancellation));
+                if (!isDue)
+                    continue;
+                _clock.Set(item.From.Value.AddDays(-20), 15);
+                await RunAsync<IExamRoutineService>(controller, async s => await s.PublishAsync(item.Id, (await s.GetAsync(item.Id, _cancellation)).RowVersion, _cancellation));
+            }
+        }
+        finally
+        {
+            _clock.Reset();
+        }
+
+        Task<ExamRoutineDto> ReadAsync(int id) => GetAsync<IExamRoutineService, ExamRoutineDto>(controller, s => s.GetAsync(id, _cancellation));
     }
 
     private async Task AddExternalExaminersAsync()

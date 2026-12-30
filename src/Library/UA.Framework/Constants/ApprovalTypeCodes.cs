@@ -11,6 +11,7 @@ public static class ApprovalTypeCodes
     public const string ExcusedAbsence = "EXA";
     public const string FeeApproval = "FEE";
     public const string FreeStudentship = "WAIV";
+    public const string MakeUpTest = "MKUP";
     public const string OtherOrder = "ORD";
     public const string ParameterChange = "PAR";
     public const string Refund = "REF";

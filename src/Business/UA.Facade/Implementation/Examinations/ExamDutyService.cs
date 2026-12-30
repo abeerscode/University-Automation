@@ -23,7 +23,7 @@ namespace UA.Facade.Implementation.Examinations;
 /// </summary>
 internal sealed class ExamDutyService(
     IRepository<ExamDuty> duties, IRepository<ExamCommitteeMember> seats, IRepository<OfferingTeacher> offeringTeachers, IRepository<ExamCourse> courses, IRepository<CalendarEvent> calendar,
-    IRepository<UserAccount> accounts, ExamCommitteeBook book, ExamCourseBook examinations, ExamEntryBook entries, ExamPeople people, INotificationQueue notifications, IClock clock, IUnitOfWork unitOfWork)
+    IRepository<UserAccount> accounts, ExamCommitteeBook book, ExamCourseBook examinations, ExamRoutineBook routine, ExamEntryBook entries, ExamPeople people, INotificationQueue notifications, IClock clock, IUnitOfWork unitOfWork)
     : IExamDutyService
 {
     public async Task<DutyFormDto> GetFormAsync(int committeeId, int? examCourseId, string type, CancellationToken cancellationToken = default)
@@ -133,6 +133,7 @@ internal sealed class ExamDutyService(
         var termIds = chairs.Select(c => c.ExamCommittee.AcademicTermId).Concat(work.Select(d => d.ExamCommittee.AcademicTermId)).Distinct().ToList();
         var days = (await calendar.Query().AsNoTracking().Where(e => termIds.Contains(e.AcademicTermId) && e.CancelledAt == null
             && (e.EventType == CalendarEventType.ExaminationPeriod || e.EventType == CalendarEventType.SpecialExamination)).ToListAsync(cancellationToken)).ToDictionary(e => (e.AcademicTermId, e.EventType));
+        var papers = await routine.FindPublishedAsync([.. work.Select(d => d.ExamCourse?.ExamEventId).OfType<int>().Distinct()], cancellationToken);
         return
         [
             .. chairs.Select(m => Show(m.ExamCommittee, m.MemberRole == CommitteeRole.Chairman ? "CommitteeChairman" : "CommitteeMember", m.ExamCommitteeId, null, m.AppointedAt))
@@ -145,7 +146,8 @@ internal sealed class ExamDutyService(
             var when = days.GetValueOrDefault((committee.AcademicTermId,
                 duty?.ExamCourse?.ExamEvent.EventType == ExamEventType.Special ? CalendarEventType.SpecialExamination : CalendarEventType.ExaminationPeriod));
             return new MyExamDutyDto(type, committeeId, committee.Batch.Program.Code, committee.Batch.AdmissionYear, committee.AcademicTerm.CalendarYear, committee.AcademicTerm.SemesterNo,
-                duty?.ExamCourse?.CurriculumCourse.Course.Code, duty?.ExamCourse?.CurriculumCourse.Title, duty?.PaperPart, duty?.Section?.Name, when?.StartDate, when?.EndDate, since);
+                duty?.ExamCourse?.CurriculumCourse.Course.Code, duty?.ExamCourse?.CurriculumCourse.Title, duty?.PaperPart, duty?.Section?.Name, when?.StartDate, when?.EndDate, since,
+                duty?.ExamCourseId is { } paperId && papers.TryGetValue(paperId, out var at) ? at.Date : null, duty?.ExamCourseId is { } id && papers.TryGetValue(id, out var time) ? time.Time : null);
         }
     }
 

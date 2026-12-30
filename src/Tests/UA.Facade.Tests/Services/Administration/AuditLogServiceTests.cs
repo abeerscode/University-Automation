@@ -125,6 +125,25 @@ public class AuditLogServiceTests
         Assert.Equal("not changed", Assert.Single((await _service.GetAsync(1, Token)).Changes).NewValue);
     }
 
+    [Theory]
+    [InlineData("exm.InCourseMark", "Marks", Roles.SystemAdministrator, null, "changed")]
+    [InlineData("exm.InCourseMark", "Marks", Roles.Registrar, "Old", "New")]
+    [InlineData("exm.CourseResult", "LetterGrade", Roles.SystemAdministrator, null, "changed")]
+    [InlineData("exm.SemesterResult", "Cgpa", Roles.ControllerOfExaminations, "Old", "New")]
+    [InlineData("exm.InCourseMark", "StudentId", Roles.SystemAdministrator, "Old", "New")]
+    [InlineData("exm.InCourseAssessment", "MaxMarks", Roles.SystemAdministrator, "Old", "New")]
+    public async Task NFRSEC07_The_system_administrator_learns_only_that_a_mark_changed(string table, string field, string role, string? old, string @new)
+    {
+        var entry = Add(1, _clock.Now);
+        entry.EntityName = table;
+        entry.Changes.Add(new AuditEntryChange { FieldName = field, OldValue = "Old", NewValue = "New" });
+        _access.FindScopeAsync(Permissions.AuditView, Token).Returns(new AccessScopeDto(true, [], [role]));
+
+        var change = Assert.Single((await _service.GetAsync(1, Token)).Changes);
+
+        Assert.Equal((old, @new), (change.OldValue, change.NewValue));
+    }
+
     [Fact]
     public async Task NFRSEC06_Reading_needs_the_audit_permission()
     {

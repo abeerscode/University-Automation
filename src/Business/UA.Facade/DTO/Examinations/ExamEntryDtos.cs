@@ -5,7 +5,7 @@ namespace UA.Facade.DTO.Examinations;
 
 /// <summary>A course on the form of a student.</summary>
 /// <param name="EntryType">Regular, Retake, Improvement or Special.</param>
-public sealed record EntryCourseDto(string Code, string Title, string CourseType, decimal Credits, string EntryType);
+public sealed record EntryCourseDto(string Code, string Title, string CourseType, decimal Credits, string EntryType, DateOnly? ExamDate = null, ExamTimeDto? ExamTime = null);
 
 /// <summary>An earlier course that the student may sit again in this examination (FR-EXM-19).</summary>
 /// <param name="ExamCourseId">The course as it is examined now.</param>
@@ -27,6 +27,9 @@ public sealed record MyExamEntryDto(
     DateTimeOffset? SubmittedAt, bool IsLate, string? CancelledReason, IReadOnlyList<EntryCourseDto> Courses, IReadOnlyList<EntryOfferDto> Offers, IReadOnlyList<DueDto> Dues,
     decimal? ExaminationFee, decimal? LateFine, string? Problem)
 {
+    /// <summary>The routine is published.</summary>
+    public bool HasDates => Courses.Any(c => c.ExamDate is not null);
+
     public bool IsSubmitted => SubmittedAt is not null && CancelledReason is null;
 
     /// <summary>The last day of the window that runs now.</summary>

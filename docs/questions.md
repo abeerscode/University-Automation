@@ -102,6 +102,8 @@ row in the chart and a block at the end, in the same form.
 | [Q-88](#q-88)  | The late fine when the registration opened late              | Open                  |
 | [Q-89](#q-89)  | Correcting a wrong opening balance                           | Open                  |
 | [Q-90](#q-90)  | Late fine for a course added to the exam entry form           | Open                  |
+| [Q-91](#q-91) | Entering and correcting in-course marks                       | Open                  |
+| [Q-92](#q-92) | Sittings, halls and changes of the examination routine        | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -2114,6 +2116,58 @@ A second point: a form can be submitted only when the department has named its e
 **Claude's proposed answer**
 
 Yes for the first: the added course is entered late, so the form costs the late fine once, however many courses are added; taking a course off costs nothing. For the second, no late fine, because the delay is not theirs. Until answered both cost the late fine, because BR-39 knows no exception
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+## Q-91
+
+Entering and correcting in-course marks (2026-12-30; FR-EXM-12, BR-13, BR-14, BR-16, FR-FAC-08)
+
+**Question**
+
+1. A teacher marked a student absent by mistake and gives marks later. Is this allowed without an approval? BR-16 asks for the Chairman's approval only for a make-up test, and the system cannot tell the two cases apart.
+2. A student changes the section in the middle of the semester. Do the tests of the old section count, or does the new teacher enter marks for all tests?
+3. Until when may the marks change? The requirements name no last day.
+4. The Coordinator asks for a make-up test before the teacher has entered anything for that test, and the Chairman refuses. If the student was there after all, the teacher can enter only "absent". Shall a request be possible only once the absence is entered?
+
+**Claude's proposed answer**
+
+1. Yes, as a correction. The page says that a make-up test needs the approval first, and the audit log keeps the old and the new entry with the name of the teacher. Once a make-up test was asked for, only the approval opens the entry.
+2. The new teacher enters the marks for the tests of the new section, also those that the student wrote in the old one. The marks of the old section stay stored there and do not count.
+3. Until the committee submits the result to the Controller. This is built now
+4. No: a student with a certificate should not have to wait for the teacher. In the rare wrong case the Coordinator asks again and the Chairman approves. This is built now.
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+---
+
+## Q-92
+
+Sittings, halls and changes of the examination routine (2026-12-31; FR-EXM-06, BR-29, FR-ACA-10)
+
+**Question**
+
+1. How long is a semester-final paper, and at what times of the day are papers sat? The requirements name no times and no length.
+2. In which rooms are the examinations? FR-ACA-10 has the type "examination hall", but asks for seat rows and columns only "for halls".
+3. A holiday is declared on a day of the examination period after the routine is made. Q-35 answers this only for the make-up days.
+4. May the examination office change a published routine, or only the Controller?
+
+**Claude's proposed answer**
+
+1. The examination office enters up to three sittings of a day when it plans the routine, and every paper of the plan gets one of them. A single paper can get another time.
+2. In every room that is in use and has seat rows and columns, also a classroom. The seats of all of them together limit how many students sit at the same time.
+3. The routine marks each paper that lies on such a day, and the Controller moves it. The system moves nothing by itself, because the whole order of a batch can change.
+4. Only the Controller, because students and teachers are told of each change at once. The office prepares the draft.
+
+This is built now.
 
 **Answer (product owner)**
 

@@ -1,0 +1,57 @@
+@model MovePaperViewModel
+@{
+    var (routine, paper) = (Model.Routine!, Model.Paper!);
+    var title = $"{(paper.Date is null ? "Choose the day of" : "Move")} {paper.Code}";
+    ViewData["Title"] = title;
+    var back = Url.Action("Details", new { id = Model.Id });
+    var others = routine.Papers.Where(p => p.ExamCourseId != paper.ExamCourseId && p is { MayChange: true, Date: not null })
+        .Select(p => new SelectListItem($"{p.Code}, {string.Join(", ", p.Batches)}, {DisplayText.Show(p.Date)}, {DisplayText.Show(p.Time!.Start)}", p.ExamCourseId.ToString(CultureInfo.InvariantCulture))).ToList();
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Examinations", Url.Action("Index", "Events")).Under(routine.Name, Url.Action("Details", "Events", new { id = Model.Id })).Under("Examination routine", back)' />
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+<form asp-action="Move" method="post" class="uas-box uas-form mb-3">
+    <partial name="_RequiredNote" />
+    <p>@paper.Title, @(paper.Batches.Count == 0 ? "retake and improvement only" : string.Join(", ", paper.Batches)), @(paper.Students == 1 ? "1 student" : $"{paper.Students} students").@(routine.PublishedAt is null ? "" : " The routine is published, so its students and teachers get a message.")</p>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="CourseId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="Date" class="form-label"></label>
+        <input asp-for="Date" type="date" asp-format="{0:yyyy-MM-dd}" min="@routine.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" max="@routine.To?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" class="form-control" />
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Start" class="form-label"></label>
+        <input asp-for="Start" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="Start" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="End" class="form-label"></label>
+        <input asp-for="End" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="End" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>
+@if (paper.Date is not null && others.Count > 0)
+{
+    <form asp-action="Swap" method="post" class="uas-box uas-form">
+        <h2 class="uas-box-title">Or change places with another paper</h2>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="CourseId" />
+        <input type="hidden" asp-for="RowVersion" />
+        <div class="mb-3">
+            <label asp-for="OtherId" class="form-label"></label>
+            <select asp-for="OtherId" asp-items="others" class="form-select"><option value="">Choose a paper</option></select>
+            <span asp-validation-for="OtherId" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-outline-secondary">Change places</button>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -20,7 +20,7 @@ namespace UA.Facade.Implementation.Examinations;
 
 /// <summary>FR-EXM-04. The dues of the student do not stop the form; they stop the admit card (BR-33). TODO FR-EXM-05: the admit card on the same page.</summary>
 internal sealed class MyExamEntryService(
-    IRepository<Student> students, IRepository<ExamEvent> events, IRepository<LedgerAccount> accounts, ExamEntryBook book, LedgerBook ledger, ICurrentUser currentUser,
+    IRepository<Student> students, IRepository<ExamEvent> events, IRepository<LedgerAccount> accounts, ExamEntryBook book, ExamRoutineBook routine, LedgerBook ledger, ICurrentUser currentUser,
     IClock clock, IUnitOfWork unitOfWork) : IMyExamEntryService
 {
     public async Task<IReadOnlyList<MyExamEntryDto>> GetAsync(CancellationToken cancellationToken = default)
@@ -40,11 +40,12 @@ internal sealed class MyExamEntryService(
             return [];
 
         var account = await LedgerBook.Whole(accounts.Query()).AsNoTrackingWithIdentityResolution().SingleOrDefaultAsync(a => a.StudentId == studentId, cancellationToken);
+        var sittings = await routine.FindPublishedAsync([.. exams.Select(e => e.Exam.Id)], cancellationToken);
         List<MyExamEntryDto> found = [];
         foreach (var exam in exams)
         {
             var form = mine.Where(f => f.ExamEventId == exam.Exam.Id).OrderBy(f => f.CancelledAt is null ? 0 : 1).ThenByDescending(f => f.Id).FirstOrDefault();
-            if (await ToDtoAsync(student, exam, form, account, cancellationToken) is { } dto)
+            if (await ToDtoAsync(student, exam, form, account, sittings, cancellationToken) is { } dto)
                 found.Add(dto);
         }
 
@@ -93,7 +94,8 @@ internal sealed class MyExamEntryService(
     }
 
     /// <summary>Null for an examination that this student has nothing to do with.</summary>
-    private async Task<MyExamEntryDto?> ToDtoAsync(Student student, EntryExam exam, ExamEntryForm? form, LedgerAccount? account, CancellationToken cancellationToken)
+    private async Task<MyExamEntryDto?> ToDtoAsync(Student student, EntryExam exam, ExamEntryForm? form, LedgerAccount? account,
+        IReadOnlyDictionary<int, (DateOnly Date, ExamTimeDto Time)> sittings, CancellationToken cancellationToken)
     {
         var current = form is { CancelledAt: null } ? form : null;
         var situation = await book.FindSituationAsync(student, exam, current, cancellationToken);
@@ -120,8 +122,11 @@ internal sealed class MyExamEntryService(
             exam.Exam.Id, exam.Exam.Name, exam.Term.CalendarYear, exam.Term.SemesterNo, exam.Phase.ToString(), exam.Window.Open.Start, exam.Window.Open.End, exam.Window.Late?.Start, exam.Window.Late?.End,
             exam.Window.FeeDue, exam.Window.Examination.Start, exam.Window.Examination.End, form?.SubmittedAt, form?.IsLate ?? false, form?.CancellationReason,
             [
-                .. courses.OrderBy(c => c.EntryType).ThenBy(c => c.Course.CurriculumCourse.Course.Code, StringComparer.Ordinal).Select(c => new EntryCourseDto(
-                    c.Course.CurriculumCourse.Course.Code, c.Course.CurriculumCourse.Title, c.Course.CurriculumCourse.CourseType.ToString(), c.Course.CurriculumCourse.Credits, c.EntryType.ToString()))
+                .. courses.OrderBy(c => c.EntryType).ThenBy(c => c.Course.CurriculumCourse.Course.Code, StringComparer.Ordinal).Select(c =>
+                {
+                    var (course, at) = (c.Course.CurriculumCourse, sittings.TryGetValue(c.Course.Id, out var found) ? found : ((DateOnly Date, ExamTimeDto Time)?)null);
+                    return new EntryCourseDto(course.Course.Code, course.Title, course.CourseType.ToString(), course.Credits, c.EntryType.ToString(), at?.Date, at?.Time);
+                })
             ],
             offers, [.. (account?.Dues ?? []).Where(d => ids.Contains(d.Id) && d.Status != DueStatus.Cancelled).OrderBy(d => d.Id).Select(d => LedgerView.ToDto(d, clock.Today))],
             problem is null && current is null && situation.Regular.Count > 0

@@ -5,7 +5,7 @@
     var opensCommittees = (await AuthorizationService.AuthorizeAsync(User, Permissions.ExamCommitteeView)).Succeeded;
 }
 
-<partial name="_PageTop" model='new PageTopViewModel(Model.Name).Under("Examinations", Url.Action("Index"))' />
+<partial name="_PageTop" model='new PageTopViewModel(Model.Name) { ButtonText = "Open the routine", ButtonUrl = Url.Action("Details", "ExamRoutines", new { id = Model.Id }) }.Under("Examinations", Url.Action("Index"))' />
 <div class="uas-box mb-3">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <status-label state="@StatusLabels.For(Model.State)">@Model.State</status-label>

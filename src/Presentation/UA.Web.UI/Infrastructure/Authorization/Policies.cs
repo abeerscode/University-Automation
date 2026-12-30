@@ -39,6 +39,9 @@ public static class Policies
     /// <summary>The excused absences, for who asks and who decides.</summary>
     public const string ExcusedAbsences = "Page.ExcusedAbsences";
 
+    /// <summary>The make-up tests, for who asks and who decides.</summary>
+    public const string MakeUpTests = "Page.MakeUpTests";
+
     /// <summary>The roles that open the pages about the person alone.</summary>
     internal static IReadOnlyDictionary<string, string[]> OwnerByPolicy { get; } = new Dictionary<string, string[]>
     {
@@ -51,7 +54,8 @@ public static class Policies
     {
         [ClassLists] = [Permissions.OwnOfferingView, Permissions.RegistrationView],
         [Classes] = [Permissions.AttendanceRecord, Permissions.AttendanceView],
-        [ExcusedAbsences] = [Permissions.ExcusedAbsenceRequest, Permissions.ExcusedAbsenceApprove]
+        [ExcusedAbsences] = [Permissions.ExcusedAbsenceRequest, Permissions.ExcusedAbsenceApprove],
+        [MakeUpTests] = [Permissions.MakeUpTestRequest, Permissions.MakeUpTestApprove]
     };
 
     internal static IReadOnlyDictionary<string, string[]> RolesByPolicy { get; } = new Dictionary<string, string[]>

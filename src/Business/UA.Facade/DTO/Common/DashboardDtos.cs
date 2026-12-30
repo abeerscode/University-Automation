@@ -53,10 +53,12 @@ public sealed record StudentCountRowDto(int DepartmentId, string DepartmentCode,
 /// <param name="Notices">Notices that the user can decide, the oldest first; null when the user approves none.</param>
 /// <param name="RecordsWithGaps">Student records with missing data, for the office that fills them in; null for everybody else.</param>
 /// <param name="WithoutTeacher">Semesters with offerings that nobody teaches, for the department that assigns teachers; null for everybody else.</param>
+/// <param name="MakeUpsToDecide">Requests for a make-up test that wait for the Chairman; null for everybody else.</param>
+/// <param name="MarksToEnter">Marks of held tests that are missing in the courses of the teacher; null for everybody else.</param>
 /// <param name="WithoutCommittee">Semesters with batches that have no examination committee yet, for the Chairman who records it; null for everybody else.</param>
 public sealed record DashboardToDoDto(
     IReadOnlyList<NoticeListItemDto>? Notices, int? RecordsWithGaps, IReadOnlyList<OpenOfferingsDto>? WithoutTeacher = null, int? ExcusesToDecide = null,
-    IReadOnlyList<OpenOfferingsDto>? WithoutCommittee = null);
+    IReadOnlyList<OpenOfferingsDto>? WithoutCommittee = null, int? MakeUpsToDecide = null, int? MarksToEnter = null);
 
 /// <summary>UI-30: the offerings of one semester without a teacher who is active, or its batches without an examination committee.</summary>
 public sealed record OpenOfferingsDto(int TermId, int CalendarYear, int SemesterNo, int Count);

@@ -1,0 +1,44 @@
+@model PlanRoutineViewModel
+@{
+    var routine = Model.Routine!;
+    ViewData["Title"] = "Place the papers";
+    var back = Url.Action("Details", new { id = Model.Id });
+    var hasPlaced = routine.Papers.Any(p => p.Date is not null);
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Place the papers").Under("Examinations", Url.Action("Index", "Events")).Under(routine.Name, Url.Action("Details", "Events", new { id = Model.Id })).Under("Examination routine", back)' />
+<form asp-action="Plan" method="post" class="uas-box uas-form">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <p>@routine.Papers.Count papers, @(routine.Days.Count == 1 ? "1 day" : $"{routine.Days.Count} days") without holidays, and @DisplayText.Count(routine.Seats) seats in @(routine.Rooms == 1 ? "1 room" : $"{routine.Rooms} rooms"). A batch sits at most one paper a day, and its papers are spread over the days.</p>
+    <fieldset class="mb-3">
+        <legend class="h6">Sittings of a day</legend>
+        <p class="uas-muted">Enter one or more. They are the same on each day, and you can move single papers later.</p>
+        @for (var i = 0; i < PlanRoutineViewModel.Sittings; i++)
+        {
+            <div class="row g-2 mb-2">
+                <div class="col-6">
+                    <label class="form-label" for="start-@i">Sitting @(i + 1) starts at</label>
+                    <input type="time" class="form-control" id="start-@i" name="Starts[@i]" value="@Model.Starts.ElementAtOrDefault(i)?.ToString("HH:mm", CultureInfo.InvariantCulture)" />
+                </div>
+                <div class="col-6">
+                    <label class="form-label" for="end-@i">Sitting @(i + 1) ends at</label>
+                    <input type="time" class="form-control" id="end-@i" name="Ends[@i]" value="@Model.Ends.ElementAtOrDefault(i)?.ToString("HH:mm", CultureInfo.InvariantCulture)" />
+                </div>
+            </div>
+        }
+    </fieldset>
+    @if (hasPlaced && routine.PublishedAt is null)
+    {
+        <fieldset class="mb-3">
+            <legend class="h6">@Html.DisplayNameFor(m => m.KeepsPlaced)</legend>
+            <div class="form-check"><input class="form-check-input" type="radio" asp-for="KeepsPlaced" value="true" id="keep" /><label class="form-check-label" for="keep">Stay where they are</label></div>
+            <div class="form-check"><input class="form-check-input" type="radio" asp-for="KeepsPlaced" value="false" id="anew" /><label class="form-check-label" for="anew">Get a new day too. What you moved by hand is lost.</label></div>
+        </fieldset>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Place the papers</button>
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>
