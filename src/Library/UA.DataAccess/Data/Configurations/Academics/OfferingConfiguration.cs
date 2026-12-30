@@ -18,6 +18,8 @@ internal sealed class OfferingConfiguration : AuditableEntityConfiguration<Offer
         });
         builder.Property(e => e.CancellationReason).HasMaxLength(500);
 
+        // ACA2: the target of the composite keys that hold an offering and its semester together.
+        builder.HasAlternateKey(e => new { e.Id, e.AcademicTermId }).HasName("UX_Offering_Id_AcademicTermId");
         builder.HasIndex(e => new { e.AcademicTermId, e.SectionId, e.CurriculumCourseId }).IsUnique();
         builder.HasIndex(e => e.SectionId);
         builder.HasIndex(e => e.CurriculumCourseId);

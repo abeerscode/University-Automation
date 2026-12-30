@@ -39,6 +39,22 @@ public static class Permissions
     public const string OfferingView = "ACA.Offering.View";
     public const string OfferingManage = "ACA.Offering.Manage";
 
+    // ACA2
+    public const string RegistrationView = "ACA.Registration.View";
+    public const string RegistrationManage = "ACA.Registration.Manage";
+    public const string RegistrationExport = "ACA.Registration.Export";
+    public const string ClassPeriodManage = "ACA.ClassPeriod.Manage";
+    public const string RoutineView = "ACA.Routine.View";
+    public const string RoutineManage = "ACA.Routine.Manage";
+    public const string RoutineExport = "ACA.Routine.Export";
+    public const string AttendanceRecord = "ACA.Attendance.Record";
+    public const string AttendanceCorrect = "ACA.Attendance.Correct";
+    public const string AttendanceView = "ACA.Attendance.View";
+    public const string AttendanceExport = "ACA.Attendance.Export";
+    public const string ExcusedAbsenceRequest = "ACA.ExcusedAbsence.Request";
+    public const string ExcusedAbsenceApprove = "ACA.ExcusedAbsence.Approve";
+    public const string AttendanceScaleManage = "ACA.AttendanceScale.Manage";
+
     // FAC1
     public const string ProfileView = "FAC.Profile.View";
     public const string FacultyManage = "FAC.Faculty.Manage";
@@ -62,6 +78,9 @@ public static class Permissions
         ImportRun, BackupView, BackupRun, JobView, IncidentManage,
         ProgramManage, CurriculumView, CurriculumEdit, CurriculumApprove, EquivalenceEdit, EquivalenceApprove,
         MarkSchemeManage, CalendarManage, BatchView, BatchManage, RoomManage, OfferingView, OfferingManage,
+        RegistrationView, RegistrationManage, RegistrationExport, ClassPeriodManage, RoutineView, RoutineManage, RoutineExport,
+        AttendanceRecord, AttendanceCorrect, AttendanceView, AttendanceExport, ExcusedAbsenceRequest, ExcusedAbsenceApprove,
+        AttendanceScaleManage,
         ProfileView, FacultyManage, StaffManage, OfficeManage, ExternalManage,
         StudentView, StudentPersonalDataView, StudentExport, StudentEdit, StudentIdentityNumberView, StudentStatusChange,
         StudentSectionChange

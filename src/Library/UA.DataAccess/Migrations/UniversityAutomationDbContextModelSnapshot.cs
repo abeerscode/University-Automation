@@ -74,6 +74,573 @@ namespace UA.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("UA.Entities.Academics.AttendanceRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OfferingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RegistrationCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassSessionId", "OfferingId");
+
+                    b.HasIndex("ClassSessionId", "RegistrationCourseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AttendanceRecord_ClassSessionId_RegistrationCourseId");
+
+                    b.HasIndex("RegistrationCourseId", "OfferingId");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("RegistrationCourseId", "OfferingId"), new[] { "Status" });
+
+                    b.ToTable("AttendanceRecord", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_AttendanceRecord_Status", "[Status] IN (N'Present', N'Absent', N'Late')");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.AttendanceScale", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<decimal>("MaximumMarks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("SupersedesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AttendanceScale_SupersedesId")
+                        .HasFilter("[SupersedesId] IS NOT NULL");
+
+                    b.HasIndex("DepartmentId", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AttendanceScale_DepartmentId_EffectiveFrom")
+                        .HasFilter("[IsCurrent] = 1");
+
+                    b.HasIndex("DepartmentId", "VersionNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AttendanceScale_DepartmentId_VersionNo");
+
+                    b.ToTable("AttendanceScale", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_AttendanceScale_EffectiveFrom", "DAY([EffectiveFrom]) = 1 AND MONTH([EffectiveFrom]) IN (1, 7)");
+
+                            t.HasCheckConstraint("CK_AttendanceScale_MaximumMarks", "[MaximumMarks] > 0 AND [MaximumMarks] <= 100");
+
+                            t.HasCheckConstraint("CK_AttendanceScale_VersionNo", "[VersionNo] >= 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MaximumMarks = 10m,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MaximumMarks = 10m,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MaximumMarks = 10m,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            MaximumMarks = 10m,
+                            VersionNo = 1
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.AttendanceScaleBand", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<int>("AttendanceScaleId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("LowerBound")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("Marks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttendanceScaleId", "LowerBound")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AttendanceScaleBand_AttendanceScaleId_LowerBound");
+
+                    b.ToTable("AttendanceScaleBand", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_AttendanceScaleBand_LowerBound", "[LowerBound] BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_AttendanceScaleBand_Marks", "[Marks] >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AttendanceScaleId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 90m,
+                            Marks = 10m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AttendanceScaleId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 85m,
+                            Marks = 9m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AttendanceScaleId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 80m,
+                            Marks = 8m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AttendanceScaleId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 75m,
+                            Marks = 7m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AttendanceScaleId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 70m,
+                            Marks = 6m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AttendanceScaleId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 65m,
+                            Marks = 5m
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AttendanceScaleId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 60m,
+                            Marks = 4m
+                        },
+                        new
+                        {
+                            Id = 8,
+                            AttendanceScaleId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 0m,
+                            Marks = 0m
+                        },
+                        new
+                        {
+                            Id = 9,
+                            AttendanceScaleId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 90m,
+                            Marks = 10m
+                        },
+                        new
+                        {
+                            Id = 10,
+                            AttendanceScaleId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 85m,
+                            Marks = 9m
+                        },
+                        new
+                        {
+                            Id = 11,
+                            AttendanceScaleId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 80m,
+                            Marks = 8m
+                        },
+                        new
+                        {
+                            Id = 12,
+                            AttendanceScaleId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 75m,
+                            Marks = 7m
+                        },
+                        new
+                        {
+                            Id = 13,
+                            AttendanceScaleId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 70m,
+                            Marks = 6m
+                        },
+                        new
+                        {
+                            Id = 14,
+                            AttendanceScaleId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 65m,
+                            Marks = 5m
+                        },
+                        new
+                        {
+                            Id = 15,
+                            AttendanceScaleId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 60m,
+                            Marks = 4m
+                        },
+                        new
+                        {
+                            Id = 16,
+                            AttendanceScaleId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 0m,
+                            Marks = 0m
+                        },
+                        new
+                        {
+                            Id = 17,
+                            AttendanceScaleId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 90m,
+                            Marks = 10m
+                        },
+                        new
+                        {
+                            Id = 18,
+                            AttendanceScaleId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 85m,
+                            Marks = 9m
+                        },
+                        new
+                        {
+                            Id = 19,
+                            AttendanceScaleId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 80m,
+                            Marks = 8m
+                        },
+                        new
+                        {
+                            Id = 20,
+                            AttendanceScaleId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 75m,
+                            Marks = 7m
+                        },
+                        new
+                        {
+                            Id = 21,
+                            AttendanceScaleId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 70m,
+                            Marks = 6m
+                        },
+                        new
+                        {
+                            Id = 22,
+                            AttendanceScaleId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 65m,
+                            Marks = 5m
+                        },
+                        new
+                        {
+                            Id = 23,
+                            AttendanceScaleId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 60m,
+                            Marks = 4m
+                        },
+                        new
+                        {
+                            Id = 24,
+                            AttendanceScaleId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 0m,
+                            Marks = 0m
+                        },
+                        new
+                        {
+                            Id = 25,
+                            AttendanceScaleId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 90m,
+                            Marks = 10m
+                        },
+                        new
+                        {
+                            Id = 26,
+                            AttendanceScaleId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 85m,
+                            Marks = 9m
+                        },
+                        new
+                        {
+                            Id = 27,
+                            AttendanceScaleId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 80m,
+                            Marks = 8m
+                        },
+                        new
+                        {
+                            Id = 28,
+                            AttendanceScaleId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 75m,
+                            Marks = 7m
+                        },
+                        new
+                        {
+                            Id = 29,
+                            AttendanceScaleId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 70m,
+                            Marks = 6m
+                        },
+                        new
+                        {
+                            Id = 30,
+                            AttendanceScaleId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 65m,
+                            Marks = 5m
+                        },
+                        new
+                        {
+                            Id = 31,
+                            AttendanceScaleId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 60m,
+                            Marks = 4m
+                        },
+                        new
+                        {
+                            Id = 32,
+                            AttendanceScaleId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            LowerBound = 0m,
+                            Marks = 0m
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.AttendanceStanding", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("AveragePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("CollegiateThreshold")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("DisCollegiateThreshold")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTimeOffset>("FixedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("RegistrationId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Standing")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegistrationId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AttendanceStanding_RegistrationId");
+
+                    b.HasIndex("Standing");
+
+                    b.ToTable("AttendanceStanding", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_AttendanceStanding_AveragePercent", "[AveragePercent] IS NULL OR [AveragePercent] BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_AttendanceStanding_Standing", "([Standing] = N'NotApplicable' AND [AveragePercent] IS NULL) OR ([AveragePercent] IS NOT NULL AND (([Standing] = N'Collegiate' AND [AveragePercent] >= [CollegiateThreshold]) OR ([Standing] = N'NonCollegiate' AND [AveragePercent] >= [DisCollegiateThreshold] AND [AveragePercent] < [CollegiateThreshold]) OR ([Standing] = N'DisCollegiate' AND [AveragePercent] < [DisCollegiateThreshold])))");
+
+                            t.HasCheckConstraint("CK_AttendanceStanding_Thresholds", "[CollegiateThreshold] >= 75 AND [CollegiateThreshold] <= 100 AND [DisCollegiateThreshold] >= 0 AND [DisCollegiateThreshold] < [CollegiateThreshold]");
+                        });
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Batch", b =>
                 {
                     b.Property<int>("Id")
@@ -226,6 +793,920 @@ namespace UA.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("UA.Entities.Academics.ClassPeriod", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<int>("ClassPeriodSetId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasPrecision(0)
+                        .HasColumnType("time(0)");
+
+                    b.Property<byte>("PeriodNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("PeriodType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasPrecision(0)
+                        .HasColumnType("time(0)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassPeriodSetId", "PeriodType", "PeriodNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClassPeriod_ClassPeriodSetId_PeriodType_PeriodNo");
+
+                    b.ToTable("ClassPeriod", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_ClassPeriod_Length", "[EndTime] > [StartTime] AND DATEDIFF(minute, [StartTime], [EndTime]) = CASE [PeriodType] WHEN N'Theory' THEN 60 ELSE 90 END");
+
+                            t.HasCheckConstraint("CK_ClassPeriod_PeriodNo", "[PeriodNo] >= 1");
+
+                            t.HasCheckConstraint("CK_ClassPeriod_PeriodType", "[PeriodType] IN (N'Theory', N'Sessional')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(9, 0, 0),
+                            PeriodNo = (byte)1,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(10, 0, 0),
+                            PeriodNo = (byte)2,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(9, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(11, 0, 0),
+                            PeriodNo = (byte)3,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(10, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(12, 0, 0),
+                            PeriodNo = (byte)4,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(11, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(13, 0, 0),
+                            PeriodNo = (byte)5,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(12, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(15, 0, 0),
+                            PeriodNo = (byte)6,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(16, 0, 0),
+                            PeriodNo = (byte)7,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(15, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 8,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(17, 0, 0),
+                            PeriodNo = (byte)8,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(16, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 9,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(9, 30, 0),
+                            PeriodNo = (byte)1,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 10,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(11, 0, 0),
+                            PeriodNo = (byte)2,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(9, 30, 0)
+                        },
+                        new
+                        {
+                            Id = 11,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(12, 30, 0),
+                            PeriodNo = (byte)3,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(11, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 12,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(15, 30, 0),
+                            PeriodNo = (byte)4,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 13,
+                            ClassPeriodSetId = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(17, 0, 0),
+                            PeriodNo = (byte)5,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(15, 30, 0)
+                        },
+                        new
+                        {
+                            Id = 14,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(9, 0, 0),
+                            PeriodNo = (byte)1,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 15,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(10, 0, 0),
+                            PeriodNo = (byte)2,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(9, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 16,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(11, 0, 0),
+                            PeriodNo = (byte)3,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(10, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 17,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(12, 0, 0),
+                            PeriodNo = (byte)4,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(11, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 18,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(13, 0, 0),
+                            PeriodNo = (byte)5,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(12, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 19,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(15, 0, 0),
+                            PeriodNo = (byte)6,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 20,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(16, 0, 0),
+                            PeriodNo = (byte)7,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(15, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 21,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(17, 0, 0),
+                            PeriodNo = (byte)8,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(16, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 22,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(9, 30, 0),
+                            PeriodNo = (byte)1,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 23,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(11, 0, 0),
+                            PeriodNo = (byte)2,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(9, 30, 0)
+                        },
+                        new
+                        {
+                            Id = 24,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(12, 30, 0),
+                            PeriodNo = (byte)3,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(11, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 25,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(15, 30, 0),
+                            PeriodNo = (byte)4,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 26,
+                            ClassPeriodSetId = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(17, 0, 0),
+                            PeriodNo = (byte)5,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(15, 30, 0)
+                        },
+                        new
+                        {
+                            Id = 27,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(9, 0, 0),
+                            PeriodNo = (byte)1,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 28,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(10, 0, 0),
+                            PeriodNo = (byte)2,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(9, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 29,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(11, 0, 0),
+                            PeriodNo = (byte)3,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(10, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 30,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(12, 0, 0),
+                            PeriodNo = (byte)4,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(11, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 31,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(13, 0, 0),
+                            PeriodNo = (byte)5,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(12, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 32,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(15, 0, 0),
+                            PeriodNo = (byte)6,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 33,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(16, 0, 0),
+                            PeriodNo = (byte)7,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(15, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 34,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(17, 0, 0),
+                            PeriodNo = (byte)8,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(16, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 35,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(9, 30, 0),
+                            PeriodNo = (byte)1,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 36,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(11, 0, 0),
+                            PeriodNo = (byte)2,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(9, 30, 0)
+                        },
+                        new
+                        {
+                            Id = 37,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(12, 30, 0),
+                            PeriodNo = (byte)3,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(11, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 38,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(15, 30, 0),
+                            PeriodNo = (byte)4,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 39,
+                            ClassPeriodSetId = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(17, 0, 0),
+                            PeriodNo = (byte)5,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(15, 30, 0)
+                        },
+                        new
+                        {
+                            Id = 40,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(9, 0, 0),
+                            PeriodNo = (byte)1,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 41,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(10, 0, 0),
+                            PeriodNo = (byte)2,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(9, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 42,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(11, 0, 0),
+                            PeriodNo = (byte)3,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(10, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 43,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(12, 0, 0),
+                            PeriodNo = (byte)4,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(11, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 44,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(13, 0, 0),
+                            PeriodNo = (byte)5,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(12, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 45,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(15, 0, 0),
+                            PeriodNo = (byte)6,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 46,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(16, 0, 0),
+                            PeriodNo = (byte)7,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(15, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 47,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(17, 0, 0),
+                            PeriodNo = (byte)8,
+                            PeriodType = "Theory",
+                            StartTime = new TimeOnly(16, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 48,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(9, 30, 0),
+                            PeriodNo = (byte)1,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 49,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(11, 0, 0),
+                            PeriodNo = (byte)2,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(9, 30, 0)
+                        },
+                        new
+                        {
+                            Id = 50,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(12, 30, 0),
+                            PeriodNo = (byte)3,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(11, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 51,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(15, 30, 0),
+                            PeriodNo = (byte)4,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 52,
+                            ClassPeriodSetId = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            EndTime = new TimeOnly(17, 0, 0),
+                            PeriodNo = (byte)5,
+                            PeriodType = "Sessional",
+                            StartTime = new TimeOnly(15, 30, 0)
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassPeriodSet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 100000L);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("SupersedesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SupersedesId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClassPeriodSet_SupersedesId")
+                        .HasFilter("[SupersedesId] IS NOT NULL");
+
+                    b.HasIndex("DepartmentId", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClassPeriodSet_DepartmentId_EffectiveFrom")
+                        .HasFilter("[IsCurrent] = 1");
+
+                    b.HasIndex("DepartmentId", "VersionNo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClassPeriodSet_DepartmentId_VersionNo");
+
+                    b.ToTable("ClassPeriodSet", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_ClassPeriodSet_EffectiveFrom", "DAY([EffectiveFrom]) = 1 AND MONTH([EffectiveFrom]) IN (1, 7)");
+
+                            t.HasCheckConstraint("CK_ClassPeriodSet_VersionNo", "[VersionNo] >= 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 1,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 2,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 3,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            VersionNo = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            DepartmentId = 4,
+                            EffectiveFrom = new DateOnly(2000, 1, 1),
+                            IsCurrent = true,
+                            VersionNo = 1
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassRoutine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("PublishedBy")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SectionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "AcademicTermId")
+                        .HasName("UX_ClassRoutine_Id_AcademicTermId");
+
+                    b.HasIndex("PublishedBy");
+
+                    b.HasIndex("SectionId");
+
+                    b.HasIndex("AcademicTermId", "SectionId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClassRoutine_AcademicTermId_SectionId");
+
+                    b.ToTable("ClassRoutine", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_ClassRoutine_Published", "([PublishedAt] IS NULL AND [PublishedBy] IS NULL) OR ([PublishedAt] IS NOT NULL AND [PublishedBy] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly>("ClassDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasPrecision(0)
+                        .HasColumnType("time(0)");
+
+                    b.Property<int>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MakesUpForId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OfferingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("RecordedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("RoomId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RoutineSlotId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasPrecision(0)
+                        .HasColumnType("time(0)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "OfferingId")
+                        .HasName("UX_ClassSession_Id_OfferingId");
+
+                    b.HasIndex("MakesUpForId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClassSession_MakesUpForId")
+                        .HasFilter("[MakesUpForId] IS NOT NULL AND [Status] <> N'Cancelled'");
+
+                    b.HasIndex("RoomId");
+
+                    b.HasIndex("ClassDate", "RoomId");
+
+                    b.HasIndex("FacultyId", "ClassDate");
+
+                    b.HasIndex("MakesUpForId", "OfferingId");
+
+                    b.HasIndex("OfferingId", "ClassDate");
+
+                    b.HasIndex("RoutineSlotId", "ClassDate")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClassSession_RoutineSlotId_ClassDate")
+                        .HasFilter("[RoutineSlotId] IS NOT NULL");
+
+                    b.HasIndex("RoutineSlotId", "OfferingId");
+
+                    b.HasIndex("OfferingId", "ClassDate", "StartTime")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClassSession_OfferingId_ClassDate_StartTime")
+                        .HasFilter("[RoutineSlotId] IS NULL AND [Status] <> N'Cancelled'");
+
+                    b.ToTable("ClassSession", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_ClassSession_Cancelled", "([Status] = N'Cancelled' AND [CancellationReason] IS NOT NULL) OR ([Status] <> N'Cancelled' AND [CancellationReason] IS NULL)");
+
+                            t.HasCheckConstraint("CK_ClassSession_MakeUp", "[MakesUpForId] IS NULL OR ([RoutineSlotId] IS NULL AND [MakesUpForId] <> [Id])");
+
+                            t.HasCheckConstraint("CK_ClassSession_Planned", "[Status] <> N'Planned' OR [RoutineSlotId] IS NULL");
+
+                            t.HasCheckConstraint("CK_ClassSession_Recorded", "([Status] = N'Planned' AND [RecordedAt] IS NULL) OR ([Status] <> N'Planned' AND [RecordedAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ClassSession_Status", "[Status] IN (N'Planned', N'Held', N'Cancelled')");
+
+                            t.HasCheckConstraint("CK_ClassSession_Times", "[EndTime] > [StartTime]");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassSessionCorrection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassSessionId");
+
+                    b.ToTable("ClassSessionCorrection", "aca");
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Course", b =>
                 {
                     b.Property<int>("Id")
@@ -269,6 +1750,78 @@ namespace UA.DataAccess.Migrations
                         .HasDatabaseName("UX_Course_DepartmentId_Code");
 
                     b.ToTable("Course", "aca");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CourseAttendance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("AttendancePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("AttendanceScaleId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AttendanceStandingId")
+                        .HasColumnType("int");
+
+                    b.Property<short>("ClassesAttended")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("ClassesCounted")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("ClassesExcused")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Marks")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("RegistrationCourseId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttendanceScaleId");
+
+                    b.HasIndex("AttendanceStandingId");
+
+                    b.HasIndex("RegistrationCourseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CourseAttendance_RegistrationCourseId");
+
+                    b.ToTable("CourseAttendance", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseAttendance_Classes", "[ClassesCounted] >= 0 AND [ClassesExcused] >= 0 AND [ClassesAttended] BETWEEN 0 AND [ClassesCounted]");
+
+                            t.HasCheckConstraint("CK_CourseAttendance_Percent", "([ClassesCounted] = 0 AND [AttendancePercent] IS NULL AND [Marks] IS NULL) OR ([ClassesCounted] > 0 AND [AttendancePercent] IS NOT NULL AND [Marks] IS NOT NULL AND [AttendancePercent] BETWEEN 0 AND 100 AND [Marks] >= 0)");
+                        });
                 });
 
             modelBuilder.Entity("UA.Entities.Academics.CourseEquivalence", b =>
@@ -863,6 +2416,124 @@ namespace UA.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("UA.Entities.Academics.ExcusedAbsence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ApprovalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CertificateDocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CorrectsId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("DecidedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DecisionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("EndorsedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateOnly>("EndorsedOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("RegistrationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RevocationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("RevokedBy")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateOnly>("ToDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalRecordId");
+
+                    b.HasIndex("CertificateDocumentId");
+
+                    b.HasIndex("CorrectsId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExcusedAbsence_CorrectsId")
+                        .HasFilter("[CorrectsId] IS NOT NULL");
+
+                    b.HasIndex("DecidedBy");
+
+                    b.HasIndex("RegistrationId");
+
+                    b.HasIndex("RevokedBy");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("ExcusedAbsence", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExcusedAbsence_Approved", "([Status] IN (N'Approved', N'Revoked') AND [ApprovalRecordId] IS NOT NULL) OR ([Status] NOT IN (N'Approved', N'Revoked') AND [ApprovalRecordId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_ExcusedAbsence_Dates", "[ToDate] >= [FromDate]");
+
+                            t.HasCheckConstraint("CK_ExcusedAbsence_Decided", "([Status] IN (N'Approved', N'Refused', N'Revoked') AND [DecidedBy] IS NOT NULL AND [DecidedAt] IS NOT NULL) OR ([Status] IN (N'Requested', N'Withdrawn') AND [DecidedBy] IS NULL AND [DecidedAt] IS NULL)");
+
+                            t.HasCheckConstraint("CK_ExcusedAbsence_NotOwnApproval", "[DecidedBy] IS NULL OR [DecidedBy] <> [CreatedBy]");
+
+                            t.HasCheckConstraint("CK_ExcusedAbsence_Refused", "[Status] <> N'Refused' OR [DecisionReason] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_ExcusedAbsence_Revoked", "([Status] = N'Revoked' AND [RevokedBy] IS NOT NULL AND [RevokedAt] IS NOT NULL AND [RevocationReason] IS NOT NULL) OR ([Status] <> N'Revoked' AND [RevokedBy] IS NULL AND [RevokedAt] IS NULL AND [RevocationReason] IS NULL)");
+
+                            t.HasCheckConstraint("CK_ExcusedAbsence_Status", "[Status] IN (N'Requested', N'Approved', N'Refused', N'Withdrawn', N'Revoked')");
+                        });
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Offering", b =>
                 {
                     b.Property<int>("Id")
@@ -913,6 +2584,9 @@ namespace UA.DataAccess.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "AcademicTermId")
+                        .HasName("UX_Offering_Id_AcademicTermId");
 
                     b.HasIndex("CurriculumCourseId");
 
@@ -1151,6 +2825,162 @@ namespace UA.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("UA.Entities.Academics.Registration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsLate")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SectionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "AcademicTermId")
+                        .HasName("UX_Registration_Id_AcademicTermId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("AcademicTermId", "Status");
+
+                    b.HasIndex("SectionId", "AcademicTermId");
+
+                    b.HasIndex("StudentId", "AcademicTermId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Registration_StudentId_AcademicTermId")
+                        .HasFilter("[Status] <> N'Cancelled'");
+
+                    b.ToTable("Registration", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_Registration_Cancelled", "([Status] = N'Cancelled' AND [CancelledAt] IS NOT NULL AND [CancellationReason] IS NOT NULL) OR ([Status] <> N'Cancelled' AND [CancelledAt] IS NULL AND [CancellationReason] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Registration_Confirmed", "([Status] <> N'Confirmed' OR [ConfirmedAt] IS NOT NULL) AND ([Status] NOT IN (N'Provisional', N'Submitted') OR [ConfirmedAt] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Registration_Late", "[IsLate] = 0 OR [SubmittedAt] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_Registration_Status", "[Status] IN (N'Provisional', N'Submitted', N'Confirmed', N'Cancelled')");
+
+                            t.HasCheckConstraint("CK_Registration_Submitted", "([Status] <> N'Provisional' OR [SubmittedAt] IS NULL) AND ([Status] NOT IN (N'Submitted', N'Confirmed') OR [SubmittedAt] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.RegistrationCourse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OfferingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RegistrationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RemovalReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("RemovedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "OfferingId")
+                        .HasName("UX_RegistrationCourse_Id_OfferingId");
+
+                    b.HasIndex("OfferingId", "AcademicTermId");
+
+                    b.HasIndex("RegistrationId", "AcademicTermId");
+
+                    b.HasIndex("RegistrationId", "OfferingId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_RegistrationCourse_RegistrationId_OfferingId");
+
+                    b.ToTable("RegistrationCourse", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_RegistrationCourse_Removed", "([RemovedAt] IS NULL AND [RemovalReason] IS NULL) OR ([RemovedAt] IS NOT NULL AND [RemovalReason] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Room", b =>
                 {
                     b.Property<int>("Id")
@@ -1225,6 +3055,97 @@ namespace UA.DataAccess.Migrations
                             t.HasCheckConstraint("CK_Room_RoomType", "[RoomType] IN (N'Classroom', N'Laboratory', N'ExaminationHall')");
 
                             t.HasCheckConstraint("CK_Room_Seats", "([SeatRows] IS NULL AND [SeatColumns] IS NULL) OR ([SeatRows] IS NOT NULL AND [SeatColumns] IS NOT NULL AND [SeatRows] >= 1 AND [SeatColumns] >= 1)");
+                        });
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.RoutineSlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicTermId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("ClassRoutineId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DayOfWeek")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date");
+
+                    b.Property<int>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FirstPeriodId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LastPeriodId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OfferingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoomId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "OfferingId")
+                        .HasName("UX_RoutineSlot_Id_OfferingId");
+
+                    b.HasIndex("FirstPeriodId");
+
+                    b.HasIndex("LastPeriodId");
+
+                    b.HasIndex("AcademicTermId", "DayOfWeek");
+
+                    b.HasIndex("ClassRoutineId", "AcademicTermId");
+
+                    b.HasIndex("FacultyId", "AcademicTermId");
+
+                    b.HasIndex("OfferingId", "AcademicTermId");
+
+                    b.HasIndex("RoomId", "AcademicTermId");
+
+                    b.ToTable("RoutineSlot", "aca", t =>
+                        {
+                            t.HasCheckConstraint("CK_RoutineSlot_DayOfWeek", "[DayOfWeek] IN (N'Sunday', N'Monday', N'Tuesday', N'Wednesday', N'Thursday', N'Friday', N'Saturday')");
+
+                            t.HasCheckConstraint("CK_RoutineSlot_EffectiveTo", "[EffectiveTo] IS NULL OR [EffectiveTo] >= [EffectiveFrom]");
                         });
                 });
 
@@ -6766,6 +8687,118 @@ namespace UA.DataAccess.Migrations
                         },
                         new
                         {
+                            Id = 114,
+                            Code = "ACA.Registration.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See registrations"
+                        },
+                        new
+                        {
+                            Id = 115,
+                            Code = "ACA.Registration.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Start the opening of the registrations again"
+                        },
+                        new
+                        {
+                            Id = 116,
+                            Code = "ACA.Registration.Export",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = true,
+                            Name = "Export registration lists"
+                        },
+                        new
+                        {
+                            Id = 117,
+                            Code = "ACA.ClassPeriod.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Set the class periods"
+                        },
+                        new
+                        {
+                            Id = 118,
+                            Code = "ACA.Routine.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See class routines"
+                        },
+                        new
+                        {
+                            Id = 119,
+                            Code = "ACA.Routine.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Write and publish class routines"
+                        },
+                        new
+                        {
+                            Id = 120,
+                            Code = "ACA.Routine.Export",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = true,
+                            Name = "Export class routines"
+                        },
+                        new
+                        {
+                            Id = 121,
+                            Code = "ACA.Attendance.Record",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Record the attendance of the own classes"
+                        },
+                        new
+                        {
+                            Id = 122,
+                            Code = "ACA.Attendance.Correct",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Correct attendance after the 3 days"
+                        },
+                        new
+                        {
+                            Id = 123,
+                            Code = "ACA.Attendance.View",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "See attendance and standing"
+                        },
+                        new
+                        {
+                            Id = 124,
+                            Code = "ACA.Attendance.Export",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = true,
+                            Name = "Export attendance lists"
+                        },
+                        new
+                        {
+                            Id = 125,
+                            Code = "ACA.ExcusedAbsence.Request",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Enter requests for excused absence"
+                        },
+                        new
+                        {
+                            Id = 126,
+                            Code = "ACA.ExcusedAbsence.Approve",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Approve excused absence"
+                        },
+                        new
+                        {
+                            Id = 127,
+                            Code = "ACA.AttendanceScale.Manage",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsExport = false,
+                            Name = "Change the attendance scale"
+                        },
+                        new
+                        {
                             Id = 201,
                             Code = "FAC.Profile.View",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
@@ -7954,6 +9987,238 @@ namespace UA.DataAccess.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
                             IsAllowed = true,
                             PermissionId = 113,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 11413,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 114,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 11411,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 114,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 11412,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 114,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 11405,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 114,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 11406,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 114,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 11513,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 115,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 11613,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 116,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 11605,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 116,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 11705,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 117,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 11813,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 118,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 11805,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 118,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 11806,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 118,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 11803,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 118,
+                            RoleId = 3
+                        },
+                        new
+                        {
+                            Id = 11906,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 119,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 11905,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 119,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 12005,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 120,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 12006,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 120,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 12103,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 121,
+                            RoleId = 3
+                        },
+                        new
+                        {
+                            Id = 12205,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 122,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 12313,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 123,
+                            RoleId = 13
+                        },
+                        new
+                        {
+                            Id = 12311,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 123,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 12312,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 123,
+                            RoleId = 12
+                        },
+                        new
+                        {
+                            Id = 12305,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 123,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 12306,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 123,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 12405,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 124,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 12411,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 124,
+                            RoleId = 11
+                        },
+                        new
+                        {
+                            Id = 12506,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 125,
+                            RoleId = 6
+                        },
+                        new
+                        {
+                            Id = 12605,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 126,
+                            RoleId = 5
+                        },
+                        new
+                        {
+                            Id = 12705,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 6, 0, 0, 0)),
+                            IsAllowed = true,
+                            PermissionId = 127,
                             RoleId = 5
                         },
                         new
@@ -10745,6 +13010,129 @@ namespace UA.DataAccess.Migrations
                         .HasConstraintName("FK_AcademicTerm_UserAccount_UpdatedBy");
                 });
 
+            modelBuilder.Entity("UA.Entities.Academics.AttendanceRecord", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceRecord_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceRecord_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Academics.ClassSession", "ClassSession")
+                        .WithMany("Records")
+                        .HasForeignKey("ClassSessionId", "OfferingId")
+                        .HasPrincipalKey("Id", "OfferingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AttendanceRecord_ClassSession");
+
+                    b.HasOne("UA.Entities.Academics.RegistrationCourse", "RegistrationCourse")
+                        .WithMany("AttendanceRecords")
+                        .HasForeignKey("RegistrationCourseId", "OfferingId")
+                        .HasPrincipalKey("Id", "OfferingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AttendanceRecord_RegistrationCourse");
+
+                    b.Navigation("ClassSession");
+
+                    b.Navigation("RegistrationCourse");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.AttendanceScale", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceScale_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceScale_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AttendanceScale_Department");
+
+                    b.HasOne("UA.Entities.Academics.AttendanceScale", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceScale_AttendanceScale_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceScale_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.AttendanceScaleBand", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AttendanceScale", "AttendanceScale")
+                        .WithMany("Bands")
+                        .HasForeignKey("AttendanceScaleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AttendanceScaleBand_AttendanceScale");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceScaleBand_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceScaleBand_UserAccount_UpdatedBy");
+
+                    b.Navigation("AttendanceScale");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.AttendanceStanding", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceStanding_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Registration", "Registration")
+                        .WithOne()
+                        .HasForeignKey("UA.Entities.Academics.AttendanceStanding", "RegistrationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AttendanceStanding_Registration");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_AttendanceStanding_UserAccount_UpdatedBy");
+
+                    b.Navigation("Registration");
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Batch", b =>
                 {
                     b.HasOne("UA.Entities.Administration.UserAccount", null)
@@ -10811,6 +13199,187 @@ namespace UA.DataAccess.Migrations
                     b.Navigation("AcademicTerm");
                 });
 
+            modelBuilder.Entity("UA.Entities.Academics.ClassPeriod", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.ClassPeriodSet", "ClassPeriodSet")
+                        .WithMany("Periods")
+                        .HasForeignKey("ClassPeriodSetId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ClassPeriod_ClassPeriodSet");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassPeriod_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassPeriod_UserAccount_UpdatedBy");
+
+                    b.Navigation("ClassPeriodSet");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassPeriodSet", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassPeriodSet_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ClassPeriodSet_Department");
+
+                    b.HasOne("UA.Entities.Academics.ClassPeriodSet", "Supersedes")
+                        .WithMany()
+                        .HasForeignKey("SupersedesId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassPeriodSet_ClassPeriodSet_SupersedesId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassPeriodSet_UserAccount_UpdatedBy");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Supersedes");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassRoutine", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
+                        .WithMany()
+                        .HasForeignKey("AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ClassRoutine_AcademicTerm");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassRoutine_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "PublishedByUser")
+                        .WithMany()
+                        .HasForeignKey("PublishedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassRoutine_UserAccount_PublishedBy");
+
+                    b.HasOne("UA.Entities.Academics.Section", "Section")
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ClassRoutine_Section");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassRoutine_UserAccount_UpdatedBy");
+
+                    b.Navigation("AcademicTerm");
+
+                    b.Navigation("PublishedByUser");
+
+                    b.Navigation("Section");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassSession", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassSession_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Faculty.Faculty", "Faculty")
+                        .WithMany()
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ClassSession_Faculty");
+
+                    b.HasOne("UA.Entities.Academics.Offering", "Offering")
+                        .WithMany()
+                        .HasForeignKey("OfferingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ClassSession_Offering");
+
+                    b.HasOne("UA.Entities.Academics.Room", "Room")
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ClassSession_Room");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassSession_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Academics.ClassSession", "MakesUpFor")
+                        .WithMany()
+                        .HasForeignKey("MakesUpForId", "OfferingId")
+                        .HasPrincipalKey("Id", "OfferingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassSession_ClassSession");
+
+                    b.HasOne("UA.Entities.Academics.RoutineSlot", "RoutineSlot")
+                        .WithMany()
+                        .HasForeignKey("RoutineSlotId", "OfferingId")
+                        .HasPrincipalKey("Id", "OfferingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassSession_RoutineSlot");
+
+                    b.Navigation("Faculty");
+
+                    b.Navigation("MakesUpFor");
+
+                    b.Navigation("Offering");
+
+                    b.Navigation("Room");
+
+                    b.Navigation("RoutineSlot");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassSessionCorrection", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.ClassSession", "ClassSession")
+                        .WithMany("Corrections")
+                        .HasForeignKey("ClassSessionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ClassSessionCorrection_ClassSession");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassSessionCorrection_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ClassSessionCorrection_UserAccount_UpdatedBy");
+
+                    b.Navigation("ClassSession");
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Course", b =>
                 {
                     b.HasOne("UA.Entities.Administration.UserAccount", null)
@@ -10833,6 +13402,48 @@ namespace UA.DataAccess.Migrations
                         .HasConstraintName("FK_Course_UserAccount_UpdatedBy");
 
                     b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.CourseAttendance", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AttendanceScale", "AttendanceScale")
+                        .WithMany()
+                        .HasForeignKey("AttendanceScaleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseAttendance_AttendanceScale");
+
+                    b.HasOne("UA.Entities.Academics.AttendanceStanding", "AttendanceStanding")
+                        .WithMany("Courses")
+                        .HasForeignKey("AttendanceStandingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseAttendance_AttendanceStanding");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseAttendance_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.RegistrationCourse", "RegistrationCourse")
+                        .WithOne()
+                        .HasForeignKey("UA.Entities.Academics.CourseAttendance", "RegistrationCourseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_CourseAttendance_RegistrationCourse");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_CourseAttendance_UserAccount_UpdatedBy");
+
+                    b.Navigation("AttendanceScale");
+
+                    b.Navigation("AttendanceStanding");
+
+                    b.Navigation("RegistrationCourse");
                 });
 
             modelBuilder.Entity("UA.Entities.Academics.CourseEquivalence", b =>
@@ -11127,6 +13738,71 @@ namespace UA.DataAccess.Migrations
                         .HasConstraintName("FK_Department_UserAccount_UpdatedBy");
                 });
 
+            modelBuilder.Entity("UA.Entities.Academics.ExcusedAbsence", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.ApprovalRecord", "ApprovalRecord")
+                        .WithMany()
+                        .HasForeignKey("ApprovalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExcusedAbsence_ApprovalRecord");
+
+                    b.HasOne("UA.Entities.Administration.UploadedDocument", "CertificateDocument")
+                        .WithMany()
+                        .HasForeignKey("CertificateDocumentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExcusedAbsence_UploadedDocument_CertificateDocumentId");
+
+                    b.HasOne("UA.Entities.Academics.ExcusedAbsence", "Corrects")
+                        .WithMany()
+                        .HasForeignKey("CorrectsId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExcusedAbsence_ExcusedAbsence_CorrectsId");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExcusedAbsence_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "DecidedByUser")
+                        .WithMany()
+                        .HasForeignKey("DecidedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExcusedAbsence_UserAccount_DecidedBy");
+
+                    b.HasOne("UA.Entities.Academics.Registration", "Registration")
+                        .WithMany("ExcusedAbsences")
+                        .HasForeignKey("RegistrationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ExcusedAbsence_Registration");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", "RevokedByUser")
+                        .WithMany()
+                        .HasForeignKey("RevokedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExcusedAbsence_UserAccount_RevokedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ExcusedAbsence_UserAccount_UpdatedBy");
+
+                    b.Navigation("ApprovalRecord");
+
+                    b.Navigation("CertificateDocument");
+
+                    b.Navigation("Corrects");
+
+                    b.Navigation("DecidedByUser");
+
+                    b.Navigation("Registration");
+
+                    b.Navigation("RevokedByUser");
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Offering", b =>
                 {
                     b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
@@ -11250,6 +13926,83 @@ namespace UA.DataAccess.Migrations
                     b.Navigation("CurriculumVersion");
                 });
 
+            modelBuilder.Entity("UA.Entities.Academics.Registration", b =>
+                {
+                    b.HasOne("UA.Entities.Academics.AcademicTerm", "AcademicTerm")
+                        .WithMany()
+                        .HasForeignKey("AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Registration_AcademicTerm");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Registration_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Section", "Section")
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Registration_Section");
+
+                    b.HasOne("UA.Entities.Students.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Registration_Student");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Registration_UserAccount_UpdatedBy");
+
+                    b.Navigation("AcademicTerm");
+
+                    b.Navigation("Section");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.RegistrationCourse", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_RegistrationCourse_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_RegistrationCourse_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Academics.Offering", "Offering")
+                        .WithMany()
+                        .HasForeignKey("OfferingId", "AcademicTermId")
+                        .HasPrincipalKey("Id", "AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RegistrationCourse_Offering");
+
+                    b.HasOne("UA.Entities.Academics.Registration", "Registration")
+                        .WithMany("Courses")
+                        .HasForeignKey("RegistrationId", "AcademicTermId")
+                        .HasPrincipalKey("Id", "AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RegistrationCourse_Registration");
+
+                    b.Navigation("Offering");
+
+                    b.Navigation("Registration");
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Room", b =>
                 {
                     b.HasOne("UA.Entities.Administration.UserAccount", null)
@@ -11263,6 +14016,77 @@ namespace UA.DataAccess.Migrations
                         .HasForeignKey("UpdatedBy")
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("FK_Room_UserAccount_UpdatedBy");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.RoutineSlot", b =>
+                {
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_RoutineSlot_UserAccount_CreatedBy");
+
+                    b.HasOne("UA.Entities.Faculty.Faculty", "Faculty")
+                        .WithMany()
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RoutineSlot_Faculty");
+
+                    b.HasOne("UA.Entities.Academics.ClassPeriod", "FirstPeriod")
+                        .WithMany()
+                        .HasForeignKey("FirstPeriodId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RoutineSlot_ClassPeriod_FirstPeriodId");
+
+                    b.HasOne("UA.Entities.Academics.ClassPeriod", "LastPeriod")
+                        .WithMany()
+                        .HasForeignKey("LastPeriodId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RoutineSlot_ClassPeriod_LastPeriodId");
+
+                    b.HasOne("UA.Entities.Academics.Room", "Room")
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RoutineSlot_Room");
+
+                    b.HasOne("UA.Entities.Administration.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_RoutineSlot_UserAccount_UpdatedBy");
+
+                    b.HasOne("UA.Entities.Academics.ClassRoutine", "ClassRoutine")
+                        .WithMany("Slots")
+                        .HasForeignKey("ClassRoutineId", "AcademicTermId")
+                        .HasPrincipalKey("Id", "AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RoutineSlot_ClassRoutine");
+
+                    b.HasOne("UA.Entities.Academics.Offering", "Offering")
+                        .WithMany()
+                        .HasForeignKey("OfferingId", "AcademicTermId")
+                        .HasPrincipalKey("Id", "AcademicTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_RoutineSlot_Offering");
+
+                    b.Navigation("ClassRoutine");
+
+                    b.Navigation("Faculty");
+
+                    b.Navigation("FirstPeriod");
+
+                    b.Navigation("LastPeriod");
+
+                    b.Navigation("Offering");
+
+                    b.Navigation("Room");
                 });
 
             modelBuilder.Entity("UA.Entities.Academics.Section", b =>
@@ -12823,9 +15647,36 @@ namespace UA.DataAccess.Migrations
                     b.Navigation("Events");
                 });
 
+            modelBuilder.Entity("UA.Entities.Academics.AttendanceScale", b =>
+                {
+                    b.Navigation("Bands");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.AttendanceStanding", b =>
+                {
+                    b.Navigation("Courses");
+                });
+
             modelBuilder.Entity("UA.Entities.Academics.Batch", b =>
                 {
                     b.Navigation("Sections");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassPeriodSet", b =>
+                {
+                    b.Navigation("Periods");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassRoutine", b =>
+                {
+                    b.Navigation("Slots");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.ClassSession", b =>
+                {
+                    b.Navigation("Corrections");
+
+                    b.Navigation("Records");
                 });
 
             modelBuilder.Entity("UA.Entities.Academics.CurriculumCourse", b =>
@@ -12841,6 +15692,18 @@ namespace UA.DataAccess.Migrations
             modelBuilder.Entity("UA.Entities.Academics.CurriculumVersion", b =>
                 {
                     b.Navigation("Courses");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.Registration", b =>
+                {
+                    b.Navigation("Courses");
+
+                    b.Navigation("ExcusedAbsences");
+                });
+
+            modelBuilder.Entity("UA.Entities.Academics.RegistrationCourse", b =>
+                {
+                    b.Navigation("AttendanceRecords");
                 });
 
             modelBuilder.Entity("UA.Entities.Administration.AppointingAuthority", b =>

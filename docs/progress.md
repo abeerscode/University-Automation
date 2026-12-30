@@ -2,13 +2,13 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**██████░░░░░░░░░░░░░░ 30% done** (55 of 180 items, 14 blocked)
+**██████░░░░░░░░░░░░░░ 31% done** (56 of 180 items, 14 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 84% | 37 of 44 | 4 |
-| Release 2: Academics and fees | ███░░░░░░░░░░░░░░░░░ 16% | 8 of 48 | 0 |
+| Release 2: Academics and fees | ███░░░░░░░░░░░░░░░░░ 18% | 9 of 48 | 0 |
 | Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 2% | 1 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
@@ -119,7 +119,7 @@
 
 ### Academic Management: registration, routine, attendance — `docs/requirements/03-academic-management.md`
 
-- [ ] **SCHEMA ACA2** Design the tables for registrations, class routine, attendance, excused absence in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA2` in `docs/database/approvals.md` (design ready, waiting for approval)
+- [x] **SCHEMA ACA2** Design the tables for registrations, class routine, attendance, excused absence in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA2` in `docs/database/approvals.md` (migration `ACA2_RegistrationAttendance`; new tests owed until 50%)
 - [ ] **FR-ACA-08** (M) Run registration under BR-09
 - [ ] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the…
 - [ ] **FR-ACA-11** (M) The department shall prepare the class routine (offering, teacher, room, day, time) within the…

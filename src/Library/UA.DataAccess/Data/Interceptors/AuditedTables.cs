@@ -112,6 +112,22 @@ internal static class AuditedTables
         [typeof(Room)] = new(ModuleCodes.Academics),
         [typeof(Offering)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(Offering.AcademicTermId), nameof(Offering.SectionId)] },
 
+        // ACA2, "Audit log". The first save of a class and the rows of a background job are one entry each: the service says so.
+        [typeof(Registration)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(Registration.StudentId), nameof(Registration.AcademicTermId)] },
+        [typeof(RegistrationCourse)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(RegistrationCourse.RegistrationId), nameof(RegistrationCourse.OfferingId)] },
+        [typeof(ClassPeriodSet)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(ClassPeriodSet.DepartmentId), nameof(ClassPeriodSet.VersionNo)] },
+        [typeof(ClassPeriod)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(ClassPeriod.ClassPeriodSetId)] },
+        [typeof(ClassRoutine)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(ClassRoutine.AcademicTermId), nameof(ClassRoutine.SectionId)] },
+        [typeof(RoutineSlot)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(RoutineSlot.ClassRoutineId), nameof(RoutineSlot.OfferingId)] },
+        [typeof(ClassSession)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(ClassSession.OfferingId), nameof(ClassSession.ClassDate)] },
+        [typeof(AttendanceRecord)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(AttendanceRecord.ClassSessionId), nameof(AttendanceRecord.RegistrationCourseId)] },
+        [typeof(ClassSessionCorrection)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(ClassSessionCorrection.ClassSessionId)] },
+        [typeof(ExcusedAbsence)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(ExcusedAbsence.RegistrationId)] },
+        [typeof(AttendanceScale)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(AttendanceScale.DepartmentId), nameof(AttendanceScale.VersionNo)] },
+        [typeof(AttendanceScaleBand)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(AttendanceScaleBand.AttendanceScaleId)] },
+        [typeof(AttendanceStanding)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(AttendanceStanding.RegistrationId)] },
+        [typeof(CourseAttendance)] = new(ModuleCodes.Academics) { AlwaysLogged = [nameof(CourseAttendance.RegistrationCourseId)] },
+
         // FAC1, "Audit log": the old and new values are logged.
         [typeof(Employee)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(Employee.EmployeeReference)] },
         [typeof(EmployeeStatusHistory)] = new(ModuleCodes.Faculty) { AlwaysLogged = [nameof(EmployeeStatusHistory.EmployeeId)] },

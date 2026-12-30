@@ -72,6 +72,22 @@ public class UniversityAutomationDbContext(DbContextOptions<UniversityAutomation
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<Offering> Offerings => Set<Offering>();
 
+    // ACA2
+    public DbSet<Registration> Registrations => Set<Registration>();
+    public DbSet<RegistrationCourse> RegistrationCourses => Set<RegistrationCourse>();
+    public DbSet<ClassPeriodSet> ClassPeriodSets => Set<ClassPeriodSet>();
+    public DbSet<ClassPeriod> ClassPeriods => Set<ClassPeriod>();
+    public DbSet<ClassRoutine> ClassRoutines => Set<ClassRoutine>();
+    public DbSet<RoutineSlot> RoutineSlots => Set<RoutineSlot>();
+    public DbSet<ClassSession> ClassSessions => Set<ClassSession>();
+    public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+    public DbSet<ClassSessionCorrection> ClassSessionCorrections => Set<ClassSessionCorrection>();
+    public DbSet<ExcusedAbsence> ExcusedAbsences => Set<ExcusedAbsence>();
+    public DbSet<AttendanceScale> AttendanceScales => Set<AttendanceScale>();
+    public DbSet<AttendanceScaleBand> AttendanceScaleBands => Set<AttendanceScaleBand>();
+    public DbSet<AttendanceStanding> AttendanceStandings => Set<AttendanceStanding>();
+    public DbSet<CourseAttendance> CourseAttendances => Set<CourseAttendance>();
+
     // FAC1
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<EmployeeStatusHistory> EmployeeStatusHistories => Set<EmployeeStatusHistory>();

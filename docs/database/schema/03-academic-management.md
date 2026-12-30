@@ -648,9 +648,9 @@ Approving ACA1 accepts the proposed answers below, unless you write otherwise in
 9. **Fee due dates.** FR-ACA-05 names them without a list. Proposed: one date per semester for the semester fee and one for
    the examination fee. Other fees are due a number of days after their cause, which FIN1 settles.
 
-## ACA2: registration, class routine and attendance (Draft)
+## ACA2: registration, class routine and attendance
 
-- Status: Draft, waiting for approval in `../approvals.md`
+- Status: Approved on 2026-12-30; built by the migration `ACA2_RegistrationAttendance`
 - Requirements covered: FR-ACA-08, FR-ACA-09, FR-ACA-11 to FR-ACA-18; BR-06 (class lengths), BR-08 to BR-12, BR-41 to BR-43; the "Attendance marks
   scale" of Section 13; SR-03, SR-04, SR-07, SR-11, SR-12, SR-15; UR-07, UR-08, UR-11, UR-16, UR-19, UR-20, UR-22, UR-23
 - Depends on approved keys: SEC1, ACA1, FAC1, STU1. No table of FAC2 or FIN1 is needed, so the migration can be made at once

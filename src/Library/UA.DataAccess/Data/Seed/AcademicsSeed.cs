@@ -6,7 +6,8 @@ using RoleCodes = UA.Framework.Security.Roles;
 namespace UA.DataAccess.Data.Seed;
 
 /// <summary>
-/// Reference rows of SEC1 (departments) and ACA1 (programs, mark schemes, weekly holidays, permissions). IDs follow the
+/// Reference rows of SEC1 (departments) and ACA1 (programs, mark schemes, weekly holidays, permissions)
+/// and ACA2 (class periods, attendance scales, permissions). IDs follow the
 /// position in the lists: add new rows at the end and never reorder.
 /// </summary>
 internal static class AcademicsSeed
@@ -54,7 +55,7 @@ internal static class AcademicsSeed
         RoleCodes.DepartmentCoordinator
     ];
 
-    /// <summary>ACA1, "Permissions". IDs from 101, so that SEC keeps the low ones.</summary>
+    /// <summary>"Permissions" of ACA1 and ACA2. IDs from 101, so that SEC keeps the low ones.</summary>
     private static readonly (string Code, string Name, string[] Roles)[] PermissionRows =
     [
         (PermissionCodes.ProgramManage, "Maintain programs", Registrar),
@@ -69,10 +70,40 @@ internal static class AcademicsSeed
         (PermissionCodes.BatchManage, "Make batches and sections", Registrar),
         (PermissionCodes.RoomManage, "Maintain rooms", Registrar),
         (PermissionCodes.OfferingView, "See offerings", AcademicReaders),
-        (PermissionCodes.OfferingManage, "Generate and change offerings", [RoleCodes.DepartmentCoordinator, RoleCodes.DepartmentChairman])
+        (PermissionCodes.OfferingManage, "Generate and change offerings", [RoleCodes.DepartmentCoordinator, RoleCodes.DepartmentChairman]),
+
+        // ACA2
+        (PermissionCodes.RegistrationView, "See registrations", AcademicReaders),
+        (PermissionCodes.RegistrationManage, "Start the opening of the registrations again", Registrar),
+        (PermissionCodes.RegistrationExport, "Export registration lists", [RoleCodes.Registrar, RoleCodes.DepartmentChairman]),
+        (PermissionCodes.ClassPeriodManage, "Set the class periods", [RoleCodes.DepartmentChairman]),
+        (PermissionCodes.RoutineView, "See class routines", [RoleCodes.Registrar, RoleCodes.DepartmentChairman, RoleCodes.DepartmentCoordinator, RoleCodes.Teacher]),
+        (PermissionCodes.RoutineManage, "Write and publish class routines", [RoleCodes.DepartmentCoordinator, RoleCodes.DepartmentChairman]),
+        (PermissionCodes.RoutineExport, "Export class routines", [RoleCodes.DepartmentChairman, RoleCodes.DepartmentCoordinator]),
+        (PermissionCodes.AttendanceRecord, "Record the attendance of the own classes", [RoleCodes.Teacher]),
+        (PermissionCodes.AttendanceCorrect, "Correct attendance after the 3 days", [RoleCodes.DepartmentChairman]),
+        (PermissionCodes.AttendanceView, "See attendance and standing", AcademicReaders),
+        (PermissionCodes.AttendanceExport, "Export attendance lists", [RoleCodes.DepartmentChairman, RoleCodes.ControllerOfExaminations]),
+        (PermissionCodes.ExcusedAbsenceRequest, "Enter requests for excused absence", [RoleCodes.DepartmentCoordinator]),
+        (PermissionCodes.ExcusedAbsenceApprove, "Approve excused absence", [RoleCodes.DepartmentChairman]),
+        (PermissionCodes.AttendanceScaleManage, "Change the attendance scale", [RoleCodes.DepartmentChairman])
     ];
 
     private const int FirstPermissionId = 101;
+
+    /// <summary>ACA2, open point 5: eight theory periods of 60 minutes and five sessional ones of 90 (BR-06).</summary>
+    private static readonly (ClassPeriodType Type, byte No, TimeOnly Start)[] PeriodRows =
+    [
+        (ClassPeriodType.Theory, 1, new(8, 0)), (ClassPeriodType.Theory, 2, new(9, 0)), (ClassPeriodType.Theory, 3, new(10, 0)),
+        (ClassPeriodType.Theory, 4, new(11, 0)), (ClassPeriodType.Theory, 5, new(12, 0)), (ClassPeriodType.Theory, 6, new(14, 0)),
+        (ClassPeriodType.Theory, 7, new(15, 0)), (ClassPeriodType.Theory, 8, new(16, 0)),
+        (ClassPeriodType.Sessional, 1, new(8, 0)), (ClassPeriodType.Sessional, 2, new(9, 30)), (ClassPeriodType.Sessional, 3, new(11, 0)),
+        (ClassPeriodType.Sessional, 4, new(14, 0)), (ClassPeriodType.Sessional, 5, new(15, 30))
+    ];
+
+    /// <summary>The bands of BR-12.</summary>
+    private static readonly (decimal LowerBound, decimal Marks)[] BandRows =
+        [(90m, 10m), (85m, 9m), (80m, 8m), (75m, 7m), (70m, 6m), (65m, 5m), (60m, 4m), (0m, 0m)];
 
     /// <summary>The four departments of Section 2.1.</summary>
     public static object[] Departments { get; } = DepartmentRows.Select((row, index) => (object)new
@@ -136,12 +167,57 @@ internal static class AcademicsSeed
         new { Id = 2, DayOfWeek = DayOfWeek.Saturday, EffectiveFrom = SeedEffectiveFrom, SeedDefaults.CreatedAt }
     ];
 
+    /// <summary>Version 1 for each department, with the ID of the department.</summary>
+    public static object[] ClassPeriodSets { get; } = DepartmentRows.Select((_, department) => (object)new
+    {
+        Id = department + 1,
+        DepartmentId = department + 1,
+        VersionNo = 1,
+        EffectiveFrom = SeedEffectiveFrom,
+        IsCurrent = true,
+        SeedDefaults.CreatedAt
+    }).ToArray();
+
+    /// <summary>ID = (department - 1) * 13 + position of the period.</summary>
+    public static object[] ClassPeriods { get; } = DepartmentRows.SelectMany((_, department) => PeriodRows.Select((row, position) => (object)new
+    {
+        Id = department * PeriodRows.Length + position + 1,
+        ClassPeriodSetId = department + 1,
+        PeriodType = row.Type,
+        PeriodNo = row.No,
+        StartTime = row.Start,
+        EndTime = row.Start.AddMinutes(row.Type == ClassPeriodType.Theory ? 60 : 90),
+        SeedDefaults.CreatedAt
+    })).ToArray();
+
+    /// <summary>Version 1 for each department, with the ID of the department (BR-12).</summary>
+    public static object[] AttendanceScales { get; } = DepartmentRows.Select((_, department) => (object)new
+    {
+        Id = department + 1,
+        DepartmentId = department + 1,
+        VersionNo = 1,
+        EffectiveFrom = SeedEffectiveFrom,
+        MaximumMarks = 10m,
+        IsCurrent = true,
+        SeedDefaults.CreatedAt
+    }).ToArray();
+
+    /// <summary>ID = (department - 1) * 8 + position of the band.</summary>
+    public static object[] AttendanceScaleBands { get; } = DepartmentRows.SelectMany((_, department) => BandRows.Select((row, position) => (object)new
+    {
+        Id = department * BandRows.Length + position + 1,
+        AttendanceScaleId = department + 1,
+        row.LowerBound,
+        row.Marks,
+        SeedDefaults.CreatedAt
+    })).ToArray();
+
     public static object[] Permissions { get; } = PermissionRows.Select((row, index) => (object)new
     {
         Id = FirstPermissionId + index,
         row.Code,
         row.Name,
-        IsExport = false,
+        IsExport = row.Code.EndsWith(".Export", StringComparison.Ordinal),
         SeedDefaults.CreatedAt
     }).ToArray();
 
