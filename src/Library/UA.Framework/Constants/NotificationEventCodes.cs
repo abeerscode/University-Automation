@@ -14,6 +14,10 @@ public static class NotificationEventCodes
     public const string DueDateNear = "FIN.DueDateNear";
     public const string PaymentReceived = "FIN.PaymentReceived";
     public const string RefundRecorded = "FIN.RefundRecorded";
+    public const string RoutinePublished = "ACA.RoutinePublished";
+    public const string RoutineChanged = "ACA.RoutineChanged";
+    public const string AttendanceNonCollegiate = "ACA.AttendanceNonCollegiate";
+    public const string AttendanceDisCollegiate = "ACA.AttendanceDisCollegiate";
     public const string RegistrationOpened = "ACA.RegistrationOpened";
     public const string RegistrationConfirmed = "ACA.RegistrationConfirmed";
     public const string RegistrationBlocked = "ACA.RegistrationBlocked";

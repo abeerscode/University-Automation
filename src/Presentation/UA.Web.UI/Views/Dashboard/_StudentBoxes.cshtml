@@ -13,6 +13,10 @@
     {
         <div class="col-6 col-xl-3"><number-box label="Registration" value="@RegistrationText.State(state)" href="@registrationUrl" /></div>
     }
+    @if (Model.Attendance is { } attendance)
+    {
+        <div class="col-6 col-xl-3"><number-box label="Attendance" value="@DisplayText.Marks(attendance)%" href="@Url.Action("Index", "MyAttendance", new { area = "Academics" })" /></div>
+    }
 </div>
 <div class="uas-box mb-3">
     <h2 class="uas-box-title">To do</h2>

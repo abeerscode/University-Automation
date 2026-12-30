@@ -1,0 +1,28 @@
+@using UA.Facade.DTO.Academics
+@using UA.Web.UI.Areas.Academics.Models
+@model MyDayDto
+@{
+    // UI-27, UI-29.
+    var isStudent = User.IsInRole(UA.Framework.Security.Roles.Student);
+}
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Classes today</h2>
+    @if (Model.Today.Count == 0)
+    {
+        <empty-list>You have no class today.</empty-list>
+    }
+    else
+    {
+        <ul class="uas-todo">
+            @foreach (var slot in Model.Today)
+            {
+                <li><span><strong>@RoutineText.Times(slot)</strong>: @slot.CourseCode, @slot.CourseTitle</span> <span class="uas-muted small">@slot.Room · @(isStudent ? slot.Teacher : slot.Class)</span></li>
+            }
+        </ul>
+    }
+    @if (Model is { Next: { } next, NextOn: { } day })
+    {
+        <p class="small mb-1">Next class: @next.CourseCode on @day.DayOfWeek, @DisplayText.Show(day), @RoutineText.Times(next), @next.Room</p>
+    }
+    <a asp-area="Academics" asp-controller="@(isStudent ? "MyRoutine" : "Week")" asp-action="Index" class="small">The whole week</a>
+</div>

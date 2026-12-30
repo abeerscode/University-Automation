@@ -1,0 +1,50 @@
+@model ClassListDto
+@{
+    var title = $"Class list of {Model.Code}";
+    ViewData["Title"] = title;
+    var top = Model.IsOwn
+        ? new PageTopViewModel(title).Under("My offerings", Url.Action("Index", "MyOfferings", new { Model.TermId }))
+        : new PageTopViewModel(title).Under("Offerings", Url.Action("Index", "Offerings", new { Model.TermId }));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">
+    @Model.Title, @Model.Class, @CalendarText.Semester(Model.CalendarYear, Model.SemesterNo).
+    @(Model.Teachers.Count == 0 ? "No teacher is assigned yet." : $"Taught by {string.Join(" and ", Model.Teachers)}.")
+    @(Model.IsFinal ? "Only students with a confirmed registration are on the list." : "The registration is still running, so the list can change.")
+</p>
+<div class="uas-box">
+    @if (Model.Students.Items.Count == 0)
+    {
+        <empty-list>Nobody is on the class list. The students come onto it with their registration.</empty-list>
+    }
+    else
+    {
+        @if (Model.CanExport)
+        {
+            <partial name="_ExportButtons" model='new ExportButtonsViewModel("Export", new Dictionary<string, string?> { ["offeringId"] = Model.OfferingId.ToString(CultureInfo.InvariantCulture) })' />
+        }
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Registration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Students.Items)
+                    {
+                        <tr>
+                            <td>@row.StudentId</td>
+                            <td class="text-break">@row.Name</td>
+                            <td><status-label state="@StatusLabels.For(row.Registration)">@row.Registration</status-label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="PagerViewModel.For(Model.Students)" />
+    }
+</div>

@@ -21,7 +21,7 @@ namespace UA.Facade.Implementation.Academics;
 /// the parameters and the holidays (Q-34), and are worked out again with every change.
 /// </summary>
 internal sealed class AcademicCalendarService(
-    IRepository<AcademicTerm> terms, IRepository<CalendarEvent> events, IRepository<WeeklyHoliday> weeklyHolidays, IRepository<Registration> registrations,
+    IRepository<AcademicTerm> terms, IRepository<CalendarEvent> events, IRepository<WeeklyHoliday> weeklyHolidays, IRepository<Registration> registrations, RoutineBook routine,
     IConfigurationParameterService parameters, IAccessService access, AuditContext auditContext, IClock clock, IUnitOfWork unitOfWork) : IAcademicCalendarService
 {
     public async Task<IReadOnlyList<CalendarListItemDto>> ListAsync(CancellationToken cancellationToken = default)
@@ -195,6 +195,7 @@ internal sealed class AcademicCalendarService(
         {
             await CheckAsync(term, rows, cancellationToken);
             await MoveFeeDatesAsync(term.Id, rows, cancellationToken);
+            await MoveFirstClassesAsync(term.Id, rows, cancellationToken);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -210,6 +211,16 @@ internal sealed class AcademicCalendarService(
         foreach (var registration in await registrations.Query().Include(r => r.SemesterFeeDue)
             .Where(r => r.AcademicTermId == termId && r.SemesterFeeDue!.Status == DueStatus.Open && r.SemesterFeeDue.DueDate == before).ToListAsync(cancellationToken))
             registration.SemesterFeeDue!.DueDate = after;
+    }
+
+    /// <summary>FR-ACA-11: weekly classes that begin with the teaching follow its start.</summary>
+    private async Task MoveFirstClassesAsync(int termId, List<CalendarEvent> rows, CancellationToken cancellationToken)
+    {
+        var before = await events.Query().AsNoTracking().Where(e => e.AcademicTermId == termId && e.EventType == CalendarEventType.Teaching)
+            .Select(e => (DateOnly?)e.StartDate).SingleOrDefaultAsync(cancellationToken);
+        if (before is null || rows.SingleOrDefault(e => e.EventType == CalendarEventType.Teaching)?.StartDate is not { } after || after == before)
+            return;
+        await routine.MoveStartAsync(termId, before.Value, after, cancellationToken);
     }
 
     /// <summary>Q-35: a holiday on a make-up day moves the make-up days, and calling it off moves them back. The papers of that day move with FR-EXM-07.</summary>

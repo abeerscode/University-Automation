@@ -22,7 +22,7 @@ namespace UA.Facade.Implementation.Academics;
 /// </summary>
 internal sealed class OfferingService(
     IRepository<Offering> offerings, IRepository<AcademicTerm> terms, IRepository<Batch> batches, IRepository<CurriculumCourse> courses,
-    RegistrationBook registrations, IAccessService access, AuditContext auditContext, IClock clock, IUnitOfWork unitOfWork) : IOfferingService
+    RegistrationBook registrations, RoutineBook routine, IAccessService access, AuditContext auditContext, IClock clock, IUnitOfWork unitOfWork) : IOfferingService
 {
     public async Task<IReadOnlyList<OfferingTermDto>> GetTermsAsync(CancellationToken cancellationToken = default)
     {
@@ -177,10 +177,10 @@ internal sealed class OfferingService(
         if (string.IsNullOrWhiteSpace(reason))
             throw Refuse("The reason is missing. Say why the section does not take this course in this semester.");
 
-        // TODO FR-ACA-11: end its routine slots and cancel its planned make-up classes in the same save (Q-39).
         offering.Status = OfferingStatus.Cancelled;
         offering.CancellationReason = reason.Trim();
         await registrations.EndOfferingAsync(offering, $"The course is cancelled for this section. {offering.CancellationReason}", cancellationToken);
+        await routine.EndOfferingAsync(id, $"The course is cancelled for this section. {offering.CancellationReason}", cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 

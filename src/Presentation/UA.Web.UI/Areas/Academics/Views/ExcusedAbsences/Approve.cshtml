@@ -1,0 +1,26 @@
+@model DecideExcuseViewModel
+@{
+    ViewData["Title"] = "Excuse an absence";
+    var back = Url.Action("Details", new { Model.Id });
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Excuse an absence").Under("Excused absences", Url.Action("Index"))' />
+<form asp-action="Approve" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_Request" model="Model.Request" />
+    <hr />
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <p>Classes that the student missed on these days are left out of the percentage.</p>
+    <div class="mb-3">
+        <label asp-for="ApprovalNo" class="form-label uas-required"></label>
+        <input asp-for="ApprovalNo" class="form-control" autocomplete="off" aria-describedby="approval-help" />
+        <span asp-validation-for="ApprovalNo" class="text-danger"></span>
+        <div id="approval-help" class="form-text">Of an approval record of the type "Excused absence" of your department.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Approve</button>
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>

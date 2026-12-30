@@ -1,0 +1,27 @@
+@model EndRoutineSlotViewModel
+@{
+    var slot = Model.Slot!;
+    ViewData["Title"] = "Take a class out";
+    var back = Url.Action("Details", new { Model.TermId, Model.SectionId });
+    var effect = $"{slot.CourseCode} on {slot.Day}, {RoutineText.Times(slot)}, is taken out of the routine of {slot.Class}. Classes that were recorded stay."
+        + (Model.Form!.IsPublished ? " The students and the teacher are told." : "");
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Take a class out").Under("Prepare routines", Url.Action("Index", new { Model.TermId })).Under(slot.Class, back)' />
+<form asp-action="End" asp-route-id="" method="post" class="uas-box">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="TermId" />
+    <input type="hidden" asp-for="SectionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="@effect" button="Take the class out" cancel-url="@back">
+        @if (Model.Form.IsPublished)
+        {
+            <div class="mb-3">
+                <label asp-for="From" class="form-label"></label>
+                <input asp-for="From" class="form-control" min="@Model.Form.EarliestStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                <span asp-validation-for="From" class="text-danger"></span>
+            </div>
+        }
+    </confirmation>
+</form>

@@ -2,13 +2,13 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**████████░░░░░░░░░░░░ 42% done** (76 of 180 items, 14 blocked)
+**█████████░░░░░░░░░░░ 46% done** (83 of 180 items, 14 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 84% | 37 of 44 | 4 |
-| Release 2: Academics and fees | ███████████░░░░░░░░░ 58% | 28 of 48 | 0 |
+| Release 2: Academics and fees | ██████████████░░░░░░ 72% | 35 of 48 | 0 |
 | Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 4% | 2 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
@@ -121,31 +121,31 @@
 
 - [x] **SCHEMA ACA2** Design the tables for registrations, class routine, attendance, excused absence in `docs/database/schema/03-academic-management.md` → **stop and wait for approval** of `ACA2` in `docs/database/approvals.md` (migration `ACA2_RegistrationAttendance`; new tests owed until 50%)
 - [x] **FR-ACA-08** (M) Run registration under BR-09 (new tests owed until 50%)
-- [ ] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the… (part done: the list is built; attendance comes with FR-ACA-12, the exam entry with FR-EXM-04)
-- [ ] **FR-ACA-11** (M) The department shall prepare the class routine (offering, teacher, room, day, time) within the…
-- [ ] **FR-ACA-12** (M) The assigned teacher shall record attendance for each class held
-- [ ] **FR-ACA-13** (M) The Coordinator shall record an excused absence with the medical certificate
-- [ ] **FR-ACA-14** (M) Compute each student’s attendance per course and the semester average, and show the standing…
-- [ ] **FR-ACA-15** (M) Convert each course’s attendance to marks by the BR-12 scale and pass the value, with the scale…
+- [ ] **FR-ACA-09** (M) After the last registration day, the system shall list unregistered Active students for the… (part done: the list and the attendance are built; the exam entry comes with FR-EXM-04)
+- [x] **FR-ACA-11** (M) The department shall prepare the class routine (offering, teacher, room, day, time) within the… (new tests owed until 50%)
+- [x] **FR-ACA-12** (M) The assigned teacher shall record attendance for each class held (new tests owed until 50%)
+- [x] **FR-ACA-13** (M) The Coordinator shall record an excused absence with the medical certificate (new tests owed until 50%)
+- [x] **FR-ACA-14** (M) Compute each student’s attendance per course and the semester average, and show the standing… (new tests owed until 50%)
+- [x] **FR-ACA-15** (M) Convert each course’s attendance to marks by the BR-12 scale and pass the value, with the scale… (new tests owed until 50%)
 - [ ] **FR-ACA-16** (M) Flag students whose prerequisite course is not passed, without blocking them (BR-08)
-- [ ] **FR-ACA-17** (M) Provide the academic reports of Section 12
+- [ ] **FR-ACA-17** (M) Provide the academic reports of Section 12 (part done: class lists, unregistered students, attendance and routine are built; the PO attainment comes with ACA3)
 
 *Should / Could items, after the Musts above:*
 
-- [ ] **FR-ACA-18** (S) Notify students and teachers of registration status, routine changes and attendance-standing changes
+- [x] **FR-ACA-18** (S) Notify students and teachers of registration status, routine changes and attendance-standing changes (new tests owed until 50%)
 
 ### Faculty and Staff: assignments — `docs/requirements/06-faculty-staff.md`
 
 - [x] **SCHEMA FAC2** Design the tables for offering teachers, mentors in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC2` in `docs/database/approvals.md` (migrations `FAC2_TeachersMentors`, `FAC2_KeyName`; new tests owed until 50%)
 - [x] **FR-FAC-05** (M) The department shall assign one or more teachers to each offering, including teachers of other… (page Faculty → Teachers of offerings; new tests owed until 50%)
 - [ ] **FR-FAC-06** (M) Record external examiners and external committee members from other universities, with limited…
-- [ ] **FR-FAC-07** (M) The faculty portal shall show assigned offerings, class lists (regular students only), personal…
-- [ ] **FR-FAC-08** (M) Only the assigned teacher shall enter attendance and in-course marks for an offering, and only…
+- [ ] **FR-FAC-07** (M) The faculty portal shall show assigned offerings, class lists (regular students only), personal… (part done: offerings, class lists, routine, attendance and notices are built; the marks come with FR-EXM-12, the duties with FR-EXM-02, FR-EXM-03 and FR-EXM-10)
+- [ ] **FR-FAC-08** (M) Only the assigned teacher shall enter attendance and in-course marks for an offering, and only… (part done: the attendance is built; the marks come with FR-EXM-12 and FR-EXM-13)
 - [x] **FR-FAC-09** (M) Keep faculty status (Active, On leave, Left), which controls new assignments, and support… (replacing and taking off with history on the same page; the weekly classes go with it; new tests owed until 50%)
 
 *Should / Could items, after the Musts above:*
 
-- [ ] **FR-FAC-10** (S) The department shall assign a mentor to each section, who follows the section’s attendance,… (the assignment is done: page Faculty → Mentors; what the mentor sees comes with FR-ACA-14 and FR-FAC-07)
+- [ ] **FR-FAC-10** (S) The department shall assign a mentor to each section, who follows the section’s attendance,… (part done: the assignment and the attendance are built; the results come with FR-EXM-17, the promotion with FR-STU-08)
 - [x] **FR-FAC-11** (S) Report teaching load (credit hours) and examination duties per teacher per semester (page Faculty → Teaching load; the own load of a teacher comes with FR-FAC-07; new tests owed until 50%)
 
 ### Fees and Finance — `docs/requirements/05-fees-finance.md`
@@ -174,7 +174,7 @@
 
 ### Data import, part 2
 
-- [ ] **IMPORT-2** FR-SEC-14: import students and outstanding dues as opening balances (the students are done with FR-STU-01; the dues wait for FIN1)
+- [x] **IMPORT-2** FR-SEC-14: import students and outstanding dues as opening balances (new tests owed until 50%)
 
 ## Release 3: Examinations and results
 

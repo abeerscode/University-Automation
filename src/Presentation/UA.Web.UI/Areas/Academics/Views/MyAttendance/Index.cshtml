@@ -1,0 +1,75 @@
+@model MyAttendanceDto?
+@{
+    ViewData["Title"] = "My attendance";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My attendance").Under("Academics", Url.Action("Index", "Home"))' />
+@if (Model is not { Term: { } term, Attendance: { } mine })
+{
+    <div class="uas-box"><empty-list>You are not registered in a semester, so there is no attendance. See My registration.</empty-list></div>
+    return;
+}
+<h2 class="h5 mb-3">@CalendarText.Semester(term.CalendarYear, term.SemesterNo)</h2>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3"><number-box label="Average" value="@ClassText.Percent(mine.Average)" /></div>
+    <div class="col-6 col-xl-3"><number-box label="Standing" value="@ClassText.Standing(mine.Standing)" /></div>
+</div>
+@if (mine.Standing is "NonCollegiate" or "DisCollegiate")
+{
+    <div class="uas-message uas-message-error">
+        @if (mine.Standing == "NonCollegiate")
+        {
+            <text>Warning: your average is below @DisplayText.Marks(Model.Collegiate)%. @(Model.IsFixed ? "Pay the non-collegiate fine under My fees before the examination." : "If it stays so, you must pay a fine before the examination.")</text>
+        }
+        else
+        {
+            <text>Warning: your average is below @DisplayText.Marks(Model.DisCollegiate)%. @(Model.IsFixed ? "You may not sit the semester-final examination. Ask your department about readmission." : "If it stays so, you may not sit the semester-final examination.")</text>
+        }
+    </div>
+}
+<div class="uas-box mb-3">
+    <table class="table uas-table-cards mb-2">
+        <thead>
+            <tr>
+                <th scope="col">Course</th>
+                <th scope="col">Type</th>
+                <th scope="col" class="text-end">Attended</th>
+                <th scope="col" class="text-end">Classes</th>
+                <th scope="col" class="text-end">Excused</th>
+                <th scope="col" class="text-end">Attendance</th>
+                <th scope="col" class="text-end">Attendance marks</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var course in mine.Courses)
+            {
+                <tr>
+                    <td class="text-break fw-semibold">@course.Code<br /><span class="small uas-muted fw-normal">@course.Title</span></td>
+                    <td data-label="Type">@course.Type</td>
+                    <td data-label="Attended" class="text-end">@DisplayText.Count(course.Attended)</td>
+                    <td data-label="Classes" class="text-end">@DisplayText.Count(course.Counted)</td>
+                    <td data-label="Excused" class="text-end">@DisplayText.Count(course.Excused)</td>
+                    <td data-label="Attendance" class="text-end">@ClassText.Percent(course.Percent)</td>
+                    <td data-label="Attendance marks" class="text-end">@(course.Marks is null ? "–" : DisplayText.Marks(course.Marks))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="mb-0">@(Model.IsFixed ? "The standing is final." : $"This can change until {DisplayText.Show(Model.LockOn)}. A class that you came late to counts as attended.")</p>
+</div>
+@if (Model.Excused.Count > 0)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">Excused absences</h2>
+        <ul class="uas-todo">
+            @foreach (var days in Model.Excused)
+            {
+                <li>@DisplayText.Show(days.From) to @DisplayText.Show(days.To) <status-label state="@StatusLabels.For(days.State)">@days.State</status-label></li>
+            }
+        </ul>
+    </div>
+}
+@if (Model.Terms.Count > 1)
+{
+    <p>Other semesters: @foreach (var other in Model.Terms.Where(t => t.Id != term.Id)) {<a class="me-2" asp-action="Index" asp-route-termId="@other.Id">@CalendarText.Semester(other.CalendarYear, other.SemesterNo)</a>}</p>
+}

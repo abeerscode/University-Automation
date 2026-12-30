@@ -1,8 +1,11 @@
 using System.Globalization;
 using UA.Facade.DTO.Academics;
+using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Finance;
 using UA.Facade.Interface.Academics;
+using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Finance;
+using UA.Framework.Common;
 using UA.Framework.Constants;
 
 namespace UA.Web.UI.Tests.DemoData;
@@ -81,6 +84,22 @@ internal sealed partial class DemoDataFiller
             var referenceNo = await RecordDecisionAsync(registrar, ApprovingBodyCodes.Syndicate, ApprovalTypeCodes.FreeStudentship, subject);
             await RunAsync<IWaiverService>(accountant, s => s.RecordAsync(new WaiverRequest(ledger.StudentId, ledger.RowVersion, next.Id, share, referenceNo), _cancellation));
         }
+    }
+
+    /// <summary>What two students owe from the paper books of the time before the system (IMPORT-2).</summary>
+    private async Task AddOpeningBalancesAsync()
+    {
+        var administrator = await AsAsync(DemoPeople.Administrator);
+        if ((await GetAsync<IImportService, PagedResult<ImportListItemDto>>(administrator, s => s.SearchAsync(new ImportSearchRequest("OpeningBalance"), _cancellation))).TotalCount > 0)
+            return;
+        var year = await FirstBatchYearAsync();
+        string Id(string name) => DemoStudents.All.Single(s => s.Name == name).IdIn(year);
+        var payUntil = ForFile(_today.AddDays(30));
+        await ImportFileAsync(administrator, "OpeningBalance", $"""
+            Student ID,Amount,Due date,What it is for
+            {Id("Shuvo Mondal")},2500.00,{payUntil},Rest of the admission fees
+            {Id("Labiba Noor")},1200.50,{payUntil},Laboratory and library deposit
+            """);
     }
 
     private async Task<OfferingTermDto> NextTermAsync() =>

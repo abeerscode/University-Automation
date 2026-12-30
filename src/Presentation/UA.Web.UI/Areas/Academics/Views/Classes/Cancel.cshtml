@@ -1,0 +1,22 @@
+@model CancelClassViewModel
+@{
+    var sheet = Model.Sheet!;
+    ViewData["Title"] = "Cancel a class";
+    var back = Url.Action("Index", new { sheet.Offering.OfferingId });
+    var effect = $"The class of {sheet.Offering.Code} on {DisplayText.Show(sheet.Class.Date)}, {DisplayText.Show(sheet.Class.Start)}, is cancelled. It does not count in the attendance"
+        + (sheet.Class.State == "Held" ? ", and what was recorded for it does not count any more." : ". You can add a make-up class for it.");
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Cancel a class").Under($"Classes of {sheet.Offering.Code}", back)' />
+<form asp-action="Cancel" asp-route-id="" method="post" class="uas-box">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <partial name="_Key" model="Model" />
+    <confirmation effect="@effect" button="Cancel the class" cancel-url="@back">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label uas-required"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>

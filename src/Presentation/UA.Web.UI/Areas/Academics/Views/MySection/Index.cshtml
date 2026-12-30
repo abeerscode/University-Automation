@@ -1,0 +1,44 @@
+@model MyMentoredAttendanceDto
+@{
+    ViewData["Title"] = "My section";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My section").Under("Academics", Url.Action("Index", "Home"))' />
+<div class="uas-box">
+    @if (Model.Attendance is not { Term: { } term } found)
+    {
+        <empty-list>You mentor no section now, or no semester is published.</empty-list>
+    }
+    else
+    {
+        <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+            <div class="col-6 col-md-3">
+                <label for="SectionId" class="form-label">Section</label>
+                <select id="SectionId" name="sectionId" class="form-select form-select-sm">
+                    @foreach (var choice in Model.Sections)
+                    {
+                        <option value="@choice.SectionId" selected="@(choice.SectionId == found.Section?.Id)">@choice.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="TermId" class="form-label">Semester</label>
+                <select id="TermId" name="termId" class="form-select form-select-sm">
+                    @foreach (var choice in found.Terms)
+                    {
+                        <option value="@choice.Id" selected="@(choice.Id == term.Id)">@CalendarText.Semester(choice.CalendarYear, choice.SemesterNo)</option>
+                    }
+                </select>
+            </div>
+            <partial name="_FilterButtons" />
+        </form>
+        @if (found.Students.Items.Count == 0)
+        {
+            <empty-list>No student of the section is registered in this semester.</empty-list>
+        }
+        else
+        {
+            <partial name="_StudentsAttendance" model="new StudentsAttendanceViewModel(found, false)" />
+        }
+    }
+</div>

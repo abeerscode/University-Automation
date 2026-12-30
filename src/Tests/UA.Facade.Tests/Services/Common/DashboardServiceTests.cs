@@ -57,7 +57,8 @@ public class DashboardServiceTests
         financeReports.FindSummaryAsync(Arg.Any<CancellationToken>()).Returns((FinanceSummaryDto?)null);
         _service = new DashboardService(_user, _access, _accounts.AsRepository(), _deliveries.AsRepository(), _students.AsRepository(), reference,
             _backups, _auditLog, _notices, _noticeBoard, offeringTeachers, financeReports, Substitute.For<IMyFeesService>(), Substitute.For<IMyRegistrationService>(),
-            Substitute.For<IRegistrationService>(), _clock);
+            Substitute.For<IRegistrationService>(), Substitute.For<IMyRoutineService>(), Substitute.For<IClassService>(), Substitute.For<IAttendanceService>(),
+            Substitute.For<IExcusedAbsenceService>(), _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

@@ -1,0 +1,122 @@
+@model ClassSheetViewModel
+@{
+    var sheet = Model.Sheet!;
+    var held = sheet.Class;
+    var title = $"{sheet.Offering.Code} on {DisplayText.Show(held.Date)}";
+    ViewData["Title"] = title;
+    var back = Url.Action("Index", new { sheet.Offering.OfferingId });
+    var canEdit = sheet is { CannotChange: null, CannotRecord: null };
+    var canCancel = sheet.CannotChange is null && held.State != "Cancelled";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under($"Classes of {sheet.Offering.Code}", back)' />
+<p class="uas-muted">
+    @sheet.Offering.Title, @sheet.Offering.Class. @held.Date.DayOfWeek, @DisplayText.Show(held.Start) to @DisplayText.Show(held.End), @held.Room, @held.Teacher@(held.IsMakeUp ? ", make-up class" : "").
+    <status-label state="@StatusLabels.For(held.State)">@ClassText.State(held.State)</status-label>
+</p>
+@if (held.Reason is not null)
+{
+    <div class="uas-message">Cancelled: @held.Reason</div>
+}
+@if (sheet.CannotChange is not null)
+{
+    <div class="uas-message">@sheet.CannotChange</div>
+}
+else if (sheet.CannotRecord is not null)
+{
+    <div class="uas-message">@sheet.CannotRecord</div>
+}
+else if (sheet.NeedsReason)
+{
+    <div class="uas-message">Warning: the 3 days for changes are over. As the Chairman you can still change the class; give the reason.</div>
+}
+else if (sheet.ChangeableUntil is not null)
+{
+    <div class="uas-message">You can change this class until @DisplayText.Show(sheet.ChangeableUntil).</div>
+}
+<form asp-action="Details" asp-route-id="" method="post" class="uas-box mb-3">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <partial name="_Key" model="Model" />
+    @if (sheet.Students.Count == 0)
+    {
+        <empty-list>Nobody is on the class list. The students come onto it with their registration.</empty-list>
+    }
+    else if (canEdit || held.State == "Held")
+    {
+        <div class="table-responsive uas-entry-table">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Attendance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in sheet.Students)
+                    {
+                        var chosen = Model.Statuses.GetValueOrDefault(student.LineId) ?? student.Status ?? "Present";
+                        <tr>
+                            <th scope="row" class="text-break">@student.Name<br /><span class="small uas-muted fw-normal">@student.StudentId@(student.IsExcused ? ", excused on this day" : "")</span></th>
+                            <td>
+                                @if (canEdit)
+                                {
+                                    <select name="Statuses[@student.LineId]" class="form-select form-select-sm" aria-label="Attendance of @student.Name">
+                                        @foreach (var status in new[] { "Present", "Late", "Absent" })
+                                        {
+                                            <option value="@status" selected="@(status == chosen)">@status</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    @(student.Status ?? "Not in this class")
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @if (canEdit && sheet.NeedsReason)
+    {
+        <div class="mt-3">
+            <partial name="_RequiredNote" />
+            <label asp-for="Reason" class="form-label uas-required"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        @if (canEdit)
+        {
+            <button type="submit" class="btn btn-primary">Save</button>
+        }
+        @if (canCancel)
+        {
+            <a class="btn btn-outline-danger" asp-action="Cancel" asp-all-route-data="@ClassText.Route(Model.Key)">Cancel the class</a>
+        }
+        <a class="btn btn-link" href="@back">Back</a>
+    </div>
+</form>
+@if (sheet.Corrections.Count > 0)
+{
+    <div class="uas-box">
+        <h2 class="uas-box-title">Changes after the 3 days</h2>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Reason</th></tr></thead>
+                <tbody>
+                    @foreach (var change in sheet.Corrections.Reverse())
+                    {
+                        <tr><td>@DisplayText.Show(change.At)</td><td class="text-break">@change.By</td><td class="text-break">@change.Reason</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/entry-table.js" asp-append-version="true"></script>
+}

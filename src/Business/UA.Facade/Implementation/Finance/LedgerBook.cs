@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Academics;
 using UA.Entities.Academics.Enums;
+using UA.Entities.Administration;
 using UA.Entities.Finance;
 using UA.Entities.Finance.Enums;
 using UA.Entities.Students;
@@ -32,6 +33,8 @@ internal sealed class LedgerBook(
     IRepository<LedgerAccount> accounts, IRepository<Student> students, IRepository<FeeType> feeTypes, IRepository<FeeRate> rates, IRepository<LedgerEntry> entries,
     IRepository<Receipt> receipts, INotificationQueue notifications, IClock clock)
 {
+    private FeeType? _openingBalance;
+
     /// <summary>What a payment pays for a due again with another amount: see <see cref="Finish"/>.</summary>
     private readonly List<(LedgerAccount Account, Payment Payment, Due Due, decimal Amount)> _payAgain = [];
 
@@ -97,6 +100,20 @@ internal sealed class LedgerBook(
                 ["FeeType"] = type.Name, ["Deadline"] = DateText.Show(due.DueDate)
             }, cancellationToken: cancellationToken);
         return due;
+    }
+
+    /// <summary>What a student owed before the system (FR-SEC-14). It follows from no rate, so it has no line; nobody is told.</summary>
+    /// <param name="account">With its student; its dues need not be loaded.</param>
+    public async Task AddOpeningBalanceAsync(LedgerAccount account, decimal amount, DateOnly dueDate, string description, ImportBatch import, CancellationToken cancellationToken)
+    {
+        _openingBalance ??= await feeTypes.Query().SingleAsync(t => t.Code == FeeTypeCodes.OpeningBalance, cancellationToken);
+        var due = new Due
+        {
+            LedgerAccount = account, FeeType = _openingBalance, Description = description, Status = DueStatus.Open, Amount = amount, DueDate = dueDate, ImportBatch = import
+        };
+        accounts.Update(account);
+        account.Dues.Add(due);
+        await WriteAsync(account, LedgerEntryType.Due, amount, e => e.Due = due, null, null, cancellationToken);
     }
 
     /// <summary>What one unit of a fee costs a student of this batch, to show it before it is charged.</summary>

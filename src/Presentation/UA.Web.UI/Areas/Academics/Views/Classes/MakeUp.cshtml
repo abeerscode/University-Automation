@@ -1,0 +1,65 @@
+@model MakeUpViewModel
+@{
+    var form = Model.Form!;
+    ViewData["Title"] = "Add a make-up class";
+    var back = Url.Action("Index", new { form.Offering.OfferingId });
+    var rooms = form.Rooms.Select(r => new SelectListItem($"{r.Name} ({DisplayText.Words(r.Type).ToLowerInvariant()}, {r.Capacity} places)", r.Id.ToString(CultureInfo.InvariantCulture)));
+    var cancelled = form.Cancelled.Select(c => new SelectListItem(c.Name, c.Id.ToString(CultureInfo.InvariantCulture)));
+    string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Add a make-up class").Under($"Classes of {form.Offering.Code}", back)' />
+<partial name="~/Areas/Academics/Views/Routines/_Clashes.cshtml" model="Model.Clashes" />
+<form asp-action="MakeUp" method="post" class="uas-box uas-form">
+    <p><strong>@form.Offering.Code</strong>, @form.Offering.Title, @form.Offering.Class. A class may be on a Friday or Saturday, but not on a holiday of the calendar.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="OfferingId" />
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Date" class="form-label"></label>
+            <input asp-for="Date" class="form-control" min="@Iso(form.From)" max="@Iso(form.To)" />
+            <span asp-validation-for="Date" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="RoomId" class="form-label"></label>
+            <select asp-for="RoomId" asp-items="rooms" class="form-select"><option value="">Choose a room</option></select>
+            <span asp-validation-for="RoomId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Start" class="form-label"></label>
+            <input asp-for="Start" type="time" asp-format="{0:HH:mm}" class="form-control" />
+            <span asp-validation-for="Start" class="text-danger"></span>
+            <div class="form-text">A period of this course has @form.Minutes minutes.</div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="End" class="form-label"></label>
+            <input asp-for="End" type="time" asp-format="{0:HH:mm}" class="form-control" />
+            <span asp-validation-for="End" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="MakesUpForId" class="form-label"></label>
+            <select asp-for="MakesUpForId" asp-items="cancelled" class="form-select"><option value="">No cancelled class</option></select>
+            <span asp-validation-for="MakesUpForId" class="text-danger"></span>
+        </div>
+    </div>
+    @if (Model.Clashes.Count > 0)
+    {
+        <div class="form-check mb-3">
+            <input asp-for="AcceptsClashes" class="form-check-input" />
+            <label asp-for="AcceptsClashes" class="form-check-label"></label>
+            @for (var i = 0; i < Model.Clashes.Count; i++)
+            {
+                <input type="hidden" name="Seen[@i]" value="@Model.Clashes[i]" />
+            }
+        </div>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

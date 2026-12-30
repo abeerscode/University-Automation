@@ -1,0 +1,51 @@
+@model WeekTableViewModel
+@inject UA.Framework.Time.IClock Clock
+@{
+    // The weekly classes of a section, a teacher or a room, in the order of the week.
+    var routine = Model.Actions;
+    var start = Model.Slots.Count == 0 ? Clock.Today : Model.Slots.Min(s => s.StartsOn);
+    var first = start > Clock.Today ? start : Clock.Today;
+}
+<table class="table uas-table-cards mb-2">
+    <thead>
+        <tr>
+            <th scope="col">Day</th>
+            <th scope="col">Time</th>
+            <th scope="col">Course</th>
+            @if (Model.ShowsClass)
+            {
+                <th scope="col">Class</th>
+            }
+            <th scope="col">Teacher</th>
+            <th scope="col">Room</th>
+            @if (routine is not null)
+            {
+                <th scope="col" class="text-end">Actions</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var slot in Model.Slots)
+        {
+            var validity = RoutineText.Validity(slot, first);
+            <tr>
+                <td class="fw-semibold">@slot.Day</td>
+                <td data-label="Time">@RoutineText.Times(slot)@if (validity.Length > 0) {<text><br /></text><span class="small uas-muted">@validity</span>}</td>
+                <td data-label="Course" class="text-break">@slot.CourseCode<br /><span class="small uas-muted">@slot.CourseTitle</span></td>
+                @if (Model.ShowsClass)
+                {
+                    <td data-label="Class">@slot.Class</td>
+                }
+                <td data-label="Teacher" class="text-break">@slot.Teacher</td>
+                <td data-label="Room">@slot.Room</td>
+                @if (routine is not null)
+                {
+                    <td class="uas-actions">
+                        <a class="btn btn-sm btn-outline-secondary" asp-controller="Routines" asp-action="Slot" asp-route-termId="@routine.TermId" asp-route-sectionId="@routine.SectionId" asp-route-slotId="@slot.Id">Change<span class="visually-hidden"> @slot.CourseCode on @slot.Day</span></a>
+                        <a class="btn btn-sm btn-outline-danger" asp-controller="Routines" asp-action="End" asp-route-id="@slot.Id" asp-route-termId="@routine.TermId" asp-route-sectionId="@routine.SectionId">Take out<span class="visually-hidden"> @slot.CourseCode on @slot.Day</span></a>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>

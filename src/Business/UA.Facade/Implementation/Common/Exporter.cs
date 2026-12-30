@@ -30,6 +30,12 @@ internal sealed class Exporter(
         CancellationToken cancellationToken)
     {
         await access.RequireForAsync(exportPermission, departmentId, cancellationToken);
+        CheckFile(format, rowCount);
+    }
+
+    /// <summary>The format and the number of rows alone, for a list whose right to export follows from an assignment.</summary>
+    public void CheckFile(ExportFormat format, int rowCount)
+    {
         if (!writer.Supports(format))
         {
             throw new BusinessRuleException("FR-SEC-12",

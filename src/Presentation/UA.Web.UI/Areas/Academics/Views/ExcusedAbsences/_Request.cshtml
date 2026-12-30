@@ -1,0 +1,23 @@
+@model ExcusedAbsenceDto
+<dl class="row mb-0">
+    <dt class="col-sm-4">Student</dt>
+    <dd class="col-sm-8">@Model.StudentName, @Model.StudentId, @Model.Section</dd>
+    <dt class="col-sm-4">Semester</dt>
+    <dd class="col-sm-8">@CalendarText.Semester(Model.CalendarYear, Model.SemesterNo)</dd>
+    <dt class="col-sm-4">Days</dt>
+    <dd class="col-sm-8">@DisplayText.Show(Model.From) to @DisplayText.Show(Model.To) (@Model.Days @(Model.Days == 1 ? "day" : "days"))</dd>
+    <dt class="col-sm-4">Certificate</dt>
+    <dd class="col-sm-8">Endorsed by @Model.EndorsedBy on @DisplayText.Show(Model.EndorsedOn). <a asp-action="Certificate" asp-route-id="@Model.Id">Open the certificate</a> (each opening is logged)</dd>
+    <dt class="col-sm-4">Requested</dt>
+    <dd class="col-sm-8">@Model.RequestedBy, @DisplayText.Show(Model.RequestedAt)</dd>
+    @if (Model.DecidedAt is not null)
+    {
+        <dt class="col-sm-4">Decided</dt>
+        <dd class="col-sm-8">@Model.DecidedBy, @DisplayText.Show(Model.DecidedAt)@(Model.ApprovalNo is null ? "" : $", approval {Model.ApprovalNo}")@(Model.DecisionReason is null ? "" : $": {Model.DecisionReason}")</dd>
+    }
+    @if (Model.RevocationReason is not null)
+    {
+        <dt class="col-sm-4">Taken back</dt>
+        <dd class="col-sm-8">@Model.RevocationReason</dd>
+    }
+</dl>

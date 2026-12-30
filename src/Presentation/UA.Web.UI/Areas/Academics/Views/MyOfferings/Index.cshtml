@@ -1,0 +1,67 @@
+@model MyOfferingsDto
+@{
+    ViewData["Title"] = "My offerings";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My offerings").Under("Academics", Url.Action("Index", "Home"))' />
+<div class="uas-box">
+    @if (Model.Term is not { } term)
+    {
+        <empty-list>No semester is published yet.</empty-list>
+    }
+    else
+    {
+        <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+            <div class="col-12 col-md-3">
+                <label for="TermId" class="form-label">Semester</label>
+                <select id="TermId" name="termId" class="form-select form-select-sm">
+                    @foreach (var choice in Model.Terms)
+                    {
+                        <option value="@choice.Id" selected="@(choice.Id == term.Id)">@CalendarText.Semester(choice.CalendarYear, choice.SemesterNo)</option>
+                    }
+                </select>
+            </div>
+            <partial name="_FilterButtons" />
+        </form>
+        @if (Model.Offerings.Count == 0)
+        {
+            <empty-list>No course is assigned to you in this semester. The Chairman assigns the teachers.</empty-list>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Course</th>
+                            <th scope="col">Class</th>
+                            <th scope="col">Type</th>
+                            <th scope="col" class="text-end">Credits</th>
+                            <th scope="col" class="text-end">Students</th>
+                            <th scope="col">Pages</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Offerings)
+                        {
+                            <tr>
+                                <td class="text-break">@row.Code<br /><span class="small uas-muted">@row.Title</span></td>
+                                <td>@row.Class</td>
+                                <td>@DisplayText.Words(row.Type)</td>
+                                <td class="text-end">@row.Credits.ToString("0.0", CultureInfo.InvariantCulture)</td>
+                                <td class="text-end">@DisplayText.Count(row.Students)</td>
+                                <td>
+                                    <a asp-controller="ClassLists" asp-action="Details" asp-route-id="@row.OfferingId">Class list<span class="visually-hidden"> of @row.Code, @row.Class</span></a>
+                                    @if (row.HasClasses)
+                                    {
+                                        <br /><a asp-controller="Classes" asp-action="Index" asp-route-offeringId="@row.OfferingId">Attendance<span class="visually-hidden"> of @row.Code, @row.Class</span></a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</div>

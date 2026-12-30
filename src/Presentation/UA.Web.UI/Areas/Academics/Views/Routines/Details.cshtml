@@ -1,0 +1,77 @@
+@model SectionRoutineDetailsDto
+@{
+    var title = $"Routine of {Model.SectionName}";
+    ViewData["Title"] = title;
+    var top = new PageTopViewModel(title)
+    {
+        ButtonText = Model is { MayManage: true, PublishedAt: null, Slots.Count: > 0 } ? "Publish" : null,
+        ButtonUrl = Model is { MayManage: true, PublishedAt: null, Slots.Count: > 0 } ? Url.Action("Publish", new { Model.TermId, Model.SectionId }) : null
+    }.Under("Prepare routines", Url.Action("Index", new { Model.TermId }));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">
+    @CalendarText.Semester(Model.CalendarYear, Model.TermSemesterNo)@(Model.YearNo is null ? "" : $", Year {Model.YearNo}, Semester {Model.SemesterNo}").
+    @(Model.TeachingFrom is null ? "" : $"Classes from {DisplayText.Show(Model.TeachingFrom)} to {DisplayText.Show(Model.TeachingTo)}.")
+    @(Model.PublishedAt is null ? "This is a draft: only the department sees it." : $"Published on {DisplayText.Show(Model.PublishedAt)}. A change is shown and told at once.")
+</p>
+@if (Model.CannotChange is not null)
+{
+    <div class="uas-message">@Model.CannotChange</div>
+}
+<partial name="_Clashes" model="Model.Clashes" />
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">The week</h2>
+    @if (Model.Slots.Count == 0)
+    {
+        <empty-list>The routine has no class yet. Add them below, course by course.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive"><partial name="_Week" model="new WeekTableViewModel(Model.Slots, false, Model.MayManage ? Model : null)" /></div>
+    }
+</div>
+<div class="uas-box">
+    <h2 class="uas-box-title">Courses</h2>
+    @if (Model.Courses.Count == 0)
+    {
+        <empty-list>The section takes no theory or sessional course in this semester. Generate the offerings first.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Course</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Teacher</th>
+                        <th scope="col" class="text-end">Weekly classes</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var course in Model.Courses)
+                    {
+                        <tr>
+                            <td class="text-break fw-semibold">@course.Code<br /><span class="small uas-muted">@course.Title</span></td>
+                            <td>@course.Type</td>
+                            <td class="text-break">@(course.Teachers.Count == 0 ? "Nobody yet" : string.Join(", ", course.Teachers))</td>
+                            <td class="text-end">@DisplayText.Count(course.Planned)</td>
+                            <td class="uas-actions">
+                                @if (Model.MayManage && course.Teachers.Count > 0)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Slot" asp-route-termId="@Model.TermId" asp-route-sectionId="@Model.SectionId" asp-route-offeringId="@course.OfferingId">Add a class<span class="visually-hidden"> of @course.Code</span></a>
+                                }
+                                else if (Model.MayManage)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-area="Faculty" asp-controller="OfferingTeachers" asp-action="Details" asp-route-id="@course.OfferingId">Assign a teacher<span class="visually-hidden"> to @course.Code</span></a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,29 @@
+@model ExcusedAbsenceDto
+@{
+    ViewData["Title"] = "Excused absence";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Excused absence").Under("Excused absences", Url.Action("Index"))' />
+<div class="uas-box">
+    <p><status-label state="@StatusLabels.For(Model.State)">@Model.State</status-label></p>
+    <partial name="_Request" model="Model" />
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        @if (Model.MayDecide)
+        {
+            <a class="btn btn-primary" asp-action="Approve" asp-route-id="@Model.Id">Approve</a>
+            <a class="btn btn-outline-danger" asp-action="Refuse" asp-route-id="@Model.Id">Refuse</a>
+        }
+        @if (Model.MayRevoke)
+        {
+            <a class="btn btn-outline-danger" asp-action="Revoke" asp-route-id="@Model.Id">Take the approval back</a>
+        }
+        @if (Model.MayReplace)
+        {
+            <a class="btn btn-primary" asp-action="Create" asp-route-id="" asp-route-corrects="@Model.Id">Enter the right request</a>
+        }
+        @if (Model.MayWithdraw)
+        {
+            <a class="btn btn-outline-danger" asp-action="Withdraw" asp-route-id="@Model.Id">Withdraw</a>
+        }
+    </div>
+</div>

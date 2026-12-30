@@ -19,5 +19,9 @@ internal static class NoRegistrations
             Empty<Entities.Academics.Section>(), Empty<Entities.Finance.Waiver>(), ledger, notifications, clock);
     }
 
+    /// <summary>A routine book of a university without classes.</summary>
+    public static RoutineBook Routine(FixedClock clock) => new(Empty<Entities.Academics.ClassRoutine>(), Empty<Entities.Academics.RoutineSlot>(), Empty<Entities.Academics.ClassSession>(), Empty<Entities.Academics.CalendarEvent>(),
+        new List<Entities.Students.Student>().AsRepository(), Empty<Entities.Faculty.Faculty>(), Substitute.For<INotificationQueue>(), clock);
+
     private static IRepository<T> Empty<T>() where T : EntityBase => new List<T>().AsRepository();
 }

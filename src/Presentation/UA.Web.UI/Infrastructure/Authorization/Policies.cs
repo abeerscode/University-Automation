@@ -24,10 +24,27 @@ public static class Policies
     /// <summary>The pages of a student about the student alone: own fees, own courses. The Facade finds the person, so no permission is needed.</summary>
     public const string OwnStudentPages = "Own.Student";
 
+    /// <summary>The classes of an offering, for its teachers and for the readers of the department. The Facade checks which offering.</summary>
+    public const string Classes = "Page.Classes";
+
+    /// <summary>The class list of a course, for its teachers and the readers of the department.</summary>
+    public const string ClassLists = "Page.ClassLists";
+
+    /// <summary>The excused absences, for who asks and who decides.</summary>
+    public const string ExcusedAbsences = "Page.ExcusedAbsences";
+
     /// <summary>The role that opens the pages about the person alone.</summary>
     internal static IReadOnlyDictionary<string, string> OwnerByPolicy { get; } = new Dictionary<string, string>
     {
         [OwnStudentPages] = Roles.Student
+    };
+
+    /// <summary>Pages that any one of several permissions opens.</summary>
+    internal static IReadOnlyDictionary<string, string[]> PermissionsByPolicy { get; } = new Dictionary<string, string[]>
+    {
+        [ClassLists] = [Permissions.OwnOfferingView, Permissions.RegistrationView],
+        [Classes] = [Permissions.AttendanceRecord, Permissions.AttendanceView],
+        [ExcusedAbsences] = [Permissions.ExcusedAbsenceRequest, Permissions.ExcusedAbsenceApprove]
     };
 
     internal static IReadOnlyDictionary<string, string[]> RolesByPolicy { get; } = new Dictionary<string, string[]>
@@ -61,9 +78,13 @@ public static class Policies
         foreach (var permission in Permissions.All)
             builder.AddPolicy(permission, p => p.AddRequirements(new PermissionRequirement(permission)));
 
+        foreach (var (policy, permissions) in PermissionsByPolicy)
+            builder.AddPolicy(policy, p => p.AddRequirements(new PermissionRequirement(permissions)));
+
         foreach (var link in AreaNavigation.Links.Where(link => link.Pages.Count > 0))
             builder.AddPolicy(link.Policy, p => p.AddRequirements(
-                new PermissionRequirement([.. link.Pages.Select(page => page.Permission).Where(permission => !OwnerByPolicy.ContainsKey(permission)).Distinct()])
+                new PermissionRequirement([.. link.Pages.Select(page => page.Permission).Where(permission => !OwnerByPolicy.ContainsKey(permission))
+                    .SelectMany(permission => PermissionsByPolicy.GetValueOrDefault(permission) ?? [permission]).Distinct()])
                 {
                     OwnerRoles = [.. link.Pages.Select(page => OwnerByPolicy.GetValueOrDefault(page.Permission)).OfType<string>().Distinct()]
                 }));

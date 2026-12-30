@@ -1,0 +1,21 @@
+@model DecideExcuseViewModel
+@{
+    ViewData["Title"] = "Take an approval back";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Take an approval back").Under("Excused absences", Url.Action("Index"))' />
+<form asp-action="Revoke" asp-route-id="" method="post" class="uas-box">
+    <partial name="_Request" model="Model.Request" />
+    <hr />
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="The approval was wrong: the classes missed on these days count as absent again. The right days are entered as a new request." button="Take the approval back" cancel-url="@Url.Action("Details", new { Model.Id })">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label uas-required"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>

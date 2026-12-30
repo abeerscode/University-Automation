@@ -1,0 +1,79 @@
+@model RoutineSlotViewModel
+@{
+    var form = Model.Form!;
+    var title = Model.SlotId is null ? "Add a class" : "Change a class";
+    ViewData["Title"] = title;
+    var back = Url.Action("Details", new { Model.TermId, Model.SectionId });
+    var teachers = form.Teachers.Select(t => new SelectListItem(t.Name, t.Id.ToString(CultureInfo.InvariantCulture)));
+    var rooms = form.Rooms.Select(r => new SelectListItem($"{r.Name} ({DisplayText.Words(r.Type).ToLowerInvariant()}, {r.Capacity} places)", r.Id.ToString(CultureInfo.InvariantCulture)));
+    var periods = form.Periods.Select(p => new SelectListItem(p.Name, p.Id.ToString(CultureInfo.InvariantCulture))).ToList();
+    var days = RoutineText.Days.Select(d => new SelectListItem(d.ToString(), d.ToString()));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel(title).Under("Prepare routines", Url.Action("Index", new { Model.TermId })).Under(form.Routine.SectionName, back)' />
+<partial name="_Clashes" model="Model.Clashes" />
+<form asp-action="Slot" method="post" class="uas-box uas-form">
+    <p><strong>@form.Course.Code</strong>, @form.Course.Title (@form.Course.Type.ToLowerInvariant()), @form.Routine.SectionName</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="TermId" />
+    <input type="hidden" asp-for="SectionId" />
+    <input type="hidden" asp-for="OfferingId" />
+    <input type="hidden" asp-for="SlotId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Day" class="form-label"></label>
+            <select asp-for="Day" asp-items="days" class="form-select"><option value="">Choose a day</option></select>
+            <span asp-validation-for="Day" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="RoomId" class="form-label"></label>
+            <select asp-for="RoomId" asp-items="rooms" class="form-select"><option value="">Choose a room</option></select>
+            <span asp-validation-for="RoomId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="FirstPeriodId" class="form-label"></label>
+            <select asp-for="FirstPeriodId" asp-items="periods" class="form-select"><option value="">Choose a period</option></select>
+            <span asp-validation-for="FirstPeriodId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="LastPeriodId" class="form-label"></label>
+            <select asp-for="LastPeriodId" asp-items="periods" class="form-select"><option value="">One period only</option></select>
+            <div class="form-text">For a class of several periods in a row.</div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="FacultyId" class="form-label"></label>
+            <select asp-for="FacultyId" asp-items="teachers" class="form-select"><option value="">Choose a teacher</option></select>
+            <span asp-validation-for="FacultyId" class="text-danger"></span>
+        </div>
+        @if (form.IsPublished)
+        {
+            <div class="col-md-6 mb-3">
+                <label asp-for="From" class="form-label"></label>
+                <input asp-for="From" class="form-control" min="@form.EarliestStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                <span asp-validation-for="From" class="text-danger"></span>
+                <div class="form-text">The routine is published. The students and teachers are told at once.</div>
+            </div>
+        }
+    </div>
+    @if (Model.Clashes.Count > 0)
+    {
+        <div class="form-check mb-3">
+            <input asp-for="AcceptsClashes" class="form-check-input" />
+            <label asp-for="AcceptsClashes" class="form-check-label"></label>
+            @for (var i = 0; i < Model.Clashes.Count; i++)
+            {
+                <input type="hidden" name="Seen[@i]" value="@Model.Clashes[i]" />
+            }
+        </div>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

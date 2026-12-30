@@ -1,0 +1,58 @@
+@model AttendanceViewModel
+@{
+    ViewData["Title"] = "Attendance and standing";
+    var found = Model.Result!;
+    var terms = found.Terms.Select(t => new SelectListItem(CalendarText.Semester(t.CalendarYear, t.SemesterNo), t.Id.ToString(CultureInfo.InvariantCulture)));
+    var sections = found.Sections.Select(s => new SelectListItem(s.Name, s.Id.ToString(CultureInfo.InvariantCulture)));
+    var standings = ClassText.Standings.Select(s => new SelectListItem(ClassText.Standing(s), s));
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Attendance and standing").Under("Academics", Url.Action("Index", "Home"))' />
+@if (found.Term is null)
+{
+    <div class="uas-box"><empty-list>No semester is published yet. The Registrar publishes it under Academic calendar.</empty-list></div>
+    return;
+}
+<p class="uas-muted">
+    @(found.IsLocked ? $"The attendance was locked after {DisplayText.Show(found.LockOn)}, and the standing is final." : found.LockOn is null ? "" : $"The attendance is locked after {DisplayText.Show(found.LockOn)}. Until then the standing can change.")
+</p>
+<div class="uas-box mb-3">
+    <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+        <div class="col-12 col-md-3">
+            <label asp-for="TermId" class="form-label"></label>
+            <select asp-for="TermId" asp-items="terms" class="form-select form-select-sm"></select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="SectionId" class="form-label"></label>
+            <select asp-for="SectionId" asp-items="sections" class="form-select form-select-sm"><option value="">All sections</option></select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="Standing" class="form-label"></label>
+            <select asp-for="Standing" asp-items="standings" class="form-select form-select-sm"><option value="">All</option></select>
+        </div>
+        <partial name="_FilterButtons" />
+    </form>
+    @if (found.CanExport)
+    {
+        <partial name="_ExportButtons" model='new ExportButtonsViewModel("Export", new Dictionary<string, string?>
+        {
+            ["termId"] = Model.TermId?.ToString(CultureInfo.InvariantCulture), ["sectionId"] = Model.SectionId?.ToString(CultureInfo.InvariantCulture), ["standing"] = Model.Standing
+        })' />
+    }
+    @if (found.Students.Items.Count == 0)
+    {
+        <empty-list>No registered student matches. Change the filters.</empty-list>
+    }
+    else
+    {
+        <partial name="_StudentsAttendance" model="new StudentsAttendanceViewModel(found, true)" />
+    }
+</div>
+@if (found.WithoutClass.Count > 0)
+{
+    <div class="uas-box">
+        <h2 class="uas-box-title">Courses in which no class was held (@DisplayText.Count(found.WithoutClass.Count))</h2>
+        <p>These courses are left out of the average@(found.IsLocked ? "." : ". When the attendance locks, their attendance marks stay empty.")</p>
+        <p class="mb-0 text-break">@string.Join("; ", found.WithoutClass)</p>
+    </div>
+}

@@ -1,0 +1,54 @@
+@model StudentsAttendanceViewModel
+@{
+    // One row per student. Only the students of one section have the same courses, so only then each course has a column.
+    var page = Model.Page;
+    var courses = page.Section is null ? [] : page.Students.Items.SelectMany(s => s.Courses).DistinctBy(c => c.Code).OrderBy(c => c.Code, StringComparer.Ordinal).ToList();
+}
+<div class="table-responsive">
+    <table class="table mb-2">
+        <thead>
+            <tr>
+                <th scope="col">Student</th>
+                @if (page.Section is null)
+                {
+                    <th scope="col">Section</th>
+                }
+                @foreach (var course in courses)
+                {
+                    <th scope="col" class="text-end">
+                        @if (Model.LinksClasses)
+                        {
+                            <a asp-controller="Classes" asp-action="Index" asp-route-offeringId="@course.OfferingId" title="@course.Title">@course.Code</a>
+                        }
+                        else
+                        {
+                            <span title="@course.Title">@course.Code</span>
+                        }
+                    </th>
+                }
+                <th scope="col" class="text-end">Average</th>
+                <th scope="col">Standing</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in page.Students.Items)
+            {
+                <tr>
+                    <td class="text-break fw-semibold">@student.Name<br /><span class="small uas-muted fw-normal">@student.StudentId</span></td>
+                    @if (page.Section is null)
+                    {
+                        <td>@student.Section</td>
+                    }
+                    @foreach (var course in courses)
+                    {
+                        var own = student.Courses.FirstOrDefault(c => c.Code == course.Code);
+                        <td class="text-end">@ClassText.Percent(own?.Percent)@if (own is not null) {<text><br /></text><span class="small uas-muted">@own.Attended of @own.Counted</span>}</td>
+                    }
+                    <td class="text-end">@ClassText.Percent(student.Average)</td>
+                    <td><status-label state="@StatusLabels.For(student.Standing)">@ClassText.Standing(student.Standing)</status-label></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Pager" model="PagerViewModel.For(page.Students)" />

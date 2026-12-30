@@ -102,10 +102,13 @@ internal sealed partial class DemoDataFiller : IAsyncDisposable
         await AddTeachersAsync();
         await AddMentorsAsync();
         await AddMarkSchemesAsync();
+        await AddRoutinesAsync();
         await AddFeesAsync();
         await AddPaymentsAsync();
         await AddRegistrationsAsync();
+        await AddAttendanceAsync();
         await AddSettlementAsync();
+        await AddOpeningBalancesAsync();
         await AddNoticesAsync();
         await SendMessagesAsync();
     }
@@ -581,14 +584,21 @@ internal sealed partial class DemoDataFiller : IAsyncDisposable
             file.AppendLine(LineOf(headings.Select(h => values.GetValueOrDefault(h, ""))));
         }
 
+        await ImportFileAsync(administrator, "Student", file.ToString());
+
+        static string LineOf(IEnumerable<string> cells) => string.Join(',', cells.Select(c => $"\"{c.Replace("\"", "\"\"", StringComparison.Ordinal)}\""));
+    }
+
+    private static string ForFile(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    /// <summary>Uploads the file and runs the import (SR-18).</summary>
+    private async Task ImportFileAsync(Actor administrator, string type, string content)
+    {
         var id = await GetAsync<IImportService, int>(administrator, s => s.UploadAsync(
-            new ImportFileRequest("Student", new FileUpload("students.csv", Encoding.UTF8.GetBytes(file.ToString()))), _cancellation));
+            new ImportFileRequest(type, new FileUpload($"{type.ToLowerInvariant()}.csv", Encoding.UTF8.GetBytes(content))), _cancellation));
         var import = await GetAsync<IImportService, ImportDetailsDto>(administrator, s => s.GetAsync(id, 1, _cancellation));
         if (!import.MayImport || !await GetAsync<IImportService, bool>(administrator, s => s.RunAsync(id, import.RowVersion, _cancellation)))
-            throw new InvalidOperationException("The demo students cannot be imported: " + string.Join(" ", import.Errors.Items.Select(e => $"Row {e.RowNo}: {e.Message}")));
-
-        static string ForFile(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        static string LineOf(IEnumerable<string> cells) => string.Join(',', cells.Select(c => $"\"{c.Replace("\"", "\"\"", StringComparison.Ordinal)}\""));
+            throw new InvalidOperationException($"The sample file {type} cannot be imported: " + string.Join(" ", import.Errors.Items.Select(e => $"Row {e.RowNo}: {e.Message}")));
     }
 
     /// <summary>What the old lists did not hold. Filling a gap of an imported student needs no approval, a correction does (FR-STU-16).</summary>
@@ -748,20 +758,20 @@ internal sealed partial class DemoDataFiller : IAsyncDisposable
 
     // ---- Shared parts ----
 
-    /// <summary>Records a paper decision of today under the next free number, and returns the number (BR-41).</summary>
+    /// <summary>Records a paper decision of the day of the clock under the next free number, and returns the number (BR-41).</summary>
     /// <param name="departments">Those the decision names; null for a decision that counts for the whole university.</param>
     /// <param name="ownDepartment">The department of a departmental body.</param>
     private async Task<string> RecordDecisionAsync(
         Actor recorder, string body, string type, string subject, IReadOnlyList<int>? departments = null, string? ownDepartment = null,
         IReadOnlyList<(string UserName, string Role, string? Department)>? lines = null)
     {
-        var prefix = string.Create(CultureInfo.InvariantCulture, $"{ownDepartment ?? body}-{type}-{_today.Year}-");
+        var prefix = string.Create(CultureInfo.InvariantCulture, $"{ownDepartment ?? body}-{type}-{_clock.Today.Year}-");
         var used = (await AllAsync<IApprovalRecordService, ApprovalListItemDto>(recorder, (s, page) => s.SearchAsync(
             new ApprovalSearchRequest(prefix, type, page), _cancellation))).Select(r => r.ReferenceNo).ToHashSet();
         var referenceNo = Enumerable.Range(1, 9999).Select(number => prefix + number.ToString("0000", CultureInfo.InvariantCulture))
             .First(number => !used.Contains(number));
         await GetAsync<IApprovalRecordService, int>(recorder, s => s.RecordAsync(new ApprovalRequest(
-            referenceNo, type, body, ownDepartment is null ? null : _departments[ownDepartment], null, _today, subject, null,
+            referenceNo, type, body, ownDepartment is null ? null : _departments[ownDepartment], null, _clock.Today, subject, null,
             ownDepartment is not null ? null : departments is null ? "University" : "SelectedDepartments", departments,
             lines is null ? null : [.. lines.Select(l => new ApprovalLineRequest(l.UserName, l.Role, l.Department is null ? null : _departments[l.Department]))]),
             _cancellation));

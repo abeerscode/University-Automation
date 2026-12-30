@@ -1,0 +1,45 @@
+@model MyRoutineDto?
+@{
+    ViewData["Title"] = "My routine";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("My routine").Under("Academics", Url.Action("Index", "Home"))' />
+<div class="uas-box">
+    @if (Model is null)
+    {
+        <empty-list>Your account has no student record yet. Ask the Registrar's office.</empty-list>
+    }
+    else if (Model.Term is not { } term)
+    {
+        <empty-list>The routine of your section is not published yet. You get a message when it is.</empty-list>
+    }
+    else
+    {
+        <h2 class="uas-box-title">@CalendarText.Semester(term.CalendarYear, term.SemesterNo)</h2>
+        @if (Model.Slots.Count == 0)
+        {
+            <empty-list>There is no weekly class any more in this semester.</empty-list>
+        }
+        else
+        {
+            <partial name="_Week" model="new WeekTableViewModel(Model.Slots, false)" />
+        }
+        @if (Model.Changes.Count > 0)
+        {
+            <h2 class="uas-box-title">Changes of the coming days</h2>
+            <ul class="uas-todo">
+                @foreach (var change in Model.Changes)
+                {
+                    <li>
+                        <span class="text-break">@change.Date.DayOfWeek, @DisplayText.Show(change.Date), @DisplayText.Show(change.Start) to @DisplayText.Show(change.End): @change.CourseCode@(change.IsCancelled ? $". {change.Reason}" : $", {change.Room}, {change.Teacher}")</span>
+                        <status-label state="@(change.IsCancelled ? LabelState.Bad : LabelState.Wait)">@(change.IsCancelled ? "Cancelled" : "Make-up class")</status-label>
+                    </li>
+                }
+            </ul>
+        }
+        @if (Model.Terms.Count > 1)
+        {
+            <p class="mb-0">Other semesters: @foreach (var other in Model.Terms.Where(t => t.Id != term.Id)) {<a class="me-2" asp-action="Index" asp-route-termId="@other.Id">@CalendarText.Semester(other.CalendarYear, other.SemesterNo)</a>}</p>
+        }
+    }
+</div>

@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddHostedService<YearlyBatchJob>();
         services.AddHostedService<RegistrationOpeningJob>();
         services.AddHostedService<DueReminderJob>();
+        services.AddHostedService<AttendanceLockJob>();
         services.AddBackupFiles();
         services.AddHostedService<BackupJob>();
         return services;

@@ -1,0 +1,36 @@
+@model PublishRoutineViewModel
+@{
+    var routine = Model.Routine!;
+    ViewData["Title"] = "Publish the routine";
+    var back = Url.Action("Details", new { Model.TermId, Model.SectionId });
+    var open = routine.Courses.Where(c => c.Planned == 0).Select(c => c.Code).ToList();
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Publish the routine").Under("Prepare routines", Url.Action("Index", new { Model.TermId })).Under(routine.SectionName, back)' />
+<partial name="_Clashes" model="routine.Clashes" />
+<form asp-action="Publish" method="post" class="uas-box uas-form">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <p>The students of @routine.SectionName and the teachers see the @(routine.Slots.Count == 1 ? "weekly class" : $"{routine.Slots.Count} weekly classes"), and each gets a message. Later changes hold from a day that you choose.</p>
+    @if (open.Count > 0)
+    {
+        <p>Warning: @string.Join(", ", open) @(open.Count == 1 ? "has" : "have") no class yet. You can add classes after the publication.</p>
+    }
+    <input type="hidden" asp-for="TermId" />
+    <input type="hidden" asp-for="SectionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    @if (routine.Clashes.Count > 0)
+    {
+        <div class="form-check mb-3">
+            <input asp-for="AcceptsClashes" class="form-check-input" />
+            <label asp-for="AcceptsClashes" class="form-check-label"></label>
+            @for (var i = 0; i < routine.Clashes.Count; i++)
+            {
+                <input type="hidden" name="Seen[@i]" value="@routine.Clashes[i]" />
+            }
+        </div>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Publish</button>
+        <a class="btn btn-link" href="@back">Cancel</a>
+    </div>
+</form>

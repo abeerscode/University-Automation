@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = "Dashboard";
     // An empty list is not shown next to the task of the System Administrator (UI-23).
-    var isEmpty = Model.ToDo is { Notices: null or { Count: 0 }, RecordsWithGaps: null or 0, WithoutTeacher: null or { Count: 0 } };
+    var isEmpty = Model.ToDo is { Notices: null or { Count: 0 }, RecordsWithGaps: null or 0, WithoutTeacher: null or { Count: 0 }, ExcusesToDecide: null or 0 };
     var toDo = isEmpty && Model.Administrator?.Backup is { IsSetUp: false } ? null : Model.ToDo;
 }
 
@@ -18,6 +18,35 @@
 @if (Model.Student is { } student)
 {
     <partial name="_StudentBoxes" model="student" />
+}
+@if (Model.Classes is { } classes)
+{
+    <partial name="_Classes" model="classes" />
+}
+@if (Model.ToRecord is { Count: > 0 } toRecord)
+{
+    <div class="uas-box mb-3">
+        <h2 class="uas-box-title">Attendance not yet recorded</h2>
+        <ul class="uas-todo">
+            @foreach (var item in toRecord.Take(DashboardDefaults.LatestCount))
+            {
+                <li>
+                    <a asp-area="Academics" asp-controller="Classes" asp-action="Details" asp-all-route-data="@ClassText.Route(item.Key)">@item.CourseCode, @item.Class, @DisplayText.Show(item.Date), @DisplayText.Show(item.Start)</a>
+                    <status-label state="Wait">Waiting</status-label>
+                </li>
+            }
+        </ul>
+        @if (toRecord.Count > DashboardDefaults.LatestCount)
+        {
+            <a asp-area="Academics" asp-controller="MyClasses" asp-action="Index" class="small">All @DisplayText.Count(toRecord.Count) classes</a>
+        }
+    </div>
+}
+@if (Model.LowAttendance is { } low)
+{
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-xl-3"><number-box label="Low attendance in my section" value="@DisplayText.Count(low)" href="@Url.Action("Index", "MySection", new { area = "Academics" })" /></div>
+    </div>
 }
 @if (Model.Finance is { } finance)
 {
@@ -43,6 +72,13 @@
 @if (Model.Department is { } department)
 {
     <partial name="_StudentCounts" model='new StudentCountsViewModel("Students of the department", department, IsByBatch: true, Model.University is null ? toDo : null)' />
+}
+@if (Model.Standings is { } standings)
+{
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-xl-3"><number-box label="Non-collegiate students" value="@DisplayText.Count(standings.NonCollegiate)" href="@Url.Action("Index", "Attendance", new { area = "Academics", standings.TermId, standing = "NonCollegiate" })" /></div>
+        <div class="col-6 col-xl-3"><number-box label="Dis-collegiate students" value="@DisplayText.Count(standings.DisCollegiate)" href="@Url.Action("Index", "Attendance", new { area = "Academics", standings.TermId, standing = "DisCollegiate" })" /></div>
+    </div>
 }
 @if (Model is { University: null, Department: null } && toDo is not null)
 {

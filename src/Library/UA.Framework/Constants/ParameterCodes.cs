@@ -13,6 +13,7 @@ public static class ParameterCodes
     public const string RegistrationDays = "ACA.RegistrationDays";
     public const string LateRegistrationDays = "ACA.LateRegistrationDays";
     public const string LastRegistrationDay = "ACA.LastRegistrationDay";
+    public const string ExcusedAbsenceWeeks = "ACA.ExcusedAbsenceWeeks";
     public const string CollegiateThreshold = "ACA.CollegiateThreshold";
     public const string DisCollegiateThreshold = "ACA.DisCollegiateThreshold";
     public const string ClassTestsHeld = "EXM.ClassTestsHeld";

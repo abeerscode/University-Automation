@@ -9,6 +9,9 @@ public static class ReportCodes
     public const string AuditLog = "SEC.AuditLog";
     public const string Students = "STU.Students";
     public const string Registrations = "ACA.Registrations";
+    public const string ClassList = "ACA.ClassList";
+    public const string Routine = "ACA.Routine";
+    public const string Attendance = "ACA.Attendance";
     public const string Dues = "FIN.Dues";
     public const string Collection = "FIN.Collection";
     public const string GatewayReconciliation = "FIN.GatewayReconciliation";

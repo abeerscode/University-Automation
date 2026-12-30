@@ -20,14 +20,15 @@ using UA.Framework.Time;
 namespace UA.Facade.Implementation.Common;
 
 /// <summary>
-/// UI-26, UI-27, UI-30, UI-31, UI-33, UI-34, FR-SEC-11. Each box reads only what the user may open on its own page (SR-04): the part of a role needs that role, and each
+/// UI-26, UI-27, UI-29, UI-30, UI-31, UI-33, UI-34, FR-SEC-11. Each box reads only what the user may open on its own page (SR-04): the part of a role needs that role, and each
 /// box also that this role allows the page it comes from, as widely as the page asks.
 /// </summary>
 internal sealed class DashboardService(
     ICurrentUser currentUser, IAccessService access, IRepository<UserAccount> accounts, IRepository<NotificationDelivery> deliveries,
     IRepository<Student> students, IReferenceDataService reference, IBackupService backups, IAuditLogService auditLog, INoticeService notices,
     INoticeBoardService noticeBoard, IOfferingTeacherService offeringTeachers, IFinanceReportService financeReports, IMyFeesService myFees,
-    IMyRegistrationService myRegistration, IRegistrationService registrations, IClock clock) : IDashboardService
+    IMyRegistrationService myRegistration, IRegistrationService registrations, IMyRoutineService myRoutine, IClassService classes, IAttendanceService attendance, IExcusedAbsenceService excuses,
+    IClock clock) : IDashboardService
 {
     public async Task<DashboardDto> GetAsync(CancellationToken cancellationToken = default)
     {
@@ -36,7 +37,10 @@ internal sealed class DashboardService(
         return new DashboardDto(administrator, await CountPerDepartmentAsync(cancellationToken), await CountPerBatchAsync(cancellationToken),
             await FindToDoAsync(cancellationToken), [.. published.Items.Take(DashboardDefaults.LatestCount)],
             currentUser.IsInRole(Roles.Student) ? await FindStudentAsync(cancellationToken) : null, await financeReports.FindSummaryAsync(cancellationToken),
-            await CountRegistrationsAsync(cancellationToken));
+            await CountRegistrationsAsync(cancellationToken),
+            currentUser.IsInRole(Roles.Student) || currentUser.IsInRole(Roles.Teacher) ? await myRoutine.FindDayAsync(cancellationToken) : null,
+            currentUser.IsInRole(Roles.Teacher) ? await classes.FindToRecordAsync(cancellationToken) : null, currentUser.IsInRole(Roles.Mentor) ? await attendance.CountLowAsync(cancellationToken) : null,
+            await attendance.CountInDepartmentAsync(cancellationToken));
     }
 
     /// <summary>UI-27. The student's own ledger and registration only.</summary>
@@ -45,17 +49,20 @@ internal sealed class DashboardService(
         if (await myFees.GetAsync(cancellationToken) is not { } ledger)
             return null;
         var registration = await myRegistration.GetAsync(cancellationToken);
+        var mine = await attendance.GetMineAsync(null, cancellationToken);
         var maySubmit = registration is { State: "Provisional", CannotSubmit: null, Window: not null };
         return new StudentBoxesDto(ledger.OpenDues.Sum(d => d.ToPay), ledger.Overdue, ledger.OpenDues.Count == 0 ? null : ledger.OpenDues.Min(d => d.DueDate), registration?.State,
-            maySubmit ? registration!.Window!.Phase == "Late" ? registration.Window.LateTo : registration.Window.OpenTo : null);
+            maySubmit ? registration!.Window!.Phase == "Late" ? registration.Window.LateTo : registration.Window.OpenTo : null,
+            mine is { Term.IsPresent: true } ? mine.Attendance?.Average : null, mine is { Term.IsPresent: true, Attendance.Average: not null } ? mine.Attendance.Standing : null);
     }
 
     private async Task<RegistrationCountsDto?> CountRegistrationsAsync(CancellationToken cancellationToken)
     {
-        if (!currentUser.IsInRole(Roles.Registrar) || !await ReachesUniversityAsync(Permissions.RegistrationView, Roles.Registrar, cancellationToken))
+        if (!currentUser.IsInRole(Roles.Registrar) || !await ReachesUniversityAsync(Permissions.DashboardView, Roles.Registrar, cancellationToken)
+            || !await ReachesUniversityAsync(Permissions.RegistrationView, Roles.Registrar, cancellationToken))
             return null;
         var found = await registrations.SearchAsync(new RegistrationSearchRequest(null), cancellationToken);
-        return found.Term is { } term && found.Counts.Count > 0 ? new RegistrationCountsDto(term, found.Counts) : null;
+        return found.Term is { IsPresent: true } term && found.Counts.Count > 0 ? new RegistrationCountsDto(term, found.Counts) : null;
     }
 
     /// <summary>UI-31. The admissions come with FR-ADM-16.</summary>
@@ -71,7 +78,7 @@ internal sealed class DashboardService(
         return ToTable(counts, departments.Select(d => (d.Id, d.Code, (int?)null)));
     }
 
-    /// <summary>UI-30. Attendance comes with FR-ACA-14 and results with FR-EXM-17.</summary>
+    /// <summary>UI-30. Results come with FR-EXM-17.</summary>
     private async Task<StudentCountsDto?> CountPerBatchAsync(CancellationToken cancellationToken)
     {
         var own = new HashSet<int>();
@@ -114,7 +121,8 @@ internal sealed class DashboardService(
             && await ReachesUniversityAsync(Permissions.StudentView, Roles.Registrar, cancellationToken))
             gaps = await students.Query().CountAsync(StudentRecordGaps.Any, cancellationToken);
         var open = await offeringTeachers.FindWithoutTeacherAsync(cancellationToken);
-        return waiting is null && gaps is null && open is null ? null : new DashboardToDoDto(waiting, gaps, open);
+        var absences = currentUser.IsInRole(Roles.DepartmentChairman) ? await excuses.CountWaitingAsync(cancellationToken) : null;
+        return waiting is null && gaps is null && open is null && absences is null ? null : new DashboardToDoDto(waiting, gaps, open, absences);
     }
 
     private async Task<AdministratorDashboardDto> GetAdministratorAsync(CancellationToken cancellationToken)

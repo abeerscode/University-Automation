@@ -1,0 +1,6 @@
+@model ClassFormViewModel
+<input type="hidden" asp-for="OfferingId" />
+<input type="hidden" asp-for="SessionId" />
+<input type="hidden" asp-for="SlotId" />
+<input type="hidden" name="Date" value="@Model.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+<input type="hidden" asp-for="RowVersion" />

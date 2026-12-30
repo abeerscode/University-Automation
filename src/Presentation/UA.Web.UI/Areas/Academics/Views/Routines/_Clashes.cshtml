@@ -1,0 +1,13 @@
+@model IReadOnlyList<string>
+@if (Model.Count > 0)
+{
+    <div class="uas-message uas-message-error" role="alert">
+        <p class="fw-semibold mb-1">Warning: @(Model.Count == 1 ? "there is a clash." : "there are clashes.")</p>
+        <ul class="mb-0">
+            @foreach (var clash in Model)
+            {
+                <li class="text-break">@clash</li>
+            }
+        </ul>
+    </div>
+}

@@ -57,7 +57,7 @@ public class OfferingServiceTests
         _access.MayAsync(Permissions.OfferingManage, Cse, Arg.Any<CancellationToken>()).Returns(true);
         _access.FindScopeAsync(Permissions.OfferingManage, Arg.Any<CancellationToken>()).Returns(new AccessScopeDto(false, [Cse], [Roles.DepartmentCoordinator]));
         _service = new OfferingService(_offerings.AsRepository(), _terms.AsRepository(), _batches.AsRepository(), _courses.AsRepository(), NoRegistrations.Book(_clock),
-            _access, _auditContext, _clock, _unitOfWork);
+            NoRegistrations.Routine(_clock), _access, _auditContext, _clock, _unitOfWork);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

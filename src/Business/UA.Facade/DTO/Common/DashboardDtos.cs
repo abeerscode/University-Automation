@@ -12,18 +12,24 @@ namespace UA.Facade.DTO.Common;
 /// <param name="Department">UI-30, FR-SEC-11: for a Chairman or Coordinator, the students of each batch by status.</param>
 /// <param name="Student">UI-27: for a student.</param>
 /// <param name="Finance">UI-33: for the Accountant.</param>
+/// <param name="Classes">UI-27, UI-29: the classes of today of a student or teacher.</param>
+/// <param name="ToRecord">UI-29: the classes of a teacher whose attendance is not recorded.</param>
+/// <param name="LowAttendance">UI-29: for a mentor, the students of the section below the collegiate percentage.</param>
+/// <param name="Standings">UI-30: for a Chairman or Coordinator, the attendance of the department.</param>
 /// <param name="Registrations">UI-31: for the Registrar.</param>
 /// <param name="ToDo">UI-26: what waits for the user; null for a user who has nothing of this kind to do.</param>
 public sealed record DashboardDto(
     AdministratorDashboardDto? Administrator, StudentCountsDto? University, StudentCountsDto? Department, DashboardToDoDto? ToDo,
-    IReadOnlyList<PublishedNoticeDto> LatestNotices, StudentBoxesDto? Student = null, FinanceSummaryDto? Finance = null, RegistrationCountsDto? Registrations = null);
+    IReadOnlyList<PublishedNoticeDto> LatestNotices, StudentBoxesDto? Student = null, FinanceSummaryDto? Finance = null, RegistrationCountsDto? Registrations = null, MyDayDto? Classes = null,
+    IReadOnlyList<ClassToRecordDto>? ToRecord = null, int? LowAttendance = null, StandingCountsDto? Standings = null);
 
-/// <summary>UI-27. Attendance, CGPA, the routine and the examinations come with FR-ACA-12, FR-ACA-14 and FR-EXM-05.</summary>
+/// <summary>UI-27. CGPA and the examinations come with FR-EXM-17 and FR-EXM-05.</summary>
 /// <param name="ToPay">All open dues.</param>
 /// <param name="PayBy">The earliest date of an open due.</param>
 /// <param name="RegistrationState">As on the page of the registration.</param>
+/// <param name="Attendance">The average of the present semester; null while no class counts.</param>
 /// <param name="SubmitUntil">Set while the student has to submit the registration, and can.</param>
-public sealed record StudentBoxesDto(decimal ToPay, decimal Overdue, DateOnly? PayBy, string? RegistrationState, DateOnly? SubmitUntil);
+public sealed record StudentBoxesDto(decimal ToPay, decimal Overdue, DateOnly? PayBy, string? RegistrationState, DateOnly? SubmitUntil, decimal? Attendance = null, string? Standing = null);
 
 /// <summary>UI-31: the registrations of the current semester, by state.</summary>
 public sealed record RegistrationCountsDto(OfferingTermDto Term, IReadOnlyDictionary<string, int> Counts);
@@ -42,7 +48,7 @@ public sealed record StudentCountRowDto(int DepartmentId, string DepartmentCode,
 /// <param name="RecordsWithGaps">Student records with missing data, for the office that fills them in; null for everybody else.</param>
 /// <param name="WithoutTeacher">Semesters with offerings that nobody teaches, for the department that assigns teachers; null for everybody else.</param>
 public sealed record DashboardToDoDto(
-    IReadOnlyList<NoticeListItemDto>? Notices, int? RecordsWithGaps, IReadOnlyList<OpenOfferingsDto>? WithoutTeacher = null);
+    IReadOnlyList<NoticeListItemDto>? Notices, int? RecordsWithGaps, IReadOnlyList<OpenOfferingsDto>? WithoutTeacher = null, int? ExcusesToDecide = null);
 
 /// <summary>UI-30: the offerings of one semester without a teacher who is active.</summary>
 public sealed record OpenOfferingsDto(int TermId, int CalendarYear, int SemesterNo, int Count);

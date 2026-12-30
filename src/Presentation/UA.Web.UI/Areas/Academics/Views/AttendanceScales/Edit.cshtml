@@ -1,0 +1,48 @@
+@model AttendanceScaleViewModel
+@{
+    var department = Model.Department!;
+    ViewData["Title"] = "Change the attendance marks";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Change the attendance marks").Under("Attendance marks", Url.Action("Index"))' />
+<form asp-action="Edit" asp-route-id="" method="post" class="uas-box uas-form">
+    <p>@department.DepartmentName. The change holds from @DisplayText.Show(department.ChangesFrom), the start of the next semester. Each line says from which percentage on the marks are given. One line starts at 0.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="DepartmentId" />
+    <input type="hidden" asp-for="VersionNo" />
+    <div class="mb-3">
+        <label asp-for="MaximumMarks" class="form-label"></label>
+        <input asp-for="MaximumMarks" asp-format="{0:0.##}" class="form-control" inputmode="decimal" />
+        <span asp-validation-for="MaximumMarks" class="text-danger"></span>
+    </div>
+    <div class="table-responsive uas-entry-table mb-3">
+        <table class="table mb-0">
+            <thead><tr><th scope="col">Line</th><th scope="col" class="text-end">From percentage</th><th scope="col" class="text-end">Marks</th></tr></thead>
+            <tbody>
+                @for (var i = 0; i < Model.Bands.Count; i++)
+                {
+                    <tr>
+                        <th scope="row">@(i + 1)</th>
+                        <td><entry-cell name="@($"Bands[{i}].LowerBound")" value="Model.Bands[i].LowerBound" max="100" decimals="2" label="@($"Percentage of line {i + 1}")" /></td>
+                        <td><entry-cell name="@($"Bands[{i}].Marks")" value="Model.Bands[i].Marks" max="100" decimals="2" label="@($"Marks of line {i + 1}")" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/entry-table.js" asp-append-version="true"></script>
+}

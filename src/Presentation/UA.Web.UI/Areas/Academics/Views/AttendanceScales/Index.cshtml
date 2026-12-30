@@ -1,0 +1,44 @@
+@model IReadOnlyList<AttendanceScaleDto>
+@{
+    ViewData["Title"] = "Attendance marks";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Attendance marks").Under("Academics", Url.Action("Index", "Home"))' />
+@if (Model.Count == 0)
+{
+    <div class="uas-box"><empty-list>No department is in your care.</empty-list></div>
+}
+@foreach (var department in Model)
+{
+    <div class="uas-box mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <h2 class="uas-box-title mb-0">@department.DepartmentName</h2>
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@department.DepartmentId">Change<span class="visually-hidden"> the scale of @department.DepartmentName</span></a>
+        </div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">From</th>
+                        <th scope="col">Marks by percentage</th>
+                        <th scope="col" class="text-end">Highest marks</th>
+                        <th scope="col">Changed by</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var version in department.Versions)
+                    {
+                        <tr>
+                            <td>@DisplayText.Show(version.EffectiveFrom)</td>
+                            <td class="text-break">@string.Join("; ", version.Bands.Select(b => $"{b.LowerBound:0.##}% or more: {b.Marks:0.##}"))</td>
+                            <td class="text-end">@DisplayText.Marks(version.MaximumMarks)</td>
+                            <td class="text-break">@version.By@if (version.Reason is not null) {<text><br /></text><span class="small uas-muted">@version.Reason</span>}</td>
+                            <td><status-label state="@StatusLabels.For(version.State)">@version.State</status-label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

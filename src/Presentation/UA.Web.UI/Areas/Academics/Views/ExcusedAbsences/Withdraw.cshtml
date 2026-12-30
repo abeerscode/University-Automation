@@ -1,0 +1,15 @@
+@model DecideExcuseViewModel
+@{
+    ViewData["Title"] = "Withdraw a request";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Withdraw a request").Under("Excused absences", Url.Action("Index"))' />
+<form asp-action="Withdraw" asp-route-id="" method="post" class="uas-box">
+    <partial name="_Request" model="Model.Request" />
+    <hr />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="The Chairman does not decide on this request any more. For these days a new request with the certificate is needed." button="Withdraw the request" cancel-url="@Url.Action("Details", new { Model.Id })">
+    </confirmation>
+</form>

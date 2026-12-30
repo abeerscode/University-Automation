@@ -100,6 +100,7 @@ row in the chart and a block at the end, in the same form.
 | [Q-86](#q-86)  | The semester fee of an unregistered student                  | Open                  |
 | [Q-87](#q-87)  | Paid in time, but recorded after the last registration day   | Open                  |
 | [Q-88](#q-88)  | The late fine when the registration opened late              | Open                  |
+| [Q-89](#q-89)  | Correcting a wrong opening balance                           | Open                  |
 
 - **Open**: not applied yet. It needs your answer, or something else is still missing.
 - **Applied in the design**: part of a database design that waits for your approval.
@@ -2074,6 +2075,22 @@ When a section gets its registrations only on day 6 or later, for example becaus
 **Claude's proposed answer**
 
 No late fine for a registration that was opened after day 5: the student gets the rest of the late window without it. Until answered the late fine is charged, because BR-09 knows no exception
+
+**Answer (product owner)**
+
+_Write your answer here._
+
+[Back to the status chart](#status-chart)
+
+## Q-89
+
+**Question**
+
+FR-SEC-14 imports the outstanding dues as opening balances, one due for each student. When a sum was wrong in the paper books, who corrects it, and how? FR-FIN-11 and FR-FIN-12 correct payments, but no requirement names a person who cancels a due that was imported wrongly.
+
+**Claude's proposed answer**
+
+The Accountant cancels the opening balance in the ledger of the student with a reason, as long as nothing is paid for it; the entry stays in the ledger with its reversing line and is in the audit log. The right sum is then imported again. Until answered an imported due cannot be cancelled on a page
 
 **Answer (product owner)**
 
