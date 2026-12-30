@@ -16,6 +16,10 @@
     <!-- Pinned: 1.0.0 is Apache-2.0, 2.x has its own licence (ADR-0013). -->
     <PackageVersion Include="SixLabors.Fonts" Version="1.0.0" />
   </ItemGroup>
+  <ItemGroup Label="PDF (ADR-0016)">
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.159.0" />
+  </ItemGroup>
   <ItemGroup Label="Tests (ADR-0005)">
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />

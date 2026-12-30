@@ -38,7 +38,7 @@ row in the chart and a block at the end, in the same form.
 | [Q-24](#q-24) | Session timeout: 15 or 30 minutes                            | Applied               |
 | [Q-25](#q-25) | Session limit of 8 hours                                     | Applied               |
 | [Q-26](#q-26) | Upper limits of the academic parameters                      | Applied               |
-| [Q-27](#q-27) | PDF library (SkiaSharp)                                      | Open                  |
+| [Q-27](#q-27) | PDF library (SkiaSharp)                                      | Applied               |
 | [Q-28](#q-28) | Who resets a lost authenticator                              | Open                  |
 | [Q-29](#q-29) | Who else needs the authenticator                             | Open                  |
 | [Q-30](#q-30) | Failed messages and important audit entries on the dashboard | Open                  |

@@ -33,7 +33,7 @@ internal sealed class Exporter(
         if (!writer.Supports(format))
         {
             throw new BusinessRuleException("FR-SEC-12",
-                $"{Name(format)} export is not available yet, because the library for it still waits for approval. Choose Excel or CSV.");
+                $"{Name(format)} export is not available. Choose another file type.");
         }
 
         if (rowCount > MaxRows)

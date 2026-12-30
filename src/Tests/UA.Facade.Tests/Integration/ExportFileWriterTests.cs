@@ -68,11 +68,19 @@ public class ExportFileWriterTests
     }
 
     [Fact]
-    public void FRSEC12_Pdf_waits_for_its_library()
+    public void FRSEC12_Pdf_holds_a_long_list_with_Bangla_names()
     {
-        var writer = Writer();
+        var rows = Enumerable.Range(1, 120).Select(i => (IReadOnlyList<object?>)
+        [
+            $"261010{i:000}", i % 2 == 0 ? "মো. আনোয়ার হোসেন চৌধুরী" : "Nusaiba Karim", "ক্ষুদ্র ঋণ ও কৃষ্ণচূড়া, CSE বিভাগ, শিক্ষার্থী বৃত্তি", new DateOnly(2026, 12, 21), 12500.5m * i
+        ]).ToList();
+        var table = new ExportTable("Students – শিক্ষার্থী তালিকা", "students", ["Department CSE, batch 2026.", "Exported on 30 Dec 2026, 2:30 PM"],
+            [new("Student ID"), new("Name"), new("Remarks"), new("Admitted", ExportColumnKind.Date), new("Paid", ExportColumnKind.Money)], rows);
 
-        Assert.False(writer.Supports(ExportFormat.Pdf));
-        Assert.Throws<NotSupportedException>(() => writer.Write(Table, ExportFormat.Pdf));
+        var file = Writer().Write(table, ExportFormat.Pdf);
+
+        Assert.Equal("application/pdf", file.ContentType);
+        Assert.EndsWith(".pdf", file.FileName, StringComparison.Ordinal);
+        Assert.True(file.Content.AsSpan().StartsWith("%PDF"u8));
     }
 }

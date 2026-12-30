@@ -1,6 +1,6 @@
 # ADR-0016: SkiaSharp with HarfBuzz for PDF
 
-- Status: Proposed
+- Status: Accepted (product owner, questions.md Q-27)
 - Date: 2026-12-22
 - Requirement IDs: SR-17, FR-SEC-12, FR-ADM-08, FR-EXM-05, FR-FIN-07, FR-EXM-25, FR-STU-18
 

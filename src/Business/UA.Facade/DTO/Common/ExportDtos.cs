@@ -5,8 +5,6 @@ public enum ExportFormat
 {
     Excel,
     Csv,
-
-    /// <summary>Waits for the PDF library of ADR-0016 (questions.md Q-27).</summary>
     Pdf
 }
 

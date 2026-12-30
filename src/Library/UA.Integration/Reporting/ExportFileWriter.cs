@@ -7,11 +7,12 @@ using UA.Framework.Time;
 
 namespace UA.Integration.Reporting;
 
-/// <summary>Excel with ClosedXML (ADR-0013) and CSV without a library. PDF waits for ADR-0016 (questions.md Q-27).</summary>
+/// <summary>Excel with ClosedXML (ADR-0013), CSV without a library, and PDF with SkiaSharp (ADR-0016).</summary>
 internal sealed class ExportFileWriter(IClock clock) : IExportFileWriter
 {
     private const string ExcelType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private const string CsvType = "text/csv; charset=utf-8";
+    private const string PdfType = "application/pdf";
 
     /// <summary>The longest text one Excel cell holds.</summary>
     private const int MaxCellText = 32_767;
@@ -21,13 +22,14 @@ internal sealed class ExportFileWriter(IClock clock) : IExportFileWriter
 
     private const double MaxColumnWidth = 60;
 
-    public bool Supports(ExportFormat format) => format is ExportFormat.Excel or ExportFormat.Csv;
+    public bool Supports(ExportFormat format) => format is ExportFormat.Excel or ExportFormat.Csv or ExportFormat.Pdf;
 
     public FileDownload Write(ExportTable table, ExportFormat format) => format switch
     {
         ExportFormat.Excel => new FileDownload(FileName(table, "xlsx"), ExcelType, Excel(table)),
         ExportFormat.Csv => new FileDownload(FileName(table, "csv"), CsvType, Csv(table)),
-        _ => throw new NotSupportedException($"{format} export waits for the library of ADR-0016.")
+        ExportFormat.Pdf => new FileDownload(FileName(table, "pdf"), PdfType, PdfTableWriter.Write(table)),
+        _ => throw new NotSupportedException($"{format} is not a file type of an export.")
     };
 
     private string FileName(ExportTable table, string extension) =>

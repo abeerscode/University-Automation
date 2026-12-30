@@ -177,11 +177,11 @@ public class AuditLogServiceTests
     }
 
     [Fact]
-    public async Task FRSEC12_Pdf_is_refused_with_the_fix_until_its_library_is_accepted()
+    public async Task FRSEC12_A_file_type_that_cannot_be_written_is_refused()
     {
         var refused = await Assert.ThrowsAsync<BusinessRuleException>(() => _service.ExportAsync(Everything, ExportFormat.Pdf, Token));
 
-        Assert.Contains("Choose Excel or CSV", refused.Message);
+        Assert.Contains("Choose another file type", refused.Message);
         _writer.DidNotReceiveWithAnyArgs().Write(default!, default);
     }
 }

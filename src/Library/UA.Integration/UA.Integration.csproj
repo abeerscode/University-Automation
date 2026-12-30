@@ -14,6 +14,13 @@
     <PackageReference Include="BCrypt.Net-Next" />
     <PackageReference Include="ClosedXML" />
     <PackageReference Include="SixLabors.Fonts" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" />
+  </ItemGroup>
+
+  <!-- Noto Sans and Noto Sans Bengali, SIL Open Font License 1.1 (ADR-0016): the server needs no installed font. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Reporting\Fonts\*.ttf" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>
