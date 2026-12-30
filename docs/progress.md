@@ -2,13 +2,13 @@
 
 <!-- status bar: start (written by tools/progress-bar.sh, not by hand) -->
 
-**██████░░░░░░░░░░░░░░ 32% done** (59 of 180 items, 14 blocked)
+**██████░░░░░░░░░░░░░░ 34% done** (62 of 180 items, 14 blocked)
 
 | Part | Progress | Done | Blocked |
 |---|---|---|---|
 | Phase 0: Bootstrap | ████████████████████ 100% | 9 of 9 | 0 |
 | Release 1: Foundation | ████████████████░░░░ 84% | 37 of 44 | 4 |
-| Release 2: Academics and fees | ████░░░░░░░░░░░░░░░░ 22% | 11 of 48 | 0 |
+| Release 2: Academics and fees | █████░░░░░░░░░░░░░░░ 29% | 14 of 48 | 0 |
 | Release 3: Examinations and results | ░░░░░░░░░░░░░░░░░░░░ 4% | 2 of 48 | 0 |
 | Release 4: Admission and website | ░░░░░░░░░░░░░░░░░░░░ 0% | 0 of 31 | 10 |
 
@@ -137,16 +137,16 @@
 ### Faculty and Staff: assignments — `docs/requirements/06-faculty-staff.md`
 
 - [x] **SCHEMA FAC2** Design the tables for offering teachers, mentors in `docs/database/schema/06-faculty-staff.md` → **stop and wait for approval** of `FAC2` in `docs/database/approvals.md` (migrations `FAC2_TeachersMentors`, `FAC2_KeyName`; new tests owed until 50%)
-- [ ] **FR-FAC-05** (M) The department shall assign one or more teachers to each offering, including teachers of other…
+- [x] **FR-FAC-05** (M) The department shall assign one or more teachers to each offering, including teachers of other… (page Faculty → Teachers of offerings; new tests owed until 50%)
 - [ ] **FR-FAC-06** (M) Record external examiners and external committee members from other universities, with limited…
 - [ ] **FR-FAC-07** (M) The faculty portal shall show assigned offerings, class lists (regular students only), personal…
 - [ ] **FR-FAC-08** (M) Only the assigned teacher shall enter attendance and in-course marks for an offering, and only…
-- [ ] **FR-FAC-09** (M) Keep faculty status (Active, On leave, Left), which controls new assignments, and support…
+- [x] **FR-FAC-09** (M) Keep faculty status (Active, On leave, Left), which controls new assignments, and support… (replacing and taking off with history on the same page; the weekly classes go with it; new tests owed until 50%)
 
 *Should / Could items, after the Musts above:*
 
-- [ ] **FR-FAC-10** (S) The department shall assign a mentor to each section, who follows the section’s attendance,…
-- [ ] **FR-FAC-11** (S) Report teaching load (credit hours) and examination duties per teacher per semester
+- [ ] **FR-FAC-10** (S) The department shall assign a mentor to each section, who follows the section’s attendance,… (the assignment is done: page Faculty → Mentors; what the mentor sees comes with FR-ACA-14 and FR-FAC-07)
+- [x] **FR-FAC-11** (S) Report teaching load (credit hours) and examination duties per teacher per semester (page Faculty → Teaching load; the own load of a teacher comes with FR-FAC-07; new tests owed until 50%)
 
 ### Fees and Finance — `docs/requirements/05-fees-finance.md`
 

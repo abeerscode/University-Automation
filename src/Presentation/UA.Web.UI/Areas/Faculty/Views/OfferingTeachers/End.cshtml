@@ -1,0 +1,36 @@
+@model EndTeacherViewModel
+@{
+    var offering = Model.Offering!;
+    ViewData["Title"] = "Take the teacher off the course";
+    var left = offering.Current.Where(t => t.AssignmentId != Model.AssignmentId).Select(t => (t.FacultyId, t.Name)).ToList();
+    var effect = $"{Model.Teacher!.Name} no longer teaches this course and cannot open it any more. " + (left.Count switch
+    {
+        0 => "The course then has no teacher until you assign one.",
+        1 => $"{left[0].Name} then does everything alone.",
+        _ => "Divide the parts among the others below, and give the weekly classes to one of them in the class routine."
+    });
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Take the teacher off the course").Under("Teachers of offerings", Url.Action("Index", new { offering.TermId })).Under(TeacherChoices.NameOf(offering), Url.Action("Details", new { id = offering.OfferingId }))' />
+<form asp-action="End" asp-route-id="" method="post" class="uas-box">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="OfferingId" />
+    <input type="hidden" asp-for="AssignmentId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="@effect" button="Take off the course" cancel-url="@Url.Action("Details", new { id = offering.OfferingId })">
+        @if (left.Count > 1 && offering.Parts.Count > 0)
+        {
+            <partial name="_Division" model="Model.DivisionPart(left)" />
+        }
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,41 @@
+@model AssignMentorViewModel
+@{
+    var row = Model.Mentor!.Section;
+    var name = $"{BatchText.Name(row.ProgramCode, row.AdmissionYear)}, section {row.SectionName}";
+    ViewData["Title"] = $"Mentor of {name}";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel($"Mentor of {name}").Under("Faculty", Url.Action("Index", "Home")).Under("Mentors", Url.Action("Index"))' />
+@if (row.CanChange)
+{
+    <form asp-action="Assign" asp-route-id="" method="post" class="uas-box uas-form mb-3">
+        <p>@(row.MentorName is null ? "This section has no mentor yet." : $"{row.MentorName} is the mentor since {DisplayText.Show(row.Since)}.")</p>
+        <partial name="_RequiredNote" />
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        <input type="hidden" asp-for="SectionId" />
+        <input type="hidden" asp-for="RowVersion" />
+        <div class="mb-3">
+            <label asp-for="FacultyId" class="form-label"></label>
+            <select asp-for="FacultyId" asp-items="TeacherChoices.ByDepartment(Model.Mentor.Choices)" class="form-select"><option value="">Choose a teacher</option></select>
+            <span asp-validation-for="FacultyId" class="text-danger"></span>
+            <div class="form-text">A mentor is an active full-time teacher of the department of the row.</div>
+        </div>
+        @if (row.MentorName is not null)
+        {
+            <div class="mb-3">
+                <label asp-for="Reason" class="form-label uas-required"></label>
+                <textarea asp-for="Reason" class="form-control" rows="3" required></textarea>
+                <span asp-validation-for="Reason" class="text-danger"></span>
+            </div>
+        }
+        <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+            <button type="submit" class="btn btn-primary">@(row.MentorName is null ? "Assign the mentor" : "Change the mentor")</button>
+            <a class="btn btn-link" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+}
+<partial name="_PastTeachers" model="Model.Mentor.Past" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

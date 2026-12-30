@@ -50,7 +50,7 @@ public sealed class DemoDataTests(UasSite site, ITestOutputHelper output)
     private static readonly string[] Expected =
     [
         "sec.UserAccount", "sec.UserRole", "sec.ApprovalRecord", "sec.ActingAppointment", "sec.Notice", "fac.Employee", "fac.Faculty",
-        "fac.FacultyQualification", "fac.Staff", "fac.EmployeeStatusHistory", "aca.CurriculumVersion", "aca.CurriculumCourse",
+        "fac.FacultyQualification", "fac.Staff", "fac.EmployeeStatusHistory", "fac.OfferingTeacher", "fac.OfferingTeacherDuty", "fac.MentorAssignment", "aca.CurriculumVersion", "aca.CurriculumCourse",
         "aca.CoursePrerequisite", "aca.CourseOutcome", "aca.CurriculumEquivalence", "aca.AcademicTerm", "aca.CalendarEvent", "aca.Batch",
         "aca.Section", "aca.Offering", "aca.Room",
         "sec.ImportBatch", "stu.Student", "stu.StudentStatusHistory", "stu.StudentPlacement", "stu.StudentPriorExam", "stu.StudentPriorExamSubject",

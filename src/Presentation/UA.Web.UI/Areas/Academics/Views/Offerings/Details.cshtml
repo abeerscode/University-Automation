@@ -28,6 +28,7 @@
     </dl>
 </div>
 
+<p><a asp-area="Faculty" asp-controller="OfferingTeachers" asp-action="Details" asp-route-id="@Model.Id">Teachers of this offering</a></p>
 @if (Model.CanChange)
 {
     @if (Model.Status == "Active")

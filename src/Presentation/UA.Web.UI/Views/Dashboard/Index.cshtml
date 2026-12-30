@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Dashboard";
     // An empty list is not shown next to the task of the System Administrator (UI-23).
-    var isEmpty = Model.ToDo is { Notices: null or { Count: 0 }, RecordsWithGaps: null or 0 };
+    var isEmpty = Model.ToDo is { Notices: null or { Count: 0 }, RecordsWithGaps: null or 0, WithoutTeacher: null or { Count: 0 } };
     var toDo = isEmpty && Model.Administrator?.Backup is { IsSetUp: false } ? null : Model.ToDo;
 }
 

@@ -1,0 +1,58 @@
+@model UA.Framework.Common.PagedResult<SectionMentorDto>
+@{
+    ViewData["Title"] = "Mentors";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Mentors").Under("Faculty", Url.Action("Index", "Home"))' />
+<p class="uas-muted">A mentor follows the attendance, results and promotion of the students of a section, over the semesters until somebody else takes over.</p>
+<div class="uas-box">
+    @if (Model.Items.Count == 0)
+    {
+        <empty-list>Your department has no section yet. The Registrar makes the batches under Batches and sections.</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Section</th>
+                        <th scope="col">Mentor</th>
+                        <th scope="col">Since</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Items)
+                    {
+                        var name = $"{BatchText.Name(row.ProgramCode, row.AdmissionYear)}, section {row.SectionName}";
+                        <tr>
+                            <td><a asp-action="Assign" asp-route-id="@row.SectionId">@name</a></td>
+                            <td class="text-break">@row.MentorName</td>
+                            <td>@DisplayText.Show(row.Since is { } since ? DateOnly.FromDateTime(since.DateTime) : null)</td>
+                            <td>
+                                @if (row.MentorStatus is null)
+                                {
+                                    <status-label state="Wait">No mentor</status-label>
+                                }
+                                else
+                                {
+                                    <status-label state="@StatusLabels.For(row.MentorStatus)">@DisplayText.Words(row.MentorStatus)</status-label>
+                                }
+                            </td>
+                            <td class="uas-actions">
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Assign" asp-route-id="@row.SectionId">@(row.MentorName is null ? "Assign" : "Change")<span class="visually-hidden"> the mentor of @name</span></a>
+                                @if (row.MentorName is not null)
+                                {
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="End" asp-route-id="@row.SectionId">End<span class="visually-hidden"> the mentor of @name</span></a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="PagerViewModel.For(Model)" />
+    }
+</div>

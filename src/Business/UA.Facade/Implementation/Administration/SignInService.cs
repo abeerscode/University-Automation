@@ -16,7 +16,7 @@ namespace UA.Facade.Implementation.Administration;
 
 internal sealed class SignInService(
     IRepository<UserAccount> accounts, IRepository<UserRole> userRoles, IRepository<ActingAppointment> appointments,
-    IRepository<VerificationToken> tokens, IUnitOfWork unitOfWork, IConfigurationParameterService parameters,
+    AssignedRoles assignedRoles, IRepository<VerificationToken> tokens, IUnitOfWork unitOfWork, IConfigurationParameterService parameters,
     INotificationQueue notifications, IPasswordHasher passwordHasher, IClock clock) : ISignInService
 {
     private const string RuleId = "FR-SEC-01";
@@ -207,7 +207,7 @@ internal sealed class SignInService(
         account.LastSignInAt = clock.Now;
     }
 
-    /// <summary>The roles in force today. The roles that follow from an assignment are added with their module (FR-EXM-02).</summary>
+    /// <summary>The roles in force today: those given to the account, those held through an acting appointment, and those that follow from an assignment.</summary>
     private async Task<List<RoleToday>> GetRolesAsync(int accountId, CancellationToken cancellationToken)
     {
         var roles = await userRoles.Query().AsNoTracking()
@@ -221,6 +221,7 @@ internal sealed class SignInService(
             .Select(appointment => new RoleToday(
                 new HeldRole(appointment.Role.Code, appointment.DepartmentId, appointment.Id), appointment.Role.RequiresMfa))
             .ToListAsync(cancellationToken));
+        roles.AddRange((await assignedRoles.FindAsync(accountId, cancellationToken)).Select(role => new RoleToday(new HeldRole(role.Code), role.RequiresMfa)));
         return roles;
     }
 

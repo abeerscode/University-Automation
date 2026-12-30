@@ -8,4 +8,9 @@ public static class ReportCodes
 {
     public const string AuditLog = "SEC.AuditLog";
     public const string Students = "STU.Students";
+    public const string Dues = "FIN.Dues";
+    public const string Collection = "FIN.Collection";
+    public const string GatewayReconciliation = "FIN.GatewayReconciliation";
+    public const string Waivers = "FIN.Waivers";
+    public const string TeachingLoad = "FAC.TeachingLoad";
 }

@@ -8,6 +8,7 @@ using UA.Facade.DTO.Administration;
 using UA.Facade.DTO.Common;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
+using UA.Facade.Interface.Faculty;
 using UA.Facade.Rules.Students;
 using UA.Framework.Constants;
 using UA.Framework.Security;
@@ -22,7 +23,7 @@ namespace UA.Facade.Implementation.Common;
 internal sealed class DashboardService(
     ICurrentUser currentUser, IAccessService access, IRepository<UserAccount> accounts, IRepository<NotificationDelivery> deliveries,
     IRepository<Student> students, IReferenceDataService reference, IBackupService backups, IAuditLogService auditLog, INoticeService notices,
-    INoticeBoardService noticeBoard, IClock clock) : IDashboardService
+    INoticeBoardService noticeBoard, IOfferingTeacherService offeringTeachers, IClock clock) : IDashboardService
 {
     public async Task<DashboardDto> GetAsync(CancellationToken cancellationToken = default)
     {
@@ -45,7 +46,7 @@ internal sealed class DashboardService(
         return ToTable(counts, departments.Select(d => (d.Id, d.Code, (int?)null)));
     }
 
-    /// <summary>UI-30. Offerings without a teacher come with FR-FAC-05, attendance with FR-ACA-14 and results with FR-EXM-17.</summary>
+    /// <summary>UI-30. Attendance comes with FR-ACA-14 and results with FR-EXM-17.</summary>
     private async Task<StudentCountsDto?> CountPerBatchAsync(CancellationToken cancellationToken)
     {
         var own = new HashSet<int>();
@@ -87,7 +88,8 @@ internal sealed class DashboardService(
             && await ReachesUniversityAsync(Permissions.StudentPersonalDataView, Roles.Registrar, cancellationToken)
             && await ReachesUniversityAsync(Permissions.StudentView, Roles.Registrar, cancellationToken))
             gaps = await students.Query().CountAsync(StudentRecordGaps.Any, cancellationToken);
-        return waiting is null && gaps is null ? null : new DashboardToDoDto(waiting, gaps);
+        var open = await offeringTeachers.FindWithoutTeacherAsync(cancellationToken);
+        return waiting is null && gaps is null && open is null ? null : new DashboardToDoDto(waiting, gaps, open);
     }
 
     private async Task<AdministratorDashboardDto> GetAdministratorAsync(CancellationToken cancellationToken)

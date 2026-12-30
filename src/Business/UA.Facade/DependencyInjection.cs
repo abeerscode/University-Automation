@@ -47,6 +47,11 @@ public static class DependencyInjection
         services.AddScoped<IStudentSectionService, StudentSectionService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IOfficeService, OfficeService>();
+        services.AddScoped<RoutineHandover>();
+        services.AddScoped<IOfferingTeacherService, OfferingTeacherService>();
+        services.AddScoped<IMentorService, MentorService>();
+        services.AddScoped<ITeachingLoadService, TeachingLoadService>();
+        services.AddScoped<AssignedRoles>();
         services.AddScoped<IAcademicCalendarService, AcademicCalendarService>();
         services.AddScoped<IAuditLogWriter, AuditLogWriter>();
         services.AddScoped<IDocumentService, DocumentService>();

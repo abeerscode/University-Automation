@@ -1,0 +1,26 @@
+@model EndMentorViewModel
+@{
+    var row = Model.Mentor!.Section;
+    var name = $"{BatchText.Name(row.ProgramCode, row.AdmissionYear)}, section {row.SectionName}";
+    ViewData["Title"] = "End the task of the mentor";
+    var effect = $"{row.MentorName} is no longer the mentor of {name} and loses the access to its students. The section has no mentor until you assign one.";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("End the task of the mentor").Under("Mentors", Url.Action("Index")).Under(name, Url.Action("Assign", new { id = row.SectionId }))' />
+<form asp-action="End" asp-route-id="" method="post" class="uas-box">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="SectionId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <confirmation effect="@effect" button="End the task" cancel-url="@Url.Action("Index")">
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </confirmation>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

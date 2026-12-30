@@ -1,0 +1,90 @@
+@model LoadViewModel
+@inject UA.Facade.Interface.Common.IReferenceDataService Reference
+@{
+    ViewData["Title"] = "Teaching load";
+    var load = Model.Result!;
+    var terms = load.Terms.Select(t => new SelectListItem(CalendarText.Semester(t.CalendarYear, t.SemesterNo), t.Id.ToString(CultureInfo.InvariantCulture)));
+    var departments = (await Reference.GetDepartmentsAsync(Context.RequestAborted)).Select(d => new SelectListItem(d.Code, d.Id.ToString(CultureInfo.InvariantCulture)));
+    var export = new ExportButtonsViewModel("Export", new Dictionary<string, string?>
+    {
+        ["termId"] = Model.TermId?.ToString(CultureInfo.InvariantCulture),
+        ["departmentId"] = Model.DepartmentId?.ToString(CultureInfo.InvariantCulture),
+        ["text"] = Model.Text
+    });
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Teaching load").Under("Faculty", Url.Action("Index", "Home"))' />
+<p class="uas-muted">The credits of a shared course are divided equally among its teachers. A project over two semesters counts half in each. Who handed a course over, or took it over after the semester, is listed without credits.</p>
+<div class="uas-box">
+    @if (load.Term is null)
+    {
+        <empty-list>No semester is published yet. The Registrar publishes it under Academic calendar.</empty-list>
+    }
+    else
+    {
+        <form method="get" class="row g-2 align-items-end mb-3 uas-filter">
+            <div class="col-12 col-md-3">
+                <label asp-for="TermId" class="form-label"></label>
+                <select asp-for="TermId" asp-items="terms" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label asp-for="DepartmentId" class="form-label"></label>
+                <select asp-for="DepartmentId" asp-items="departments" class="form-select form-select-sm"><option value="">All</option></select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="Text" class="form-label"></label>
+                <input asp-for="Text" type="search" class="form-control form-control-sm" />
+            </div>
+            <partial name="_FilterButtons" />
+        </form>
+        @if (load.CanExport && load.Teachers.Items.Count > 0)
+        {
+            <partial name="_ExportButtons" model="export" />
+        }
+        @if (load.Teachers.Items.Count == 0)
+        {
+            <empty-list>No teacher matches. Change the filters.</empty-list>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-2">
+                    <thead>
+                        <tr>
+                            <th scope="col">Teacher</th>
+                            <th scope="col">Department</th>
+                            <th scope="col">Courses</th>
+                            <th scope="col" class="text-end">Credits</th>
+                            <th scope="col">Without credits</th>
+                            <th scope="col">Examination duties</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var teacher in load.Teachers.Items)
+                        {
+                            <tr>
+                                <td class="text-break fw-semibold">@teacher.Name<br /><span class="small uas-muted fw-normal">@EmployeeChoices.TextOf(EmployeeChoices.Designations, teacher.Designation)</span></td>
+                                <td>@teacher.DepartmentCode</td>
+                                <td class="text-break">
+                                    @foreach (var line in teacher.Offerings)
+                                    {
+                                        <div>@line.CourseCode, @line.Batch, section @line.SectionName <span class="uas-muted small">@DisplayText.Marks(line.Credits)@(line.Teachers > 1 ? $" of {DisplayText.Marks(line.CourseCredits)}, {line.Teachers} teachers" : "")</span></div>
+                                    }
+                                </td>
+                                <td class="text-end">@DisplayText.Marks(teacher.Credits)</td>
+                                <td class="text-break">
+                                    @foreach (var line in teacher.Replaced)
+                                    {
+                                        <div>@line</div>
+                                    }
+                                </td>
+                                <td class="text-break">@string.Join(", ", teacher.ExaminationDuties)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pager" model="PagerViewModel.For(load.Teachers)" />
+    }
+</div>

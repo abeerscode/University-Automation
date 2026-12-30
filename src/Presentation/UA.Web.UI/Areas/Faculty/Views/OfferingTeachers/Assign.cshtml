@@ -1,0 +1,39 @@
+@model AssignTeacherViewModel
+@{
+    var offering = Model.Offering!;
+    var isFirst = offering.Current.Count == 0;
+    ViewData["Title"] = isFirst ? "Assign a teacher" : "Add a teacher";
+    List<(int, string)> after = [.. offering.Current.Select(t => (t.FacultyId, t.Name)), (TeacherChoices.NewTeacher, "The teacher chosen above")];
+}
+
+<partial name="_PageTop" model='new PageTopViewModel((string)ViewData["Title"]!).Under("Teachers of offerings", Url.Action("Index", new { offering.TermId })).Under(TeacherChoices.NameOf(offering), Url.Action("Details", new { id = offering.OfferingId }))' />
+<form asp-action="Assign" asp-route-id="" method="post" class="uas-box uas-form">
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="OfferingId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="FacultyId" class="form-label"></label>
+        <select asp-for="FacultyId" asp-items="TeacherChoices.ByDepartment(Model.Choices)" class="form-select"><option value="">Choose a teacher</option></select>
+        <span asp-validation-for="FacultyId" class="text-danger"></span>
+        <div class="form-text">Only active teachers whose account lasts until the end of the semester are listed.</div>
+    </div>
+    @if (!isFirst && offering.Parts.Count > 0)
+    {
+        <partial name="_Division" model="Model.DivisionPart(after)" />
+    }
+    <div class="mb-3">
+        <label asp-for="ApprovalReference" class="form-label"></label>
+        <input asp-for="ApprovalReference" class="form-control" />
+        <span asp-validation-for="ApprovalReference" class="text-danger"></span>
+        <div class="form-text">The recommendation of the Academic Committee, if the department records it.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">@(isFirst ? "Assign the teacher" : "Add the teacher")</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@offering.OfferingId">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

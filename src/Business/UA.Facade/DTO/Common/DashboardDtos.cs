@@ -25,7 +25,12 @@ public sealed record StudentCountRowDto(int DepartmentId, string DepartmentCode,
 
 /// <param name="Notices">Notices that the user can decide, the oldest first; null when the user approves none.</param>
 /// <param name="RecordsWithGaps">Student records with missing data, for the office that fills them in; null for everybody else.</param>
-public sealed record DashboardToDoDto(IReadOnlyList<NoticeListItemDto>? Notices, int? RecordsWithGaps);
+/// <param name="WithoutTeacher">Semesters with offerings that nobody teaches, for the department that assigns teachers; null for everybody else.</param>
+public sealed record DashboardToDoDto(
+    IReadOnlyList<NoticeListItemDto>? Notices, int? RecordsWithGaps, IReadOnlyList<OpenOfferingsDto>? WithoutTeacher = null);
+
+/// <summary>UI-30: the offerings of one semester without a teacher who is active.</summary>
+public sealed record OpenOfferingsDto(int TermId, int CalendarYear, int SemesterNo, int Count);
 
 /// <summary>
 /// UI-34. Each value is null when no role of the user allows the page it comes from, and the box is then left out.

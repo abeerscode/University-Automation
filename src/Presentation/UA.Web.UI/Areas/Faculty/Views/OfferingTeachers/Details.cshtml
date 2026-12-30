@@ -1,0 +1,89 @@
+@model OfferingTeachersDto
+@inject IAuthorizationService AuthorizationService
+@{
+    var title = TeacherChoices.NameOf(Model);
+    ViewData["Title"] = title;
+    var isShared = Model.Current.Count > 1;
+    var opensList = (await AuthorizationService.AuthorizeAsync(User, Permissions.OfferingTeacherManage)).Succeeded;
+    var top = new PageTopViewModel(title)
+    {
+        ButtonText = Model.CanChange ? (Model.Current.Count == 0 ? "Assign a teacher" : "Add a teacher") : null,
+        ButtonUrl = Model.CanChange ? Url.Action("Assign", new { id = Model.OfferingId }) : null
+    }.Under("Faculty", Url.Action("Index", "Home"))
+        .Under(opensList ? "Teachers of offerings" : "Offerings", opensList ? Url.Action("Index", new { Model.TermId })
+            : Url.Action("Index", "Offerings", new { area = "Academics", Model.TermId }));
+}
+
+<partial name="_PageTop" model="top" />
+<p class="uas-muted">@Model.Title, @CalendarText.Semester(Model.CalendarYear, Model.SemesterNo)</p>
+@if (Model.ClosedBecause is not null)
+{
+    <div class="uas-message mb-3">@Model.ClosedBecause</div>
+}
+@if (Model.IsDivisionOpen)
+{
+    <div class="uas-message mb-3">Warning: not every part of this course has a teacher. Complete the division, so that the marks can be entered.</div>
+}
+@foreach (var teacher in Model.Current.Where(t => t.LacksRole))
+{
+    <div class="uas-message mb-3">Warning: @teacher.Name does not hold the role Teacher and cannot open this course. The System Administrator gives the role under Users and roles.</div>
+}
+<div class="uas-box mb-3">
+    <h2 class="uas-box-title">Teachers</h2>
+    @if (Model.Current.Count == 0)
+    {
+        <empty-list>Nobody teaches this course yet.@(Model.CanChange ? " Assign a teacher." : "")</empty-list>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table mb-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Department</th>
+                        @if (isShared && Model.Parts.Count > 0)
+                        {
+                            <th scope="col">Parts of the course</th>
+                        }
+                        <th scope="col">Since</th>
+                        <th scope="col">Approval</th>
+                        <th scope="col">Status</th>
+                        @if (Model.CanChange)
+                        {
+                            <th scope="col" class="text-end">Actions</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var teacher in Model.Current)
+                    {
+                        <tr>
+                            <td class="text-break">@teacher.Name<br /><span class="small uas-muted">@EmployeeChoices.TextOf(EmployeeChoices.Designations, teacher.Designation)</span></td>
+                            <td>@teacher.DepartmentCode</td>
+                            @if (isShared && Model.Parts.Count > 0)
+                            {
+                                <td class="text-break">@string.Join(", ", teacher.Parts)</td>
+                            }
+                            <td>@DisplayText.Show(teacher.AssignedAt)</td>
+                            <td>@teacher.ApprovalReference</td>
+                            <td><status-label state="@StatusLabels.For(teacher.Status)">@DisplayText.Words(teacher.Status)</status-label></td>
+                            @if (Model.CanChange)
+                            {
+                                <td class="uas-actions">
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Replace" asp-route-id="@Model.OfferingId" asp-route-assignmentId="@teacher.AssignmentId">Replace<span class="visually-hidden"> @teacher.Name</span></a>
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="End" asp-route-id="@Model.OfferingId" asp-route-assignmentId="@teacher.AssignmentId">Take off<span class="visually-hidden"> @teacher.Name</span></a>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.CanChange && isShared && Model.Parts.Count > 0)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Divide" asp-route-id="@Model.OfferingId">Change the division</a>
+        }
+    }
+</div>
+<partial name="_PastTeachers" model="Model.Past" />

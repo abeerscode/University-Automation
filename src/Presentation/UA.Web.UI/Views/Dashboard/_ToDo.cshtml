@@ -2,11 +2,12 @@
 @model DashboardToDoDto
 @{
     var notices = Model.Notices ?? [];
+    var open = Model.WithoutTeacher ?? [];
     var more = notices.Count - DashboardDefaults.LatestCount;
 }
 <div class="uas-box h-100">
     <h2 class="uas-box-title">To do</h2>
-    @if (notices.Count == 0 && Model.RecordsWithGaps is null or 0)
+    @if (notices.Count == 0 && open.Count == 0 && Model.RecordsWithGaps is null or 0)
     {
         <empty-list>Nothing waits for you.</empty-list>
     }
@@ -23,6 +24,13 @@
             @if (more > 0)
             {
                 <li><a asp-area="Administration" asp-controller="Notices" asp-action="Index" asp-route-Status="PendingApproval">All waiting notices (@DisplayText.Count(more) more for you)</a></li>
+            }
+            @foreach (var term in open)
+            {
+                <li>
+                    <a asp-area="Faculty" asp-controller="OfferingTeachers" asp-action="Index" asp-route-TermId="@term.TermId" asp-route-OnlyWithoutTeacher="true">Assign a teacher to @DisplayText.Count(term.Count) @(term.Count == 1 ? "offering" : "offerings") of @term.CalendarYear, Semester @term.SemesterNo</a>
+                    <status-label state="Wait">No teacher</status-label>
+                </li>
             }
             @if (Model.RecordsWithGaps is > 0 and var gaps)
             {

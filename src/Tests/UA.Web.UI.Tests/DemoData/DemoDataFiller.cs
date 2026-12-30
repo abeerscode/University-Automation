@@ -37,7 +37,7 @@ namespace UA.Web.UI.Tests.DemoData;
 /// pages. It adds only what is missing, so it can run again after a new feature got its demo data. It removes nothing, and changes only a password.
 /// </summary>
 /// <remarks>A new feature adds a step to <see cref="FillAsync"/>, after the steps it needs.</remarks>
-internal sealed class DemoDataFiller : IAsyncDisposable
+internal sealed partial class DemoDataFiller : IAsyncDisposable
 {
     private readonly ServiceProvider _services;
     private readonly Type _contextType;
@@ -98,6 +98,8 @@ internal sealed class DemoDataFiller : IAsyncDisposable
         await AddBatchesAsync();
         await AddStudentsAsync();
         await AddOfferingsAsync();
+        await AddTeachersAsync();
+        await AddMentorsAsync();
         await AddMarkSchemesAsync();
         await AddNoticesAsync();
         await SendMessagesAsync();

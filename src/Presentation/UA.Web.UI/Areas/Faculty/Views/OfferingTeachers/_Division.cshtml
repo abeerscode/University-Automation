@@ -1,0 +1,19 @@
+@model DivisionViewModel
+<fieldset class="mb-3">
+    <legend class="uas-box-title">Who does what</legend>
+    <p class="uas-muted small">Every part belongs to one teacher, and every teacher has at least one part.</p>
+    @foreach (var part in Model.Parts)
+    {
+        var chosen = Model.Chosen[part.Key]?.ToString(CultureInfo.InvariantCulture);
+        <div class="mb-3">
+            <label class="form-label uas-required" for="part-@part.Key">@part.Name</label>
+            <select class="form-select" id="part-@part.Key" name="Division[@part.Key]" required>
+                <option value="">Choose a teacher</option>
+                @foreach (var teacher in Model.Teachers)
+                {
+                    <option value="@teacher.Value" selected="@(teacher.Value == chosen)">@teacher.Text</option>
+                }
+            </select>
+        </div>
+    }
+</fieldset>

@@ -9,6 +9,7 @@ using UA.Facade.DTO.Common;
 using UA.Facade.Implementation.Common;
 using UA.Facade.Interface.Administration;
 using UA.Facade.Interface.Common;
+using UA.Facade.Interface.Faculty;
 using UA.Facade.Tests.Fakes;
 using UA.Framework.Common;
 using UA.Framework.Security;
@@ -47,8 +48,10 @@ public class DashboardServiceTests
             [.. Enumerable.Range(1, 7).Select(i => new PublishedNoticeDto(i, $"Notice {i}", "", null, _clock.Now))], 1, 20, 7));
         _auditLog.SearchAsync(Arg.Any<AuditSearchRequest>(), Arg.Any<CancellationToken>()).Returns(new PagedResult<AuditListItemDto>(
             [Audit(2, nameof(AuditAction.Updated)), Audit(3, nameof(AuditAction.Exported))], 1, 20, 2));
+        var offeringTeachers = Substitute.For<IOfferingTeacherService>();
+        offeringTeachers.FindWithoutTeacherAsync(Arg.Any<CancellationToken>()).Returns((IReadOnlyList<OpenOfferingsDto>?)null);
         _service = new DashboardService(_user, _access, _accounts.AsRepository(), _deliveries.AsRepository(), _students.AsRepository(), reference,
-            _backups, _auditLog, _notices, _noticeBoard, _clock);
+            _backups, _auditLog, _notices, _noticeBoard, offeringTeachers, _clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

@@ -2,6 +2,7 @@ using NSubstitute;
 using UA.DataAccess.Interface.Common;
 using UA.Entities.Administration;
 using UA.Entities.Administration.Enums;
+using UA.Entities.Faculty;
 using UA.Facade.DTO.Administration;
 using UA.Facade.Implementation.Administration;
 using UA.Facade.Interface.Common;
@@ -55,6 +56,7 @@ public class SignInServiceTests
             .Returns(call => call.Arg<Func<Task>>()());
         _service = new SignInService(
             new List<UserAccount> { _account }.AsRepository(), _roles.AsRepository(), _appointments.AsRepository(),
+            new AssignedRoles(new List<MentorAssignment>().AsRepository(), new List<Role>().AsRepository()),
             _tokens.AsRepository(), _unitOfWork, parameters, _notifications, _hasher, _clock);
     }
 

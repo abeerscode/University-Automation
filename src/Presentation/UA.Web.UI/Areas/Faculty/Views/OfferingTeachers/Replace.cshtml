@@ -1,0 +1,38 @@
+@model ReplaceTeacherViewModel
+@{
+    var offering = Model.Offering!;
+    ViewData["Title"] = "Replace the teacher";
+}
+
+<partial name="_PageTop" model='new PageTopViewModel("Replace the teacher").Under("Teachers of offerings", Url.Action("Index", new { offering.TermId })).Under(TeacherChoices.NameOf(offering), Url.Action("Details", new { id = offering.OfferingId }))' />
+<form asp-action="Replace" asp-route-id="" method="post" class="uas-box uas-form">
+    <p>From now on another teacher does the work of <strong>@Model.Teacher!.Name</strong> in this course, with the same parts and classes. What was entered so far stays under the name of the person who entered it.</p>
+    <partial name="_RequiredNote" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="OfferingId" />
+    <input type="hidden" asp-for="AssignmentId" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="mb-3">
+        <label asp-for="FacultyId" class="form-label"></label>
+        <select asp-for="FacultyId" asp-items="TeacherChoices.ByDepartment(Model.Choices)" class="form-select"><option value="">Choose a teacher</option></select>
+        <span asp-validation-for="FacultyId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ApprovalReference" class="form-label"></label>
+        <input asp-for="ApprovalReference" class="form-control" />
+        <span asp-validation-for="ApprovalReference" class="text-danger"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 uas-form-buttons">
+        <button type="submit" class="btn btn-primary">Replace the teacher</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@offering.OfferingId">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
